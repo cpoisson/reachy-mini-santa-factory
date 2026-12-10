@@ -21,7 +21,7 @@ const STORE_PREFIX = 'santa-factory:';
 // The page starts again with the saved settings: what the address asked for this session goes away.
 function reloadWithSettings() {
   const url = new URL(location.href);
-  for (const name of ['lang', 'enfants', 'screen']) url.searchParams.delete(name);
+  for (const name of ['lang', 'enfants', 'screen']) url.searchParams.delete(name); // `mute` stays
   if (url.href === location.href) location.reload();
   else location.assign(url);
 }
@@ -315,6 +315,17 @@ async function main() {
   };
   musicPlayer.setVolume(content.settings.musicVolume ?? 0.35);
   musicPlayer.setEnabled(music.on);
+  // `?mute=1`: a silent page, for tests at night (no music, no effect, the page's voice muted).
+  if (new URLSearchParams(location.search).has('mute')) {
+    musicPlayer.setEnabled(false);
+    sfx.setEnabled(false);
+    const NativeAudio = window.Audio;
+    window.Audio = function MutedAudio(...args) {
+      const audio = new NativeAudio(...args);
+      audio.muted = true;
+      return audio;
+    };
+  }
   let unlocked = false;
   const unlock = () => {
     if (unlocked) return;
@@ -450,6 +461,31 @@ async function main() {
     signal: abort.signal,
     store,
   };
+
+  // `?autoplay=1` plays by itself (random accepted inputs, the Story from the menu) and `?fast=1`
+  // does not wait for the voice: for tests, with `?mute=1`.
+  const params = new URLSearchParams(location.search);
+  if (params.has('fast')) {
+    io.say = async (text) => {
+      factory.setSubtitle(text);
+      await sleep(350);
+      factory.setSubtitle(null);
+    };
+  }
+  if (params.has('autoplay')) {
+    const candidates = [{ type: 'go' }, ...picks.map((p) => ({ type: 'pick', id: p.id })), { type: 'mode', key: params.get('autoplay') || '1' }];
+    const goTo = factory.goTo.bind(factory);
+    factoryForEngine.goTo = (id) => {
+      console.info('[autoplay] scene', id);
+      return goTo(id);
+    };
+    io.nextInput = async ({ timeoutMs, verdict } = {}) => {
+      if (!timeoutMs) return null;
+      await sleep(Math.min(timeoutMs, 450));
+      const ok = candidates.filter((x) => !verdict || verdict(x) === 'ok');
+      return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;
+    };
+  }
 
   await runGame(io, content);
 }
