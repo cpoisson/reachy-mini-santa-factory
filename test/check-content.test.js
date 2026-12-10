@@ -76,7 +76,7 @@ test("lines: words are counted with the longest toy name, and only wish_ask asks
 
 test("content/langs.json lists the complete packs, for the page without a server", () => {
   assert.deepEqual(checkLangsList(), []);
-  assert.deepEqual(packLanguages(), ["fr"]);
+  assert.deepEqual(packLanguages(), ["de", "en", "es", "fr", "pt"]);
   assert.equal(packLanguages().includes("lang-incomplete"), false);
 });
 
