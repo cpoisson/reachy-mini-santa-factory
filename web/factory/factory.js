@@ -114,7 +114,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   S.sleigh = buildSleighScene(env);
   S.flight = buildFlight(env);
   S.finale = buildFinale(env);
-  S.outside.duckScale = 1.5;
+  S.outside.duckScale = 1.2;
 
   // hall decor: smiling baubles at every depth along the aisle, garlands across
   const hall = new THREE.Group();
@@ -358,20 +358,41 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   }
 
   // ---- Micro Duck's wish: his elf hat, the clock, his letter ---------------------------------------------
+  // the hat state wanted last: an interrupted ceremony ends on it, never on its own idea
+  let hatOn = true;
   function duckHat(on) {
+    hatOn = !!on;
+    const wasOn = duck.hat.visible;
     tasks.abort("hat");
+    duck.setHat(hatOn && wasOn); // at once, even when a ceremony or a gag is running
     return tasks.run("hat", async (task) => {
       if (!on) {
-        if (duck.hat.visible) {
+        if (wasOn) {
           fx.puff(duck.hat.getWorldPosition(new THREE.Vector3()), { count: 4, size: 0.3, rise: 0.6, life: 0.8 });
           sfx("pop");
         }
         duck.setHat(false);
         return;
       }
-      // the ceremony: the hat comes down from the sky, spinning, onto his head
+      // the ceremony: the hat comes down from the sky, spinning, onto his head. In the finale the
+      // camera comes close first, and Santa cheers.
       const h = duck.hat, rest = duck.hatRest;
-      task.finally(() => duck.setHat(true));
+      task.finally(() => duck.setHat(hatOn));
+      if (current === "finale" && duck.group.visible) {
+        const d = duck.group.getWorldPosition(new THREE.Vector3());
+        const tall = duck.height * duck.group.scale.y;
+        const from = { pos: world.camera.position.clone(), look: world.look.clone() };
+        const to = { pos: d.clone().add(new THREE.Vector3(0, tall * 1.1, tall * 3.4)), look: d.clone().add(new THREE.Vector3(0, tall * 0.8, 0)) };
+        task.finally(() => {
+          if (current === "finale" && ![...tasks.live].some((t) => t.tag === "ride")) cameraTo(S.finale.stage.cam, 1100);
+        });
+        tasks.run("santa:hat", (t) => S.finale.santa?.play("cheer", t));
+        duck.setHat(false);
+        await task.tween(1000, (k) => {
+          world.camera.position.lerpVectors(from.pos, to.pos, k);
+          world.look.lerpVectors(from.look, to.look, k);
+        }, ease.inOut);
+      }
       duck.setHat(true);
       sfx("whoosh");
       await task.tween(1000, (k, raw) => {
@@ -389,6 +410,22 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     });
   }
 
+  // a short camera move outside the rail (the close-up of the hat), back to a stage's view
+  function cameraTo(view, ms) {
+    return tasks.run("cam:back", async (task) => {
+      const p0 = world.camera.position.clone(), l0 = world.look.clone();
+      task.finally(() => {
+        if ([...tasks.live].some((t) => t.tag === "ride")) return; // a ride takes the camera from here
+        world.camera.position.copy(view.pos);
+        world.look.copy(view.look);
+      });
+      await task.tween(ms, (k) => {
+        world.camera.position.lerpVectors(p0, view.pos, k);
+        world.look.lerpVectors(l0, view.look, k);
+      }, ease.inOut);
+    });
+  }
+
   let clockAt = null;
   function setClock(h) {
     const hour = h == null || !Number.isFinite(Number(h)) ? null : Math.round(Number(h));
@@ -401,6 +438,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   function showLetter(text) {
     const show = text != null && text !== "";
     if (show) sfx("paper");
+    if (show && current === "finale" && S.finale.santa) tasks.run("santa:letter", (t) => S.finale.santa.play("think", t));
     hud.setLetter(show ? String(text) : null);
     return new Promise((r) => setTimeout(r, show ? 1000 : 450));
   }
@@ -474,6 +512,6 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       return current;
     },
   };
-  Object.defineProperty(factory, "_debug", { value: { world, scenes: S, tasks } }); // for the demo and tests
+  Object.defineProperty(factory, "_debug", { value: { world, scenes: S, tasks, duck } }); // for the demo and tests
   return factory;
 }

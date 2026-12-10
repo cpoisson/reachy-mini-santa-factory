@@ -34,10 +34,11 @@ export function buildOutside(env) {
   buildGround(world.scene);
   buildForest(world.scene, forestSpots());
   const mounds = [];
-  for (let i = 0; i < 40; i++) {
-    const a = Math.random() * Math.PI * 2, d = 12 + Math.random() * 50;
+  for (let i = 0; i < 110; i++) {
+    const a = Math.random() * Math.PI * 2, d = 12 + Math.random() * 60;
     const x = Math.cos(a) * d, z = 30 + Math.sin(a) * d;
     if (Math.abs(x) < 8 && z < 60) continue;
+    if (Math.abs(x) < BOX.hw + 3 && z < BOX.front + 3 && z > BOX.back - 3) continue; // never inside the toy box
     mounds.push([x, z, 0.6 + Math.random() * 1.4]);
   }
   mounds.push([-8, 16, 1.6], [9, 15, 1.4], [-6, 44, 1.0], [7, 46, 1.2]);

@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { makeStage } from "./rail.js";
 import { mat, mesh, group, G, clamp } from "./mats.js";
 import { buildSleigh, buildReindeer, buildPresent, buildGarland, buildBaubles, glowSprite } from "./props.js";
-import { dotsTexture, labelTexture } from "./textures.js";
+import { dotsTexture, labelTexture, stripesTexture } from "./textures.js";
 import { createComete, createSanta } from "./hosts.js";
 import { ease } from "./tasks.js";
 import { arc, walk, pulser, drop } from "./kit.js";
@@ -37,7 +37,15 @@ export function buildSleighScene(env) {
   // the pedestal where presents arrive, and its little belt from the right
   mesh(G.cyl(24), mat("#2fa35a"), { p: [PED.x, PED.y / 2, PED.z], s: [0.9, PED.y, 0.9], parent: g, receive: true });
   mesh(G.torus(0.1, Math.PI * 2, 24), mat("#ffd21e"), { p: [PED.x, PED.y, PED.z], s: 0.9, r: [Math.PI / 2, 0, 0], parent: g });
-  mesh(G.box(), mat("#3a3f4a"), { p: [5, PED.y - 0.1, PED.z], s: [9, 0.2, 1.2], parent: g, receive: true });
+  // a short candy-striped belt with golden rails (no long dark plank across the screen)
+  const beltTex = stripesTexture("#e5343a", "#fff6e4", 8).clone();
+  beltTex.wrapS = THREE.RepeatWrapping;
+  beltTex.repeat.set(4, 1);
+  beltTex.needsUpdate = true;
+  const belt = group(g, { p: [4.2, PED.y - 0.1, PED.z] });
+  mesh(G.box(), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.6 }), { s: [6, 0.2, 1.1], parent: belt, receive: true });
+  for (const z of [-0.6, 0.6]) mesh(G.box(), mat("#ffd21e", { metalness: 0.4, roughness: 0.35 }), { p: [0, 0.08, z], s: [6.1, 0.18, 0.12], parent: belt });
+  for (const x of [-2.6, 2.6]) mesh(G.cyl(10), mat("#2fa35a"), { p: [x, -(PED.y - 0.1) / 2, 0], s: [0.14, PED.y - 0.1, 0.14], parent: belt });
 
   // the sleigh
   const sl = buildSleigh(picks);
@@ -119,7 +127,7 @@ export function buildSleighScene(env) {
     if (offered) drop(offered);
     const p = buildPresent(s, k++, dotsTexture);
     const half = p.userData.size / 2;
-    p.position.set(9, PED.y + half, PED.z);
+    p.position.set(7, PED.y + half, PED.z);
     g.add(p);
     offered = p;
     task.finally(() => {
@@ -127,7 +135,7 @@ export function buildSleighScene(env) {
     });
     env.sfx("whoosh");
     await task.tween(900, (kk) => {
-      p.position.x = 9 - 9 * kk;
+      p.position.x = 7 - 7 * kk;
       p.rotation.y = (1 - kk) * 0.6;
     }, ease.out);
     env.sfx("pop");
