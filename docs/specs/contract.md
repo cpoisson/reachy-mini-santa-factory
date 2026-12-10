@@ -185,7 +185,7 @@ export function createSfx()   // → { play(name), setVolume(0..1), setEnabled(o
 
 WebAudio only, no file. Tunes (public-domain melodies, arranged as a music box / glockenspiel with
 soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, `silent_night`,
-`il_est_ne`, `we_wish_you`, `deck_the_halls`. `duck(true)` lowers the music to about 25 % in 300 ms
+`il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 25 % in 300 ms
 while Reachy speaks. `unlock()` is called on the first key or click (autoplay rules).
 Sound effects (`sfx.play`): `stamp`, `whoosh`, `pop`, `ding`, `bells`, `clunk`, `machine`, `puff`,
 `paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`.

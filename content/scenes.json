@@ -2,7 +2,7 @@
   { "id": "outside", "host": null, "music": "silent_night", "menu": false },
   { "id": "mail", "host": "tampon", "music": "deck_the_halls", "menu": true,
     "story": { "letters": 6 }, "solo": { "letters": 12 } },
-  { "id": "machine", "host": "boulon", "music": "il_est_ne", "menu": true,
+  { "id": "machine", "host": "boulon", "music": "good_king", "menu": true,
     "story": { "toys": 2 }, "solo": { "toys": 5 }, "funnyChance": 0.25 },
   { "id": "wrap", "host": "penguins", "music": "o_tannenbaum", "menu": true,
     "story": { "rounds": 3 }, "solo": { "rounds": 0 }, "start": 2, "max": 8 },
