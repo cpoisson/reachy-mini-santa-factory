@@ -34,12 +34,13 @@ function cancelPending() {
   p?.finish();
 }
 
-// `meta` ({ category, detail }) tells the Docteur voice what the line is about.
-export async function say(text, meta = {}) {
+// `meta` ({ category, detail?, gesture? }) is given by the caller (the engine) and tells the guide
+// voice what the line is about; nothing here looks a category up from the text.
+export async function say(text, { category, detail, gesture } = {}) {
   cancelPending(); // a new line replaces the one being said (the server does the same)
   let answer;
   try {
-    answer = await post("/api/say", { text, ...meta });
+    answer = await post("/api/say", { text, category, detail, gesture });
   } catch {
     answer = { durationMs: Math.min(8000, 500 + text.length * 65), robot: "mock", audioUrl: null };
   }
@@ -94,7 +95,7 @@ export async function prewarm(texts) {
   }
 }
 
-// Push-to-talk: opens the robot's microphone while `on` is true (Docteur voice only).
+// Push-to-talk: opens the robot's microphone while `on` is true (guide voice only).
 export async function mic(on) {
   try {
     return await post("/api/mic", { on: Boolean(on) });
@@ -120,7 +121,7 @@ export function muteOnLeave({ nav = globalThis.navigator, fetchImpl = globalThis
   }
 }
 
-// Head turn: "screen", "away" or "front" (Docteur voice only). Never waited for. `screenSide`: the
+// Head turn: "screen", "away" or "front" (guide voice only). Never waited for. `screenSide`: the
 // robot's "left" or "right" when chosen on the page, else the server's SCREEN_SIDE.
 export async function look(where, screenSide) {
   try {
@@ -130,8 +131,8 @@ export async function look(where, screenSide) {
   }
 }
 
-// One child's spoken answer (Docteur voice only): the robot's microphone opens, closes when the
-// child has finished, and this resolves once the Docteur has replied. `heard` is false when
+// One child's spoken answer (guide voice only): the robot's microphone opens, closes when the
+// child has finished, and this resolves once the guide has replied. `heard` is false when
 // nobody spoke.
 export async function listen({ timeoutMs } = {}) {
   try {

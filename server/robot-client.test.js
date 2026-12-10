@@ -4,10 +4,13 @@ import assert from "node:assert/strict";
 const realFetch = globalThis.fetch;
 let answer;
 let audios;
+let bodies;
 
 beforeEach(() => {
   audios = [];
-  globalThis.fetch = async (url) => {
+  bodies = [];
+  globalThis.fetch = async (url, init) => {
+    if (init?.body) bodies.push(JSON.parse(init.body));
     if (answer === "down") throw new Error("offline");
     return { ok: true, json: async () => (url === "/api/config" ? { robot: "live" } : answer) };
   };
@@ -70,4 +73,15 @@ test("server down: say still resolves, config says mock", async () => {
   assert.deepEqual(await getConfig(), { robot: "mock" });
   await emote("laughing1");
   assert.equal((await prewarm(["a"])).ok, false);
+});
+
+test("say sends the caller's meta as it is, and nothing looked up from the text", async () => {
+  const { say } = await load();
+  answer = { durationMs: 5, robot: "live" };
+  await say("Bravo !", { category: "mail_good", detail: "Trois sceaux", gesture: "yes1", other: "dropped" });
+  await say("Bonjour");
+  assert.deepEqual(bodies.map((b) => ({ ...b })), [
+    { text: "Bravo !", category: "mail_good", detail: "Trois sceaux", gesture: "yes1" },
+    { text: "Bonjour" },
+  ]);
 });
