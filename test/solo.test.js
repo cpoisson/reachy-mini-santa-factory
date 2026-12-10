@@ -1,15 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+
+const LANGS = JSON.parse(readFileSync(new URL("../content/langs.json", import.meta.url), "utf8"));
 import { personaInstructions } from "../web/persona.js";
 
 const pack = (lang) => ({
   instructions: readFileSync(new URL(`../content/${lang}/instructions.txt`, import.meta.url), "utf8"),
-  texts: JSON.parse(readFileSync(new URL(`../content/${lang}/docteur.json`, import.meta.url), "utf8")),
+  texts: JSON.parse(readFileSync(new URL(`../content/${lang}/guide.json`, import.meta.url), "utf8")),
 });
 
 test("a child playing alone: the numbered-assistants rule becomes the solo rule, in every language", () => {
-  for (const lang of ["fr", "en", "es", "de", "pt"]) {
+  for (const lang of LANGS) {
     const p = pack(lang);
     const solo = personaInstructions(p, [], { solo: true });
     assert.ok(solo.includes(p.texts.soloRule), lang);

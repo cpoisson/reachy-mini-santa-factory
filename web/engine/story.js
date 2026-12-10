@@ -24,6 +24,12 @@ const GAMES = {
   finale: playFinale,
 };
 
+/**
+ * The Story's clock (docs/specs/contract.md, "The story"): the hour shown when a scene of the
+ * Story starts. Midnight (24) strikes in the flight, when the duck finds the spark.
+ */
+const STORY_CLOCK = { outside: 19, machine: 21, wrap: 22, sleigh: 23 };
+
 /** The scenes of the Story, in order (the order of scenes.json). */
 const sceneConfig = (scene, mode, intro) => ({ ...scene, ...(scene[mode] ?? {}), mode, intro });
 
@@ -52,13 +58,22 @@ export async function runGame(io, content) {
     const scene = sceneById.get(id);
     await ctx.cleanScene();
     showBanner(id);
+    // after the reset, so that a factory clearing its HUD on reset still shows the hour
+    if (mode === "story" && STORY_CLOCK[id]) ctx.fx("setClock", STORY_CLOCK[id]);
     await GAMES[id](ctx, sceneConfig(scene, mode, intro));
   }
+  // The Story: Micro Duck's wish. He starts with no elf hat; the clock runs to midnight.
   async function story() {
-    for (const scene of scenes) await playScene(scene.id, "story", true);
+    ctx.fx("duckHat", false);
+    try {
+      for (const scene of scenes) await playScene(scene.id, "story", true);
+    } finally {
+      ctx.fx("setClock", null); // back to the menu or the title screen: no clock
+    }
   }
-  // One workshop alone, pass after pass, until Escape.
+  // One workshop alone, pass after pass, until Escape. Micro Duck wears his hat: no Story beat.
   async function solo(id) {
+    ctx.fx("duckHat", true);
     let first = true;
     for (;;) {
       await playScene(id, "solo", first);

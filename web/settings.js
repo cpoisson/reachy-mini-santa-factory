@@ -1,14 +1,14 @@
 // The settings of this browser: the language, the players (how many, and a name for each if wanted),
-// the way of playing and the side of the screen. One object in localStorage, `savant-fou:settings`,
+// the way of playing and the side of the screen. One object in localStorage, `santa-factory:settings`,
 // with a version number; never in the repository. No DOM here: web/settings-screen.js is the screen.
-// With the Docteur voice the names are sent to the robot and, through it, to its cloud voice service.
+// With the guide voice the names are sent to the robot and, through it, to its cloud voice service.
 
 import { normalizePlayers, resizePlayers, MAX_PLAYERS } from './players.js';
 
-export const SETTINGS_KEY = 'savant-fou:settings';
+export const SETTINGS_KEY = 'santa-factory:settings';
 export const SETTINGS_VERSION = 1;
 // Before the settings screen: one key each (players: a JSON list of names; lang and screen: plain text).
-const OLD_KEYS = { players: 'savant-fou:players', lang: 'savant-fou:lang', screen: 'savant-fou:screen' };
+const OLD_KEYS = { players: 'santa-factory:players', lang: 'santa-factory:lang', screen: 'santa-factory:screen' };
 
 export const PLAYS = ['auto', 'voice', 'keys'];
 export const SIDES = ['left', 'right'];
@@ -62,7 +62,7 @@ function readOldKeys(storage) {
 
 /**
  * The stored settings. `firstVisit` is true when nothing at all is stored (the settings screen then
- * opens by itself once). The keys of before (`savant-fou:players`, `:lang`, `:screen`) are moved into
+ * opens by itself once). The keys of before (`santa-factory:players`, `:lang`, `:screen`) are moved into
  * the new object the first time, then removed. A browser that cannot store is never a first visit.
  */
 export function loadSettings(storage = globalThis.localStorage) {
@@ -135,11 +135,11 @@ export function pickLanguage({ asked = null, chosen = null, server = null, langs
 }
 
 /**
- * How the children play: "voice" (the child speaks to the Docteur, who chooses the game and pours
- * for him; the child shakes with the space bar) or "keys" (the children press the keys; the Docteur
- * listens only in Invention, or while `p` is held). `play` is the setting ("auto":
+ * How the children play: "voice" (the child speaks to the foreman, who picks the workshop and the
+ * toys; the child says Go) or "keys" (the children press the keys; the foreman
+ * listens only while `p` is held). `play` is the setting ("auto":
  * voice for one or two players, keys for three or more); `canListen`: the robot can hear a child
- * (the Docteur voice, `io.listen`). Without it, always keys.
+ * (the guide voice, `io.listen`). Without it, always keys.
  */
 export function playMode({ play = 'auto', players = 1, canListen = false } = {}) {
   if (!canListen) return 'keys';

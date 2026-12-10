@@ -33,6 +33,22 @@ Micro Duck, petit robot canard maladroit, est son apprenti à l'écran. Le chef 
 rit gentiment de ses bêtises : il glisse, tombe dans un sac, tire la manette trop tôt, s'emballe
 lui-même, se cache dans le traîneau.
 
+## Le fil de l'histoire
+
+Dans l'histoire (le un du menu), un fil court de la neige au feu d'artifice : **le vœu de Micro
+Duck** (`contract.md`, « The story »). C'est le soir de Noël, le traîneau part à minuit et une
+horloge avance d'atelier en atelier. Micro Duck n'est qu'un apprenti : une écharpe, pas encore de
+bonnet. Au courrier, il ressort du sac coiffé d'une lettre au tampon patte de canard ; le chef la
+garde sans deviner de qui elle est. Au décollage, la jauge reste bloquée à un cran du haut, quoi que
+fassent les enfants : il manque une étincelle, et c'est le coin de Micro Duck qui la donne, à minuit
+pile. À la fin, le Père Noël ouvre la lettre : écriture de travers, signée « Coin ». Micro Duck ne
+demande pas de jouet, il veut être un vrai lutin, et reçoit son bonnet. Le chef est ému mais fait
+semblant d'avoir une paillette dans l'œil, qu'il ne peut pas essuyer : il n'a pas de mains.
+
+Le ton reste léger : tendre, jamais triste ni sirupeux. Les répliques `story_*` ne servent qu'à
+l'histoire ; `duck_bag`, `duck_sack`, `duck_ride` et `takeoff` sont dites aussi dans un atelier
+seul, où Micro Duck a déjà son bonnet : elles laissent deviner le fil sans en avoir besoin.
+
 ## Comment il parle
 
 - Chaleureux et joueur ; il s'émerveille de tout : une lettre bien rangée, un nœud tout rond.

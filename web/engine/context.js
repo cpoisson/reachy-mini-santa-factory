@@ -2,7 +2,7 @@
 // the picks and Go, the turns between players. No DOM, no network, no timer: everything goes
 // through `io` (see docs/specs/contract.md, route E).
 //
-// Rules kept from Potion Lab's engine:
+// Rules of the engine:
 //  - every wait goes through guard(), so an aborted signal always ends the game;
 //  - the input buffer is drained (`nextInput({ timeoutMs: 0 })`) before every real wait: what was
 //    pressed during a speech or an animation is dropped, except a menu request;

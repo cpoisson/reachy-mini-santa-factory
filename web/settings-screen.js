@@ -6,7 +6,7 @@
 import { MAX_PLAYERS, MAX_NAME, normalizePlayers, resizePlayers } from './players.js';
 import { playMode } from './settings.js';
 
-/** The key that opens the settings on the title screen: the same in every language, never a potion key. */
+/** The key that opens the settings on the title screen: the same in every language, never a game key. */
 export const SETTINGS_KEY_NAME = 'Tab';
 
 export const settingsOpen = () => Boolean(document.querySelector('.settings-panel'));
@@ -36,7 +36,7 @@ let uid = 0;
 /**
  * Opens the screen. `current`: the settings in use ({ lang, players, names, play, screen }).
  * `texts`: the pack's screen texts. `langs`: [{ code, name }]. `canListen`: the robot can hear a child
- * (else « À la voix » is greyed). `showScreen`: the Docteur voice is in use (else no screen row).
+ * (else « À la voix » is greyed). `showScreen`: the guide voice is in use (else no screen row).
  * `screenSide`: the side in use when `current.screen` is null.
  * Resolves with `{ settings }` (Valider), `{ forget: true }` (Oublier les joueurs) or null (Annuler, Échap).
  */
@@ -132,7 +132,7 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
   const autoHint = playOptions[0].hintEl;
   const playNote = canListen ? null : el('p', 'settings-note', texts.playNoVoice);
 
-  // 4. Side of the screen, only with the Docteur voice (he turns his head towards it).
+  // 4. Side of the screen, only with the guide voice (he turns his head towards it).
   const screenChoices = showScreen
     ? choices('screen', [
         { value: 'left', label: texts.screenLeft },
@@ -214,7 +214,7 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
     cancel.addEventListener('click', () => close(null));
     forget.addEventListener('click', () => close({ forget: true }));
     panel.addEventListener('keydown', (event) => {
-      event.stopPropagation(); // typing a name must not pour a potion or start the game
+      event.stopPropagation(); // typing a name must not pick a toy or start the game
       if (event.key === 'Escape') {
         event.preventDefault();
         close(null);

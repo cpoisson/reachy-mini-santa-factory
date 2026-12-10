@@ -87,12 +87,12 @@ test("guide.json: the voice-play paragraph keeps the tool names, the marker, and
     f.guide.voicePlay = f.guide.voicePlay.replaceAll("game_pick", "game_choisir");
     delete f.guide.page.voiceRound;
     delete f.guide.situations.arrival;
-    f.guide.situations.potion = "Une potion.";
+    f.guide.situations.toy = "Un jouet.";
   });
   has(problems, /« voicePlay » doit garder « game_pick »/);
   has(problems, /« page\.voiceRound » manquant/);
   has(problems, /situation « arrival » manquante/);
-  has(problems, /situation « potion » inconnue/);
+  has(problems, /situation « toy » inconnue/);
 });
 
 test("guide.json: the voice-play paragraph says the other rules still apply (voicePlayRules, before the bullets)", () => {
@@ -108,7 +108,7 @@ test("instructions.txt keeps the marker and the rule of numbered players", () =>
   const dir = mkdtempSync(join(tmpdir(), "persona-"));
   cpSync(join(CONTENT_DIR, "fr"), dir, { recursive: true });
   const instructions = readFileSync(join(dir, "instructions.txt"), "utf8");
-  writeFileSync(join(dir, "instructions.txt"), instructions.replaceAll("[USINE]", "[LABO]").replace("- Les enfants sont tes lutins", "- Les enfants jouent"));
+  writeFileSync(join(dir, "instructions.txt"), instructions.replaceAll("[USINE]", "[ATELIER]").replace("- Les enfants sont tes lutins", "- Les enfants jouent"));
   const problems = checkLanguage(dir, data, reference);
   has(problems, /le marqueur \[USINE\] doit rester tel quel/);
   has(problems, /aucune ligne ne commence par « - Les enfants sont tes lutins »/);

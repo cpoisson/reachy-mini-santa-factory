@@ -2,9 +2,10 @@
   "title": [
     "Bonjour, je suis le chef d'atelier de la fabrique du Père Noël.",
     "Ma fabrique est une grande boîte à jouets. Elle sourit tout le temps.",
-    "Ce matin, Micro Duck a emballé mon petit déjeuner. Encore.",
+    "C'est le soir de Noël. Le traîneau part à minuit pile.",
+    "Ce soir, c'est le grand soir. Tous les jouets doivent être prêts pour minuit.",
+    "Micro Duck cherche un bonnet de lutin partout. Il a trouvé une chaussette.",
     "Les lutins arrivent. Je le sens, mes boulons frétillent.",
-    "Il neige sur la fabrique. Les jouets ont hâte de vous voir.",
     "Quand vous êtes prêts, appuyez sur Go. La porte vous attend.",
     "Un petit Go, et on entre au chaud dans la fabrique."
   ],
@@ -45,15 +46,21 @@
   "bye": [
     "Au revoir, les lutins. La fabrique garde vos sourires bien au chaud.",
     "Merci, les lutins. Revenez quand vous voulez, la porte reste ouverte.",
-    "À bientôt. Micro Duck vous fait coucou avec son aile.",
-    "C'était une journée magnifique. Merci, mes chers lutins."
+    "À bientôt. Micro Duck vous fait coucou avec son bonnet tout neuf.",
+    "Bonne nuit de Noël, mes chers lutins. Micro Duck aussi vous dit merci."
   ],
 
   "arrival": [
-    "Nous voici devant la fabrique à jouets. Regardez comme elle sourit.",
-    "Voici ma fabrique, la grande boîte à jouets jaune. Et voici Micro Duck.",
-    "Bienvenue devant la fabrique. Attention, le petit qui glisse, c'est Micro Duck.",
-    "La grande boîte jaune, c'est ma fabrique. Micro Duck arrive en glissade."
+    "Nous voici devant la fabrique, le soir de Noël. Regardez comme elle sourit.",
+    "C'est le soir de Noël. Voici ma fabrique, la grande boîte à jouets jaune.",
+    "Bienvenue, c'est le soir de Noël. Le petit qui glisse, c'est Micro Duck.",
+    "Le soir de Noël, la fabrique brille. Et voici Micro Duck, en glissade."
+  ],
+  "story_eve": [
+    "Le traîneau part à minuit. Micro Duck, mon apprenti, n'a pas encore son bonnet.",
+    "Le traîneau s'envole à minuit. Micro Duck a son écharpe, pas encore de bonnet.",
+    "Tout doit être prêt pour minuit. Micro Duck est apprenti : pas encore de bonnet.",
+    "Regardez l'horloge : départ à minuit. Micro Duck n'a pas encore son bonnet de lutin."
   ],
   "duck_slide": [
     "Micro Duck freine avec le bec. C'est sa technique.",
@@ -111,7 +118,14 @@
     "Oh non, Micro Duck est tombé dans un sac à lettres.",
     "Micro Duck s'est trié tout seul. Il voulait partir avec le courrier.",
     "Coin. Le sac a fait coin. Micro Duck est dedans.",
+    "Micro Duck voulait poster quelque chose en cachette. Plouf, dans le sac.",
     "Madame Tampon a failli tamponner Micro Duck. Il ressort tout content."
+  ],
+  "story_letter": [
+    "Une lettre sur sa tête, tamponnée d'une patte de canard. Mystère, je la garde.",
+    "Tiens, une lettre à patte de canard. Mystère. Je la garde pour plus tard.",
+    "Personne ne connaît cette lettre à patte de canard. Je la garde au chaud.",
+    "Micro Duck ressort coiffé d'une lettre. Tampon patte de canard. Gardons-la pour plus tard."
   ],
 
   "machine_intro": [
@@ -240,9 +254,10 @@
     "Glissade. Le cadeau est tombé dans la neige toute douce. On le remet."
   ],
   "duck_sack": [
-    "Tiens, ce sac bouge tout seul. Coucou, Micro Duck.",
-    "Micro Duck se cache dans le sac. Il veut faire la tournée.",
-    "Ce cadeau a des pattes. Ah non, c'est Micro Duck."
+    "Ce sac bouge tout seul. Micro Duck veut tant venir faire la tournée.",
+    "Micro Duck se cache dans le sac. Il rêve de faire la tournée.",
+    "Ce cadeau a des pattes. C'est Micro Duck, il veut partir en tournée.",
+    "Un sac fait coin coin. Micro Duck rêve de voler avec les rennes."
   ],
   "sleigh_done": [
     "Le traîneau est plein et bien droit. Comète vous fait un clin d'œil.",
@@ -261,16 +276,29 @@
     "Ça chauffe. Les rennes grattent la neige.",
     "Presque. Encore quelques petits coups de Go."
   ],
+  "story_stuck": [
+    "Oh, la jauge est bloquée tout près du haut. Il manque une étincelle.",
+    "Tiens, la magie ne monte plus. Il lui manque une petite étincelle.",
+    "Presque plein, puis plus rien. Ce n'est pas vous : il manque une étincelle.",
+    "Il manque un tout petit cran. La jauge attend une étincelle."
+  ],
+  "story_spark": [
+    "Coin ! Micro Duck a fait jaillir l'étincelle.",
+    "Un coin-coin magique. C'était ça, l'étincelle qui manquait.",
+    "Micro Duck a fait coin, et pouf, une étincelle. La jauge déborde de magie.",
+    "Bravo, Micro Duck. Ta petite étincelle a réveillé toute la magie."
+  ],
   "takeoff": [
-    "On s'envole. Accrochez vos bonnets.",
-    "Et hop, le traîneau monte dans la nuit.",
-    "Le toit s'ouvre. En route pour la tournée.",
-    "Regardez les étoiles. On vole."
+    "Minuit sonne. On s'envole, accrochez vos bonnets.",
+    "Dong, minuit. Le traîneau monte dans la nuit.",
+    "Le toit s'ouvre, il est minuit pile. En route pour la tournée.",
+    "Minuit. Regardez les étoiles, on vole."
   ],
   "duck_ride": [
-    "Micro Duck fait coin coin dans le vent.",
+    "Micro Duck fait coin coin dans le vent. Il en rêvait.",
     "Micro Duck tient les rênes. Enfin, il tient surtout sa plume.",
-    "Regardez Micro Duck. Il a mis ses lunettes de pilote."
+    "Regardez Micro Duck. Sa première tournée, avec ses lunettes de pilote.",
+    "Micro Duck est du voyage. Il fait coucou à chaque étoile."
   ],
   "flight_houses": [
     "Voici les maisons. Chaque cadeau va dans la cheminée de sa couleur.",
@@ -305,15 +333,28 @@
     "Je n'ai pas bien entendu. Pas grave, garde-le dans ton cœur.",
     "Chut, un vœu silencieux. Ce sont les plus magiques."
   ],
+  "story_reveal": [
+    "Le Père Noël ouvre la lettre mystère. Elle est signée Coin. C'est Micro Duck.",
+    "Le Père Noël ouvre la lettre mystère : Micro Duck rêve d'être un vrai lutin.",
+    "Des pattes de mouche, ou plutôt de canard. C'est la lettre de Micro Duck.",
+    "La lettre mystère est de Micro Duck. Pas de jouet, il veut être lutin."
+  ],
+  "story_hat": [
+    "Le Père Noël lui donne son bonnet. Micro Duck est un vrai lutin !",
+    "Le voilà lutin. Snif, une paillette dans l'œil, et pas de main pour l'essuyer.",
+    "Le bonnet lui va à merveille. Moi, j'ai juste un flocon dans l'œil.",
+    "Micro Duck a son bonnet de lutin. Je ne pleure pas, c'est la neige."
+  ],
   "merry_christmas": [
-    "Joyeux Noël à tous les lutins de la fabrique !",
-    "Joyeux Noël. La fabrique fait la fête avec vous.",
+    "Joyeux Noël à tous les lutins, et au plus petit, Micro Duck !",
+    "Joyeux Noël. La fabrique fait la fête avec ses lutins, anciens et nouveaux.",
+    "Joyeux Noël, les lutins ! Micro Duck danse avec son bonnet.",
     "Joyeux Noël, les lutins ! Regardez le ciel."
   ],
   "story_done": [
-    "Toute la fabrique vous dit merci. Vous êtes de super lutins.",
-    "Lettres, jouets, paquets, traîneau, tournée. Vous avez tout fait.",
+    "Grâce à vous, le traîneau est parti à l'heure, et Micro Duck est lutin.",
+    "Lettres, jouets, paquets, traîneau, tournée. Et un nouveau lutin. Vous avez tout fait.",
     "Le Père Noël est content. Grâce à vous, Noël est prêt.",
-    "Quelle journée. Même Micro Duck a fini par aider, un petit peu."
+    "Quelle soirée. Même Micro Duck a fini par aider, et il a son bonnet."
   ]
 }

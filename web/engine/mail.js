@@ -32,6 +32,11 @@ export async function playMail(ctx, cfg) {
     if (i === duckAfter) {
       ctx.look("screen");
       await ctx.together(ctx.act("duck", "fall_in_bag"), ctx.say("duck_bag"));
+      if (cfg.mode === "story") {
+        // The Story: he climbs out with a letter stuck on his head, a duck-foot seal. Kept for later.
+        await ctx.act("duck", "letter");
+        await ctx.say("story_letter");
+      }
       ctx.look("front");
     }
   }

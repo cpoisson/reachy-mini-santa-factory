@@ -180,16 +180,16 @@ test("the screen side comes from ?screen= for this session, then from the settin
   assert.equal(chooseScreenSide("", storage), "left");
   assert.equal(chooseScreenSide("?screen=right", storage), "right");
   assert.equal(chooseScreenSide("", storage), "left", "the address is not remembered");
-  store.set("savant-fou:settings", JSON.stringify({ version: 1, screen: "right" }));
+  store.set("santa-factory:settings", JSON.stringify({ version: 1, screen: "right" }));
   assert.equal(chooseScreenSide("", storage), "right");
   assert.equal(chooseScreenSide("?screen=left", storage), "left");
   assert.equal(chooseScreenSide("?screen=up", storage), "right");
   assert.equal(chooseScreenSide("?screen=right", null), "right");
   // The key of before is moved into the settings.
   store.clear();
-  store.set("savant-fou:screen", "right");
+  store.set("santa-factory:screen", "right");
   assert.equal(chooseScreenSide("", storage), "right");
-  assert.equal(store.has("savant-fou:screen"), false);
+  assert.equal(store.has("santa-factory:screen"), false);
 });
 
 // ---- which client: web/robot-mode.js ----------------------------------------------------------

@@ -59,7 +59,7 @@ test("outside: the duck slides in while Reachy speaks, Go opens the door", T, as
   const from = idx(t, "factory.goTo:outside");
   assert.deepEqual(
     t.slice(from, idx(t, "say:door_open") + 1).filter((x) => !/setPicks|setMode|setObjective|setTurn|setCount|setListening|reset/.test(x)),
-    ["factory.goTo:outside", "factory.duck:slide_in", "say:arrival", "say:door_ask", "factory.setPrompt:go", "factory.setPrompt", "factory.openDoor", "say:door_open"],
+    ["factory.goTo:outside", "factory.duck:slide_in", "say:arrival", "say:story_eve", "say:door_ask", "factory.setPrompt:go", "factory.setPrompt", "factory.openDoor", "say:door_open"],
   );
   // he looks at the screen before the gag, at the children after
   const looks = f.ios("look").map((a) => a[0]);
@@ -338,13 +338,14 @@ test("flight: taps on Go during a window do not close it", T, async () => {
 
 // ---- finale ---------------------------------------------------------------------------------
 
-test("finale: Merry Christmas, the fireworks and the big text, the duck waves, bye", T, async () => {
+test("finale: the duck's letter and hat, Merry Christmas, the fireworks and the big text, the duck waves, bye", T, async () => {
   const f = await story();
   const t = f.trace();
   const i = idx(t, "factory.goTo:finale");
   assert.deepEqual(
-    t.slice(i).filter((x) => /^(say|factory\.(finale|duck|goTo))/.test(x)),
-    ["factory.goTo:finale", "say:merry_christmas", "factory.finale:merry_christmas A", "factory.duck:wave", "say:bye", "say:menu"]
+    t.slice(i).filter((x) => /^(say|factory\.(finale|duck:|goTo))/.test(x)),
+    ["factory.goTo:finale", "say:story_reveal", "say:story_hat", "factory.duck:wave",
+      "say:merry_christmas", "factory.finale:merry_christmas A", "factory.duck:wave", "say:story_done", "say:bye", "say:menu"]
       .map((x) => (x.startsWith("factory.finale:") ? t.find((y) => y.startsWith("factory.finale:")) : x)),
   );
   assert.ok(f.calls("finale")[0][0].startsWith("merry_christmas"));

@@ -324,3 +324,26 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
 **Quiet tests.** The robot may be on a desk at night: tests never play a sound on it. Use
 `ROBOT=mock`, or the fake app of `test/fake-app.js`; to check a voice path end to end, inject the
 audio (a WAV file read by the test) instead of the speaker and the microphone.
+
+## The story (Story mode only)
+
+The Story has one thread from the first scene to the last: **Micro Duck's wish**. It is Christmas
+Eve and the sleigh leaves at midnight. Micro Duck is only an apprentice: he has a scarf but no elf
+hat yet. Everything he does to help goes a little wrong, and every time it turns into something good.
+
+| Scene | Beat | Lines | Factory |
+|---|---|---|---|
+| outside | It is Christmas Eve, the sleigh leaves at midnight; Micro Duck, the apprentice with no hat yet, slides in | `story_eve` after `arrival` | `setClock(19)`, `duckHat(false)` at the start of the Story |
+| mail | When he climbs out of the bag a letter is stuck on his head, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later | `story_letter` after `duck_bag` | `duck("letter")` |
+| machine | (the lever gag) | | `setClock(21)` at the start of the scene |
+| wrap | (the wrapped gag) | | `setClock(22)` |
+| sleigh | (the sack gag): he wants to come on the round | | `setClock(23)` |
+| flight | The gauge stops one tap short of full, whatever the children do: the magic lacks a spark. Micro Duck quacks, the gauge fills, the sleigh takes off at midnight | `story_stuck`, then `story_spark` | `setClock(24)`, `duck("spark")`, `flightCharge(1)` |
+| finale | Santa opens the mystery letter: it is Micro Duck's own, he wishes to be a real elf. Santa gives him his hat. Then Merry Christmas | `story_reveal`, `story_hat` before `merry_christmas` | `showLetter(text)` → (text: `screen.duckLetter`), `showLetter(null)`, `duckHat(true)` →, `duck("wave")` |
+
+Additions to route F: `setClock(hour | null)` (a round clock in the HUD, 19 to 24; 24 shows
+midnight and rings), `duckHat(on)` → (Micro Duck with or without his elf hat; `true` is a small
+ceremony: the hat comes down on his head, stars), `showLetter(text | null)` → (a big letter card over
+the scene, child's handwriting, a duck-foot seal as signature), and the gags `duck("letter")` and
+`duck("spark")`. Outside the Story (a workshop alone) Micro Duck wears his hat and none of these
+beats is played; the clock is hidden.

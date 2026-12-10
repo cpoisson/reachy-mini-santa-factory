@@ -1,5 +1,10 @@
 // flight: everyone taps Go to take off (the gauge leaks), then each present goes into the
 // chimney of its colour. No failure: a house with nobody to answer just goes by.
+// In the Story the gauge stops one tap short of full, whatever the children do: the magic lacks a
+// spark. Micro Duck quacks one, the gauge fills, midnight strikes and the sleigh takes off.
+
+const STUCK_TAPS = 3;   // Story: taps on the stuck gauge before Reachy notices...
+const STUCK_MS = 4000;  // ...or this long with no tap
 
 export async function playFlight(ctx, cfg) {
   await ctx.act("goTo", "flight");
@@ -9,6 +14,8 @@ export async function playFlight(ctx, cfg) {
   const windowMs = cfg.windowMs ?? 5000;
 
   // The magic gauge: Go adds one step, one step leaks every leakMs with no Go.
+  const story = cfg.mode === "story";
+  const top = story ? taps - 1 : taps; // the Story's gauge stops one tap short of full
   let steps = 0;
   let encouraged = false;
   ctx.fx("setPicks", null);
@@ -16,7 +23,7 @@ export async function playFlight(ctx, cfg) {
   ctx.fx("setPrompt", "mash");
   try {
     await ctx.drain();
-    while (steps < taps) {
+    while (steps < top) {
       const x = await ctx.guard(ctx.io.nextInput({
         timeoutMs: leakMs,
         verdict: (i) => (i.type === "go" ? "ok" : "not_now"),
@@ -37,8 +44,30 @@ export async function playFlight(ctx, cfg) {
         ctx.fx("flightCharge", steps / taps);
       }
     }
+    // Stuck: more taps are taken but do nothing, and the gauge no longer leaks.
+    if (story) {
+      for (let extra = 0; extra < STUCK_TAPS;) {
+        const x = await ctx.guard(ctx.io.nextInput({
+          timeoutMs: STUCK_MS,
+          verdict: (i) => (i.type === "go" ? "ok" : "not_now"),
+        }));
+        if (!x) break;
+        ctx.touch();
+        if (x.type === "menu") throw new ctx.ToMenu();
+        if (x.type === "go") extra++;
+      }
+    }
   } finally {
     ctx.fx("setPrompt", null);
+  }
+  if (story) {
+    await ctx.say("story_stuck");
+    ctx.look("screen");
+    await ctx.act("duck", "spark");
+    await ctx.say("story_spark");
+    ctx.look("front");
+    ctx.fx("flightCharge", 1);
+    ctx.fx("setClock", 24); // midnight
   }
   await ctx.together(ctx.act("takeoff"), ctx.say("takeoff"));
   ctx.fx("duck", "ride");
