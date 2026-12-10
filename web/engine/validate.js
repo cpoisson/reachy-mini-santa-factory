@@ -1,174 +1,112 @@
 // Content validation. Pure functions, no I/O.
+//
+// `content` is what the engine receives (docs/specs/contract.md, route E): the files of content/
+// completed by the language pack: { picks, scenes, toys, lines, settings, emotions, numbers, modes,
+// toyNames }. A category with no line is not a problem: the engine says nothing for it.
 
-export const EFFECTS = [
-  "explosion", "mousse", "arcenciel", "neige", "feu_artifice", "slime", "bulles",
-  "fumee", "etoiles", "electrique", "danse", "dodo", "pschitt",
-];
+/** Scenes the engine plays, with the numbers each one needs in Story and solo. */
+const NEEDS = {
+  mail: ["letters"],
+  machine: ["toys"],
+  wrap: ["rounds"],
+  sleigh: ["presents"],
+  flight: ["houses"],
+};
+export const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
+const PLACEHOLDERS = new Set(["numero", "jouet", "nombre", "record", "prenom"]);
 
-export const REQUIRED_CATEGORIES = [
-  "welcome", "menu", "mode_recette", "mode_piege", "mode_memoire", "mode_libre",
-  "mode_invention", "invent_ask", "invent_nothing", "invent_result",
-  "good_pour", "wrong_pour", "ask_shake", "forbidden_hit", "piege_doubt", "piege_relief", "memory_watch",
-  "memory_your_turn", "memory_fail", "memory_record", "libre_invite", "libre_new",
-  "libre_known", "idle", "back_to_title", "next_team", "goodbye", "turn",
-];
-
-const PLACEHOLDERS = new Set(["numero", "record", "premiere", "seconde"]);
-
-/** The games of the menu, on keys 1 to 5 (web/engine/game.js, MODES). */
-export const MODE_IDS = ["recette", "piege", "memoire", "libre", "invention"];
-
-const pick = (value, key) =>
-  Array.isArray(value) ? value : value && Array.isArray(value[key]) ? value[key] : null;
-
-/**
- * The JSON files may be handed over as they are on disk ({ reactions: [...] })
- * or already unwrapped ([...]). Both are accepted.
- */
-export function normalizeContent(content) {
-  const c = content ?? {};
-  const rawLines = c.lines && typeof c.lines.lines === "object" && !Array.isArray(c.lines.lines)
-    ? c.lines.lines
-    : c.lines;
-  const rawEmotions = Array.isArray(c.emotions) ? c.emotions : c.emotions?.moves;
-  return {
-    potions: pick(c.potions, "potions"),
-    reactions: pick(c.reactions, "reactions"),
-    recipes: pick(c.recipes, "recipes"),
-    lines: rawLines && typeof rawLines === "object" ? rawLines : null,
-    settings: { players: 1, idleMs: 20000, ...(c.settings ?? {}) },
-    emotions: Array.isArray(rawEmotions) ? rawEmotions : null,
-    // From the language pack (content/<lang>/pack.json).
-    numbers: Array.isArray(c.numbers) ? c.numbers : null,
-    modes: c.modes && typeof c.modes === "object" ? c.modes : null,
-  };
-}
-
-/**
- * Returns a list of human-readable problems (empty when the content is fine).
- * `emotions` is optional: a list of move names, or the emotions.json object.
- */
+/** Returns a list of human-readable problems (empty when the content is fine). */
 export function validateContent(content, emotions) {
   const problems = [];
   const add = (msg) => problems.push(msg);
-  const n = normalizeContent(content);
-  const moves = Array.isArray(emotions) ? emotions : emotions?.moves ?? n.emotions;
+  const c = content ?? {};
+  const moves = Array.isArray(emotions) ? emotions : emotions?.moves ?? (Array.isArray(c.emotions) ? c.emotions : c.emotions?.moves);
 
-  if (!n.potions || n.potions.length === 0) add("potions: missing or empty list");
-  if (!n.reactions) add("reactions: missing list");
-  if (!n.recipes) add("recipes: missing list");
-  if (!n.lines) add("lines: missing object");
-  if (!n.numbers || n.numbers.length < 21) add("numbers: the words for 0 to 20 at least are missing");
-  for (const id of MODE_IDS) {
-    if (typeof n.modes?.[id]?.label !== "string") add(`modes.${id}: missing label`);
-  }
-  const players = n.settings.players;
-  if (!Number.isInteger(players) || players < 1) add(`settings.players: must be a positive integer, got ${JSON.stringify(players)}`);
-  const idleMs = n.settings.idleMs;
-  if (typeof idleMs !== "number" || !(idleMs > 0)) add(`settings.idleMs: must be a positive number, got ${JSON.stringify(idleMs)}`);
-  if (!n.potions || !n.reactions || !n.recipes || !n.lines) return problems;
-
-  const potionIds = new Set();
-  for (const [i, p] of n.potions.entries()) {
-    if (!p || typeof p.id !== "string") add(`potions[${i}]: missing id`);
-    else if (potionIds.has(p.id)) add(`potions[${i}]: duplicate potion id "${p.id}"`);
-    else potionIds.add(p.id);
+  // picks
+  const pickIds = new Set();
+  if (!Array.isArray(c.picks) || c.picks.length !== 3) add("picks: the three picks (red, green, yellow) are missing");
+  else {
+    for (const [i, p] of c.picks.entries()) {
+      if (!p || typeof p.id !== "string") add(`picks[${i}]: missing id`);
+      else pickIds.add(p.id);
+    }
+    for (const id of ["red", "green", "yellow"]) if (!pickIds.has(id)) add(`picks: missing "${id}"`);
   }
 
-  const checkEmotion = (where, emotion) => {
-    if (emotion == null) return;
-    if (typeof emotion !== "string") add(`${where}: emotion must be a string or null`);
-    else if (moves && !moves.includes(emotion)) add(`${where}: unknown emotion "${emotion}"`);
-  };
-  const checkText = (where, text) => {
-    if (typeof text !== "string" || text.trim() === "") {
-      add(`${where}: empty or non-text line`);
-      return;
-    }
-    for (const m of text.matchAll(/\{(\w+)\}/g)) {
-      if (!PLACEHOLDERS.has(m[1])) add(`${where}: unknown placeholder {${m[1]}}`);
-    }
-  };
+  // settings
+  const s = { players: 1, idleMs: 20000, ...(c.settings ?? {}) };
+  if (!Number.isInteger(s.players) || s.players < 1) add(`settings.players: must be a positive integer, got ${JSON.stringify(s.players)}`);
+  if (typeof s.idleMs !== "number" || !(s.idleMs > 0)) add(`settings.idleMs: must be a positive number, got ${JSON.stringify(s.idleMs)}`);
 
-  // Reactions
-  const reactionIds = new Set();
-  const combos = new Map();
-  const fallbacks = [];
-  for (const [i, r] of n.reactions.entries()) {
-    const where = `reactions[${i}] "${r?.id ?? "?"}"`;
-    if (!r || typeof r.id !== "string") { add(`reactions[${i}]: missing id`); continue; }
-    if (reactionIds.has(r.id)) add(`${where}: duplicate reaction id`);
-    reactionIds.add(r.id);
-    if (!EFFECTS.includes(r.effect)) add(`${where}: unknown effect "${r.effect}"`);
-    checkEmotion(where, r.emotion);
-    if (!Array.isArray(r.lines) || r.lines.length === 0) add(`${where}: no lines`);
-    else r.lines.forEach((l, j) => checkText(`${where} lines[${j}]`, l));
-    if (r.combo === null || r.combo === undefined) {
-      if (r.effect === "pschitt") fallbacks.push(r.id);
-      else add(`${where}: combo is null but only the pschitt fallback may have no combo`);
-      continue;
-    }
-    if (!Array.isArray(r.combo) || r.combo.length < 2 || r.combo.length > 3) {
-      add(`${where}: combo must list 2 or 3 potions`);
-      continue;
-    }
-    for (const id of r.combo) if (!potionIds.has(id)) add(`${where}: unknown potion "${id}" in combo`);
-    if (new Set(r.combo).size !== r.combo.length) add(`${where}: combo has a repeated potion`);
-    const key = [...r.combo].sort().join("+");
-    if (combos.has(key)) add(`${where}: duplicate combo ${key} (already used by "${combos.get(key)}")`);
-    else combos.set(key, r.id);
-  }
-  if (fallbacks.length === 0) add('reactions: no fallback reaction (effect "pschitt" with "combo": null)');
-  if (fallbacks.length > 1) add(`reactions: several fallback reactions (${fallbacks.join(", ")}), exactly one allowed`);
+  // numbers, modes
+  if (!Array.isArray(c.numbers) || c.numbers.length < 21) add("numbers: the words for 0 to 20 at least are missing");
 
-  // Recipes
-  const recipeIds = new Set();
-  let plain = 0;
-  let trap = 0;
-  for (const [i, r] of n.recipes.entries()) {
-    const where = `recipes[${i}] "${r?.id ?? "?"}"`;
-    if (!r || typeof r.id !== "string") { add(`recipes[${i}]: missing id`); continue; }
-    if (recipeIds.has(r.id)) add(`${where}: duplicate recipe id`);
-    recipeIds.add(r.id);
-    if (![1, 2, 3].includes(r.level)) add(`${where}: level must be 1, 2 or 3`);
-    if (!Array.isArray(r.steps) || r.steps.length === 0) add(`${where}: no steps`);
-    else for (const id of r.steps) if (!potionIds.has(id)) add(`${where}: unknown potion "${id}" in steps`);
-    const forbidden = r.forbidden ?? [];
-    if (!Array.isArray(forbidden)) add(`${where}: forbidden must be a list`);
-    else {
-      for (const id of forbidden) {
-        if (!potionIds.has(id)) add(`${where}: unknown potion "${id}" in forbidden`);
-        if (r.steps?.includes?.(id)) add(`${where}: potion "${id}" is both a step and forbidden`);
+  // scenes
+  const sceneIds = new Set();
+  if (!Array.isArray(c.scenes)) add("scenes: missing list");
+  else {
+    for (const [i, sc] of c.scenes.entries()) {
+      if (!sc || typeof sc.id !== "string") { add(`scenes[${i}]: missing id`); continue; }
+      sceneIds.add(sc.id);
+      for (const mode of ["story", "solo"]) {
+        for (const key of NEEDS[sc.id] ?? []) {
+          const v = sc[mode]?.[key];
+          if (!Number.isInteger(v) || v < (sc.id === "wrap" && mode === "solo" ? 0 : 1)) add(`scenes.${sc.id}.${mode}.${key}: must be a whole number, got ${JSON.stringify(v)}`);
+        }
       }
-      if (forbidden.length > 0) trap++; else plain++;
     }
-    checkText(`${where} intro`, r.intro);
-    if (!reactionIds.has(r.reaction)) add(`${where}: unknown reaction "${r.reaction}"`);
-    else if (fallbacks.includes(r.reaction)) add(`${where}: points at the fallback reaction "${r.reaction}"`);
+    for (const id of SCENE_IDS) if (!sceneIds.has(id)) add(`scenes: missing "${id}"`);
+    if (sceneIds.has("flight")) {
+      const f = c.scenes.find((x) => x.id === "flight");
+      for (const key of ["taps", "leakMs", "windowMs"]) if (!(f[key] > 0)) add(`scenes.flight.${key}: must be a positive number`);
+    }
+    if (sceneIds.has("wrap")) {
+      const w = c.scenes.find((x) => x.id === "wrap");
+      if (!(w.start >= 1)) add("scenes.wrap.start: must be at least 1");
+      if (!(w.max >= w.start)) add("scenes.wrap.max: must be at least start");
+    }
+    if (sceneIds.has("sleigh") && !(c.scenes.find((x) => x.id === "sleigh").tiltMax >= 3)) {
+      add("scenes.sleigh.tiltMax: must be at least 3, or a present of size 3 could never be loaded");
+    }
+    for (const sc of c.scenes) {
+      if (sc.menu && typeof c.modes?.[sc.id]?.label !== "string") add(`modes.${sc.id}: missing label`);
+    }
+    if (typeof c.modes?.story?.label !== "string") add("modes.story: missing label");
   }
-  if (plain === 0) add("recipes: no recipe without forbidden potion (mode Recette would be empty)");
-  if (trap === 0) add("recipes: no recipe with a forbidden potion (mode Piège would be empty)");
 
-  // Lines
-  const required = [...REQUIRED_CATEGORIES, ...[...potionIds].map((id) => `color_${id}`)];
-  for (const cat of required) {
-    const l = n.lines[cat];
-    if (!l) { add(`lines: missing category "${cat}"`); continue; }
-    if (!Array.isArray(l.variants) || l.variants.length === 0) add(`lines.${cat}: no variants`);
+  // toys
+  if (!Array.isArray(c.toys)) add("toys: missing list");
+  else {
+    const toyIds = new Set();
+    let plain = 0;
+    let funny = 0;
+    for (const [i, t] of c.toys.entries()) {
+      if (!t || typeof t.id !== "string") { add(`toys[${i}]: missing id`); continue; }
+      if (toyIds.has(t.id)) add(`toys[${i}]: duplicate toy id "${t.id}"`);
+      toyIds.add(t.id);
+      if (typeof c.toyNames?.[t.id] !== "string") add(`toyNames.${t.id}: missing name`);
+      if (t.funny) { funny++; continue; }
+      plain++;
+      if (!Array.isArray(t.steps) || t.steps.length === 0) add(`toys.${t.id}: no steps`);
+      else if (pickIds.size === 3) for (const id of t.steps) if (!pickIds.has(id)) add(`toys.${t.id}: unknown pick "${id}" in steps`);
+    }
+    if (plain === 0) add("toys: no toy to build (the machine game would be empty)");
+    if (funny === 0) add("toys: no funny toy (the duck's gag would have no toy)");
   }
-  for (const [cat, l] of Object.entries(n.lines)) {
-    if (!l || typeof l !== "object") { add(`lines.${cat}: must be { emotion, variants }`); continue; }
-    checkEmotion(`lines.${cat}`, l.emotion);
-    if (Array.isArray(l.variants)) l.variants.forEach((t, j) => checkText(`lines.${cat}.variants[${j}]`, t));
-  }
-  if (n.lines.libre_invite?.variants?.some?.((t) => typeof t === "string" && !t.includes("{numero}"))) {
-    add("lines.libre_invite: every variant must contain {numero}");
-  }
-  if (n.lines.turn?.variants?.some?.((t) => typeof t === "string" && !t.includes("{numero}"))) {
-    add("lines.turn: every variant must contain {numero}");
-  }
-  if (n.lines.piege_doubt?.variants?.some?.((t) => typeof t === "string" && !(t.includes("{premiere}") && t.includes("{seconde}")))) {
-    add("lines.piege_doubt: every variant must contain {premiere} and {seconde}");
+
+  // lines
+  if (!c.lines || typeof c.lines !== "object" || Array.isArray(c.lines)) add("lines: missing object");
+  else {
+    for (const [cat, l] of Object.entries(c.lines)) {
+      if (!l || typeof l !== "object" || !Array.isArray(l.variants)) { add(`lines.${cat}: must be { emotion, variants }`); continue; }
+      if (l.emotion != null && (typeof l.emotion !== "string" || (moves && !moves.includes(l.emotion)))) {
+        add(`lines.${cat}: unknown emotion ${JSON.stringify(l.emotion)}`);
+      }
+      l.variants.forEach((t, j) => {
+        if (typeof t !== "string" || t.trim() === "") { add(`lines.${cat}.variants[${j}]: empty or non-text line`); return; }
+        for (const m of t.matchAll(/\{(\w+)\}/g)) if (!PLACEHOLDERS.has(m[1])) add(`lines.${cat}.variants[${j}]: unknown placeholder {${m[1]}}`);
+      });
+    }
   }
   return problems;
 }

@@ -1,135 +1,184 @@
-// A small but complete content set following the shapes of the contract
-// (route D), plus a scripted fake `io` that runs on virtual time.
+// A fixture language pack, the neutral data of content/, a fake factory that records every call,
+// and a scripted fake `io` on virtual time. No language pack of the repository is read.
 
 import { readFileSync } from "node:fs";
-import { REQUIRED_CATEGORIES } from "../../web/engine/validate.js";
+import { runGame } from "../../web/engine/story.js";
 
-// Number words and game names come from the French language pack.
-const FR = JSON.parse(readFileSync(new URL("../../content/fr/pack.json", import.meta.url), "utf8"));
+const data = (name) => JSON.parse(readFileSync(new URL(`../../content/${name}.json`, import.meta.url), "utf8"));
 
-const POTIONS = [
-  ["bleu", "b", "Bleu"], ["jaune", "j", "Jaune"], ["vert", "v", "Vert"],
-  ["rouge", "r", "Rouge"], ["orange", "o", "Orange"], ["mauve", "m", "Mauve"],
-].map(([id, key, label]) => ({ id, key, label, spoken: `la potion ${label}`, color: "#888888" }));
+export const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+  "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
+export const MODE_KEYS = { story: "1", mail: "2", machine: "3", wrap: "4", sleigh: "5", flight: "6" };
 
-export function makeContent() {
-  const reaction = (id, effect, combo, emotion = "amazed1") => ({
-    id, name: id, effect, emotion, combo, lines: [`reaction ${id} A`, `reaction ${id} B`],
-  });
-  const reactions = [
-    reaction("mousse_fiole", "mousse", ["bleu", "jaune"]),
-    reaction("arc_en_ciel", "arcenciel", ["bleu", "jaune", "rouge"]),
-    reaction("feu", "feu_artifice", ["jaune", "rouge"]),
-    reaction("slime_vert", "slime", ["bleu", "mauve", "vert"]),
-    reaction("dodo_doux", "dodo", ["mauve", "vert"], "sleep1"),
-    reaction("pschitt_raté", "pschitt", null, "oops1"),
-  ];
-  const recipe = (id, level, steps, forbidden, reactionId) => ({
-    id, level, steps, forbidden, intro: `intro ${id}`, reaction: reactionId,
-  });
-  const recipes = [
-    recipe("r01", 1, ["bleu", "jaune"], [], "mousse_fiole"),
-    recipe("r02", 2, ["bleu", "jaune", "rouge"], [], "arc_en_ciel"),
-    recipe("r03", 3, ["rouge", "bleu", "jaune", "vert"], [], "slime_vert"),
-    recipe("t01", 1, ["bleu", "jaune"], ["rouge"], "mousse_fiole"),
-    recipe("t02", 2, ["bleu", "jaune", "rouge"], ["mauve"], "arc_en_ciel"),
-    recipe("t03", 3, ["rouge", "bleu", "jaune", "vert"], ["orange"], "slime_vert"),
-  ];
+const PLACEHOLDER = { turn: " {numero}", machine_order: " {jouet}", machine_toy: " {jouet}", machine_funny: " {jouet}",
+  flight_done: " {nombre}", wrap_record: " {record}" };
+
+/** The merged content the engine receives, with lines "<category> A" / "<category> B". */
+export function makeContent({ players = 1, settings = {} } = {}) {
+  const toys = data("toys");
   const lines = {};
-  for (const cat of [...REQUIRED_CATEGORIES, ...POTIONS.map((p) => `color_${p.id}`)]) {
-    const placeholder = cat === "turn" || cat === "libre_invite" ? " {numero}" : cat.startsWith("memory_") ? " {record}"
-      : cat === "piege_doubt" ? " {premiere} / {seconde}" : "";
-    lines[cat] = { emotion: cat === "idle" ? "waiting" : null, variants: [`${cat} A${placeholder}`, `${cat} B${placeholder}`] };
+  for (const [cat, { emotion }] of Object.entries(data("lines"))) {
+    lines[cat] = { emotion, variants: [`${cat} A${PLACEHOLDER[cat] ?? ""}`, `${cat} B${PLACEHOLDER[cat] ?? ""}`] };
   }
-  lines.forbidden_hit.emotion = "scared1";
-  lines.memory_fail.emotion = "oops1";
+  const modes = {};
+  for (const id of Object.keys(MODE_KEYS)) modes[id] = { label: `Label ${id}`, hint: `Hint ${id}` };
   return {
-    potions: POTIONS,
-    mixes: {},
-    reactions,
-    recipes,
+    picks: data("picks"),
+    scenes: data("scenes"),
+    toys,
     lines,
-    settings: { players: 5, idleMs: 20000 },
-    numbers: FR.numbers,
-    modes: FR.modes,
+    settings: { ...data("settings"), players, ...settings },
+    emotions: data("emotions"),
+    numbers: NUMBERS,
+    modes,
+    toyNames: Object.fromEntries(toys.map((t) => [t.id, `name_${t.id}`])),
   };
 }
 
-export const EMOTIONS = ["amazed1", "sleep1", "oops1", "waiting", "scared1", "cheerful1"];
-
-// ---- input shorthands --------------------------------------------------------
-export const P = (potionId) => ({ type: "potion", potionId });
-export const SHAKE = { type: "shake" };
-export const NEXT = { type: "next" };
+// ---- inputs ---------------------------------------------------------------------------
+export const PICK = (id) => ({ type: "pick", id });
+export const GO = { type: "go" };
 export const MENU = { type: "menu" };
 export const MODE = (key) => ({ type: "mode", key });
 export const WAIT = (ms) => ({ wait: ms });
 export const ABORT = { abort: true };
-/** A voice action (voice play): tested against the wait's verdict, delivered only when "ok". */
-export const VOICE = (input) => ({ voice: input });
+
+/** A seeded random in [0, 1). */
+export function seeded(seed = 7) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Fake factory: records every call and keeps what a child would see, for the bots. */
+function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}) {
+  const s = {
+    menu: null, prompt: null, picks: null, letter: null, objective: null, fed: [], shown: [], added: [],
+    size: null, diff: 0, prevDiff: 0, house: null, count: null, turn: null, mode: null, title: false,
+  };
+  const handlers = {
+    showMenu: (m) => { s.menu = m; },
+    setPrompt: (k) => { s.prompt = k; },
+    setPicks: (p) => { s.picks = p; },
+    setObjective: (o) => { s.objective = o; },
+    setCount: (n) => { s.count = n; },
+    setTurn: (n) => { s.turn = n; },
+    setMode: (m) => { s.mode = m; },
+    mailLetter: (id) => { s.letter = id; },
+    mailSort: (id, ok) => { if (ok) s.letter = null; },
+    machineOrder: () => { s.fed = []; },
+    machineFeed: (p) => { s.fed.push(p); },
+    machineRun: () => { s.fed = []; },
+    wrapShow: (p) => { s.shown.push(p); },
+    wrapAdd: (p) => { s.added.push(p); },
+    wrapFinish: () => { s.shown = []; s.added = []; },
+    sleighOffer: (n) => { s.size = n; },
+    sleighLoad: (_side, diff) => { s.size = null; s.prevDiff = s.diff; s.diff = diff; },
+    sleighSpill: () => { s.diff = s.prevDiff; },
+    flightHouse: (id) => { s.house = id; },
+    flightDrop: () => { s.house = null; },
+    reset: () => { s.letter = null; s.objective = null; s.fed = []; s.shown = []; s.added = []; s.size = null; s.diff = 0; s.house = null; },
+  };
+  const factory = new Proxy({}, {
+    get: (_, name) => (...args) => {
+      record(`factory.${name}`, ...args);
+      handlers[name]?.(...args); // what the child sees is shown even when the call then fails
+      if (fail.includes(name)) throw new Error(`${name} failed`);
+      if (hang.includes(name)) return new Promise(() => {});
+      if (reject.includes(name)) return Promise.reject(new Error(`${name} rejected`));
+      return Promise.resolve();
+    },
+  });
+  return { factory, state: s };
+}
 
 /**
- * Scripted fake io on virtual time. Every call is recorded in `log`.
- *
- * `script` is delivered to real waits (nextInput with timeoutMs > 0), in order:
- *   - an input object               : delivered at once
- *   - WAIT(ms)                      : silence; a wait shorter than that gets null
- *   - ABORT                         : aborts the signal, then the wait never resolves
- *   - VOICE(input)                  : a voice action, judged by the wait's `verdict`
- *                                     (recorded as "voice"); delivered only when "ok"
- * When the script runs out, the signal is aborted and the wait never resolves
- * (the engine must still exit).
- * `noise` fires once when a call matches: `{ on: "say" | "lab.react" | ..., match,
- * inputs, abort }`; the inputs land in the buffer (as keys pressed during a
- * speech or an animation) and are only returned by nextInput({timeoutMs: 0}) or
- * before the next real input.
+ * A child who plays by what the factory shows: the right answer to whatever is waited for.
+ * `wrong(sim, right)` may return another input instead (a mistake); `stopAfter` is a category:
+ * once it has been said, the bot ends the run at the next wait (the signal aborts).
  */
-export function createFakeIo({ script = [], noise = [], random = () => 0.5, store: initial = {}, speechMs = 2000, players, listens = null } = {}) {
+export function bot({ menu = null, stopAfter = null, wrong = null, silent = null } = {}) {
+  let chose = false;
+  return (sim) => {
+    const s = sim.state;
+    if (stopAfter && sim.cats().includes(stopAfter)) return ABORT;
+    if (s.menu) {
+      if (!menu || chose) return ABORT; // the game is over, back on the menu
+      chose = true;
+      return MODE(menu);
+    }
+    let right;
+    if (s.prompt === "go" || s.prompt === "mash") right = GO;
+    else if (s.letter) right = PICK(s.letter);
+    else if (s.size && s.picks) right = PICK(s.diff > 0 ? "red" : "yellow");
+    else if (s.house) right = PICK(s.house);
+    else if (s.objective && !s.objective.hidden && s.picks) right = PICK(s.objective.steps[s.fed.length]);
+    else if (s.objective?.hidden && s.picks) right = PICK(s.shown[s.added.length]);
+    if (silent?.(sim, right)) return WAIT(1e9);
+    if (!right) return WAIT(1e9);
+    return wrong?.(sim, right) ?? right;
+  };
+}
+
+/**
+ * Scripted fake io on virtual time. `script` is delivered to the real waits (nextInput with
+ * timeoutMs > 0), in order: an input object; WAIT(ms) (silence: a wait shorter than that gets null);
+ * ABORT; or a function `(sim) => item` that stays at the head of the queue (a bot). When the script
+ * runs out the signal aborts and the wait never resolves (the engine must still exit).
+ * `noise`: `{ on: "say", match, inputs, abort }` fires once on a matching call; its inputs land in
+ * the buffer, like keys pressed during a speech.
+ */
+export function createFakeIo({
+  script = [], noise = [], random = seeded(), store: initial = {}, speechMs = 2000, listens = null,
+  title = false, sayFails = false, factoryOptions = {},
+} = {}) {
   const controller = new AbortController();
-  const queue = script.map((s) => ({ ...s }));
+  const queue = [...script];
   const buffer = [];
   const log = [];
   const data = new Map(Object.entries(initial).map(([k, v]) => [k, JSON.stringify(v)]));
-  let now = 0;
   const pendingNoise = noise.map((n) => ({ ...n }));
+  let now = 0;
   const hang = () => new Promise(() => {});
-
   const record = (name, ...args) => log.push({ t: now, name, args });
   const fireNoise = (on, arg) => {
     for (const n of pendingNoise) {
       if (n.done || n.on !== on) continue;
-      const ok = n.match === undefined || (n.match instanceof RegExp ? n.match.test(String(arg)) : n.match(arg));
-      if (!ok) continue;
+      if (!(n.match === undefined || (n.match instanceof RegExp ? n.match.test(String(arg)) : n.match(arg)))) continue;
       n.done = true;
       buffer.push(...(n.inputs ?? []));
       if (n.abort) controller.abort();
     }
   };
+  const { factory, state } = createFakeFactory((name, ...args) => {
+    record(name, ...args);
+    fireNoise(name, args[0]);
+  }, factoryOptions);
 
-  const ANIMATION_MS = { pour: 500, shake: 500, react: 3000, reset: 200, celebrate: 1000 };
-  const lab = new Proxy({}, {
-    get: (_, name) => (...args) => {
-      record(`lab.${name}`, ...args);
-      fireNoise(`lab.${name}`, args[0]);
-      if (name in ANIMATION_MS) {
-        now += ANIMATION_MS[name];
-        return controller.signal.aborted ? hang() : Promise.resolve();
-      }
-      return undefined;
-    },
-  });
+  const calls = (name) => log.filter((e) => e.name === name);
+  const sim = {
+    state,
+    cats: () => calls("say").map((e) => e.args[1]?.category),
+    log,
+  };
 
   const io = {
-    lab,
+    factory,
     signal: controller.signal,
-    async say(text) {
-      record("say", text);
+    async say(text, meta) {
+      record("say", text, meta);
       fireNoise("say", text);
       if (controller.signal.aborted) return hang();
+      if (sayFails) throw new Error("voice failed");
       now += speechMs;
       return undefined;
     },
     async emote(move) { record("emote", move); },
+    async look(where) { record("look", where); },
     async sleep(ms) { record("sleep", ms); now += ms; },
     random,
     store: {
@@ -138,40 +187,40 @@ export function createFakeIo({ script = [], noise = [], random = () => 0.5, stor
     },
     nextInput({ timeoutMs, verdict }) {
       record("nextInput", timeoutMs);
+      if (log.length > 20000) { controller.abort(); return hang(); } // a runaway game ends the test, not the machine
       if (buffer.length > 0) return Promise.resolve(buffer.shift());
       if (timeoutMs === 0) return Promise.resolve(null);
       let left = timeoutMs;
       for (;;) {
-        const item = queue[0];
+        let item = queue[0];
         if (!item) { controller.abort(); return hang(); }
+        const isBot = typeof item === "function";
+        if (isBot) item = item(sim);
+        if (!item) { queue.shift(); continue; }
         if (item.abort) { queue.shift(); controller.abort(); return hang(); }
-        if (item.voice) {
-          queue.shift();
-          const said = verdict ? verdict(item.voice) : "ok";
-          record("voice", item.voice, said);
-          if (said !== "ok") continue;
-          record("input", item.voice);
-          return Promise.resolve(item.voice);
-        }
         if (item.wait !== undefined) {
-          if (left <= item.wait) { item.wait -= left; now += left; return Promise.resolve(null); }
+          if (left <= item.wait) {
+            if (!isBot) item.wait -= left;
+            now += left;
+            return Promise.resolve(null);
+          }
           left -= item.wait; now += item.wait; queue.shift();
           continue;
         }
-        queue.shift();
+        if (!isBot) queue.shift();
+        if (verdict) record("verdict", item, verdict(item));
         record("input", item);
         return Promise.resolve(item);
       }
     },
   };
-
-  // `listens`: what each io.listen call hears, in order (true/false, or "throw"); then true.
-  // Without it the io cannot listen, like the game without the Docteur voice.
+  if (title) {
+    io.title = async () => { record("title"); fireNoise("title"); };
+  }
   if (listens) {
     const answers = [...listens];
     io.listen = async (options) => {
       record("listen", options);
-      fireNoise("listen");
       if (controller.signal.aborted) return hang();
       now += 4000;
       const heard = answers.length > 0 ? answers.shift() : true;
@@ -180,35 +229,24 @@ export function createFakeIo({ script = [], noise = [], random = () => 0.5, stor
     };
   }
 
-  const calls = (name) => log.filter((e) => e.name === name);
+  const clean = (list) => list.filter((e) => !["nextInput", "verdict", "input", "sleep", "emote", "look"].includes(e.name) && !e.name.startsWith("store."));
   return {
-    io,
-    controller,
-    log,
+    io, controller, log, state, sim,
     get now() { return now; },
-    /** Texts said, in order. */
     says: () => calls("say").map((e) => e.args[0]),
-    /** Category tag of the said texts (first word, or "reaction"/"intro"). */
-    cats: () => calls("say").map((e) => e.args[0].split(" ")[0]),
-    /** Compact trace: "say:cat", "lab.pour:bleu", "emote:x"... */
-    trace: () => log
-      .filter((e) => e.name !== "nextInput" && e.name !== "sleep" && e.name !== "input" && e.name !== "voice" && !e.name.startsWith("store."))
-      .map((e) => e.name === "say" ? `say:${e.args[0].split(" ")[0]}`
-        : e.args.length && typeof e.args[0] === "string" ? `${e.name}:${e.args[0]}`
-        : e.name),
-    labCalls: (name) => calls(`lab.${name}`).map((e) => e.args),
-    /** Verdicts given to the voice actions, in order: [input, verdict]. */
-    voices: () => calls("voice").map((e) => e.args),
+    cats: () => sim.cats(),
+    /** Arguments of every call of a factory method. */
+    calls: (name) => calls(`factory.${name}`).map((e) => e.args),
+    /** Compact trace of says and factory calls: "say:cat", "factory.mailSort:red"... */
+    trace: () => clean(log).map((e) => e.name === "say" ? `say:${e.args[1]?.category}` : e.args.length && typeof e.args[0] === "string" ? `${e.name}:${e.args[0]}` : e.name),
+    ios: (name) => calls(name).map((e) => e.args),
     storeValue: (key) => (data.has(key) ? JSON.parse(data.get(key)) : null),
-    players,
   };
 }
 
-import { runGame } from "../../web/engine/game.js";
-
-/** Runs the engine against a fake io until the script ends (abort); fails if the engine does not exit. */
+/** Runs the engine until the script ends (abort); fails if the engine does not return. */
 export async function play(options = {}, content = makeContent()) {
-  const fake = createFakeIo({ ...options, players: content.settings.players });
+  const fake = createFakeIo(options);
   let timer;
   const stuck = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error("runGame did not return after the signal aborted")), 3000);
@@ -219,4 +257,10 @@ export async function play(options = {}, content = makeContent()) {
     clearTimeout(timer);
   }
   return fake;
+}
+
+/** A bot that answers k times, then steps aside for the next items of the script. */
+export function limited(botFn, k) {
+  let n = 0;
+  return (sim) => (n++ < k ? botFn(sim) : undefined);
 }
