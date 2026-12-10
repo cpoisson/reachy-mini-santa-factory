@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TUNES, TUNE_IDS, buildEvents, chordInfo, tuneBeats } from "../web/factory/tunes.js";
 
-const WANTED = ["jingle_bells", "o_tannenbaum", "silent_night", "il_est_ne", "we_wish_you", "deck_the_halls"];
+const WANTED = ["jingle_bells", "o_tannenbaum", "silent_night", "il_est_ne", "we_wish_you", "deck_the_halls", "good_king"];
 const EFFECTS = ["stamp", "whoosh", "pop", "ding", "bells", "clunk", "machine", "puff", "paper", "bow", "slide", "quack", "tada", "firework", "tick", "boing"];
 
 test("the six tunes exist", () => {
