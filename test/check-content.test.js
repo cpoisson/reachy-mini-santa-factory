@@ -3,11 +3,23 @@ import assert from "node:assert/strict";
 import { mkdtempSync, cpSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkData, checkLangsList, checkLanguage, loadData, loadReference, packLanguages, CONTENT_DIR, PACK_FILES } from "../scripts/check-content.mjs";
+import { checkData, checkLangsList, checkLanguage, loadData, loadReference, packLanguages, CONTENT_DIR, PACK_FILES, FREQUENT } from "../scripts/check-content.mjs";
 
 const data = loadData();
 const reference = loadReference();
 const fixture = new URL("./fixtures/lang-incomplete", import.meta.url).pathname;
+const frLines = JSON.parse(readFileSync(join(CONTENT_DIR, "fr", "lines.json"), "utf8"));
+
+// A copy of the French pack, changed by `change(files)`, checked against the French reference.
+function broken(change) {
+  const dir = mkdtempSync(join(tmpdir(), "pack-"));
+  cpSync(join(CONTENT_DIR, "fr"), dir, { recursive: true });
+  const files = Object.fromEntries(["pack", "lines", "guide"].map((n) => [n, JSON.parse(readFileSync(join(dir, `${n}.json`), "utf8"))]));
+  change(files);
+  for (const [name, value] of Object.entries(files)) writeFileSync(join(dir, `${name}.json`), JSON.stringify(value));
+  return checkLanguage(dir, data, reference);
+}
+const has = (problems, re) => assert.ok(problems.some((p) => re.test(p)), `no problem matching ${re} in:\n${problems.join("\n")}`);
 
 test("the data and the French pack pass the checks", () => {
   assert.deepEqual(checkData(data), []);
@@ -15,74 +27,89 @@ test("the data and the French pack pass the checks", () => {
   assert.deepEqual(checkLanguage(`${CONTENT_DIR}/fr`, data, reference), []); // French against itself
 });
 
+test("the French pack has every category, with enough variants", () => {
+  for (const category of Object.keys(data.lines)) {
+    assert.ok(frLines[category].length >= (FREQUENT.includes(category) ? 5 : 3), category);
+  }
+});
+
 test("an incomplete language pack gets the list of what is missing or wrong", () => {
   const problems = checkLanguage(fixture, data, reference);
-  const has = (re) => assert.ok(problems.some((p) => re.test(p)), `no problem matching ${re} in:\n${problems.join("\n")}`);
+  const found = (re) => has(problems, re);
   // Files to copy from content/fr
-  for (const name of ["reactions.json", "recipes.json", "docteur.json", "instructions.txt", "greeting.txt"]) {
-    has(new RegExp(`fichier manquant : test/fixtures/lang-incomplete/${name.replace(".", "\\.")}`));
+  for (const name of ["guide.json", "instructions.txt", "greeting.txt"]) {
+    found(new RegExp(`fichier manquant : test/fixtures/lang-incomplete/${name.replace(".", "\\.")}`));
   }
-  assert.equal(problems.filter((p) => p.startsWith("fichier manquant")).length, PACK_FILES.length - 3);
-  // Screen texts, games and numbers
-  has(/pack\.json: « screen\.enter » manquant/);
-  has(/« screen\.playersKey » n'existe plus/);
-  has(/« screen\.playVoice » \(écran des réglages\) manquant/);
-  has(/jeu « modes\.piege » sans « label »/);
-  has(/« numbers » doit donner les nombres en lettres/);
-  // Potions: missing, unknown, keys
-  has(/potion « vert » manquante/);
-  has(/potion « rose » inconnue/);
-  has(/potion « jaune »: la touche « b » est déjà celle de « bleu »/);
-  has(/potion « mauve »: la touche « p » est réservée/);
+  assert.equal(problems.filter((p) => p.startsWith("fichier manquant")).length, PACK_FILES.length - 2);
+  // Screen texts, games, toys, go words and numbers
+  found(/pack\.json: « screen\.finale » manquant/);
+  found(/« screen\.playersKey » inconnu/);
+  found(/« screen\.playVoice » manquant/);
+  found(/jeu « modes\.mail » sans « label »/);
+  found(/jouet « toyNames\.teddy » manquant/);
+  found(/jouet « toyNames\.bike » inconnu/);
+  found(/« go » doit donner les mots/);
+  found(/« numbers » doit donner les nombres en lettres/);
+  // Picks: missing, unknown, keys
+  found(/pick « green » manquant/);
+  found(/pick « blue » inconnu/);
+  found(/pick « yellow »: la touche « r » est déjà celle de « red »/);
   // Lines: missing categories, then the rules of every language
-  has(/catégorie « turn » manquante/);
-  has(/catégorie « welcome » variante 3: question interdite/);
-  has(/catégorie « welcome » variante 4: chiffre dans le texte/);
+  found(/catégorie « mail_good » manquante/);
+  found(/catégorie « turn »: 1 variantes, il en faut 5/);
+  found(/catégorie « welcome » variante 3: question interdite/);
+  found(/catégorie « welcome » variante 4: chiffre dans le texte/);
+  found(/catégorie « welcome » variante 5: un seul point d'exclamation/);
+  found(/catégorie « machine_order » variante 1: placeholder « \{jouet\} » manquant/);
+  found(/catégorie « machine_order » variante 1: placeholder « \{toy\} » inconnu/);
+  found(/catégorie « machine_order » variante 2: placeholder « \{jouet\} » manquant/);
+});
+
+test("lines: words are counted with the longest toy name, and only wish_ask asks", () => {
+  has(broken((f) => { f.lines.machine_toy[0] = "Et voilà {jouet}, tout beau, tout neuf, tout brillant, tout doux."; }), /machine_toy » variante 1: 15 mots/);
+  has(broken((f) => { f.lines.wish_ask[0] = "Dis-moi ton cadeau de rêve."; }), /wish_ask » variante 1: la réplique doit finir par une question/);
+  has(broken((f) => { f.lines.idle[0] = "Tu es là ?"; }), /idle » variante 1: question interdite/);
+  has(broken((f) => { f.lines.bye[0] = "Au revoir, les LUTINS."; }), /mot en capitales « LUTINS. »/);
+  has(broken((f) => { f.lines.bye[0] = "Au revoir (les lutins)."; }), /parenthèse ou crochet interdit/);
+  has(broken((f) => { f.lines.bye[0] = "Au revoir, les lutins..."; }), /points de suspension interdits/);
 });
 
 test("content/langs.json lists the complete packs, for the page without a server", () => {
   assert.deepEqual(checkLangsList(), []);
-  assert.ok(packLanguages().includes("fr"));
+  assert.deepEqual(packLanguages(), ["fr"]);
   assert.equal(packLanguages().includes("lang-incomplete"), false);
 });
 
-test("docteur.json: the voice-play paragraph and the round detail are required, tool names kept", () => {
-  for (const lang of packLanguages()) {
-    const docteur = JSON.parse(readFileSync(join(CONTENT_DIR, lang, "docteur.json"), "utf8"));
-    assert.ok(docteur.voicePlay.includes("game_pour"), lang);
-    assert.ok(docteur.page.voiceRound, lang);
-  }
-  const dir = mkdtempSync(join(tmpdir(), "voice-play-"));
-  cpSync(join(CONTENT_DIR, "en"), dir, { recursive: true });
-  const docteur = JSON.parse(readFileSync(join(dir, "docteur.json"), "utf8"));
-  docteur.voicePlay = docteur.voicePlay.replaceAll("game_pour", "game_verser");
-  delete docteur.page.voiceRound;
-  writeFileSync(join(dir, "docteur.json"), JSON.stringify(docteur));
-  const problems = checkLanguage(dir, data, reference);
-  assert.ok(problems.some((p) => /« voicePlay » doit garder « game_pour »/.test(p)), problems.join("\n"));
-  assert.ok(problems.some((p) => /« page\.voiceRound » \(début de manche/.test(p)), problems.join("\n"));
-  assert.ok(problems.some((p) => /« page\.voiceRound » manquant/.test(p)), "the French reference requires it too");
+test("guide.json: the voice-play paragraph keeps the tool names, the marker, and the page texts", () => {
+  const guide = JSON.parse(readFileSync(join(CONTENT_DIR, "fr", "guide.json"), "utf8"));
+  for (const word of ["game_pick", "game_go", "game_menu", "[USINE]"]) assert.ok(guide.voicePlay.includes(word), word);
+  const problems = broken((f) => {
+    f.guide.voicePlay = f.guide.voicePlay.replaceAll("game_pick", "game_choisir");
+    delete f.guide.page.voiceRound;
+    delete f.guide.situations.arrival;
+    f.guide.situations.potion = "Une potion.";
+  });
+  has(problems, /« voicePlay » doit garder « game_pick »/);
+  has(problems, /« page\.voiceRound » manquant/);
+  has(problems, /situation « arrival » manquante/);
+  has(problems, /situation « potion » inconnue/);
 });
 
-test("docteur.json: the voice-play paragraph says the other rules still apply (voicePlayRules, before the bullets)", () => {
-  for (const lang of packLanguages()) {
-    const docteur = JSON.parse(readFileSync(join(CONTENT_DIR, lang, "docteur.json"), "utf8"));
-    const head = docteur.voicePlay.split("\n-")[0];
-    assert.equal(head.split("{regles}").length, 2, `${lang}: {regles} once, before the first bullet`);
-    assert.ok(docteur.voicePlayRules.length > 40, lang);
-  }
-  const broken = (change) => {
-    const dir = mkdtempSync(join(tmpdir(), "voice-rules-"));
-    cpSync(join(CONTENT_DIR, "de"), dir, { recursive: true });
-    const docteur = JSON.parse(readFileSync(join(dir, "docteur.json"), "utf8"));
-    change(docteur);
-    writeFileSync(join(dir, "docteur.json"), JSON.stringify(docteur));
-    return checkLanguage(dir, data, reference);
-  };
-  const has = (problems, re) => assert.ok(problems.some((p) => re.test(p)), problems.join("\n"));
-  // The sentence written straight into the paragraph, as before: the place is gone.
-  has(broken((d) => { d.voicePlay = d.voicePlay.replace("{regles}", "Dieser Teil geht den Regeln oben vor."); }), /« voicePlay » doit contenir \{regles\} une seule fois/);
-  // Moved after the bullets.
-  has(broken((d) => { d.voicePlay = `${d.voicePlay.replace("{regles}", "")}\n{regles}`; }), /avant la première ligne « - »/);
-  has(broken((d) => { delete d.voicePlayRules; }), /« voicePlayRules » \(seule la règle des questions change/);
+test("guide.json: the voice-play paragraph says the other rules still apply (voicePlayRules, before the bullets)", () => {
+  const guide = JSON.parse(readFileSync(join(CONTENT_DIR, "fr", "guide.json"), "utf8"));
+  assert.equal(guide.voicePlay.split("\n-")[0].split("{regles}").length, 2, "{regles} once, before the first bullet");
+  assert.ok(guide.voicePlayRules.length > 40);
+  has(broken((f) => { f.guide.voicePlay = f.guide.voicePlay.replace("{regles}", "Cette partie passe avant les règles."); }), /« voicePlay » doit contenir \{regles\} une seule fois/);
+  has(broken((f) => { f.guide.voicePlay = `${f.guide.voicePlay.replace("{regles}", "")}\n{regles}`; }), /avant la première ligne « - »/);
+  has(broken((f) => { delete f.guide.voicePlayRules; }), /« voicePlayRules » \(seule la règle des questions change/);
+});
+
+test("instructions.txt keeps the marker and the rule of numbered players", () => {
+  const dir = mkdtempSync(join(tmpdir(), "persona-"));
+  cpSync(join(CONTENT_DIR, "fr"), dir, { recursive: true });
+  const instructions = readFileSync(join(dir, "instructions.txt"), "utf8");
+  writeFileSync(join(dir, "instructions.txt"), instructions.replaceAll("[USINE]", "[LABO]").replace("- Les enfants sont tes lutins", "- Les enfants jouent"));
+  const problems = checkLanguage(dir, data, reference);
+  has(problems, /le marqueur \[USINE\] doit rester tel quel/);
+  has(problems, /aucune ligne ne commence par « - Les enfants sont tes lutins »/);
 });

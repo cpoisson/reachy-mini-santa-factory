@@ -1,6 +1,0 @@
-{
-  "bleu": { "key": "b", "label": "Blue", "spoken": "the blue potion" },
-  "jaune": { "key": "b", "label": "Yellow", "spoken": "the yellow potion" },
-  "mauve": { "key": "p", "label": "Purple", "spoken": "the purple potion" },
-  "rose": { "key": "k", "label": "Pink", "spoken": "the pink potion" }
-}
