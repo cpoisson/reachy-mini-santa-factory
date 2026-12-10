@@ -6,7 +6,7 @@
 
 import * as THREE from "three";
 import { createWorld, BOX } from "./world.js";
-import { createTasks } from "./tasks.js";
+import { createTasks, ease } from "./tasks.js";
 import { createFx } from "./fx.js";
 import { createRail } from "./rail.js";
 import { createHud } from "./hud.js";
@@ -25,7 +25,7 @@ import { buildFinale } from "./finale.js";
 const CSS_URL = new URL("../styles/factory.css", import.meta.url).href;
 const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
 const INDOOR = new Set(["mail", "machine", "wrap", "sleigh", "flight"]);
-const GAG_SCENE = { slide_in: "outside", fall_in_bag: "mail", pull_lever: "machine", wrapped: "wrap", hide_in_sack: "sleigh", ride: "flight" };
+const GAG_SCENE = { slide_in: "outside", fall_in_bag: "mail", letter: "mail", pull_lever: "machine", wrapped: "wrap", hide_in_sack: "sleigh", ride: "flight", spark: "flight" };
 const DEFAULT_PICKS = [
   { id: "red", color: "#e5343a", seal: "heart", arrow: "ArrowLeft" },
   { id: "green", color: "#2fa35a", seal: "tree", arrow: "ArrowDown" },
@@ -336,8 +336,10 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       task.finally(() => {
         if (!stay && me === duckTask && task.aborted) placeDuck(current);
       });
-      // the duck starts from its spot, on the floor of the current stage
-      if (duck.group.parent !== s.stage.group || !duck.group.visible) placeDuck(current);
+      // the duck starts from its spot, on the floor of the current stage (the spark can also
+      // come from the sleigh, where he rides)
+      const inSleigh = name === "spark" && duck.group.visible && duck.group.parent && duck.group.parent !== world.scene;
+      if (!inSleigh && (duck.group.parent !== s.stage.group || !duck.group.visible)) placeDuck(current);
       duck.group.rotation.x = duck.group.rotation.z = 0;
       if (s.gags[name]) {
         stay = (await s.gags[name](task, duck)) === "stay";
@@ -353,6 +355,54 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       }
       stay = stay || false;
     });
+  }
+
+  // ---- Micro Duck's wish: his elf hat, the clock, his letter ---------------------------------------------
+  function duckHat(on) {
+    tasks.abort("hat");
+    return tasks.run("hat", async (task) => {
+      if (!on) {
+        if (duck.hat.visible) {
+          fx.puff(duck.hat.getWorldPosition(new THREE.Vector3()), { count: 4, size: 0.3, rise: 0.6, life: 0.8 });
+          sfx("pop");
+        }
+        duck.setHat(false);
+        return;
+      }
+      // the ceremony: the hat comes down from the sky, spinning, onto his head
+      const h = duck.hat, rest = duck.hatRest;
+      task.finally(() => duck.setHat(true));
+      duck.setHat(true);
+      sfx("whoosh");
+      await task.tween(1000, (k, raw) => {
+        h.position.set(rest.p.x, rest.p.y + 3.2 * (1 - k), rest.p.z);
+        h.rotation.set(rest.r.x, rest.r.y + (1 - raw) * Math.PI * 4, rest.r.z);
+        h.scale.setScalar(0.6 + 0.4 * raw);
+      }, ease.outBounce);
+      duck.setHat(true);
+      sfx("tada");
+      const top = duck.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.4, 0));
+      fx.sparkle(top, { count: 70, colors: ["#ffd21e", "#fff6c8", "#2fa35a", "#e5343a"], speed: 3.5, up: 1.5, life: 1.3 });
+      fx.confetti(top, { count: 50, speed: 4, life: 1.6, scale: 0.6 });
+      if (duck.group.visible) duck.play("cheer");
+      await task.wait(1300);
+    });
+  }
+
+  let clockAt = null;
+  function setClock(h) {
+    const hour = h == null || !Number.isFinite(Number(h)) ? null : Math.round(Number(h));
+    hud.setClock(hour);
+    if ((hour === 24 || hour === 0) && clockAt !== hour) sfx("bells");
+    else if (hour != null && clockAt != null && hour !== clockAt) sfx("tick");
+    clockAt = hour;
+  }
+
+  function showLetter(text) {
+    const show = text != null && text !== "";
+    if (show) sfx("paper");
+    hud.setLetter(show ? String(text) : null);
+    return new Promise((r) => setTimeout(r, show ? 1000 : 450));
   }
 
   // ---- the factory -------------------------------------------------------------------------------------
@@ -376,6 +426,9 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     celebrate: safeP(celebrate),
     host: safeP(host),
     duck: safeP(duckGag),
+    duckHat: safeP(duckHat),
+    setClock: safe(setClock),
+    showLetter: safeP(showLetter),
     openDoor: method("outside", "openDoor"),
     mailLetter: method("mail", "mailLetter"),
     mailSort: method("mail", "mailSort"),

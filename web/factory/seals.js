@@ -94,3 +94,19 @@ export function sealGeometry(seal, size = 1, depth = 0.15) {
   }
   return geoCache.get(key);
 }
+
+// Micro Duck's own seal: a webbed duck foot (heel down, three toes up), same 100 × 100 box.
+export const DUCK_FOOT = "M50 96 C44 96 41 88 43 72 L14 38 Q7 29 16 26 Q28 33 38 32 L45 11 Q50 3 55 11 L62 32 Q72 33 84 26 Q93 29 86 38 L57 72 C59 88 56 96 50 96 Z";
+
+export function duckFootSvg(fill = "currentColor") {
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${DUCK_FOOT}" fill="${fill}"/></svg>`;
+}
+
+export function drawDuckFoot(g, x, y, size, fill) {
+  g.save();
+  g.translate(x - size / 2, y - size / 2);
+  g.scale(size / 100, size / 100);
+  g.fillStyle = fill;
+  g.fill(new Path2D(DUCK_FOOT));
+  g.restore();
+}

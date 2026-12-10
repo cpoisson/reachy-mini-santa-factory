@@ -214,6 +214,24 @@ export function buildFlight(env) {
     return "stay";
   }
 
+  // ---- story gag: Micro Duck quacks and his spark flies into the magic gauge ------------------
+  async function spark(task, duck) {
+    if (!duck.group.visible) return;
+    duck.play("quack");
+    env.sfx("quack");
+    await task.wait(300);
+    const from = duck.head.getWorldPosition(new THREE.Vector3());
+    env.fx.sparkle(from, { count: 40, colors: ["#fff6c8", "#ffd21e", "#ff8fc8"], speed: 3, life: 0.9 });
+    const p = from.clone().project(world.camera);
+    const box = world.renderer.domElement.getBoundingClientRect();
+    env.sfx("whoosh");
+    env.hud.spark(((p.x + 1) / 2) * box.width, ((1 - p.y) / 2) * box.height, 900);
+    await task.wait(900);
+    env.sfx("ding");
+    env.fx.sparkle(sleighWorld().add(new THREE.Vector3(0, 1.4, 0)), { count: 30, colors: ["#ffd21e", "#fff6c8"], speed: 3, radius: 1.4, life: 1 });
+    await task.wait(400);
+  }
+
   return {
     id: "flight",
     stage,
@@ -282,6 +300,6 @@ export function buildFlight(env) {
     },
     methods: { takeoff, flightHouse, flightDrop },
     sync: { flightCharge },
-    gags: { ride },
+    gags: { ride, spark },
   };
 }

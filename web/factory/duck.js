@@ -1,13 +1,13 @@
-// Micro Duck, the clumsy apprentice: a small yellow biped duck robot with a Santa hat and a
-// scarf, built from primitives for now. The interface stays small so that a real model can
-// replace it later:
+// Micro Duck, the clumsy apprentice: a small yellow biped duck robot with a red scarf and,
+// once he has earned it, a green elf hat. Built from primitives for now. The interface stays
+// small so that a real model can replace it later:
 //
-//   createDuck() → { group, play(motion) → Promise, update(dt) }
+//   createDuck() → { group, play(motion) → Promise, update(dt), head, hat, setHat(on) }
 //
 // play() animates the body only (the factory moves `group` around the scene). Motions:
-// idle, walk, wave, slide, fall, hang, hide, ride, wiggle, jump, cheer; the gag names of the
+// idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack; the gag names of the
 // contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever, wrapped,
-// hide_in_sack). Looping motions (idle, walk, slide, hang, hide, ride) keep going until the
+// hide_in_sack). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
 // next play() and resolve after one cycle; the others resolve when they end, back to idle.
 
 import * as THREE from "three";
@@ -21,8 +21,8 @@ const ALIAS = {
   wrapped: "wiggle",
   hide_in_sack: "hide",
 };
-const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride"]);
-const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride: 1000, wave: 1500, fall: 900, wiggle: 1400, jump: 650, cheer: 1300 };
+const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride", "climb"]);
+const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride: 1000, climb: 600, wave: 1500, fall: 900, wiggle: 1400, jump: 650, cheer: 1300, quack: 900 };
 
 export function createDuck() {
   const root = new THREE.Group();
@@ -44,14 +44,20 @@ export function createDuck() {
   const beak = group(head, { p: [0, -0.04, 0.3] });
   mesh(G.sphere(12), orange, { p: [0, 0.02, 0.06], s: [0.17, 0.05, 0.14], parent: beak });
   const jaw = mesh(G.sphere(12), orange, { p: [0, -0.04, 0.04], s: [0.14, 0.04, 0.11], parent: beak });
-  // Santa hat
-  const hat = group(head, { p: [0, 0.22, -0.02], r: [-0.25, 0, 0.18] });
-  mesh(G.cone(16), mat("#e5343a"), { p: [0, 0.22, 0], s: [0.26, 0.46, 0.26], parent: hat });
-  mesh(G.torus(0.4, Math.PI * 2, 16), white(), { s: [0.27, 0.27, 0.24], r: [Math.PI / 2, 0, 0], parent: hat });
-  const pom = mesh(G.sphere(10), white(), { p: [0.12, 0.42, 0], s: 0.08, parent: hat });
-  // scarf
-  mesh(G.torus(0.35, Math.PI * 2, 16), mat("#2fa35a"), { p: [0, 0.68, 0], s: [0.27, 0.27, 0.3], r: [Math.PI / 2, 0, 0], parent: body });
-  const tail = mesh(G.rbox(0.2), mat("#2fa35a"), { p: [0.14, 0.5, 0.24], s: [0.1, 0.3, 0.05], r: [0.2, 0, 0.3], parent: body });
+  // elf hat: a green cone with a bent tip, a red cuff and a little golden bell
+  const HAT_REST = { p: new THREE.Vector3(0, 0.22, -0.02), r: new THREE.Euler(-0.25, 0, 0.12) };
+  const hat = group(head, { p: HAT_REST.p.toArray(), r: [HAT_REST.r.x, HAT_REST.r.y, HAT_REST.r.z] });
+  const elf = mat("#2fa35a", { roughness: 0.6 });
+  mesh(G.cyl(16, 0.55), elf, { p: [0, 0.16, 0], s: [0.25, 0.3, 0.25], parent: hat });
+  const tip = group(hat, { p: [0, 0.3, 0], r: [0, 0, -0.7] });
+  mesh(G.cone(12), elf, { p: [0, 0.16, 0], s: [0.14, 0.34, 0.14], parent: tip });
+  mesh(G.torus(0.4, Math.PI * 2, 16), mat("#e5343a"), { p: [0, 0.02, 0], s: [0.27, 0.27, 0.26], r: [Math.PI / 2, 0, 0], parent: hat });
+  const pom = mesh(G.sphere(10), mat("#ffd21e", { metalness: 0.6, roughness: 0.3 }), { p: [0, 0.34, 0], s: 0.07, parent: tip });
+  // scarf, red with a white stripe on its tail
+  const scarf = mat("#e5343a", { roughness: 0.7 });
+  mesh(G.torus(0.35, Math.PI * 2, 16), scarf, { p: [0, 0.68, 0], s: [0.27, 0.27, 0.3], r: [Math.PI / 2, 0, 0], parent: body });
+  const tail = mesh(G.rbox(0.2), scarf, { p: [0.14, 0.5, 0.24], s: [0.1, 0.3, 0.05], r: [0.2, 0, 0.3], parent: body });
+  mesh(G.box(), white(), { p: [0, -0.3, 0.1], s: [1.02, 0.18, 1.1], parent: tail, shadow: false });
   // wings
   const wings = [-1, 1].map((side) => {
     const pivot = group(body, { p: [side * 0.38, 0.45, 0] });
@@ -183,6 +189,25 @@ export function createDuck() {
         legs[0].rotation.x = legs[1].rotation.x = -0.4 * Math.sin(k * Math.PI);
         break;
       }
+      case "climb": {
+        const s = Math.sin(t * 10);
+        w(0, 2.6 + s * 0.35);
+        w(1, 2.6 - s * 0.35);
+        legs[0].rotation.x = -0.5 + s * 0.6;
+        legs[1].rotation.x = -0.5 - s * 0.6;
+        hop.rotation.z = s * 0.08;
+        jaw.position.y = -0.07;
+        break;
+      }
+      case "quack": {
+        const env = Math.sin(Math.min(1, t / 0.9) * Math.PI);
+        head.rotation.x = -0.45 * env;
+        jaw.position.y = -0.04 - 0.07 * env * (0.6 + 0.4 * Math.abs(Math.sin(t * 18)));
+        hop.position.y = env * 0.12;
+        w(0, 0.3 + env * (1.2 + Math.sin(t * 22) * 0.3));
+        w(1, 0.3 + env * (1.2 - Math.sin(t * 22) * 0.3));
+        break;
+      }
       case "cheer": {
         hop.position.y = Math.abs(Math.sin(t * 7)) * 0.35;
         w(0, 2.6 + Math.sin(t * 18) * 0.25);
@@ -191,7 +216,8 @@ export function createDuck() {
         break;
       }
     }
-    pom.position.x = 0.12 + Math.sin(t * 3) * 0.02;
+    tip.rotation.z = -0.7 + Math.sin(t * 3) * 0.08;
+    pom.position.x = Math.sin(t * 3) * 0.015;
     tail.rotation.z = 0.3 + Math.sin(t * 2.5) * 0.1;
   }
 
@@ -223,5 +249,12 @@ export function createDuck() {
   }
 
   pose("idle", 0);
-  return { group: root, play, update, height: 1.75 };
+  function setHat(on) {
+    hat.visible = !!on;
+    hat.position.copy(HAT_REST.p);
+    hat.rotation.copy(HAT_REST.r);
+    hat.scale.setScalar(1);
+  }
+
+  return { group: root, play, update, height: 1.75, head, hat, hatRest: HAT_REST, setHat };
 }

@@ -381,6 +381,113 @@
 .f-menu-hint { font-size: calc(var(--u) * 2.6); font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, 0.85); text-wrap: balance; }
 @keyframes card-in { from { opacity: 0; transform: translateY(calc(var(--u) * 4)) scale(0.9); } to { opacity: 1; transform: none; } }
 
+/* ---- clock: 19 h to midnight ------------------------------------------------------------- */
+.f-clock {
+  position: absolute;
+  top: calc(var(--u) * 12.5);
+  right: calc(var(--u) * 3.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+}
+.f-turn[hidden] ~ .f-clock { top: calc(var(--u) * 3); }
+.f-clock-face {
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  border-radius: 50%;
+  padding: calc(var(--u) * 0.6);
+  background: radial-gradient(circle at 35% 30%, #fff 0 20%, #ffe58a 60%, #e2a92a);
+  box-shadow: 0 calc(var(--u) * 0.6) 0 #9b6a14, 0 calc(var(--u) * 1) calc(var(--u) * 2.5) rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+.f-clock-face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.f-clock-disc { fill: var(--cream); stroke: var(--red); stroke-width: 4; }
+.f-clock-ticks { fill: var(--ink); opacity: 0.75; }
+.f-clock-hand { transform-origin: 50px 50px; transform-box: view-box; transition: transform 1.4s cubic-bezier(.5,.1,.3,1.25); }
+.f-clock-hour { fill: var(--red); }
+.f-clock-min { fill: var(--green); }
+.f-clock-pin { fill: var(--yellow); stroke: var(--ink); stroke-width: 2; }
+.f-clock-label {
+  font-family: var(--font-fun);
+  font-weight: 700;
+  font-size: calc(var(--u) * 3.6);
+  color: #fff;
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 3);
+  background: rgba(16, 20, 48, 0.7);
+  white-space: nowrap;
+}
+.f-clock.is-midnight .f-clock-face { animation: clock-ring 0.18s ease-in-out 8 alternate, clock-glow 1.6s ease-in-out 1.2s infinite alternate; }
+.f-clock.is-midnight .f-clock-label { background: var(--red); box-shadow: 0 0 calc(var(--u) * 2.5) #ffd21e; }
+@keyframes clock-ring { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes clock-glow { to { box-shadow: 0 calc(var(--u) * 0.6) 0 #9b6a14, 0 0 calc(var(--u) * 5) #ffd21e; } }
+
+/* ---- Micro Duck's letter ----------------------------------------------------------------- */
+.f-wish {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, rgba(16, 20, 48, 0.25), rgba(16, 20, 48, 0.6));
+  animation: wish-veil 0.4s ease-out both;
+  z-index: 3;
+}
+.f-wish-paper {
+  position: relative;
+  width: min(calc(var(--u) * 110), 86vw);
+  max-height: 78%;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 7) calc(var(--u) * 8) calc(var(--u) * 9);
+  border-radius: calc(var(--u) * 1.2);
+  background:
+    linear-gradient(90deg, transparent calc(var(--u) * 5.4), rgba(229, 52, 58, 0.45) calc(var(--u) * 5.4) calc(var(--u) * 5.7), transparent calc(var(--u) * 5.7)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--u) * 7.6), rgba(70, 110, 200, 0.28) calc(var(--u) * 7.6) calc(var(--u) * 7.9)),
+    linear-gradient(160deg, #fffdf4, #fff3d6);
+  background-position: 0 0, 0 calc(var(--u) * 5.1), 0 0;
+  box-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(0, 0, 0, 0.5);
+  transform: rotate(-2deg);
+  animation: wish-in 0.6s cubic-bezier(.3,1.4,.5,1) both;
+}
+.f-wish-text {
+  font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", "Comic Neue", cursive;
+  font-size: calc(var(--u) * 5.4);
+  line-height: calc(var(--u) * 7.9);
+  color: #2b47b0;
+}
+.f-wish-line { margin: 0; white-space: pre-wrap; transform: rotate(var(--tilt)); padding-left: var(--in); }
+.f-wish-line span { display: inline-block; transform: translateY(var(--y)) rotate(var(--r)) scale(var(--s)); }
+.f-wish-seal {
+  position: absolute;
+  right: calc(var(--u) * 5);
+  bottom: calc(var(--u) * 3);
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  padding: calc(var(--u) * 2.6);
+  box-sizing: border-box;
+  border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 35% 30%, #ff6a5e, var(--red) 55%, #a81c22);
+  box-shadow: 0 0 0 calc(var(--u) * 0.8) rgba(168, 28, 34, 0.55), 0 calc(var(--u) * 0.6) calc(var(--u) * 1.2) rgba(0, 0, 0, 0.35);
+  transform: rotate(-12deg);
+  animation: seal-stamp 0.45s 0.5s cubic-bezier(.3,1.6,.5,1) both;
+}
+.f-wish-seal svg { width: 100%; height: 100%; display: block; }
+.f-wish.is-leaving { animation: wish-veil 0.45s ease-in reverse both; }
+.f-wish.is-leaving .f-wish-paper { animation: wish-out 0.45s ease-in both; }
+@keyframes wish-veil { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wish-in { from { opacity: 0; transform: translateY(calc(var(--u) * 30)) rotate(8deg) scale(0.6); } to { opacity: 1; transform: rotate(-2deg); } }
+@keyframes wish-out { to { opacity: 0; transform: translateY(calc(var(--u) * -20)) rotate(-10deg) scale(0.7); } }
+@keyframes seal-stamp { from { opacity: 0; transform: rotate(-12deg) scale(2.4); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
+
+/* ---- the spark Micro Duck sends into the gauge ------------------------------------------- */
+.f-spark, .f-spark-crumb { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
+.f-spark { width: calc(var(--u) * 6); height: calc(var(--u) * 6); filter: drop-shadow(0 0 calc(var(--u) * 1.2) #ffd21e) drop-shadow(0 0 calc(var(--u) * 2.5) #ff8fc8); }
+.f-spark svg { width: 100%; height: 100%; display: block; }
+.f-spark-crumb { width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); border-radius: 50%; background: #fff6c8; box-shadow: 0 0 calc(var(--u) * 1.2) #ffd21e; opacity: 0; animation: crumb 0.8s ease-out both; }
+@keyframes crumb { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+.f-gauge.is-zap { animation: gauge-zap 0.6s ease-out; }
+@keyframes gauge-zap { 30% { box-shadow: 0 0 calc(var(--u) * 8) #fff6c8, 0 0 calc(var(--u) * 3) #ffd21e; transform: translateY(-50%) scale(1.08); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .f-letter, .f-title-flakes i, .f-prompt, .listen-ring, .f-pill.is-next { animation: none !important; }
+  .f-letter, .f-title-flakes i, .f-prompt, .listen-ring, .f-pill.is-next, .f-clock-face, .f-wish, .f-wish-paper, .f-wish-seal { animation: none !important; }
 }

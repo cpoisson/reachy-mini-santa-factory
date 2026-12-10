@@ -1,7 +1,7 @@
 // Every texture of the factory is drawn here on a canvas: no image file.
 
 import * as THREE from "three";
-import { drawSeal } from "./seals.js";
+import { drawSeal, drawDuckFoot } from "./seals.js";
 
 export const FONT = `"Arial Rounded MT Bold", "Chalkboard SE", "Trebuchet MS", "Verdana", sans-serif`;
 export const FONT_FUN = `"Chalkboard SE", "Marker Felt", "Comic Sans MS", "Arial Rounded MT Bold", sans-serif`;
@@ -664,4 +664,32 @@ export function moonTexture() {
       drawSmiley(g, w / 2, w / 2 + 6, 52, "rgba(150,120,70,0.55)", "rgba(255,170,150,0.35)");
     }),
   );
+}
+
+// Micro Duck's mystery letter: a cream envelope closed with a red wax seal stamped with a duck foot.
+export function duckLetterTexture() {
+  return canvasTexture(256, 180, (g, w, h) => {
+    g.fillStyle = "#fff3d6";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#e2c48e";
+    g.lineWidth = 6;
+    g.strokeRect(3, 3, w - 6, h - 6);
+    g.beginPath();
+    g.moveTo(6, 8);
+    g.lineTo(w / 2, h * 0.58);
+    g.lineTo(w - 6, 8);
+    g.stroke();
+    g.fillStyle = "#c9262c";
+    g.beginPath();
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2, r = i % 2 ? 46 : 52;
+      g.lineTo(w / 2 + Math.cos(a) * r, h * 0.58 + Math.sin(a) * r);
+    }
+    g.fill();
+    g.fillStyle = "#e5343a";
+    g.beginPath();
+    g.arc(w / 2, h * 0.58, 40, 0, Math.PI * 2);
+    g.fill();
+    drawDuckFoot(g, w / 2, h * 0.58, 58, "#ffd0a0");
+  });
 }

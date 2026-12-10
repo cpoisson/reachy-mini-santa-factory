@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { makeStage } from "./rail.js";
 import { mat, mesh, group, G } from "./mats.js";
 import { badge, buildShelves, buildDatasetPile, buildHubBoard, buildGarland, buildBaubles } from "./props.js";
-import { envelopeTexture, labelTexture, canvasTexture } from "./textures.js";
+import { envelopeTexture, labelTexture, canvasTexture, duckLetterTexture } from "./textures.js";
 import { createTampon } from "./hosts.js";
 import { ease } from "./tasks.js";
 import { arc, walk, pulser, drop } from "./kit.js";
@@ -207,6 +207,53 @@ export function buildMail(env) {
     await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw);
   }
 
+  // ---- story gag: Micro Duck climbs out of a bag with a mystery letter stuck on his head ------
+  let stuck = null;
+  function stickLetter(duck) {
+    if (stuck) return;
+    const paper = mat("#fff3d6", { roughness: 0.8 });
+    const front = new THREE.MeshStandardMaterial({ map: duckLetterTexture(), roughness: 0.75 });
+    stuck = mesh(G.box(), [paper, paper, paper, paper, front, paper], { p: [0.04, 0.3, 0.24], s: [0.8, 0.56, 0.02], r: [-0.7, 0, 0.3], parent: duck.head, name: "duck-letter" });
+  }
+  function unstickLetter() {
+    if (!stuck) return;
+    stuck.removeFromParent();
+    stuck.material[4].map?.dispose();
+    stuck.material[4].dispose();
+    stuck = null;
+  }
+  async function letterGag(task, duck) {
+    const mid = bags.get(picks[1]?.id) ?? [...bags.values()][0];
+    const d = duck.group;
+    task.finally(() => {
+      d.rotation.set(0, d.rotation.y, 0);
+      mid.inner.rotation.set(0, 0, 0);
+    });
+    // hidden at the bottom of the bag, the letter already on his head
+    stickLetter(duck);
+    d.position.set(mid.x, 0.45, 1.6);
+    d.rotation.set(0, 0, 0);
+    duck.play("climb");
+    env.sfx("paper");
+    await task.tween(700, (k) => (mid.inner.rotation.z = Math.sin(k * Math.PI * 5) * 0.08 * (1 - k)));
+    env.sfx("boing");
+    mid.pulse.trigger("hint");
+    await task.tween(900, (k) => {
+      d.position.y = 0.45 + 2.1 * k;
+      mid.inner.rotation.z = Math.sin(k * Math.PI * 6) * 0.05;
+    }, ease.outBack);
+    env.fx.sparkle(stage.world(mid.x, 4.4, 1.8), { count: 24, colors: ["#fff6c8", "#ffd21e", "#e5343a"], speed: 2.5, life: 1 });
+    duck.play("quack");
+    env.sfx("quack");
+    await task.wait(900);
+    duck.play("jump");
+    await arc(task, d, new THREE.Vector3(mid.x - 0.6, 0, 3.8), 1.2, 600, ease.inOut);
+    env.sfx("pop");
+    duck.play("wave");
+    await task.wait(900);
+    await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw);
+  }
+
   return {
     id: "mail",
     stage,
@@ -219,13 +266,17 @@ export function buildMail(env) {
     clear() {
       for (const L of [...letters]) removeLetter(L);
       waiting = null;
-      for (const b of bags.values()) b.pulse.stop();
+      for (const b of bags.values()) {
+        b.pulse.stop();
+        b.inner.rotation.set(0, 0, 0);
+      }
+      unstickLetter();
     },
     update(dt) {
       for (const b of bags.values()) b.pulse.update(dt);
       if (waiting) waiting.rotation.z = Math.sin(world.time * 3) * 0.04;
     },
     methods: { mailLetter, mailSort },
-    gags: { fall_in_bag: fallInBag },
+    gags: { fall_in_bag: fallInBag, letter: letterGag },
   };
 }
