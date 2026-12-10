@@ -1,0 +1,109 @@
+// Merry Christmas: everyone in front of the door, fireworks, the sleigh crossing the moon.
+
+import * as THREE from "three";
+import { makeStage } from "./rail.js";
+import { mat, mesh, group, G } from "./mats.js";
+import { createTampon, createBoulon, createPenguins, createComete } from "./hosts.js";
+import { ease } from "./tasks.js";
+
+export function buildFinale(env) {
+  const { world, picks } = env;
+  const stage = makeStage(world.scene, "finale", [0, 0, 17.5], 0);
+  stage.cam = { pos: new THREE.Vector3(0, 7.5, 39), look: new THREE.Vector3(0, 10.5, 8) };
+  const g = stage.group;
+
+  const cast = [];
+  const add = (host, x, z, yaw = 0, s = 1) => {
+    host.group.position.set(x, 0, z);
+    host.group.rotation.y = yaw;
+    host.group.scale.setScalar(s);
+    g.add(host.group);
+    cast.push(host);
+    return host;
+  };
+  add(createTampon(), -7.6, 0, 0.35);
+  add(createBoulon(), -4.2, 1.2, 0.2, 1.1);
+  const peng = createPenguins(picks.map((p) => p.color));
+  peng.list.forEach((p, i) => {
+    p.group.position.set(1.4 + i * 1.5, 0, 1.4 + (i % 2) * 0.5);
+    p.group.scale.setScalar(0.95);
+    peng.group.add(p.group);
+  });
+  g.add(peng.group);
+  cast.push(peng);
+  add(createComete(), 7.6, 0.4, -0.5, 1.2);
+  g.visible = true;
+
+  // the sleigh's silhouette crossing the sky in front of the moon
+  const sil = group(world.scene, { name: "silhouette" });
+  const ink = new THREE.MeshBasicMaterial({ color: "#10162e", fog: false });
+  mesh(G.rbox(0.2), ink, { s: [3.4, 1.2, 1], parent: sil, shadow: false });
+  mesh(G.sphere(10), ink, { p: [0.4, 1.1, 0], s: [0.7, 0.8, 0.5], parent: sil, shadow: false });
+  mesh(G.cone(8), ink, { p: [0.3, 2.1, 0], s: [0.4, 0.8, 0.3], r: [0, 0, 0.4], parent: sil, shadow: false });
+  for (let i = 0; i < 3; i++) {
+    const d = group(sil, { p: [3.2 + i * 2.2, 0.6 + i * 0.4, 0] });
+    mesh(G.capsule(1), ink, { s: [0.35, 0.5, 0.35], r: [0, 0, Math.PI / 2], parent: d, shadow: false });
+    mesh(G.sphere(8), ink, { p: [0.8, 0.5, 0], s: 0.3, parent: d, shadow: false });
+    for (const x of [-0.4, 0.4]) mesh(G.cyl(4), ink, { p: [x, -0.5, 0], s: [0.07, 0.7, 0.07], r: [0, 0, x], parent: d, shadow: false });
+    mesh(G.cyl(4), ink, { p: [0.95, 0.95, 0], s: [0.05, 0.6, 0.05], r: [0, 0, -0.6], parent: d, shadow: false });
+  }
+  sil.scale.setScalar(2.4);
+  sil.visible = false;
+
+  async function finale(task, text) {
+    env.hud.showFinale(text);
+    task.finally(() => {
+      env.hud.showFinale(null);
+      sil.visible = false;
+    });
+    env.sfx("tada");
+    // the cast cheers and waves, in turn
+    const party = env.tasks.run("finale:cast", async (t) => {
+      let i = 0;
+      while (!t.aborted) {
+        await Promise.all(cast.map((c, j) => c.play(["cheer", "hello", "happy"][(i + j) % 3], t)));
+        await t.wait(200);
+        i++;
+      }
+    });
+    task.finally(() => env.tasks.abort("finale:cast"));
+    void party;
+    sil.visible = true;
+    const t0 = performance.now();
+    let next = 0;
+    await task.tween(12000, (k, raw, dt) => {
+      // the silhouette: from left to right, high in the sky
+      sil.position.set(-130 + 260 * raw, 70 + Math.sin(raw * Math.PI) * 20, -110);
+      next -= dt;
+      if (next <= 0 && raw < 0.92) {
+        next = 0.55 + Math.random() * 0.6;
+        const p = new THREE.Vector3((Math.random() - 0.5) * 34, 16 + Math.random() * 12, 2 + Math.random() * 10);
+        const c = picks[(Math.random() * picks.length) | 0]?.color ?? "#ffd21e";
+        env.fx.firework(p, [c, "#fff6c8", "#ffffff"]);
+        env.sfx("firework");
+        world.flash?.(c);
+      }
+    }, ease.linear);
+    void t0;
+  }
+
+  return {
+    id: "finale",
+    stage,
+    host: {
+      group: g,
+      play: (mood, task) => Promise.all(cast.map((c) => c.play(mood, task))),
+      update: (dt, t) => cast.forEach((c) => c.update(dt, t)),
+    },
+    duckSpot: { x: 0, z: 4.2, yaw: 0 },
+    duckScale: 1.4,
+    pickables: [],
+    highlight() {},
+    clear() {
+      sil.visible = false;
+    },
+    update() {},
+    methods: { finale },
+    gags: {},
+  };
+}
