@@ -3,3 +3,7 @@
 ## 2026-12-10
 
 * Repository created from a copy of Potion Lab; new common contract for the factory, the engine, the content and the robot layer; three.js 0.170 vendored.
+
+## 2026-12-11
+
+* French pack of the factory (`content/fr/`: pack, lines, guide, persona); personality of the foreman and translators' guide rewritten; the potion content and the other language packs removed until their own ticket (#4).

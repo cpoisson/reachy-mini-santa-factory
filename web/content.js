@@ -1,30 +1,32 @@
 import { BASE } from './base.js';
 // The game content: the language-free data of content/*.json, completed by one language pack,
-// content/<lang>/*.json (see docs/specs/traduction.md). Each pack file is keyed by the ids of the
-// data file of the same name.
+// content/<lang>/ (see docs/specs/contract.md, route C, and docs/specs/traduction.md).
 
 /** The JSON files of a language pack (the persona's instructions.txt and greeting.txt: server/lang.js, or web/robot-rpc.js inside the app). */
-export const PACK_JSON = ["pack", "potions", "reactions", "recipes", "lines", "docteur"];
-const DATA_JSON = ["potions", "reactions", "recipes", "lines", "settings", "emotions"];
+export const PACK_JSON = ["pack", "lines", "guide"];
+const DATA_JSON = ["picks", "scenes", "toys", "lines", "settings", "emotions"];
 
 /**
  * `data` and `pack`: the files as they are on disk, by name without `.json`. Returns the content of
- * the engine (contract, route C), plus `screen` and `docteur`, the pack's texts for the page.
+ * the engine (contract, route E): `{ picks, scenes, toys, lines, settings, emotions, numbers, modes,
+ * toyNames }`, plus `screen`, the texts of the factory on screen, and `guide`, what the game tells the
+ * conversation model.
  */
 export function mergeContent(data, pack) {
-  const texts = (file, id) => pack[file]?.[id] ?? {};
+  const texts = pack.pack ?? {};
   return {
-    potions: data.potions.potions.map((p) => ({ ...p, ...texts("potions", p.id) })),
-    mixes: data.potions.mixes,
-    reactions: data.reactions.reactions.map((r) => ({ ...r, ...texts("reactions", r.id) })),
-    recipes: data.recipes.recipes.map((r) => ({ ...r, ...texts("recipes", r.id) })),
-    lines: Object.fromEntries(Object.entries(data.lines).map(([category, line]) => [category, { ...line, variants: pack.lines?.[category] }])),
+    picks: data.picks.map((p) => ({ ...p, ...(texts.picks?.[p.id] ?? {}) })),
+    scenes: data.scenes,
+    toys: data.toys,
+    lines: Object.fromEntries(Object.entries(data.lines).map(([category, line]) => [category, { ...line, variants: pack.lines?.[category] ?? [] }])),
     settings: data.settings,
     emotions: data.emotions.moves,
-    numbers: pack.pack?.numbers,
-    modes: pack.pack?.modes,
-    screen: pack.pack?.screen ?? {},
-    docteur: pack.docteur ?? {},
+    numbers: texts.numbers ?? [],
+    modes: texts.modes ?? {},
+    toyNames: texts.toyNames ?? {},
+    go: texts.go ?? [],
+    screen: texts.screen ?? {},
+    guide: pack.guide ?? {},
   };
 }
 

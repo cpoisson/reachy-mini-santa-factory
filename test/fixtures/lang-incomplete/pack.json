@@ -1,6 +1,12 @@
 {
   "name": "Incomplete",
-  "screen": { "titleSmall": "The lab of", "titleBig": "Doctor Zinzibus", "space": "Space", "playersKey": "p" },
-  "modes": { "recette": { "label": "Recipe", "hint": "Follow the recipe" } },
+  "picks": {
+    "red": { "key": "r", "label": "Red", "spoken": "red" },
+    "yellow": { "key": "r", "label": "Yellow", "spoken": "yellow" },
+    "blue": { "key": "p", "label": "Blue", "spoken": "blue" }
+  },
+  "modes": { "story": { "label": "The story", "hint": "The whole factory" } },
+  "toyNames": { "train": "a little train", "bike": "a bike" },
+  "screen": { "title": "Santa's Toy Factory", "space": "Space", "playersKey": "p" },
   "numbers": ["zero", "one", "two", "three"]
 }
