@@ -1,0 +1,51 @@
+{
+  "name": "Español",
+  "macVoice": "Mónica",
+  "screen": {
+    "titleSmall": "El laboratorio del",
+    "titleBig": "Doctor Zinzibus",
+    "space": "Espacio",
+    "enter": "Enter",
+    "assistant": "Asistente",
+    "record": "Récord",
+    "grimoire": "Grimorio",
+    "settings": "Ajustes",
+    "language": "Idioma",
+    "players": "Jugadores",
+    "playersNames": "Poner nombres",
+    "playersNote": "Un nombre o apodo por jugador, o nada. Se guardan en este navegador, donde otras aplicaciones del robot abiertas en él pueden leerlos, y se envían al robot y a su servicio de voz durante la partida.",
+    "playersForget": "Olvidar a los jugadores",
+    "play": "Forma de jugar",
+    "playAuto": "Automático",
+    "playAutoHint": "Según el número de jugadores:",
+    "playVoice": "Con la voz",
+    "playVoiceHint": "El niño habla con el Doctor, que vierte y agita por él (la barra grande también agita). El micrófono del robot está abierto mientras el juego espera al niño. Para uno o dos niños.",
+    "playKeys": "Con el teclado",
+    "playKeysHint": "Los niños juegan con las teclas. El Doctor solo escucha en el juego Invención, o mientras se mantiene P. Para un grupo.",
+    "playNoVoice": "Aquí el Doctor no puede escuchar: se juega con el teclado.",
+    "screenSide": "Dónde está la pantalla",
+    "screenLeft": "A la izquierda del robot",
+    "screenRight": "A la derecha del robot",
+    "cancel": "Cancelar (Esc)",
+    "ok": "Aceptar (Enter)"
+  },
+  "modes": {
+    "recette": { "label": "Receta", "hint": "Sigue la receta" },
+    "piege": { "label": "Trampa", "hint": "Adivina la poción correcta" },
+    "memoire": { "label": "Memoria", "hint": "Recuerda la serie" },
+    "libre": { "label": "Libre", "hint": "Inventa tus mezclas" },
+    "invention": { "label": "Invención", "hint": "Di tu ingrediente" }
+  },
+  "numbers": [
+    "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
+    "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve",
+    "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve",
+    "treinta", "treinta y uno", "treinta y dos", "treinta y tres", "treinta y cuatro", "treinta y cinco", "treinta y seis", "treinta y siete", "treinta y ocho", "treinta y nueve",
+    "cuarenta", "cuarenta y uno", "cuarenta y dos", "cuarenta y tres", "cuarenta y cuatro", "cuarenta y cinco", "cuarenta y seis", "cuarenta y siete", "cuarenta y ocho", "cuarenta y nueve",
+    "cincuenta", "cincuenta y uno", "cincuenta y dos", "cincuenta y tres", "cincuenta y cuatro", "cincuenta y cinco", "cincuenta y seis", "cincuenta y siete", "cincuenta y ocho", "cincuenta y nueve",
+    "sesenta", "sesenta y uno", "sesenta y dos", "sesenta y tres", "sesenta y cuatro", "sesenta y cinco", "sesenta y seis", "sesenta y siete", "sesenta y ocho", "sesenta y nueve",
+    "setenta", "setenta y uno", "setenta y dos", "setenta y tres", "setenta y cuatro", "setenta y cinco", "setenta y seis", "setenta y siete", "setenta y ocho", "setenta y nueve",
+    "ochenta", "ochenta y uno", "ochenta y dos", "ochenta y tres", "ochenta y cuatro", "ochenta y cinco", "ochenta y seis", "ochenta y siete", "ochenta y ocho", "ochenta y nueve",
+    "noventa", "noventa y uno", "noventa y dos", "noventa y tres", "noventa y cuatro", "noventa y cinco", "noventa y seis", "noventa y siete", "noventa y ocho", "noventa y nueve"
+  ]
+}

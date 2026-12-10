@@ -1,0 +1,19 @@
+{
+  "reactions": [
+    { "id": "arc_en_ciel", "effect": "arcenciel", "emotion": "amazed1", "combo": ["bleu", "jaune", "rouge"] },
+    { "id": "boum_orange", "effect": "explosion", "emotion": "scared1", "combo": ["orange", "rouge"] },
+    { "id": "mousse_savonneuse", "effect": "mousse", "emotion": "cheerful1", "combo": ["bleu", "vert"] },
+    { "id": "neige_en_ete", "effect": "neige", "emotion": "proud2", "combo": ["bleu", "mauve", "rouge"] },
+    { "id": "feu_d_artifice", "effect": "feu_artifice", "emotion": "enthusiastic2", "combo": ["jaune", "orange", "rouge"] },
+    { "id": "slime_gluant", "effect": "slime", "emotion": "laughing2", "combo": ["jaune", "vert"] },
+    { "id": "bulles_chatouilleuses", "effect": "bulles", "emotion": "proud1", "combo": ["bleu", "mauve"] },
+    { "id": "nuage_jaune", "effect": "fumee", "emotion": "confused1", "combo": ["jaune", "rouge"] },
+    { "id": "etoiles_filantes", "effect": "etoiles", "emotion": "success1", "combo": ["bleu", "orange", "vert"] },
+    { "id": "jus_electrique", "effect": "electrique", "emotion": "electric1", "combo": ["mauve", "vert"] },
+    { "id": "potion_danseuse", "effect": "danse", "emotion": "dance1", "combo": ["orange", "vert"] },
+    { "id": "potion_dodo", "effect": "dodo", "emotion": "sleep1", "combo": ["bleu", "rouge"] },
+    { "id": "pschitt_doux", "effect": "pschitt", "emotion": "oops1", "combo": null },
+    { "id": "mousse_geante", "effect": "mousse", "emotion": "enthusiastic1", "combo": ["jaune", "mauve", "vert"] },
+    { "id": "boum_tricolore", "effect": "explosion", "emotion": "surprised1", "combo": ["bleu", "orange", "rouge"] }
+  ]
+}

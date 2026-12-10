@@ -1,0 +1,19 @@
+{
+  "name": "reachy-mini-santa-factory",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Santa's Toy Factory: a Christmas game for children, on a large screen, played with Reachy Mini.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "start:tts": "VOICE=tts node server/index.js",
+    "start:mock": "ROBOT=mock node server/index.js",
+    "test": "node --test",
+    "say": "node server/cli.js say",
+    "emote": "node server/cli.js emote"
+  }
+}

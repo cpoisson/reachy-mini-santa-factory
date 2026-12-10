@@ -1,0 +1,5 @@
+[
+  { "id": "red", "color": "#e5343a", "seal": "heart", "arrow": "ArrowLeft" },
+  { "id": "green", "color": "#2fa35a", "seal": "tree", "arrow": "ArrowDown" },
+  { "id": "yellow", "color": "#ffd21e", "seal": "star", "arrow": "ArrowRight" }
+]
