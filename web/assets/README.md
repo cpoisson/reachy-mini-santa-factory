@@ -1,0 +1,28 @@
+# 3D models
+
+`microduck.glb` and `reachy-mini.glb` are built from the robots' CAD meshes by
+`scripts/build-models.py` (run by hand with `uv run`). **Modified: decimated and converted** (STL
+to glTF), with flat colours taken from the source robot descriptions, small parts dropped and the
+kinematic tree kept (one node per joint).
+
+| File | Source | Licence of the meshes |
+|---|---|---|
+| `microduck.glb` | Micro Duck, [pollen-robotics/microduck_rl](https://github.com/pollen-robotics/microduck_rl) (MJCF and STL) | CC BY-NC-SA 4.0 |
+| `reachy-mini.glb` | Reachy Mini, [pollen-robotics/reachy_mini](https://github.com/pollen-robotics/reachy_mini) (URDF and STL) | CC BY-NC-SA 4.0 (see below) |
+
+Copyright Pollen Robotics. Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+([legal code](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)): attribution, non
+commercial use, adaptations shared under the same licence. These two files are adaptations and are
+shared under CC BY-NC-SA 4.0, whatever the licence of the rest of this repository.
+
+- Micro Duck: `LICENSE-MODELS.md` of the source repository puts its STL meshes under CC BY-NC-SA
+  4.0, and asks to credit Pollen Robotics with a link to the source repository.
+- Reachy Mini: the source repository has no licence file for the meshes. Its README says the
+  code is Apache 2.0 and "Hardware design files are licensed under Creative Commons BY-SA-NC".
+  The meshes are those design files; this is read as CC BY-NC-SA, and is to be confirmed with
+  Pollen Robotics before any commercial use.
+
+Rest pose: Y up, metres, standing on y = 0, facing +Z. Each joint is a node named after the joint,
+with `joint`, `axis`, `min`, `max` in its `extras`. Reachy Mini's head hangs from the passive
+linkage of the Stewart platform (the `passive_*` joints), which is not solved here: the head
+follows `yaw_body`, and the antennas move on their own.
