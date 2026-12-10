@@ -1,12 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createDocteurBridge, isSilent } from "./docteur.js";
+import { createGuideBridge } from "./guide.js";
+import { categories, fr } from "../test/fixtures/guide.js";
 
 const quiet = { info() {}, warn() {} };
-// What the game tells him, in French (content/fr/docteur.json).
-const fr = JSON.parse(readFileSync(new URL("../content/fr/docteur.json", import.meta.url), "utf8"));
-const persona = { name: "p", instructions: "i", tools: "t", voice: "v", greeting: "g", texts: fr };
+// What the game tells him (a fixture) and the categories of lines.
+const persona = { name: "p", instructions: "i", tools: "t", voice: "v", greeting: "g", texts: fr, categories };
 
 // A fake of the app's RPC: records calls, lets the test emit notifications.
 function fakeRpc({ failSay = false } = {}) {
@@ -37,21 +36,11 @@ const robot = {
   currentApp: async () => ({ info: { name: "reachy_mini_conversation_app" }, state: "running" }),
   startApp: async () => ({}),
 };
-const fast = { startWithinMs: 150, silenceMs: 40, maxMs: 1000, tickMs: 5, silentLineMs: 5 };
-
-test("colour names of the memory game are not spoken", async () => {
-  assert.equal(isSilent("color_bleu"), true);
-  assert.equal(isSilent("turn"), false);
-  const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
-  await bridge.start();
-  await bridge.say("Bleu !", { category: "color_bleu" });
-  assert.equal(rpc.calls.some(([m]) => m === "conversation.say"), false);
-});
+const fast = { startWithinMs: 150, silenceMs: 40, maxMs: 1000, tickMs: 5 };
 
 test("start applies the persona and mutes the microphone", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: fast });
   assert.equal(bridge.robotState, "mock");
   await bridge.start();
   assert.equal(bridge.robotState, "live");
@@ -65,10 +54,10 @@ test("start applies the persona and mutes the microphone", async () => {
 
 test("say resolves once he has stopped speaking, with what he said", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: fast });
   await bridge.start();
   let done = false;
-  const saying = bridge.say("Bravo !", { category: "good_pour" }).then((out) => {
+  const saying = bridge.say("Bravo !", { category: "mail_good" }).then((out) => {
     done = true;
     return out;
   });
@@ -80,18 +69,18 @@ test("say resolves once he has stopped speaking, with what he said", async () =>
   const out = await saying;
   assert.equal(out.transcript, "Pas mal.");
   assert.equal(out.robot, "live");
-  assert.match(rpc.calls.find(([m]) => m === "conversation.say")[1].text, /^\[LABO\] /);
+  assert.match(rpc.calls.find(([m]) => m === "conversation.say")[1].text, /^\[USINE\] /);
 });
 
 test("say gives up when he stays silent, and never blocks when the app fails", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: fast });
   await bridge.start();
   const t0 = Date.now();
   await bridge.say("Hum.", { category: "idle" });
   assert.ok(Date.now() - t0 < 600);
 
-  const broken = createDocteurBridge({ rpc: fakeRpc({ failSay: true }), robot, persona, log: quiet, timings: fast });
+  const broken = createGuideBridge({ rpc: fakeRpc({ failSay: true }), robot, persona, log: quiet, timings: fast });
   await broken.start();
   const out = await broken.say("Hum.", { category: "idle" });
   assert.equal(out.robot, "mock");
@@ -99,7 +88,7 @@ test("say gives up when he stays silent, and never blocks when the app fails", a
 
 test("mic opens only while asked", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: fast });
   await bridge.start();
   assert.deepEqual(await bridge.mic(true), { ok: true, muted: false });
   assert.deepEqual(await bridge.mic(false), { ok: true, muted: true });
@@ -107,9 +96,9 @@ test("mic opens only while asked", async () => {
 
 test("a gesture is its own message, sent before the line, once the tool has run", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 300 } });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 300 } });
   await bridge.start();
-  const saying = bridge.say("Boum.", { category: "forbidden_hit", gesture: "scared1" });
+  const saying = bridge.say("Boum.", { category: "wrap_oops", gesture: "oops1" });
   await new Promise((r) => setTimeout(r, 40));
   const said = () => rpc.calls.filter(([m]) => m === "conversation.say").map(([, p]) => p.text);
   assert.equal(said().length, 1, "the line waits for the gesture");
@@ -120,19 +109,19 @@ test("a gesture is its own message, sent before the line, once the tool has run"
   assert.match(said()[1], /Idée : Boum\.$/);
 
   // If he never runs the tool, the line still goes out.
-  const late = createDocteurBridge({ rpc: fakeRpc(), robot, persona, log: quiet, timings: { ...fast, gestureMs: 30 } });
+  const late = createGuideBridge({ rpc: fakeRpc(), robot, persona, log: quiet, timings: { ...fast, gestureMs: 30 } });
   await late.start();
-  await late.say("Boum.", { category: "forbidden_hit", gesture: "scared1" });
+  await late.say("Boum.", { category: "wrap_oops", gesture: "oops1" });
 });
 
 test("a head turn is its own message; a line waits for it and is never cut by one", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 200 } });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 200 } });
   await bridge.start();
   const said = () => rpc.calls.filter(([m]) => m === "conversation.say").map(([, p]) => p.text);
 
   assert.deepEqual(bridge.look("screen"), { ok: true });
-  const saying = bridge.say("Pas mal.", { category: "good_pour" });
+  const saying = bridge.say("Pas mal.", { category: "mail_good" });
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(said().length, 1, "the line waits for the head turn");
   assert.match(said()[0], /move_head/);
@@ -148,7 +137,7 @@ test("a head turn is its own message; a line waits for it and is never cut by on
 
 test("a head turn goes towards the side the page chose, else towards SCREEN_SIDE", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, screenSide: "left", log: quiet, timings: { ...fast, gestureMs: 30 } });
+  const bridge = createGuideBridge({ rpc, robot, persona, screenSide: "left", log: quiet, timings: { ...fast, gestureMs: 30 } });
   await bridge.start();
   const said = () => rpc.calls.filter(([m]) => m === "conversation.say").map(([, p]) => p.text);
   bridge.look("screen", "right");
@@ -163,19 +152,19 @@ test("a head turn goes towards the side the page chose, else towards SCREEN_SIDE
 
 test("a silent gesture on its own: sent when he is quiet, dropped while he speaks", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 30 } });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, gestureMs: 30 } });
   await bridge.start();
   const said = () => rpc.calls.filter(([m]) => m === "conversation.say").map(([, p]) => p.text);
   assert.equal(bridge.emote("thoughtful1").ok, true);
   await new Promise((r) => setTimeout(r, 60));
   assert.match(said()[0], /Ne dis rien.*play_emotion.*« thinking »/);
   assert.equal(bridge.emote("toc-toc-toc").ok, false); // no fitting tool
-  const saying = bridge.say("Pas mal.", { category: "good_pour" });
+  const saying = bridge.say("Pas mal.", { category: "mail_good" });
   assert.equal(bridge.emote("curious1").ok, false); // he is speaking
   await saying;
 });
 
-test("a robot that is slow at start is retried until the Docteur is ready", async () => {
+test("a robot that is slow at start is retried until the guide is ready", async () => {
   let calls = 0;
   const slowRobot = {
     currentApp: async () => {
@@ -184,7 +173,7 @@ test("a robot that is slow at start is retried until the Docteur is ready", asyn
     },
     startApp: async () => ({}),
   };
-  const bridge = createDocteurBridge({ rpc: fakeRpc(), robot: slowRobot, persona, log: quiet, timings: { ...fast, retryStartMs: 20 } });
+  const bridge = createGuideBridge({ rpc: fakeRpc(), robot: slowRobot, persona, log: quiet, timings: { ...fast, retryStartMs: 20 } });
   await bridge.start();
   assert.equal(bridge.robotState, "mock");
   await new Promise((r) => setTimeout(r, 120));
@@ -194,7 +183,7 @@ test("a robot that is slow at start is retried until the Docteur is ready", asyn
 
 test("start sets the app's language once the persona is applied, without breaking on an older app", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast });
+  const bridge = createGuideBridge({ rpc, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast });
   await bridge.start();
   const methods = rpc.calls.map(([m]) => m).filter((m) => m !== "conversation.status");
   assert.deepEqual(methods, ["personalities.save", "personalities.apply", "language.get", "language.set", "conversation.mic"]);
@@ -203,25 +192,25 @@ test("start sets the app's language once the persona is applied, without breakin
   // Already in that language: nothing to set.
   const same = fakeRpc();
   same.call = ((call) => async (method, params) => (method === "language.get" ? (same.calls.push([method]), { language: "en" }) : call(method, params)))(same.call);
-  await createDocteurBridge({ rpc: same, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast }).start();
+  await createGuideBridge({ rpc: same, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast }).start();
   assert.equal(same.calls.some(([m]) => m === "language.set"), false);
 
-  // An app without the language methods: the Docteur is ready all the same.
+  // An app without the language methods: the guide is ready all the same.
   const old = fakeRpc();
   old.call = ((call) => async (method, params) => {
     if (method.startsWith("language.")) throw new Error("Method not found");
     return call(method, params);
   })(old.call);
-  const bridgeOld = createDocteurBridge({ rpc: old, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast });
+  const bridgeOld = createGuideBridge({ rpc: old, robot, persona: { ...persona, language: "en" }, log: quiet, timings: fast });
   await bridgeOld.start();
   assert.equal(bridgeOld.robotState, "live");
 });
 
 test("setPersona applies another language's persona and texts", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: fast });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: fast });
   await bridge.start();
-  const texts = { ...fr, idea: "Idea: {texte}", situations: { ...fr.situations, good_pour: "A good pour." } };
+  const texts = { ...fr, idea: "Idea: {texte}", situations: { ...fr.situations, mail_good: "A good letter." } };
   assert.deepEqual(await bridge.setPersona({ ...persona, instructions: "other", language: "en", texts }), { ok: true });
   assert.equal(bridge.robotState, "live");
   const saves = rpc.calls.filter(([m]) => m === "personalities.save").map(([, p]) => p.instructions);
@@ -230,8 +219,8 @@ test("setPersona applies another language's persona and texts", async () => {
     rpc.emit("conversation.level", { role: "assistant" });
     rpc.emit("conversation.transcript", { role: "assistant", final: true, text: "Nice." });
   }, 20);
-  await bridge.say("Nice.", { category: "good_pour" });
-  assert.equal(rpc.calls.filter(([m]) => m === "conversation.say").at(-1)[1].text, "[LABO] A good pour. Idea: Nice.");
+  await bridge.say("Nice.", { category: "mail_good" });
+  assert.equal(rpc.calls.filter(([m]) => m === "conversation.say").at(-1)[1].text, "[USINE] A good letter. Idea: Nice.");
 });
 
 // ---- listening to one child (the Invention game) -----------------------------
@@ -239,7 +228,7 @@ const micCalls = (rpc) => rpc.calls.filter(([m]) => m === "conversation.mic").ma
 
 test("listen opens the microphone, closes it when the child has finished, waits for the reply", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, listenMs: 300 } });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, listenMs: 300 } });
   await bridge.start();
   let done = false;
   const listening = bridge.listen().then((out) => {
@@ -253,7 +242,7 @@ test("listen opens the microphone, closes it when the child has finished, waits 
   rpc.emit("conversation.activity", { reason: "user_speech_stopped" });
   await new Promise((r) => setTimeout(r, 30));
   assert.deepEqual(micCalls(rpc), [true, false, true], "closed as soon as the child has finished");
-  assert.equal(done, false, "the Docteur has not answered yet");
+  assert.equal(done, false, "the guide has not answered yet");
   const speak = setInterval(() => rpc.emit("conversation.level", { role: "assistant", rms: 1 }), 10);
   await new Promise((r) => setTimeout(r, 80));
   rpc.emit("conversation.transcript", { role: "assistant", final: true, text: "Une chaussette. Audacieux." });
@@ -265,7 +254,7 @@ test("listen opens the microphone, closes it when the child has finished, waits 
 
 test("listen gives up when nobody speaks, but never cuts a child in mid-sentence", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({
+  const bridge = createGuideBridge({
     rpc, robot, persona, log: quiet,
     timings: { ...fast, listenMs: 60, listenMoreMs: 80, listenMaxMs: 400 },
   });
@@ -285,9 +274,9 @@ test("listen gives up when nobody speaks, but never cuts a child in mid-sentence
   assert.equal((await listening).heard, true);
 });
 
-test("listen: stop closes the microphone at once; without the Docteur nothing is heard", async () => {
+test("listen: stop closes the microphone at once; without the guide nothing is heard", async () => {
   const rpc = fakeRpc();
-  const bridge = createDocteurBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, listenMs: 2000 } });
+  const bridge = createGuideBridge({ rpc, robot, persona, log: quiet, timings: { ...fast, listenMs: 2000 } });
   assert.equal((await bridge.listen()).heard, false, "not started: no microphone");
   assert.deepEqual(micCalls(rpc), []);
   await bridge.start();

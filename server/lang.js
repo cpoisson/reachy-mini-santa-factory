@@ -11,14 +11,15 @@ export function listLanguages(contentDir) {
     .sort();
 }
 
-/** What the server needs from a pack: its pack.json, docteur.json, persona instructions and greeting. */
+/** What the server needs from a pack: its pack.json, guide.json, persona instructions and greeting. */
 export function loadLanguage(contentDir, lang) {
   const dir = join(contentDir, lang);
   const read = (name) => readFileSync(join(dir, name), "utf8");
   return {
     lang,
     pack: JSON.parse(read("pack.json")),
-    texts: JSON.parse(read("docteur.json")),
+    texts: JSON.parse(read("guide.json")),
+    categories: JSON.parse(readFileSync(join(contentDir, "lines.json"), "utf8")),
     instructions: read("instructions.txt"),
     greeting: read("greeting.txt").trim(),
   };

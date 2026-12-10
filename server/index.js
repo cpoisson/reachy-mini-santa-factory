@@ -1,4 +1,4 @@
-// Entry point. `npm start`: the Docteur speaks through the conversation app on
+// Entry point. `npm start`: the guide speaks through the conversation app on
 // the robot. `npm run start:tts`: scripted Mac voice played by the robot.
 // `npm run start:mock`: no robot at all, the page plays the scripted voice.
 import { fileURLToPath } from "node:url";
@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { readFileSync } from "node:fs";
 import { createApp } from "./app.js";
 import { createBridge } from "./bridge.js";
-import { createDocteurBridge, createRpc } from "./docteur.js";
+import { createGuideBridge, createRpc } from "./guide.js";
 import { listLanguages, loadLanguage, personaInstructions } from "./lang.js";
 import { createRobot } from "./robot.js";
 import { createTts, macSynth } from "./tts.js";
@@ -16,7 +16,7 @@ const contentDir = join(root, "content");
 const port = Number(process.env.PORT ?? 4321);
 const mode = process.env.ROBOT === "mock" ? "mock" : "live";
 
-const voice = mode === "mock" ? "tts" : (process.env.VOICE ?? "docteur");
+const voice = mode === "mock" ? "tts" : (process.env.VOICE ?? "guide");
 const robotUrl = process.env.ROBOT_URL ?? "http://reachy-mini.local:8000";
 const robot = createRobot({ baseUrl: robotUrl });
 
@@ -48,18 +48,19 @@ const players = readPlayers();
 
 // The persona in the current language. With first names, its rule about numbered assistants is replaced.
 const persona = () => ({
-  name: "docteur_zinzibus_labo",
+  name: "chef_atelier_usine",
   instructions: personaInstructions(language, players),
   greeting: language.greeting,
   tools: "play_emotion\nstop_emotion\ndance\nstop_dance\nmove_head\nidle_do_nothing\n",
-  voice: process.env.DOCTEUR_VOICE ?? "Aiden",
+  voice: process.env.GUIDE_VOICE ?? "Aiden",
   language: language.lang,
   texts: language.texts,
+  categories: language.categories,
 });
 
-function docteurBridge() {
-  const rpcUrl = process.env.DOCTEUR_RPC_URL ?? `ws://${new URL(robotUrl).hostname}:7860/rpc`;
-  return createDocteurBridge({
+function guideBridge() {
+  const rpcUrl = process.env.GUIDE_RPC_URL ?? `ws://${new URL(robotUrl).hostname}:7860/rpc`;
+  return createGuideBridge({
     rpc: createRpc({ url: rpcUrl }),
     robot,
     // Which side of the robot the screen is on, from the robot's point of view.
@@ -67,7 +68,7 @@ function docteurBridge() {
     persona: persona(),
   });
 }
-const bridge = voice === "docteur" ? docteurBridge() : createBridge({ robot, tts, mode });
+const bridge = voice === "guide" ? guideBridge() : createBridge({ robot, tts, mode });
 const server = createApp({
   bridge,
   tts,
@@ -79,18 +80,18 @@ const server = createApp({
     get current() {
       return language.lang;
     },
-    // Another language for the whole game: its texts, and the Docteur's persona in that language.
+    // Another language for the whole game: its texts, and the guide's persona in that language.
     async set(lang) {
       if (lang === language.lang) return;
       language = loadLanguage(contentDir, lang);
       console.log(`langue : ${lang}`);
-      bridge.setPersona?.(persona()); // not awaited: the Docteur is silent until it is applied
+      bridge.setPersona?.(persona()); // not awaited: the guide is silent until it is applied
     },
   },
 });
 
 server.listen(port, () => {
-  console.log(`Le labo du Docteur Zinzibus: http://localhost:${port} (voix: ${voice}, langue: ${language.lang}, ${players.length || "aucun"} prénom${players.length > 1 ? "s" : ""})`);
+  console.log(`L'usine du Père Noël: http://localhost:${port} (voix: ${voice}, langue: ${language.lang}, ${players.length || "aucun"} prénom${players.length > 1 ? "s" : ""})`);
   bridge.start();
 });
 

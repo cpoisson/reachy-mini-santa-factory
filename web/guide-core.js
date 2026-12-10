@@ -1,8 +1,8 @@
-// The Docteur's voice, shared by the Node server (server/docteur.js) and the page when it runs inside
+// The guide's voice, shared by the Node server (server/guide.js) and the page when it runs inside
 // the Reachy Mini app (web/robot-rpc.js). Nothing here knows Node or the DOM: it talks JSON-RPC to
 // Pollen's conversation app over a WebSocket (`globalThis.WebSocket`, Node 22 and every browser).
 //
-// The game never sends words to be read aloud; it tells the app what just happened in the lab
+// The game never sends words to be read aloud; it tells the app what just happened in the factory
 // (`conversation.say`), and the persona answers in its own voice. The microphone is muted while the
 // game runs.
 //
@@ -29,53 +29,56 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // What each kind of line means is told to the persona in the language pack
-// (content/<lang>/docteur.json, `situations`). These categories carry something the children
-// must hear exactly (colours, order, numbers, keys): they are announced, the others are ideas.
-const INFO = new Set([
-  "menu", "mode_recette", "mode_piege", "mode_memoire", "mode_invention", "invent_nothing", "mode_libre",
-  "intro", "piege_doubt", "turn", "ask_shake", "memory_watch", "memory_your_turn", "memory_record",
-  "libre_invite", "next_team", "back_to_title",
-]);
-
-/** Every category the pack must describe in `situations`: the lines of the game (but colour names), plus these two. */
-export const EXTRA_SITUATIONS = ["intro", "reaction"];
+// (content/<lang>/guide.json, `situations`). The categories come from content/lines.json:
+// `{ [category]: { emotion, info?: true, gesture?: true } }`. An `info` category carries something
+// the children must hear exactly (colours, order, numbers, keys): it is announced, the others are
+// ideas. A `gesture` category is a strong moment worth a gesture.
 
 /** Replaces `{name}` placeholders; an unknown one stays as it is. */
 export const fillText = (template, vars) =>
   String(template).replace(/\{(\w+)\}/g, (m, key) => (vars[key] != null ? String(vars[key]) : m));
 
-// The moments worth a gesture. Frequent lines (a pour, a turn) get none: with Pollen's app each
-// gesture costs a model turn, and the app already moves him while he talks.
-const GESTURE_CATEGORIES = new Set([
-  "reaction", "forbidden_hit", "memory_fail", "memory_record", "libre_new", "welcome", "goodbye",
-]);
+const flag = (categories, category, name) =>
+  Boolean(categories && typeof category === "string" && Object.hasOwn(categories, category) && categories[category]?.[name] === true);
 
-/** The move to play with a line, or null: a strong moment only, unless the gesture is asked `alone`. */
-export const gestureMove = ({ move, category, alone = false }) =>
-  move && (alone || GESTURE_CATEGORIES.has(category)) ? String(move) : null;
+/** The categories whose lines are announced as they are (`info: true` in lines.json). */
+export const infoCategories = (categories) =>
+  new Set(Object.keys(categories ?? {}).filter((category) => flag(categories, category, "info")));
 
-// Recorded move of the game (content/emotions.json, without its number) → intent of the
+/** The categories that get a gesture with their line (`gesture: true` in lines.json). */
+export const gestureCategories = (categories) =>
+  new Set(Object.keys(categories ?? {}).filter((category) => flag(categories, category, "gesture")));
+
+/**
+ * The move to play with a line, or null: a strong moment only (a `gesture` category), unless the
+ * gesture is asked `alone`. Frequent lines get none: with Pollen's app each gesture costs a model
+ * turn, and the app already moves him while he talks.
+ */
+export const gestureMove = ({ move, category, alone = false }, categories) =>
+  move && (alone || flag(categories, category, "gesture")) ? String(move) : null;
+
+// Recorded move of the game (content/emotions.json, without its number) -> intent of the
 // app's play_emotion tool. Dances use the dance tool.
 const EMOTION_INTENTS = {
   scared: "scared", fear: "scared", surprised: "surprised", amazed: "amazed", sleep: "sleepy", tired: "tired",
   electric: "electric", proud: "success", success: "success", cheerful: "happy", laughing: "happy",
   enthusiastic: "excited", confused: "confused", oops: "embarrassed", welcoming: "welcoming",
   loving: "loving", grateful: "grateful", thoughtful: "thinking", curious: "attentive", attentive: "attentive",
-  impatient: "impatient", waiting: "bored", boredom: "bored", understanding: "yes_understanding",
-  helpful: "helpful", yes: "yes", no: "no", sad: "sad", relief: "relief",
+  inquiring: "attentive", serenity: "relief", impatient: "impatient", waiting: "bored", boredom: "bored",
+  understanding: "yes_understanding", helpful: "helpful", yes: "yes", no: "no", sad: "sad", relief: "relief",
 };
 
 /**
  * The gesture-only message for a move of the game, or null when there is no fitting tool.
- * `texts`: the docteur.json of the language pack, here and below.
+ * `texts`: the guide.json of the language pack, `categories`: content/lines.json, here and below.
  */
-export function composeGesture({ move, category, alone = false }, texts) {
-  if (!gestureMove({ move, category, alone })) return null;
+export function composeGesture({ move, category, alone = false }, texts, categories) {
+  if (!gestureMove({ move, category, alone }, categories)) return null;
   const base = String(move).replace(/[0-9]+$/, "");
   const order = base === "dance"
     ? texts.gestureDance
     : EMOTION_INTENTS[base] && fillText(texts.gestureEmotion, { emotion: EMOTION_INTENTS[base] });
-  return order ? `[LABO] ${fillText(texts.gesture, { ordre: order })}` : null;
+  return order ? `[USINE] ${fillText(texts.gesture, { ordre: order })}` : null;
 }
 
 const LOOKS = ["screen", "away", "front"];
@@ -85,19 +88,16 @@ export function composeLook({ where, screenSide = "left" }, texts) {
   const other = screenSide === "right" ? "left" : "right";
   const direction = { screen: screenSide === "right" ? "right" : "left", away: other, front: "front" }[where];
   if (!direction) return null;
-  return `[LABO] ${fillText(texts.look, { direction })}`;
+  return `[USINE] ${fillText(texts.look, { direction })}`;
 }
 
-/** Categories the Docteur stays silent on: the screen shows them better and faster. */
-export const isSilent = (category) => typeof category === "string" && category.startsWith("color_");
-
 /** The message sent to the persona for one line of the game. */
-export function composeEvent({ text, category, detail }, texts) {
+export function composeEvent({ text, category, detail }, texts, categories) {
   const situation = Object.hasOwn(texts.situations ?? {}, category) ? texts.situations[category] : null;
-  const parts = ["[LABO]"];
+  const parts = ["[USINE]"];
   if (situation) parts.push(situation);
   if (detail) parts.push(`${String(detail).trim().replace(/[.\s]+$/, "")}.`);
-  parts.push(fillText(!situation || INFO.has(category) ? texts.announce : texts.idea, { texte: text.trim() }));
+  parts.push(fillText(!situation || flag(categories, category, "info") ? texts.announce : texts.idea, { texte: text.trim() }));
   return parts.join(" ");
 }
 
@@ -118,7 +118,7 @@ export function createRpc({ url, log = console, WebSocketImpl = globalThis.WebSo
       try {
         cb(params);
       } catch (err) {
-        log.warn?.(`[docteur] listener for ${method} failed: ${err.message}`);
+        log.warn?.(`[guide] listener for ${method} failed: ${err.message}`);
       }
     }
   }
@@ -201,16 +201,18 @@ export function createRpc({ url, log = console, WebSocketImpl = globalThis.WebSo
 }
 
 /**
- * What the game asks of the Docteur once the app runs with his persona: say, listen, look, emote,
- * stop, mic. Starting the app and applying the persona is the caller's work (server/docteur.js, or
+ * What the game asks of the guide once the app runs with his persona: say, listen, look, emote,
+ * stop, mic. Starting the app and applying the persona is the caller's work (server/guide.js, or
  * web/robot-rpc.js inside the app), which sets `ready` once done.
  *
- * `texts()`: the docteur.json of the current language. `screenSide`: the side of the robot the
+ * `texts()`: the guide.json of the current language. `categories()`: content/lines.json (which lines
+ * are announced, which get a gesture). `screenSide`: the side of the robot the
  * screen is on, from the robot's point of view. `motion`: "messages" or "game" (see the top).
  */
-export function createDocteurVoice({
+export function createGuideVoice({
   rpc,
   texts,
+  categories = () => null,
   motion = "messages",
   screenSide = "left",
   log = console,
@@ -218,7 +220,7 @@ export function createDocteurVoice({
   timings = {},
 }) {
   const t = {
-    startWithinMs: 7000, silenceMs: 500, maxMs: 25000, tickMs: 80, silentLineMs: 450, gestureMs: 2000,
+    startWithinMs: 7000, silenceMs: 500, maxMs: 25000, tickMs: 80, gestureMs: 2000,
     listenMs: 10000, listenMoreMs: 6000, listenMaxMs: 25000, statusEveryMs: 1500, ...timings,
   };
   const game = motion === "game";
@@ -270,17 +272,17 @@ export function createDocteurVoice({
 
   // A move inside the app: the call returns at once, the robot moves on its own.
   function gameMove(method, params) {
-    rpc.call(method, params, 3000).catch((err) => log.warn?.(`[docteur] ${method} failed: ${err.message}`));
+    rpc.call(method, params, 3000).catch((err) => log.warn?.(`[guide] ${method} failed: ${err.message}`));
   }
 
   // Says one line: an optional gesture first, then the line, then waits for the end of his speech.
   async function sayNow(text, meta, mine, answer) {
     if (game) {
-      const move = gestureMove({ move: meta.gesture, category: meta.category });
+      const move = gestureMove({ move: meta.gesture, category: meta.category }, categories());
       if (move) gameMove("game.emote", { move });
     } else {
       // A gesture first, as its own message, then the line once the tool has run.
-      const gesture = composeGesture({ move: meta.gesture, category: meta.category }, texts());
+      const gesture = composeGesture({ move: meta.gesture, category: meta.category }, texts(), categories());
       if (gesture) {
         const before = toolRuns;
         const askedAt = now();
@@ -288,7 +290,7 @@ export function createDocteurVoice({
           await rpc.call("conversation.say", { text: gesture });
           while (toolRuns === before && now() - askedAt < t.gestureMs && mine === generation) await sleep(t.tickMs);
         } catch (err) {
-          log.warn?.(`[docteur] gesture failed: ${err.message}`);
+          log.warn?.(`[guide] gesture failed: ${err.message}`);
         }
         if (mine !== generation) return answer;
       }
@@ -297,9 +299,9 @@ export function createDocteurVoice({
     transcript = null;
     const startedAt = now();
     try {
-      await rpc.call("conversation.say", { text: composeEvent({ text, ...meta }, texts()) });
+      await rpc.call("conversation.say", { text: composeEvent({ text, ...meta }, texts(), categories()) });
     } catch (err) {
-      log.warn?.(`[docteur] say failed: ${err.message}`);
+      log.warn?.(`[guide] say failed: ${err.message}`);
       return { ...answer, robot: "mock", durationMs: guess(text) };
     }
     await untilQuiet(mine, startedAt);
@@ -332,7 +334,7 @@ export function createDocteurVoice({
         await rpc.call("conversation.say", { text: message });
         while (toolRuns === before && now() - askedAt < t.gestureMs) await sleep(t.tickMs);
       } catch (err) {
-        log.warn?.(`[docteur] ${what} failed: ${err.message}`);
+        log.warn?.(`[guide] ${what} failed: ${err.message}`);
       }
     });
   }
@@ -349,14 +351,10 @@ export function createDocteurVoice({
     },
     waitForApp,
 
-    // Tells the Docteur what happened and resolves once he has finished speaking.
+    // Tells the guide what happened and resolves once he has finished speaking.
     async say(text, meta = {}) {
       const mine = ++generation;
-      const answer = { durationMs: 0, audioUrl: null, robot: robotState(), voice: "docteur" };
-      if (isSilent(meta.category)) {
-        await sleep(t.silentLineMs);
-        return answer;
-      }
+      const answer = { durationMs: 0, audioUrl: null, robot: robotState(), voice: "guide" };
       if (!ready) return { ...answer, durationMs: guess(text) };
       saying++;
       try {
@@ -368,11 +366,11 @@ export function createDocteurVoice({
     },
 
     // Opens the microphone for one child's answer, closes it as soon as the child has finished (so
-    // nobody talks over the reply), and resolves once the Docteur has answered. `heard` is false
+    // nobody talks over the reply), and resolves once the guide has answered. `heard` is false
     // when nobody spoke within `timeoutMs`. What the child says is sent, by the robot's app, to its
     // cloud voice service, which answers; the game writes none of it anywhere.
     async listen({ timeoutMs = t.listenMs } = {}) {
-      const answer = { heard: false, robot: robotState(), voice: "docteur" };
+      const answer = { heard: false, robot: robotState(), voice: "guide" };
       if (!ready) return answer;
       const mine = ++generation;
       saying++;
@@ -385,7 +383,7 @@ export function createDocteurVoice({
         try {
           await rpc.call("conversation.mic", { muted: false }, 3000);
         } catch (err) {
-          log.warn?.(`[docteur] listen failed: ${err.message}`);
+          log.warn?.(`[guide] listen failed: ${err.message}`);
           return answer;
         }
         const openedAt = now();
@@ -434,7 +432,7 @@ export function createDocteurVoice({
         gameMove("game.emote", { move });
         return { ok: true, robot: robotState() };
       }
-      const message = composeGesture({ move, alone: true }, texts());
+      const message = composeGesture({ move, alone: true }, texts(), categories());
       if (!ready || !message || saying > 0) return { ok: false, robot: robotState() };
       afterLines(message, "gesture");
       return { ok: true, robot: robotState() };
@@ -460,7 +458,7 @@ export function createDocteurVoice({
         const out = await rpc.call("conversation.mic", { muted: !on }, 3000);
         return { ok: true, muted: Boolean(out?.muted) };
       } catch (err) {
-        log.warn?.(`[docteur] mic failed: ${err.message}`);
+        log.warn?.(`[guide] mic failed: ${err.message}`);
         return { ok: false, muted: true };
       }
     },

@@ -1,20 +1,20 @@
-// The Docteur on the Node server: the game's voice through Pollen's conversation app running on the
+// The guide on the Node server: the game's voice through Pollen's conversation app running on the
 // robot. What he is told, the JSON-RPC client and how the game waits for the end of his speech live
-// in web/docteur-core.js, shared with the page when it runs inside the Reachy Mini app. Here: making
+// in web/guide-core.js, shared with the page when it runs inside the Reachy Mini app. Here: making
 // sure the app runs on the robot, and saving and applying the persona (personalities.save/apply).
 
-import { createDocteurVoice } from "../web/docteur-core.js";
+import { createGuideVoice } from "../web/guide-core.js";
 
 export {
-  EXTRA_SITUATIONS, composeEvent, composeGesture, composeLook, createRpc, fillText, isSilent,
-} from "../web/docteur-core.js";
+  composeEvent, composeGesture, composeLook, createRpc, fillText, gestureCategories, infoCategories,
+} from "../web/guide-core.js";
 
 /**
  * Same interface as the TTS bridge (bridge.js), plus `mic` and `setPersona`.
  * `persona`: { name, instructions, tools, voice, greeting, language, texts }: `language` is the
- * two-letter code of the language pack, `texts` its docteur.json (what the game tells him).
+ * two-letter code of the language pack, `texts` its guide.json (what the game tells him), `categories` content/lines.json.
  */
-export function createDocteurBridge({
+export function createGuideBridge({
   rpc,
   robot,
   persona,
@@ -25,7 +25,7 @@ export function createDocteurBridge({
   timings = {},
 }) {
   const t = { retryStartMs: 5000, ...timings };
-  const voice = createDocteurVoice({ rpc, texts: () => persona.texts, motion: "messages", screenSide, log, now, timings });
+  const voice = createGuideVoice({ rpc, texts: () => persona.texts, categories: () => persona.categories, motion: "messages", screenSide, log, now, timings });
   let closed = false;
   let personaVersion = 0; // bumped by setPersona, so an apply in progress applies the newer one
 
@@ -39,9 +39,9 @@ export function createDocteurBridge({
       if (current?.language === language) return;
       await rpc.call("language.set", { language, scope: "profile" }, 20000);
       await voice.waitForApp(30000);
-      log.info?.(`[docteur] conversation app language: ${language}`);
+      log.info?.(`[guide] conversation app language: ${language}`);
     } catch (err) {
-      log.warn?.(`[docteur] could not set the conversation app language to ${language}: ${err.message}`);
+      log.warn?.(`[guide] could not set the conversation app language to ${language}: ${err.message}`);
     }
   }
 
@@ -66,7 +66,7 @@ export function createDocteurBridge({
   }
 
   const bridge = {
-    voice: "docteur",
+    voice: "guide",
     get robotState() {
       return voice.robotState;
     },
@@ -78,20 +78,20 @@ export function createDocteurBridge({
         const running = app?.info?.name === appName && app?.state === "running";
         if (!running) {
           if (app?.info?.name && app.info.name !== appName) {
-            log.warn?.(`[docteur] replacing the app running on the robot: ${app.info.name}`);
+            log.warn?.(`[guide] replacing the app running on the robot: ${app.info.name}`);
           }
           await robot.startApp(appName);
-          log.info?.("[docteur] starting the conversation app on the robot...");
+          log.info?.("[guide] starting the conversation app on the robot...");
         }
         await voice.waitForApp(90000);
         await applyPersona();
         voice.ready = true;
-        log.info?.(`[docteur] ready: persona ${persona.name}, microphone muted`);
+        log.info?.(`[guide] ready: persona ${persona.name}, microphone muted`);
       } catch (err) {
         voice.ready = false;
         if (closed) return;
         // A slow or rebooting robot must not leave the whole session silent: try again.
-        log.warn?.(`[docteur] not available yet, the game is silent meanwhile, retrying: ${err.message}`);
+        log.warn?.(`[guide] not available yet, the game is silent meanwhile, retrying: ${err.message}`);
         setTimeout(() => bridge.start(), t.retryStartMs).unref?.();
       }
     },
@@ -107,7 +107,7 @@ export function createDocteurBridge({
         voice.ready = true;
         return { ok: true };
       } catch (err) {
-        log.warn?.(`[docteur] new persona not applied yet, retrying: ${err.message}`);
+        log.warn?.(`[guide] new persona not applied yet, retrying: ${err.message}`);
         bridge.start();
         return { ok: false };
       }
