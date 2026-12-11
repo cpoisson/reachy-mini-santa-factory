@@ -2,6 +2,7 @@
 // microphone, robot dot, magic gauge, clock, Micro Duck's letter, finale text. Clicks are reported through `onInput`.
 
 import { sealSvg, duckFootSvg } from "./seals.js";
+import { storyArt, workshopIcons } from "./menu-art.js";
 
 const ARROWS = { ArrowLeft: "←", ArrowDown: "↓", ArrowRight: "→", ArrowUp: "↑" };
 const MIC = `<svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`;
@@ -133,6 +134,9 @@ export function createHud(root, { picks, T, onInput }) {
     }, 380);
   }
 
+  // The menu: the Story is a big open storybook on the left; the five workshops hang as baubles
+  // from a garland on the right, each with its icon, its name and its key.
+  const BAUBLE = ["#d8343a", "#2e9a55", "#e0a12a", "#3a6fc4", "#9b3fb0"];
   function showMenu(modes) {
     const items = Array.isArray(modes) ? modes : [];
     if (!items.length) {
@@ -142,22 +146,39 @@ export function createHud(root, { picks, T, onInput }) {
       return;
     }
     showTitle(false);
-    const head = el("h1", "f-menu-title", T("title", ""));
-    const cards = el("div", "f-menu-cards");
-    cards.style.setProperty("--count", String(items.length));
-    const colors = picks.map((p) => p.color);
-    items.forEach((m, i) => {
-      const card = el("button", "f-menu-card");
-      card.type = "button";
-      card.style.setProperty("--c", colors[i % colors.length] ?? "#ffd21e");
-      card.style.setProperty("--i", String(i));
-      card.append(el("span", "keycap", String(m.key ?? i + 1)), el("span", "f-menu-label", String(m.label ?? m.id ?? "")));
-      if (m.hint) card.append(el("span", "f-menu-hint", String(m.hint)));
-      card.addEventListener("click", (e) => emit({ type: "mode", key: String(m.key ?? i + 1) }, e));
-      cards.append(card);
+    const keyOf = (m, i) => String(m.key ?? i + 1);
+    const choose = (m, i) => (e) => emit({ type: "mode", key: keyOf(m, i) }, e);
+    const storyAt = Math.max(0, items.findIndex((m) => m.id === "story"));
+    const story = items[storyAt];
+    const rest = items.filter((_, i) => i !== storyAt);
+
+    const book = el("button", "f-story");
+    book.type = "button";
+    const label = String(story.label ?? story.id ?? "");
+    const longest = Math.max(4, ...label.split(/\s+/).map((w) => w.length));
+    book.style.setProperty("--len", String(longest));
+    book.innerHTML = `<span class="f-book"><span class="f-book-page f-book-art">${storyArt}</span><span class="f-book-page f-book-text"><span class="f-book-title">${esc(label)}</span>${story.hint ? `<span class="f-book-hint">${esc(story.hint)}</span>` : ""}<span class="keycap">${esc(keyOf(story, storyAt))}</span></span></span><span class="f-book-ribbon"></span>`;
+    book.addEventListener("click", choose(story, storyAt));
+
+    const tree = el("div", "f-shops");
+    tree.innerHTML = `<svg class="f-shops-garland" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M-4 4 Q50 28 104 4" /><path class="f-needles" d="M-4 4 Q50 28 104 4" /></svg>`;
+    rest.forEach((m, j) => {
+      const i = items.indexOf(m);
+      const b = el("button", "f-shop");
+      b.type = "button";
+      b.style.setProperty("--b", BAUBLE[j % BAUBLE.length]);
+      b.style.setProperty("--j", String(j));
+      b.classList.add(j % 2 ? "is-low" : "is-high");
+      // hang it from the garland: its curve (viewBox 100x20 over (W + 6)u x 8u, from -3u) at this x
+      const W = 75, t = (((j + 0.5) * W) / rest.length / ((W + 6) / 100) + 3 / ((W + 6) / 100) + 4) / 108;
+      b.style.setProperty("--top", String(((4 + 48 * t * (1 - t)) * 0.4 - 0.5).toFixed(2)));
+      b.innerHTML = `<span class="f-shop-string"></span><span class="f-shop-ball"><span class="f-shop-cap"></span>${workshopIcons[m.id] ?? ""}</span><span class="f-shop-tag"><span class="keycap">${esc(keyOf(m, i))}</span><span class="f-shop-name">${esc(String(m.label ?? m.id ?? ""))}</span></span>`;
+      b.addEventListener("click", choose(m, i));
+      tree.append(b);
     });
+
     const inner = el("div", "f-menu-inner");
-    inner.append(head, cards);
+    inner.append(book, tree);
     menu.replaceChildren(inner);
     menu.hidden = false;
     root.classList.add("f-menu-open");

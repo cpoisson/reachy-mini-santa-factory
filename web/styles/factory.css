@@ -384,31 +384,70 @@
 .f-title-flakes svg { width: 100%; height: 100%; }
 @keyframes flake { to { transform: translate(calc(var(--u) * 6), calc(100vh + var(--u) * 16)) rotate(360deg); } }
 
-/* ---- menu --------------------------------------------------------------------------------- */
-.f-menu { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, rgba(28, 47, 102, 0.88), rgba(8, 12, 32, 0.95)); }
-.f-menu-inner { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 6); }
-.f-menu-title { margin: 0; text-align: center; font-family: var(--font-fun); font-weight: 700; font-size: calc(var(--u) * 7); color: #ffe08a; text-shadow: 0 calc(var(--u) * 0.6) 0 #b8222b, 0 0 calc(var(--u) * 4) rgba(255, 190, 80, 0.5); }
-.f-menu-cards { display: grid; grid-template-columns: repeat(var(--count, 4), min(calc(var(--u) * 32), calc((100vw - var(--u) * 12) / var(--count, 4) - var(--u) * 3))); gap: calc(var(--u) * 3); }
-.f-menu-card {
+/* ---- menu: a storybook for the Story, baubles on a garland for the five workshops ---------- */
+.f-menu { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(8, 14, 40, 0.18), rgba(8, 14, 40, 0.62)); animation: title-veil 0.5s ease-out both; }
+.f-menu-inner { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 177.8); height: calc(var(--u) * 100); transform: translate(-50%, -50%); }
+.f-menu button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.f-menu button:focus { outline: none; }
+
+.f-story { position: absolute; left: calc(var(--u) * 4); top: calc(var(--u) * 10); width: calc(var(--u) * 84); height: calc(var(--u) * 64); transform: rotate(-2.5deg); animation: book-in 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both, book-float 4s ease-in-out 0.7s infinite alternate; transition: filter 0.2s; }
+.f-book {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 1.4);
-  padding: calc(var(--u) * 3) calc(var(--u) * 1.6) calc(var(--u) * 3.4);
-  border-radius: calc(var(--u) * 3);
-  text-align: center;
-  cursor: pointer;
-  font: inherit;
-  background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)), rgba(20, 30, 70, 0.92);
-  border: calc(var(--u) * 0.5) solid var(--c);
-  box-shadow: 0 0 calc(var(--u) * 3) color-mix(in srgb, var(--c) 55%, transparent);
-  animation: card-in 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-  animation-delay: calc(var(--i) * 0.08s);
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 1.8) calc(var(--u) * 2.2);
+  border-radius: calc(var(--u) * 2.2);
+  background: linear-gradient(90deg, #8e1a26, #b52434 47%, #6e121c 50%, #b52434 53%, #8e1a26);
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.5) #e3b45a, 0 calc(var(--u) * 1.4) 0 #5a0e16, 0 calc(var(--u) * 3) calc(var(--u) * 6) rgba(0, 0, 0, 0.55), 0 0 calc(var(--u) * 8) rgba(255, 196, 90, 0.35);
+  transition: box-shadow 0.25s, transform 0.25s;
 }
-.f-menu-card .keycap { font-size: calc(var(--u) * 5.6); height: calc(var(--u) * 9.5); min-width: calc(var(--u) * 9.5); }
-.f-menu-label { font-family: var(--font-fun); font-weight: 700; font-size: calc(var(--u) * 4.8); line-height: 1.05; color: #fff; }
-.f-menu-hint { font-size: calc(var(--u) * 2.6); font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, 0.85); text-wrap: balance; }
-@keyframes card-in { from { opacity: 0; transform: translateY(calc(var(--u) * 4)) scale(0.9); } to { opacity: 1; transform: none; } }
+.f-book-page { flex: 1; min-width: 0; box-sizing: border-box; background: linear-gradient(90deg, #fff4dc, #fffaf0 70%, #ead8b4); border-radius: calc(var(--u) * 1.2) 0 0 calc(var(--u) * 1.2); box-shadow: inset 0 0 0 calc(var(--u) * 0.15) rgba(120, 80, 40, 0.25); }
+.f-book-text { background: linear-gradient(90deg, #ead8b4, #fffaf0 30%, #fff4dc); border-radius: 0 calc(var(--u) * 1.2) calc(var(--u) * 1.2) 0; }
+.f-book-art { padding: calc(var(--u) * 2); }
+.f-book-art svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 calc(var(--u) * 0.4) calc(var(--u) * 0.6) rgba(60, 30, 10, 0.3)); }
+.f-book-text { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 3) calc(var(--u) * 3.4); text-align: center; }
+.f-book-title { font-family: var(--font-fun); font-weight: 700; line-height: 1.05; font-size: min(calc(var(--u) * 9.5), calc(var(--u) * 62 / var(--len, 8))); color: #b8222b; text-shadow: 0 calc(var(--u) * 0.35) 0 rgba(227, 180, 90, 0.9); }
+.f-book-title::after { content: ""; display: block; width: 60%; height: calc(var(--u) * 0.5); margin: calc(var(--u) * 1.6) auto 0; border-radius: calc(var(--u) * 0.5); background: linear-gradient(90deg, transparent, #d9a43a 20%, #d9a43a 80%, transparent); }
+.f-book-hint { font-family: var(--font-fun); font-weight: 600; font-size: calc(var(--u) * 3.4); line-height: 1.25; color: #6a4428; text-wrap: balance; }
+.f-book-text .keycap { font-size: calc(var(--u) * 6); height: calc(var(--u) * 10); min-width: calc(var(--u) * 10); border-radius: calc(var(--u) * 2); }
+.f-book-ribbon { position: absolute; right: calc(var(--u) * 18); bottom: calc(var(--u) * -6); width: calc(var(--u) * 3.6); height: calc(var(--u) * 9); background: linear-gradient(90deg, #e3b45a, #ffd98a 50%, #c9963a); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); z-index: -1; transform-origin: top; animation: ribbon-sway 3s ease-in-out infinite alternate; }
+.f-story:hover .f-book, .f-story:focus-visible .f-book { transform: scale(1.03); box-shadow: inset 0 0 0 calc(var(--u) * 0.5) #ffe08a, 0 calc(var(--u) * 1.4) 0 #5a0e16, 0 calc(var(--u) * 3) calc(var(--u) * 6) rgba(0, 0, 0, 0.55), 0 0 calc(var(--u) * 10) rgba(255, 210, 110, 0.85); }
+.f-story:active .f-book { transform: scale(0.98); }
+@keyframes book-in { from { opacity: 0; transform: translateY(calc(var(--u) * 8)) rotate(-8deg) scale(0.85); } to { opacity: 1; transform: rotate(-2.5deg); } }
+@keyframes book-float { from { transform: rotate(-2.5deg) translateY(0); } to { transform: rotate(-1.5deg) translateY(calc(var(--u) * -1.2)); } }
+@keyframes ribbon-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+.f-shops { position: absolute; left: calc(var(--u) * 93); top: calc(var(--u) * 5); width: calc(var(--u) * 75); height: calc(var(--u) * 76); }
+.f-shops-garland { position: absolute; left: calc(var(--u) * -3); top: 0; width: calc(100% + var(--u) * 6); height: calc(var(--u) * 8); overflow: visible; }
+.f-shops-garland path { fill: none; stroke: #24603c; stroke-width: calc(var(--u) * 2.2); stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 calc(var(--u) * 0.4) calc(var(--u) * 0.5) rgba(0, 0, 0, 0.5)); }
+.f-shops-garland .f-needles { stroke: #3f8a58; stroke-width: calc(var(--u) * 1.2); stroke-dasharray: calc(var(--u) * 0.5) calc(var(--u) * 0.7); filter: none; }
+.f-shop { position: absolute; top: calc(var(--u) * var(--top, 4)); left: calc((var(--j) + 0.5) * 100% / var(--n, 5)); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); transform-origin: 50% 0; animation: shop-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.25s + var(--j) * 0.08s) both, shop-swing 2.6s ease-in-out calc(1s + var(--j) * -0.7s) infinite alternate; }
+.f-shop-string { width: calc(var(--u) * 0.35); height: calc(var(--u) * 5); background: linear-gradient(#e3b45a, #b9822c); }
+.f-shop.is-low .f-shop-string { height: calc(var(--u) * 37); }
+.f-shop-ball {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 17);
+  height: calc(var(--u) * 17);
+  margin-top: calc(var(--u) * 1.6);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 26%), radial-gradient(circle at 50% 60%, var(--b), color-mix(in srgb, var(--b) 55%, #000) 100%);
+  box-shadow: inset 0 calc(var(--u) * -1) calc(var(--u) * 2) rgba(0, 0, 0, 0.3), 0 calc(var(--u) * 1) calc(var(--u) * 2.5) rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.f-shop-ball svg { width: 58%; height: 58%; filter: drop-shadow(0 calc(var(--u) * 0.3) calc(var(--u) * 0.3) rgba(0, 0, 0, 0.35)); }
+.f-shop-cap { position: absolute; top: calc(var(--u) * -1.8); left: 50%; width: calc(var(--u) * 4.6); height: calc(var(--u) * 2.4); transform: translateX(-50%); border-radius: calc(var(--u) * 0.6) calc(var(--u) * 0.6) calc(var(--u) * 0.3) calc(var(--u) * 0.3); background: repeating-linear-gradient(90deg, #f0c868 0 calc(var(--u) * 0.6), #b9822c calc(var(--u) * 0.6) calc(var(--u) * 0.9)); }
+.f-shop-tag { display: flex; align-items: center; gap: calc(var(--u) * 1.1); margin-top: calc(var(--u) * 1.4); padding: calc(var(--u) * 0.7) calc(var(--u) * 1.8) calc(var(--u) * 0.7) calc(var(--u) * 0.8); border-radius: calc(var(--u) * 1.4); background: linear-gradient(#fffaf0, #f6e7c8); box-shadow: 0 calc(var(--u) * 0.5) 0 #c9a46a, 0 calc(var(--u) * 0.9) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.4); transform: rotate(calc((var(--j) - 2) * 1.2deg)); transition: transform 0.2s; }
+.f-shop-tag .keycap { font-size: calc(var(--u) * 3.4); height: calc(var(--u) * 5.6); min-width: calc(var(--u) * 5.6); padding: 0 calc(var(--u) * 1); }
+.f-shop-name { font-family: var(--font-fun); font-weight: 700; font-size: calc(var(--u) * 3.5); line-height: 1.05; color: var(--ink); white-space: nowrap; }
+.f-shop:hover .f-shop-ball, .f-shop:focus-visible .f-shop-ball { transform: scale(1.12); box-shadow: inset 0 calc(var(--u) * -1) calc(var(--u) * 2) rgba(0, 0, 0, 0.3), 0 0 calc(var(--u) * 5) var(--b), 0 0 0 calc(var(--u) * 0.6) #fff6d8; }
+.f-shop:hover .f-shop-tag, .f-shop:focus-visible .f-shop-tag { transform: scale(1.08); }
+.f-shop:active .f-shop-ball { transform: scale(0.95); }
+@keyframes shop-in { from { opacity: 0; transform: translateX(-50%) translateY(calc(var(--u) * -14)); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes shop-swing { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
 
 /* ---- clock: 19 h to midnight ------------------------------------------------------------- */
 .f-clock {
