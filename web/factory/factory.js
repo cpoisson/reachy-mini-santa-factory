@@ -104,6 +104,10 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const tasks = createTasks(world.onFrame);
   const fx = createFx(world);
   const hud = createHud(rootEl, { picks: pickList, T, onInput: emit });
+  // the night veil: the one cut of the game (the sky to the front of the house) fades through it
+  const veil = document.createElement("div");
+  veil.className = "f-veil";
+  rootEl.append(veil);
   const box = buildFactoryHouse(world.scene);
   const duck = createDuck();
   // a soft warm spotlight follows Micro Duck: the star of the show
@@ -359,11 +363,21 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
         extra = [{ pos: V(0, 9, 38.5), look: V(0, 25, 6) }];
         minMs = 3600;
       }
+      if (prev === "flight" && wasAirborne && id === "finale") {
+        // from the sky to the front of the house: a cut under the night veil, the camera never
+        // travels through the roof or a wall
+        task.finally(() => (veil.style.opacity = "0"));
+        veil.style.opacity = "1";
+        await task.wait(450);
+        S.flight.leave();
+        rail.place(world, id);
+        await task.wait(150);
+        veil.style.opacity = "0";
+        await task.wait(450);
+        return;
+      }
       if (prev === "flight" && wasAirborne) {
-        extra =
-          id === "finale"
-            ? [{ pos: V(24, 26, -40), look: V(0, 10, -10) }, { pos: V(18, 20, 26), look: V(0, 10, 8) }]
-            : [{ pos: V(0, 34, -26), look: V(0, 4, -32) }];
+        extra = [{ pos: V(0, 34, -26), look: V(0, 4, -32) }];
         rail.at = rail.indexOf("flight");
       }
       await rail.ride(task, world, id, extra, minMs);

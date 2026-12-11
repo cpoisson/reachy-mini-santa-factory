@@ -598,7 +598,7 @@ export function buildFlight(env) {
   }
 
   // ---- the duck rides along --------------------------------------------------------------------
-  const duckSpot = { x: -4.6, z: 2.4, yaw: 0.5 };
+  const duckSpot = { x: -5.7, z: 1.5, yaw: 0.6 }; // on the open floor, clear of the left post and of the pulled elastic
   async function ride(task, duck) {
     const d = duck.group;
     duck.play("jump");
@@ -680,6 +680,7 @@ export function buildFlight(env) {
       S.setHarness(true);
       S.santa.group.visible = true;
       if (S.crane) S.crane.visible = false;
+      S.loadBay?.(); // played alone, a full load; after the sleigh's game, the presents packed
       if (!airborne) home();
     },
     leave() {

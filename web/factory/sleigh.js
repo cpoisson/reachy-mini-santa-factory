@@ -473,6 +473,18 @@ export function buildSleighScene(env) {
     cur = null;
   }
   const hangX = (shape, opt) => pieceX(shape, opt.col);
+  // The flight played alone: the sleigh never flies empty. A full bay of four rows, with no game.
+  const DEFAULT_LOAD = [["big", 0, 0], ["tall", 2, 0], ["wide", 1, 2], ["tall", 0, 2], ["wide", 1, 3]];
+  function loadBay() {
+    if (placed.length) return;
+    for (const [shape, col, row] of DEFAULT_LOAD) {
+      const p = buildParcel(shape, (counts[shape] = (counts[shape] ?? 0) + 1) - 1);
+      p.position.set(pieceX(shape, col), row * CELL, 0);
+      bayRoot.add(p);
+      placed.push(p);
+    }
+  }
+
   const centreX = (shape) => (heightsOf(shape).length > 1 ? 0 : colX(1));
 
   /** The bay is emptied and shows `n` rows; the camera comes close. */
@@ -906,7 +918,7 @@ export function buildSleighScene(env) {
   }
 
   const hall = buildHall(env, g, { WALL_Z, ARCH });
-  env.shared.sleigh = { sl, stage, santa, deer, sack, yard, crane, host, setHarness, aimReins, get harnessed() { return harnessed; } };
+  env.shared.sleigh = { sl, stage, santa, deer, sack, yard, crane, host, loadBay, setHarness, aimReins, get harnessed() { return harnessed; } };
 
   return {
     id: "sleigh",
@@ -930,8 +942,10 @@ export function buildSleighScene(env) {
       holdAt.clear();
       gameView = false;
       Object.assign(hook, REST(), { sway: 0 });
+      // the load stays for the take-off: a reset in the hall keeps it too (the next game, or
+      // coming in again, empties the bay)
+      if (!flying && env.current !== "sleigh") clearBay();
       if (!flying) {
-        clearBay();
         sl.tilt.rotation.z = 0;
         sl.tilt.position.y = 0;
         setHarness(false);

@@ -629,3 +629,9 @@
 @media (prefers-reduced-motion: reduce) {
   .f-letter, .f-title-flakes i, .f-prompt, .listen-ring, .f-pill.is-next, .f-clock-face, .f-wish, .f-wish-paper, .f-wish-seal, .f-tray-letter, .f-badge, .f-badge-rays { animation: none !important; }
 }
+
+/* the duck's letter is read with no key on screen: Go still ends the pause */
+.f-hud:has(.f-wish:not([hidden])) .f-prompt { visibility: hidden; }
+
+/* the night veil of the one cut (factory.js, goTo): under the HUD, over the picture */
+.f-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: #0a1230; transition: opacity 0.4s ease-in-out; }

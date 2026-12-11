@@ -19,7 +19,7 @@ import { ease } from "./tasks.js";
 
 export const PULL_Z = 4.4; // how far back the sleigh goes at full stretch
 const POST = { x: 3.7, z: 1.9, h: 3.4 };
-const HOST_ASIDE = new THREE.Vector3(4.9, 0, -1.6); // beside the launch path, behind the right post
+const HOST_ASIDE = new THREE.Vector3(5.7, 0, 2.7); // on the open floor right of the right post, in full view
 const TIE_Y = POST.h * 0.74; // where the elastic is tied on each post
 const POUCH = new THREE.Vector3(0, 1.3, 2.62); // the pouch, in the sleigh's frame (its back)
 const POUCH_HW = 1.78; // half its width: where the elastic is tied on it

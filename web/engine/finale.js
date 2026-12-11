@@ -52,6 +52,7 @@ async function reveal(ctx, cfg) {
 
 export async function playFinale(ctx, cfg = {}) {
   const io = ctx.io;
+  ctx.fx("setPrompt", null); // nothing left from the take-off
   await ctx.act("goTo", "finale");
   const story = cfg.mode !== "solo";
   if (story) await reveal(ctx, { ...cfg, mode: "story" });
