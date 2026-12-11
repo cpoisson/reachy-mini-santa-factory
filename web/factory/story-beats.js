@@ -1,5 +1,5 @@
-// The beats of the Story on screen (docs/specs/story.md): the mystery letter that travels on Micro
-// Duck's head and what happens to it in each workshop, the hosts' worries (a thought bubble), the
+// The beats of the Story on screen (docs/specs/story.md): the mystery letter that travels in Micro
+// Duck's beak and what happens to it in each workshop, the hosts' worries (a thought bubble), the
 // badges they give him, the badges lighting up at the take-off and in front of Santa.
 // Everything here is Story only: `factory.setStory(state)` and `factory.storyBeat(name, arg)`.
 // The scenes are not changed: the beats only add their own props to a stage, for their own time.
@@ -12,6 +12,7 @@ import { drawDuckFoot } from "./seals.js";
 import { ease } from "./tasks.js";
 import { arc, arcTo, walk, drop, scaleTo } from "./kit.js";
 import { BADGE_IDS } from "./badges.js";
+import { holdInBeak, BEAK_LETTER } from "./duck.js";
 
 const BALANCE = { x: -5.3, z: 1.5 }; // where Comète's balance stands, in the sleigh stage: the open floor, front left
 const MACHINE_X = -0.6; // the present machine's centre, in its stage (machine.js)
@@ -263,13 +264,13 @@ export function createStoryBeats(env, S) {
   };
 
   // ---- the mystery letter -----------------------------------------------------------------------------
-  // On Micro Duck's head from the mail to Santa (the mail scene sticks its own while he is there),
+  // In Micro Duck's beak from the mail to Santa (the mail scene puts its own there while he is in it),
   // and a bigger one that flies about during a beat.
   const paper = mat("#fff3d6", { roughness: 0.8 });
   const frontMap = duckLetterTexture();
   const front = new THREE.MeshStandardMaterial({ map: frontMap, roughness: 0.75 });
   const back = new THREE.MeshStandardMaterial({ map: letterBackTexture(), roughness: 0.75 });
-  const carried = mesh(G.box(), [paper, paper, paper, paper, front, paper], { p: [0.04, 0.3, 0.24], s: [0.8, 0.56, 0.02], r: [-0.7, 0, 0.3], parent: duck.head, name: "story-letter" });
+  const carried = holdInBeak(duck, mesh(G.box(), [paper, paper, paper, paper, front, paper], { s: [BEAK_LETTER.w, BEAK_LETTER.h, BEAK_LETTER.d], name: "story-letter" }));
   carried.visible = false;
   const L = group(null, { name: "mystery-letter" });
   const sheet = mesh(G.box(), [paper, paper, paper, paper, front, back], { s: [1.3, 0.91, 0.03], parent: L });
@@ -278,24 +279,33 @@ export function createStoryBeats(env, S) {
   L.add(halo);
   L.visible = false;
 
-  /** The letter leaves his head: the flying one appears there, in the frame of `stage`. */
+  // where the letter in his beak is, its size and its turn, in the frame of `stage`
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), sv = V(0, 0, 0);
+  const inBeak = (stage, out = V(0, 0, 0)) => {
+    carried.updateWorldMatrix(true, false);
+    return stage.group.worldToLocal(carried.getWorldPosition(out));
+  };
+  const beakTurn = (stage, out) => carried.getWorldQuaternion(out).premultiply(stage.group.getWorldQuaternion(qa).invert());
+  const beakScale = () => carried.getWorldScale(sv).x / 1.3; // the flying sheet is 1.3 wide
+
+  /** The letter leaves his beak: the flying one appears there, in the frame of `stage`. */
   function takeLetter(stage) {
     stage.group.add(L);
-    L.position.copy(stage.group.worldToLocal(duckHead().add(V(0, 0.35, 0))));
-    L.rotation.set(0, 0, 0);
-    L.scale.setScalar(0.6);
+    inBeak(stage, L.position);
+    beakTurn(stage, L.quaternion);
+    L.scale.setScalar(beakScale());
     L.visible = true;
     st.flying = true;
   }
-  /** And lands back on it. */
+  /** And comes back into it. */
   async function giveBack(task, stage, { h = 1.4, ms = 600, easing = ease.inOut } = {}) {
     const from = L.scale.x;
-    const r0 = L.rotation.clone();
+    const q0 = L.quaternion.clone();
     await Promise.all([
-      arcTo(task, L, (v) => v.copy(stage.group.worldToLocal(duckHead().add(V(0, 0.35, 0)))), h, ms, easing),
+      arcTo(task, L, (v) => inBeak(stage, v), h, ms, easing),
       task.tween(ms, (k) => {
-        L.scale.setScalar(from + (0.6 - from) * k);
-        L.rotation.set(r0.x * (1 - k), r0.y * (1 - k), r0.z * (1 - k));
+        L.scale.setScalar(from + (beakScale() - from) * k);
+        L.quaternion.slerpQuaternions(q0, beakTurn(stage, qb), k);
       }),
     ]);
     landed();
@@ -391,9 +401,10 @@ export function createStoryBeats(env, S) {
     sfx("whoosh");
     const walking = walk(task, duck, 2.7, 1.9, Math.PI * 0.85); // next to the lever, and no touching
     walking.catch(() => {});
+    const s0 = L.scale.x;
     await Promise.all([
       arc(task, L, V(MACHINE_X, 2.3, 1.6), 1.8, 750, ease.inOut, [0, Math.PI * 2, 0]),
-      task.tween(750, (k) => L.scale.setScalar(0.6 + 0.5 * k)),
+      task.tween(750, (k) => L.scale.setScalar(s0 + (1.1 - s0) * k)),
     ]);
     await task.wait(250);
     await task.tween(320, (k) => {
@@ -464,9 +475,10 @@ export function createStoryBeats(env, S) {
     sfx("whoosh");
     if (mid) hostPlay("wrap", "happy", mid);
     const hands = V(0, 4.2, -3.2); // over the middle penguin
+    const s0 = L.scale.x;
     await Promise.all([
       arc(task, L, hands, 1.4, 650, ease.inOut, [0, Math.PI * 2, 0]),
-      task.tween(650, (k) => L.scale.setScalar(0.6 + 0.4 * k)),
+      task.tween(650, (k) => L.scale.setScalar(s0 + (1 - s0) * k)),
     ]);
     // wrapped by mistake, with two other parcels
     sfx("paper");
@@ -534,7 +546,7 @@ export function createStoryBeats(env, S) {
 
   // sleigh: Comète weighs the mystery letter against a feather. Lighter than the feather... then
   // the scale slams down: heavy as a very big wish. The letter is tossed up and Micro Duck catches
-  // it on his head, gently.
+  // it in his beak, gently.
   const brass = gold();
   function buildBalance() {
     const b = group(null, { name: "balance" });
@@ -586,11 +598,12 @@ export function createStoryBeats(env, S) {
     takeLetter(stage);
     sfx("whoosh");
     const pan = () => g.worldToLocal(bal.right.localToWorld(V(0, -0.5, 0.1)));
+    const s0 = L.scale.x, r0 = L.rotation.clone();
     await Promise.all([
       arcTo(task, L, (v) => v.copy(pan()), 2.6, 950, ease.inOut),
       task.tween(950, (k, raw) => {
-        L.scale.setScalar(0.6 + 0.25 * k);
-        L.rotation.set(-0.5 * k, raw * Math.PI * 2, 0);
+        L.scale.setScalar(s0 + (0.85 - s0) * k);
+        L.rotation.set(r0.x + (-0.5 - r0.x) * k, r0.y * (1 - k) + raw * Math.PI * 2, r0.z * (1 - k));
       }),
     ]);
     await aside;
@@ -633,7 +646,7 @@ export function createStoryBeats(env, S) {
     await giveBack(task, stage, { h: 3.4, ms: 1750, easing: ease.out });
     await running;
     sfx("ding");
-    fx.sparkle(duckHead().add(V(0, 0.5, 0)), { count: 20, colors: ["#fff6c8", "#ffd21e"], speed: 1.6, life: 0.9 });
+    fx.sparkle(inBeak(stage).applyMatrix4(stage.group.matrixWorld), { count: 20, colors: ["#fff6c8", "#ffd21e"], speed: 1.6, life: 0.9 });
     env.tasks.run("story:balance", async (t) => {
       t.finally(() => drop(bal.group));
       await t.wait(250);
@@ -698,8 +711,8 @@ export function createStoryBeats(env, S) {
       hud.setStory(state ?? null);
     },
     update() {
-      // the mail scene sticks its own letter on his head while he is there: never two
-      carried.visible = st.carried && !st.flying && !duck.head.children.some((c) => c.name === "duck-letter");
+      // the mail scene puts its own letter in his beak while he is there: never two
+      carried.visible = st.carried && !st.flying && !duck.beak.children.some((c) => c.name === "duck-letter");
     },
     get carried() {
       return st.carried;

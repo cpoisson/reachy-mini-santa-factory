@@ -31,6 +31,10 @@ function forestSpots() {
 // the rink, in the stage frame: an ellipse in front of the house, under the camera of the scene
 const RINK = { rx: 11.5, rz: 5.4, z: -0.6 };
 const SNOWMAN = { x: 13.7, z: 0.6 };
+const RUN_UP = { x: -9.2, z: RINK.z + 1.3 }; // where the entrance starts when he is already on the ice
+// where he waits once the door is open: the back of the rink, to the left of the camera's way in,
+// looking at the door
+const DOOR_WATCH = { x: -3.6, z: RINK.z - RINK.rz * 0.55 };
 
 export function buildOutside(env) {
   const { world, box } = env;
@@ -186,9 +190,11 @@ export function buildOutside(env) {
     box.carpetGlow.material.opacity = 0.7 * k;
   }
 
+  let watchDoor = false; // the door opened in front of him: he skates over to look at it
   async function openDoor(task, quick = false) {
     if (doorOpen) return;
     doorOpen = true;
+    watchDoor = !quick;
     env.sfx("clunk");
     if (!quick) {
       // the door wobbles before it opens
@@ -204,6 +210,7 @@ export function buildOutside(env) {
   }
   function closeDoor() {
     doorOpen = false;
+    watchDoor = false;
     setDoor(0);
   }
 
@@ -223,21 +230,42 @@ export function buildOutside(env) {
     const d = duck.group;
     busy = true;
     camWant = 1;
-    followX = FOLLOW[0];
+    if (camK < 0.01) followX = THREE.MathUtils.clamp(d.position.x, FOLLOW[0], FOLLOW[1]);
     task.finally(() => {
       busy = false;
       camWant = 0;
       hatBack();
     });
     hatBack();
-    clearTraces();
     duck.setSkates(true);
-    d.position.set(-17, 0, RZC + 1.4);
-    d.rotation.y = Math.PI / 2;
-    // 1. glides in, chin up
+    d.rotation.x = d.rotation.z = 0;
+    d.position.y = 0;
+    // 0. from wherever he skates, a run-up to the left end of the rink (no jump: he is seen all
+    // the way); from off the rink, he comes in from the snow on the left
+    const start = new THREE.Vector3(RUN_UP.x, 0, RUN_UP.z);
     duck.play("skate");
+    if (Math.abs(d.position.x) > RX + 3 || !d.visible) {
+      d.position.set(-17, 0, RZC + 1.4);
+      d.rotation.y = Math.PI / 2;
+    } else if (d.position.distanceTo(start) > 0.3) {
+      const from = d.position.clone(), dist = from.distanceTo(start), y0 = d.rotation.y;
+      let dy = Math.atan2(start.x - from.x, start.z - from.z) - y0;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      let dy2 = Math.PI / 2 - (y0 + dy);
+      dy2 = Math.atan2(Math.sin(dy2), Math.cos(dy2));
+      await task.tween(Math.max(700, (dist / 6) * 1000), (k, raw) => {
+        d.position.lerpVectors(from, start, k);
+        // a wide curve: off the way he faces, towards the run-up, then round to face the rink
+        d.position.z += Math.sin(raw * Math.PI) * Math.min(1.6, dist * 0.12);
+        d.rotation.y = y0 + dy * Math.min(1, raw * 4) + dy2 * THREE.MathUtils.smoothstep(raw, 0.6, 1);
+      }, ease.inOut);
+      d.rotation.y = Math.PI / 2;
+    }
+    clearTraces();
+    // 1. glides in, chin up
     env.sfx("whoosh");
-    await glide(task, duck, -4.6, RZC + 1.2, 1300, ease.out);
+    const inMs = THREE.MathUtils.clamp((Math.abs(-4.6 - d.position.x) / 12.4) * 1300, 500, 1300);
+    await glide(task, duck, -4.6, RZC + 1.2, inMs, ease.out);
     // 2. the crouch before the pirouette
     duck.play("spin");
     await glide(task, duck, -2.2, RZC + 0.4, 380, ease.inOut, -0.4);
@@ -303,8 +331,9 @@ export function buildOutside(env) {
     const homeAt = g.worldToLocal(smHead.localToWorld(hatHome.p.clone()));
     const homeQ = smHead.getWorldQuaternion(new THREE.Quaternion()).multiply(hatHome.q).premultiply(g.getWorldQuaternion(gq).invert());
     duck.play("jump");
-    d.rotation.y = 0;
+    const yJump = d.rotation.y;
     await task.tween(600, (k) => {
+      d.rotation.y = yJump * (1 - k); // he turns to face the children as he pops out
       smHat.position.lerpVectors(h0, homeAt, k);
       smHat.position.y += Math.sin(k * Math.PI) * 2.2;
       smHat.quaternion.slerpQuaternions(hq0, homeQ, k);
@@ -354,9 +383,15 @@ export function buildOutside(env) {
   function idleSkate(dt) {
     const d = duck.group;
     const here = d.parent === g && d.visible;
-    const loop = here && !busy && !doorOpen && !duckBusy();
+    const free = here && !busy && !duckBusy();
+    if (free && doorOpen && watchDoor) {
+      wasLooping = false;
+      toDoor(dt);
+      return;
+    }
+    const loop = free && !doorOpen;
     if (!loop) {
-      if (wasLooping && here && !busy && !duckBusy()) duck.play("idle");
+      if (wasLooping && free) duck.play("idle");
       wasLooping = false;
       return;
     }
@@ -395,6 +430,24 @@ export function buildOutside(env) {
     }
   }
 
+  // the door is open: he skates to the back of the rink, then stands and looks at it
+  const watchAt = new THREE.Vector3(DOOR_WATCH.x, 0, DOOR_WATCH.z);
+  function toDoor(dt) {
+    const d = duck.group;
+    vel.copy(watchAt).sub(d.position).setY(0);
+    const dist = vel.length();
+    let yaw = Math.PI * 0.92; // towards the door, a little towards the children too
+    if (dist > 0.08) {
+      if (duck.mode !== "skate") duck.play("skate");
+      vel.multiplyScalar(Math.min(dist, 2.6 * Math.min(1, dist + 0.3) * dt) / dist);
+      d.position.add(vel);
+      if (dist > 0.5) yaw = Math.atan2(vel.x, vel.z);
+    } else if (duck.mode === "skate") duck.play("idle");
+    let dy = yaw - d.rotation.y;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    d.rotation.y += dy * Math.min(1, dt * 5);
+  }
+
   function update(dt) {
     idleSkate(dt);
     shot(dt);
@@ -424,6 +477,7 @@ export function buildOutside(env) {
     stage,
     host: null,
     duckSpot,
+    keepDuck: true, // a reset or a cut gag leaves him where he is on the ice: the loop takes him on
     pickables: [],
     highlight() {},
     clear() {},

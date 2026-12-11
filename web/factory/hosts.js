@@ -1,4 +1,4 @@
-// The hosts of the workshops: Madame Tampon (six-armed postal robot), Boulon (the elf engineer),
+// The hosts of the workshops: Madame Stamp (six-armed postal robot), Boulon (the elf engineer),
 // the penguin wrappers, Comète (the reindeer in charge of loading) and Santa (seen from behind).
 // Each host: { group, play(mood, task) → Promise, update(dt, t) }. Moods: hello, happy, giggle,
 // think, cheer. Simple, round, smiling, with a small idle animation.
@@ -107,7 +107,7 @@ function arm(parent, side, p, len, color, rest = 0.25, hand = null, thick = 0.17
   return { pivot, side, rest, hand: h };
 }
 
-// ---- Madame Tampon ---------------------------------------------------------------------------
+// ---- Madame Stamp ---------------------------------------------------------------------------
 // A round postal robot: a blue bell of a body on little wheels, a cream letterbox plate on her
 // front, a big friendly head under a postal cap, a little antenna, and six slim arms fanned out on
 // her sides (three a side, high, middle, low), white-gloved, each hand holding a rubber stamp.

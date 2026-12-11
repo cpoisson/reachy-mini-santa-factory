@@ -336,8 +336,8 @@ export function buildShelves(parent, labels, o = {}) {
   return g;
 }
 
-// A pile of letter sacks labelled "datasets".
-export function buildDatasetPile(parent, label, p, r = 0) {
+// A pile of letter sacks, with a label.
+export function buildSackPile(parent, label, p, r = 0) {
   const g = group(parent, { p, r: [0, r, 0] });
   const burlap = mat("#b8915e", { roughness: 0.95 });
   const rope = mat("#7a5532", { roughness: 0.9 });

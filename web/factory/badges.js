@@ -1,6 +1,6 @@
 // The four badges Micro Duck earns in the Story (docs/specs/story.md), one per workshop, and the
 // mystery letter he carries: drawn as SVG in a 100 × 100 box, for the tray of the HUD.
-//   stamp  (mail, Madame Tampon): he kept his eyes open
+//   stamp  (mail, Madame Stamp): he kept his eyes open
 //   bolt   (machine, Boulon):     he waited for the right moment
 //   ribbon (wrap, the penguins):  he followed the beat
 //   bell   (sleigh, Comète):      he did it gently
