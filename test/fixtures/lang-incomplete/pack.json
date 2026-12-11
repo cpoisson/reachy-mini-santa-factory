@@ -6,7 +6,10 @@
     "blue": { "key": "p", "label": "Blue", "spoken": "blue" }
   },
   "modes": { "story": { "label": "The story", "hint": "The whole factory" } },
-  "toyNames": { "train": "a little train", "bike": "a bike" },
+  "toyNames": {
+    "toy": "a {body} {head} {feet} {colour}",
+    "parts": { "head": { "red": "bear", "green": "rabbit" }, "body": { "red": "spotty", "green": "stripy", "yellow": "springy" }, "hands": {} }
+  },
   "screen": { "title": "Santa's Toy Factory", "space": "Space", "playersKey": "p" },
   "numbers": ["zero", "one", "two", "three"]
 }

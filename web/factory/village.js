@@ -38,7 +38,7 @@ function ribbon(f, w, y, segs = 120) {
   return g;
 }
 
-const roadX = (z) => 11 + Math.sin((z / LOOP) * Math.PI * 4) * 4.5;
+const roadX = (z) => 18 + Math.sin((z / LOOP) * Math.PI * 4) * 3.5; // kept clear of the three lanes of the flight
 const riverX = (z) => -21 + Math.sin((z / LOOP) * Math.PI * 6 + 1) * 4;
 
 // One tile of the scrolling land: road with lamp posts, river with snowy banks.

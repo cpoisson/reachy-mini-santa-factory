@@ -1,33 +1,103 @@
-// mail: each letter has a seal; send it to the bag with the same seal.
+// mail: the shell game. The golden letter drops into the sack on one place (heart, tree, star);
+// Madame Tampon swaps the sacks, more and faster letter after letter; find the sack. A wrong sack
+// lets something funny pop out: pick again among the others; after two, the right sack wiggles.
+
+/** Where the letter is after the swaps: `place` follows its sack through every `[a, b]`. */
+export function followSack(place, swaps) {
+  let at = place;
+  for (const [a, b] of swaps) {
+    if (at === a) at = b;
+    else if (at === b) at = a;
+  }
+  return at;
+}
+
+/**
+ * The shuffle of letter `i` (0 for the first): `count` swaps, one every `stepMs`. Two slow swaps
+ * first, then one more swap every two letters and a little faster each time, up to `cfg.swaps[1]`
+ * swaps and `cfg.stepMs[1]` ms.
+ */
+export function mailLevel(i, cfg = {}) {
+  const [fewest, most] = cfg.swaps ?? [2, 7];
+  const [slowest, fastest] = cfg.stepMs ?? [1000, 420];
+  return {
+    count: Math.min(most, fewest + Math.floor(i / 2)),
+    stepMs: Math.round(Math.max(fastest, slowest - (i * (slowest - fastest)) / 9)),
+  };
+}
+
+/**
+ * `count` swaps of two places. The first one always moves the letter's sack (at `place`), and the
+ * same two places are never swapped twice in a row.
+ */
+export function makeSwaps(count, place, places, randInt) {
+  const swaps = [];
+  let last = "";
+  for (let k = 0; k < count; k++) {
+    const pairs = [];
+    for (let a = 0; a < places.length; a++) {
+      for (let b = a + 1; b < places.length; b++) {
+        const pair = [places[a], places[b]];
+        if (pair.join() === last) continue;
+        if (k === 0 && !pair.includes(place)) continue;
+        pairs.push(pair);
+      }
+    }
+    const pair = pairs[randInt(pairs.length)];
+    last = pair.join();
+    swaps.push(randInt(2) === 0 ? pair : [pair[1], pair[0]]);
+  }
+  return swaps;
+}
 
 export async function playMail(ctx, cfg) {
   await ctx.act("goTo", "mail");
   if (cfg.intro) await ctx.say("mail_intro");
   const letters = cfg.letters;
+  const places = ctx.pickIds;
   // Once per round, between two letters, the duck falls into a bag.
   const duckAfter = letters >= 2 ? ctx.randInt(letters - 1) : -1;
+  let found = 0;
+  let lastCount = 0;
+  ctx.fx("setCount", { n: 0, total: letters });
   for (let i = 0; i < letters; i++) {
     await ctx.turn.begin();
-    const seal = ctx.randomItem(ctx.pickIds);
-    await ctx.act("mailLetter", seal);
+    const { count, stepMs } = mailLevel(i, cfg);
+    if (i === 0) await ctx.say("mail_watch");
+    else if (count > lastCount) await ctx.say("mail_faster");
+    lastCount = count;
+    const start = ctx.randomItem(places);
+    ctx.fx("setPicks", null);
+    await ctx.act("mailLetter", start);
+    const swaps = makeSwaps(count, start, places, ctx.randInt);
+    await ctx.act("mailShuffle", swaps, stepMs);
+    const letter = followSack(start, swaps);
+    if (i === 0 || ctx.slow) await ctx.say("mail_find");
+    const left = [...places];
     let wrong = 0;
     for (;;) {
-      const chosen = await ctx.pick(ctx.pickIds);
-      if (chosen === seal) {
-        ctx.fx("flashPick", seal, "ok");
-        await ctx.act("mailSort", seal, true);
-        await ctx.sometimes("mail_good", {}, { pick: seal });
+      const chosen = await ctx.pick([...left]);
+      if (chosen === letter) {
+        ctx.fx("flashPick", letter, "ok");
+        await ctx.act("mailOpen", letter, true);
+        found++;
+        ctx.fx("setCount", { n: found, total: letters });
+        await ctx.sometimes("mail_good");
         break;
       }
+      // Something funny pops out of that sack; the letter is in one of the others.
       wrong++;
+      left.splice(left.indexOf(chosen), 1);
       ctx.fx("flashPick", chosen, "bad");
-      await ctx.act("mailSort", chosen, false);
-      await ctx.say("mail_bad", {}, { pick: chosen });
+      await ctx.act("mailOpen", chosen, false);
+      await ctx.say("mail_bad");
       if (wrong >= 2) {
-        ctx.fx("flashPick", seal, "hint");
-        await ctx.say("mail_hint", {}, { pick: seal });
+        ctx.fx("flashPick", letter, "hint");
+        await ctx.act("mailReveal", letter);
+        await ctx.say("mail_hint");
       }
     }
+    ctx.fx("setPicks", null);
     ctx.turn.next();
     if (i === duckAfter) {
       ctx.look("screen");

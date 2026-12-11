@@ -6,7 +6,7 @@ const DEFAULT_VOLUME = 0.35;
 
 export const SFX_NAMES = [
   "stamp", "whoosh", "pop", "ding", "bells", "clunk", "machine", "puff",
-  "paper", "bow", "slide", "quack", "tada", "firework", "tick", "boing",
+  "paper", "bow", "slide", "quack", "tada", "firework", "tick", "boing", "drumroll",
 ];
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -208,6 +208,15 @@ export function createSfx() {
     tick(a) {
       tone(a, 1800, 0.035, { gain: 0.22, attack: 0.002 });
       noise(a, 0.02, { type: "highpass", freq: 4000, gain: 0.06, attack: 0.002 });
+    },
+    drumroll(a) {
+      // a soft snare roll that swells for under two seconds, then one bright hit
+      for (let i = 0; i < 30; i++) {
+        const at = i * 0.058 + rnd(0, 0.008);
+        noise(a, 0.06, { at, type: "bandpass", freq: 2400, q: 0.9, gain: 0.025 + (i / 30) * 0.09, attack: 0.004 });
+      }
+      tone(a, 140, 0.25, { at: 1.75, type: "triangle", to: 80, gain: 0.3 });
+      noise(a, 0.2, { at: 1.75, type: "highpass", freq: 3000, gain: 0.12 });
     },
     boing(a) {
       const t0 = a.currentTime;

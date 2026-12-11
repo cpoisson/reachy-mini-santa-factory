@@ -4,7 +4,7 @@ import { createFactory } from './factory/factory.js';
 import { createMusic } from './factory/music.js';
 import { createSfx } from './factory/sfx.js';
 import { runGame } from './engine/story.js';
-import { numberWords } from './engine/words.js';
+import { numberWords, toyName, partName } from './engine/words.js';
 import { loadContent, loadLanguageNames } from './content.js';
 import { loadSettings, saveSettings, forgetNames, sessionSettings, pickLanguage, playMode } from './settings.js';
 import { openSettings, settingsOpen, gearIcon, SETTINGS_KEY_NAME } from './settings-screen.js';
@@ -38,9 +38,16 @@ export function knownTexts(content) {
   const fill = (category, key, values) =>
     (content.lines[category]?.variants ?? []).flatMap((variant) => values.map((v) => variant.replaceAll(`{${key}}`, v)));
   texts.push(...fill('turn', 'numero', words(1, content.settings.players)));
-  const toyNames = Object.values(content.toyNames ?? {});
-  for (const category of ['machine_order', 'machine_toy', 'machine_funny']) texts.push(...fill(category, 'jouet', toyNames));
+  // The 27 toys of the machine and their wished parts, composed in this language.
+  const { slots = [] } = content.toys ?? {};
+  const pickIds = content.picks.map((p) => p.id);
+  const toys = slots.reduce((all, slot) => all.flatMap((toy) => pickIds.map((id) => ({ ...toy, [slot]: id }))), [{}]);
+  const toyNames = slots.length ? toys.map((toy) => toyName(toy, content.toyNames)) : [];
+  const pieces = slots.flatMap((slot) => pickIds.map((id) => partName(slot, id, content.toyNames)));
+  for (const category of ['machine_toy', 'machine_wish_yes', 'machine_wish_surprise', 'machine_funny']) texts.push(...fill(category, 'jouet', toyNames));
+  texts.push(...fill('machine_order', 'piece', pieces));
   texts.push(...fill('flight_done', 'nombre', words(0, 12)));
+  texts.push(...fill('flight_stars', 'nombre', words(1, 40)));
   texts.push(...fill('wrap_record', 'record', words(2, 8)));
   return texts.filter((t) => typeof t === 'string' && t && !t.includes('{'));
 }
@@ -341,7 +348,7 @@ async function main() {
   const factory = createFactory(document.getElementById('factory'), {
     picks,
     scenes: content.scenes,
-    toys: content.toys.map((t) => ({ ...t, name: content.toyNames?.[t.id] })),
+    toys: content.toys,
     texts: screen,
     sound: { music: musicPlayer, sfx },
   });

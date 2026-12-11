@@ -14,7 +14,9 @@ const root = new URL("../", import.meta.url).pathname;
 const args = process.argv.slice(2);
 const outAt = args.indexOf("--out");
 const out = outAt >= 0 ? resolve(args[outAt + 1]) : `${root}probe/stills`;
-const names = args.filter((a, i) => !a.startsWith("--") && i !== outAt + 1);
+const seqAt = args.indexOf("--seq"); // --seq <ms>: frames every <ms> from the entry's { from } to its end
+const every = seqAt >= 0 ? Number(args[seqAt + 1]) : 0;
+const names = args.filter((a, i) => !a.startsWith("--") && (outAt < 0 || i !== outAt + 1) && (seqAt < 0 || i !== seqAt + 1));
 mkdirSync(out, { recursive: true });
 
 const F = "SHOT.F";
@@ -29,18 +31,29 @@ export const STILLS = [
   ["outside-duck", [[0, `${F}.duckHat(false)`], [0, `${F}.setClock(19)`], [200, `${F}.duck("slide_in")`]], 6500],
   ["door", [[0, `${F}.setClock(19)`], [100, `${F}.openDoor()`]], 3200],
   ["ride", [[0, `${F}.goTo("mail")`]], 1700],
-  ["mail", [...story("mail", 20), [6500, picks()], [6600, `${F}.mailLetter("red")`], [7000, `${F}.setSubtitle("Bienvenue au tri du courrier ! Chaque lettre va dans son sac.")`]], 9000],
-  ["machine", [...story("machine", 21), [6500, picks()], [6500, `${F}.machineOrder("teddy")`], [7000, `${F}.machineFeed("red")`], [7600, `${F}.machineFeed("yellow")`], [7900, `${F}.setObjective({ steps: ["red","yellow","green"], done: 2 })`]], 9000],
-  ["machine-toy", [...story("machine", 21), [6500, `${F}.machineOrder("teddy")`], [6800, `${F}.machineRun("teddy")`]], 10200],
-  ["wrap", [...story("wrap", 22), [6500, picks()], [6600, `${F}.wrapAdd("red")`], [7200, `${F}.wrapAdd("green")`], [7800, `${F}.wrapAdd("yellow")`], [8300, `${F}.setCount({ n: 3, total: 6 })`]], 9500],
-  ["sleigh", [...story("sleigh", 23), [6500, `${F}.setPicks(["red","yellow"])`], [6500, `${F}.sleighOffer(2)`], [7600, `${F}.sleighLoad("left", -2)`], [8500, `${F}.sleighOffer(3)`]], 10000],
-  ["sleigh-spill", [...story("sleigh", 23), [6500, `${F}.setPicks(["red","yellow"])`], [6500, `${F}.sleighOffer(3)`], [7600, `${F}.sleighLoad("right", 6)`], [9000, `${F}.sleighSpill()`]], 11500],
-  ["sleigh-ready", [...story("sleigh", 23), [6500, `${F}.sleighReady()`]], 9000],
+  // the five games (#27); a 4th element { from } is where a --seq frame sequence starts
+  ["mail-1", [...story("mail", 20), [6500, picks()], [6600, `${F}.mailLetter("green")`]], 8700, { from: 6600 }],
+  ["mail-2", [...story("mail", 20), [6500, picks()], [6600, `${F}.mailLetter("green")`], [9400, `${F}.mailShuffle([["red","green"],["green","yellow"],["red","yellow"],["green","red"]], 800)`]], 9800, { from: 9400 }],
+  ["mail-3", [...story("mail", 20), [6500, picks()], [6600, `${F}.mailLetter("green")`], [9400, `${F}.mailShuffle([["red","green"],["green","yellow"]], 600)`], [11000, `${F}.mailOpen("yellow", true)`]], 12300, { from: 11000 }],
+  ["mail-shuffle", [...story("mail", 20), [6500, picks()], [6600, `${F}.mailLetter("green")`], [9400, `${F}.mailShuffle([["red","green"],["green","yellow"],["red","yellow"],["green","red"]], 800)`]], 12800, { from: 9400 }],
+  ["mail-fast", [...story("mail", 20), [6500, picks()], [6600, `${F}.mailLetter("green")`], [9400, `${F}.mailShuffle([["red","green"],["green","yellow"],["red","yellow"],["green","red"],["red","yellow"],["green","yellow"]], 250)`]], 11000, { from: 9400 }],
+  ["mail-miss", [...story("mail", 20), [6500, picks()], [6600, `${F}.mailOpen("red", false)`]], 7700, { from: 6600 }],
+  ["machine-1", [...story("machine", 21), [6500, picks()], [6500, `${F}.machineOrder({ slot: "feet", pickId: "green" })`], [6600, `${F}.machineStage("head")`]], 8200],
+  ["machine-2", [...story("machine", 21), [6500, picks()], [6500, `${F}.machineOrder({ slot: "feet", pickId: "green" })`], [6600, `${F}.machineStage("head")`], [7600, `${F}.machineFeed("head", "yellow")`], [8800, `${F}.machineStage("body")`], [9600, `${F}.machineFeed("body", "red")`], [10800, `${F}.machineStage("feet")`]], 11800, { from: 7600 }],
+  ["machine-3", [...story("machine", 21), [6500, `${F}.machineRun({ head: "yellow", body: "yellow", feet: "green" })`]], 11600, { from: 6500 }],
+  ["machine-4", [...story("machine", 21), [6500, `${F}.machineRun({ head: "green", body: "green", feet: "yellow" })`]], 11200, { from: 9000 }],
+  ["machine-5", [...story("machine", 21), [6500, `${F}.machineRun({ head: "red", body: "red", feet: "red" })`]], 11200, { from: 9000 }],
+  ["wrap", [...story("wrap", 22), [6500, picks()], [6500, `${F}.wrapBeat(640)`], [6600, `${F}.wrapAdd("red", true)`], [7240, `${F}.wrapAdd("green", false)`], [7880, `${F}.wrapAdd("yellow", true)`], [8520, `${F}.wrapShow("green")`]], 8700, { from: 6500 }],
+  ["crane-1", [...story("sleigh", 23), [6500, `${F}.setPicks(null)`], [6500, `${F}.sleighSwing(2, 2400)`]], 9200, { from: 6500 }],
+  ["crane-2", [...story("sleigh", 23), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[6500 + i * 2600, `${F}.sleighSwing(${[2, 3, 1, 2, 3, 2][i]}, 2000)`], [6500 + i * 2600 + 1700, `${F}.sleighDrop()`], [6500 + i * 2600 + 1700, `${F}.sleighLand("${["perfect", "ok", "perfect", "ok", "ok", "perfect"][i]}", ${[0, 0.3, 0.3, 0.6, 0.8, 0.8][i]})`]]), [22400, `${F}.sleighSwing(1, 2000)`]], 23400, { from: 21000 }],
+  ["crane-3", [...story("sleigh", 23), [6500, `${F}.sleighSwing(2, 2000)`], [8200, `${F}.sleighDrop()`], [8200, `${F}.sleighLand("slip", 0)`]], 11500, { from: 8200 }],
+  ["crane-ready", [...story("sleigh", 23), [6500, `${F}.sleighSwing(2, 2000)`], [8200, `${F}.sleighDrop()`], [8200, `${F}.sleighLand("perfect", 0)`], [9500, `${F}.sleighReady()`]], 12000, { from: 9500 }],
   ["flight", [...story("flight", 23), [6500, `${F}.flightCharge(0.6)`]], 8000],
-  ["takeoff-a", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 7700],
-  ["takeoff-b", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 8600],
-  ["takeoff-c", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 9600],
-  ["flight-air", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightHouse("red", 6000)`]], 14500],
+  ["flight-1", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 8800, { from: 6600 }],
+  ["flight-2", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightSpawn("cloud", "red", 2600)`], [12300, `${F}.flightSpawn("star", "green", 3000)`], [12500, `${F}.flightSpawn("house", "yellow", 4200)`], [13000, `${F}.flightSpawn("star", "green", 3400)`]], 13700, { from: 12000 }],
+  ["flight-3", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightSpawn("star", "green", 1500)`], [13500, `${F}.flightHit("star", "green")`], [12200, `${F}.flightSpawn("star", "green", 2200)`], [14400, `${F}.flightHit("star", "green")`], [12300, `${F}.flightSpawn("star", "green", 2900)`], [15200, `${F}.flightHit("star", "green")`], [12400, `${F}.flightSpawn("house", "green", 4200)`], [16300, `${F}.flightDrop(true)`]], 17500, { from: 15600 }],
+  ["flight-lane", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightSpawn("house", "red", 3000)`], [12000, `${F}.flightSpawn("star", "yellow", 2600)`], [13000, `${F}.flightLane("red")`], [14600, `${F}.flightHit("miss", "yellow")`], [14700, `${F}.flightDrop(true)`]], 16400, { from: 12600 }],
+  ["flight-cloud", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightSpawn("cloud", "green", 2000)`], [14000, `${F}.flightHit("cloud", "green")`]], 14700, { from: 13000 }],
   ["finale", [...story("finale", 24), [500, `${F}.duckHat(true)`], [9000, `${F}.finale("Joyeux Noël")`]], 12500],
   ["finale-de", [...story("finale", 24), [500, `${F}.duckHat(true)`], [9000, `${F}.finale("Frohe Weihnachten")`]], 12500],
 ];
@@ -51,7 +64,7 @@ if (!todo.length) throw new Error(`no still named ${names.join(", ")}`);
 
 const page = await openPage();
 try {
-  for (const [name, steps, ms] of todo) {
+  for (const [name, steps, ms, opt] of todo) {
     await page.goto(URL_);
     for (let i = 0; i < 100 && !(await page.eval("!!window.factory")); i++) await sleep(100);
     await page.eval(BOOT);
@@ -59,10 +72,16 @@ try {
     await sleep(800); // the models (GLB) load on the real clock
     await page.advance(300);
     const queue = [...steps].sort((a, b) => a[0] - b[0]);
-    let t = 0;
+    let t = 0, frame = 0;
+    const from = every ? opt?.from ?? ms : Infinity;
+    let nextShot = from;
     while (t < ms) {
       while (queue.length && queue[0][0] <= t) await page.eval(`void (${queue.shift()[1]})`);
-      const step = Math.min(100, ms - t, queue.length ? Math.max(1, queue[0][0] - t) : 100);
+      if (t >= nextShot) {
+        await page.shot(`${out}/${name}-${String(frame++).padStart(3, "0")}.png`);
+        nextShot += every;
+      }
+      const step = Math.min(100, ms - t, queue.length ? Math.max(1, queue[0][0] - t) : 100, Number.isFinite(nextShot) ? Math.max(1, nextShot - t) : 100);
       await page.advance(step);
       t += step;
     }

@@ -9,25 +9,20 @@
   "go": ["go", "let's go", "here we go", "off we go", "go go"],
   "modes": {
     "story": { "label": "The story", "hint": "The whole factory, start to finish" },
-    "mail": { "label": "The mail", "hint": "Sort the letters" },
-    "machine": { "label": "The machine", "hint": "Make toys" },
-    "wrap": { "label": "The wrapping", "hint": "Remember the papers" },
-    "sleigh": { "label": "The sleigh", "hint": "Load without tipping" },
-    "flight": { "label": "The round", "hint": "Deliver the presents" }
+    "mail": { "label": "The mail", "hint": "Find the letter in the bags" },
+    "machine": { "label": "The machine", "hint": "Invent your toy" },
+    "wrap": { "label": "The wrapping", "hint": "Remember the papers on the beat" },
+    "sleigh": { "label": "The sleigh", "hint": "Stack the presents with the crane" },
+    "flight": { "label": "The round", "hint": "Fly and deliver the presents" }
   },
   "toyNames": {
-    "train": "a little train",
-    "teddy": "a teddy bear",
-    "robot": "a dancing robot",
-    "rocket": "a rocket",
-    "drum": "a drum",
-    "kite": "a kite",
-    "car": "a little car",
-    "doll": "a doll",
-    "giant_rubber_duck": "a giant rubber duck",
-    "sock_with_wheels": "a sock with wheels",
-    "square_ball": "a square ball",
-    "teddy_with_propeller": "a propeller teddy"
+    "toy": "a {body} {head} {feet}",
+    "wish": { "head": "a {head}", "body": "a {body} toy", "feet": "a toy {feet}" },
+    "parts": {
+      "head": { "red": "bear", "green": "rabbit", "yellow": "dragon" },
+      "body": { "red": "spotty", "green": "stripy", "yellow": "springy" },
+      "feet": { "red": "on wheels", "green": "with rocket feet", "yellow": "with flippers" }
+    }
   },
   "screen": {
     "title": "Santa's Toy Factory",

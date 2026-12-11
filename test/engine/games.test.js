@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeContent, play, bot, limited, PICK, GO, MODE, MODE_KEYS, WAIT, ABORT, seeded } from "./fixtures.js";
+import { makeContent, play, bot, limited, PICK, GO, MENU, MODE, MODE_KEYS, WAIT, ABORT, seeded, flightTarget } from "./fixtures.js";
+import { followSack, mailLevel } from "../../web/engine/mail.js";
+import { offBeat } from "../../web/engine/wrap.js";
+import { swingPeriod, landing } from "../../web/engine/sleigh.js";
 
 const unhandled = [];
 process.on("unhandledRejection", (e) => unhandled.push(e));
@@ -10,9 +13,15 @@ const T = { timeout: 5000 };
 const idx = (arr, x, from = 0) => arr.indexOf(x, from);
 const count = (arr, x) => arr.filter((y) => y === x).length;
 const shown = (calls) => calls.filter(([x]) => x !== null && x !== false); // what is put on screen, not the clearing
-const other = (id) => (id === "red" ? "green" : "red");
+const others = (id) => ["red", "green", "yellow"].filter((x) => x !== id);
 const GAMES = ["mail", "machine", "wrap", "sleigh", "flight"];
-const SCENE_OF_SOLO = { mail: "letters", machine: "toys", wrap: "rounds", sleigh: "presents", flight: "houses" };
+const voice = () => makeContent({ settings: { playMode: "voice" } });
+const scene = (c, id) => c.scenes.find((s) => s.id === id);
+/** The calls of a factory method made before the first line of category `cat` (alone, the next pass starts after). */
+const before = (f, name, cat) => {
+  const end = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === cat);
+  return f.log.slice(0, end < 0 ? undefined : end).filter((e) => e.name === `factory.${name}`).map((e) => e.args);
+};
 
 /** One workshop alone, until its `_done` line. */
 const solo = (id, options = {}, content = makeContent()) =>
@@ -26,7 +35,7 @@ const story = (options = {}, content = makeContent()) =>
 for (const id of GAMES) {
   test(`${id}: played to the end alone, with its intro and its party`, T, async () => {
     const c = makeContent();
-    c.scenes.find((x) => x.id === "wrap").solo.rounds = 4; // alone, wrap has no end: here it has
+    scene(c, "wrap").solo.rounds = 4; // alone, wrap has no end: here it has
     const f = await solo(id, {}, c);
     assert.ok(f.cats().includes(`${id}_intro`));
     assert.ok(f.cats().includes(`${id}_done`));
@@ -51,6 +60,24 @@ test("the Story goes through every scene in order, and ends on the menu", T, asy
   assert.equal(f.calls("showMenu").length, 3); // shown, hidden, shown again
 });
 
+test("a Story played with random keys at random times always reaches its end (autoplay)", T, async () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const r = seeded(1000 + seed);
+    const keys = [PICK("red"), PICK("green"), PICK("yellow"), GO];
+    let chose = false;
+    // like ?autoplay: a key the wait accepts, now and then nothing for a while
+    const monkey = (sim) => {
+      if (sim.cats().includes("bye")) return ABORT;
+      if (sim.state.menu) return chose ? ABORT : ((chose = true), MODE("1"));
+      const ok = keys.filter((k) => !sim.verdict || sim.verdict(k) === "ok");
+      return r() < 0.25 || ok.length === 0 ? WAIT(1e9) : ok[Math.floor(r() * ok.length)];
+    };
+    const f = await play({ script: [monkey], random: seeded(seed), drop: () => r() * 2 - 1 });
+    assert.ok(f.cats().includes("bye"), `seed ${seed}`);
+    assert.ok(f.log.length < 20000, `seed ${seed}: no runaway`);
+  }
+});
+
 // ---- outside --------------------------------------------------------------------------------
 
 test("outside: the duck slides in while Reachy speaks, Go opens the door", T, async () => {
@@ -61,7 +88,6 @@ test("outside: the duck slides in while Reachy speaks, Go opens the door", T, as
     t.slice(from, idx(t, "say:door_open") + 1).filter((x) => !/setPicks|setMode|setObjective|setTurn|setCount|setListening|reset/.test(x)),
     ["factory.goTo:outside", "factory.duck:slide_in", "say:arrival", "say:story_eve", "say:door_ask", "factory.setPrompt:go", "factory.setPrompt", "factory.openDoor", "say:door_open"],
   );
-  // he looks at the screen before the gag, at the children after
   const looks = f.ios("look").map((a) => a[0]);
   assert.equal(looks[0], "screen");
   assert.equal(looks[1], "front");
@@ -73,17 +99,78 @@ test("outside: nothing but Go opens the door", T, async () => {
   assert.equal(f.ios("verdict").find(([x]) => x.type === "pick")[1], "not_now");
 });
 
-// ---- mail -----------------------------------------------------------------------------------
+// ---- mail: the shell game ---------------------------------------------------------------------
 
-test("mail: every letter goes to its bag, the numbers of Story and solo", T, async () => {
+test("mail: the letter drops in a sack, the sacks are swapped, the child finds it; Story and solo numbers", T, async () => {
+  for (const [f, letters] of [[await story(), 5], [await solo("mail"), 10]]) {
+    const dropped = f.calls("mailLetter").map(([p]) => p);
+    const shuffles = f.calls("mailShuffle");
+    const opened = f.calls("mailOpen");
+    assert.equal(opened.filter(([, ok]) => ok).length, letters);
+    // with no mistake, the sack opened is the one the letter's sack went to
+    opened.forEach(([place, ok], i) => {
+      assert.equal(ok, true);
+      assert.equal(place, followSack(dropped[i], shuffles[i][0]));
+    });
+    assert.deepEqual(before(f, "setCount", "mail_done").at(-1), [{ n: letters, total: letters }]);
+  }
+  const t = (await story()).trace();
+  const from = t.findIndex((x) => x.startsWith("factory.mailLetter"));
+  assert.deepEqual(t.slice(from, from + 4).map((x) => x.split(":")[0]),
+    ["factory.mailLetter", "factory.mailShuffle", "say", "factory.setPicks"]);
+  assert.equal(t[from + 2], "say:mail_find"); // the first letter only, or by voice
+});
+
+test("mail: followSack follows the sack through every swap", () => {
+  assert.equal(followSack("red", []), "red");
+  assert.equal(followSack("red", [["red", "green"]]), "green");
+  assert.equal(followSack("red", [["green", "yellow"]]), "red");
+  assert.equal(followSack("red", [["red", "green"], ["yellow", "green"], ["red", "yellow"]]), "red");
+});
+
+test("mail: the ramp starts with two slow swaps and gets faster, with more swaps; the first swap moves the letter", T, async () => {
+  assert.deepEqual(mailLevel(0, { swaps: [2, 7], stepMs: [1000, 420] }), { count: 2, stepMs: 1000 });
+  assert.deepEqual(mailLevel(30, { swaps: [2, 7], stepMs: [1000, 420] }), { count: 7, stepMs: 420 });
+  const f = await solo("mail");
+  const shuffles = before(f, "mailShuffle", "mail_done");
+  const counts = shuffles.map(([s]) => s.length);
+  const steps = shuffles.map(([, ms]) => ms);
+  assert.equal(counts[0], 2);
+  assert.equal(steps[0], 1000);
+  assert.ok(counts.every((n, i) => i === 0 || n >= counts[i - 1]));
+  assert.ok(steps.every((n, i) => i === 0 || n <= steps[i - 1]));
+  assert.ok(counts.at(-1) >= 6 && steps.at(-1) < 500);
+  const dropped = f.calls("mailLetter").map(([p]) => p);
+  shuffles.forEach(([swaps], i) => {
+    assert.ok(swaps[0].includes(dropped[i]), "the first swap moves the letter's sack");
+    assert.ok(swaps.every(([a, b]) => a !== b));
+    assert.ok(swaps.every((s, k) => k === 0 || [...s].sort().join() !== [...swaps[k - 1]].sort().join()), "never the same swap twice in a row");
+  });
+  // Story is shorter and easier; Madame Tampon speeds up out loud
   const s = await story();
-  assert.equal(s.calls("mailLetter").length, 6);
-  assert.equal(s.calls("mailSort").filter(([, ok]) => ok).length, 6);
-  // with no mistake, the bag is always the seal of the letter on the belt
-  assert.deepEqual(s.calls("mailSort").map(([id]) => id), s.calls("mailLetter").map(([id]) => id).slice(0, 6));
-  const a = await solo("mail");
-  // the next pass has already put its first letter on the belt when the bot stops
-  assert.equal(a.calls("mailSort").filter(([, ok]) => ok).length, 12);
+  assert.ok(s.calls("mailShuffle").every(([swaps]) => swaps.length <= 4));
+  assert.ok(f.cats().includes("mail_faster"));
+});
+
+test("mail: a wrong sack lets something funny out; the child picks among the others; after two, the right sack wiggles", T, async () => {
+  let n = 0;
+  const f = await solo("mail", { bot: { wrong: (_, right) => (n < 2 ? PICK(others(right.id)[n++]) : undefined) } });
+  const letter = f.calls("mailOpen").find(([, ok]) => ok)[0];
+  assert.deepEqual(f.calls("mailOpen").slice(0, 3).map(([, ok]) => ok), [false, false, true]);
+  assert.deepEqual(f.calls("mailOpen").slice(0, 2).map(([p]) => p), others(letter));
+  assert.equal(count(f.cats(), "mail_bad"), 2);
+  assert.deepEqual(f.calls("mailReveal"), [[letter]]);
+  assert.equal(count(f.cats(), "mail_hint"), 1);
+  // the sacks already opened are no longer offered
+  const offered = shown(f.calls("setPicks")).map(([p]) => p.length);
+  assert.deepEqual(offered.slice(0, 3), [3, 2, 1]);
+});
+
+test("mail: a sack already opened is ignored", T, async () => {
+  let n = 0;
+  const f = await solo("mail", { bot: { wrong: (_, right) => (n < 3 ? (n++, PICK(others(right.id)[0])) : undefined) } });
+  assert.deepEqual(f.calls("mailOpen").slice(0, 2).map(([, ok]) => ok), [false, true]);
+  assert.ok(f.ios("verdict").some(([x, v]) => x.type === "pick" && v === "not_now"));
 });
 
 test("mail: the duck falls into a bag once, between two letters", T, async () => {
@@ -92,115 +179,145 @@ test("mail: the duck falls into a bag once, between two letters", T, async () =>
   assert.equal(count(t, "factory.duck:fall_in_bag"), 1);
   assert.equal(count(t, "say:duck_bag"), 1);
   const i = idx(t, "factory.duck:fall_in_bag");
-  assert.ok(t.slice(0, i).some((x) => x === "factory.mailSort:" + f.calls("mailLetter")[0][0]));
+  assert.ok(t.slice(0, i).some((x) => x.startsWith("factory.mailOpen")));
   assert.ok(t.slice(i).some((x) => x.startsWith("factory.mailLetter")));
 });
 
-test("mail: a wrong bag bounces the letter back, kindly; after two, a hint", T, async () => {
-  let n = 0;
-  const f = await solo("mail", { bot: { wrong: (_, right) => (n++ < 3 ? PICK(other(right.id)) : undefined) } });
-  const sorts = f.calls("mailSort");
-  const seal = f.calls("mailLetter")[0][0];
-  assert.deepEqual(sorts.slice(0, 4).map(([, ok]) => ok), [false, false, false, true]);
-  assert.equal(sorts[3][0], seal);
-  assert.equal(count(f.cats(), "mail_bad"), 3);
-  // hint from the second wrong pick on, never before
-  const hints = f.calls("flashPick").filter(([id, kind]) => kind === "hint");
-  assert.deepEqual(hints.map(([id]) => id), [seal, seal]);
-  assert.equal(count(f.cats(), "mail_hint"), 2);
-  assert.ok(f.calls("flashPick").some(([id, kind]) => kind === "bad"));
-  // the letter is the same one throughout: only one letter before the right bag
-  assert.equal(f.trace().indexOf("factory.mailLetter:" + seal) < f.trace().indexOf("factory.mailSort:" + seal), true);
+test("mail: played by voice, the shell game is the same", T, async () => {
+  const keys = await solo("mail", { io: { random: seeded(3) } });
+  const voiced = await solo("mail", { io: { random: seeded(3) } }, voice());
+  const ramp = (f) => before(f, "mailShuffle", "mail_done").map(([swaps, ms]) => [swaps.length, ms]);
+  assert.deepEqual(ramp(voiced), ramp(keys));
+  assert.equal(count(voiced.cats(), "mail_find"), 10 + 1); // said at every letter, by voice
 });
 
-// ---- machine --------------------------------------------------------------------------------
+// ---- machine: the toy inventor ------------------------------------------------------------------
 
-test("machine: the three parts in order, then Go pulls the lever", T, async () => {
+test("machine: the order wishes a part; head, body and feet are chosen freely; Go pulls the lever", T, async () => {
   const f = await solo("machine");
-  const toys = f.calls("machineOrder").map(([id]) => id);
-  assert.equal(f.calls("machineRun").length, 5);
-  const content = makeContent();
-  const steps = (id) => content.toys.find((t) => t.id === id).steps;
-  const fed = f.calls("machineFeed").map(([p]) => p);
-  assert.deepEqual(fed, toys.slice(0, 5).flatMap(steps));
-  assert.deepEqual(f.calls("machineRun").map(([id]) => id), toys.slice(0, 5));
-  // never twice the same toy in a row, never a funny one alone
-  assert.ok(toys.every((id, i) => id !== toys[i - 1]));
-  assert.ok(f.calls("machineRun").every(([id]) => !content.toys.find((t) => t.id === id).funny));
   const t = f.trace();
-  const from = idx(t, "factory.machineOrder:" + toys[0]);
-  assert.deepEqual(
-    t.slice(from, idx(t, "say:machine_toy") + 1).filter((x) => /^(say|factory\.(machine|setPrompt:go))/.test(x)),
-    ["factory.machineOrder:" + toys[0], "say:machine_order", "factory.machineFeed:" + steps(toys[0])[0],
-      ...t.slice(from, idx(t, "say:machine_toy")).filter((x) => /machineFeed|say:machine_good/.test(x)).slice(1),
-      "say:machine_go", "factory.setPrompt:go", "factory.machineRun:" + toys[0], "say:machine_toy"],
-  );
-  assert.ok(f.says().some((s) => s.startsWith("machine_order") && s.includes(`name_${toys[0]}`)));
-  assert.deepEqual(shown(f.calls("setObjective"))[0], [{ steps: steps(toys[0]), done: 0, hidden: false }]);
+  const runs = f.calls("machineRun").map(([toy]) => toy);
+  assert.equal(runs.length, 4);
+  // each toy is made of the parts fed, slot by slot, in the order of toys.json
+  const feeds = f.calls("machineFeed");
+  assert.deepEqual(feeds.slice(0, 3).map(([slot]) => slot), ["head", "body", "feet"]);
+  runs.forEach((toy, i) => {
+    assert.deepEqual(Object.keys(toy), ["head", "body", "feet"]);
+    assert.deepEqual(feeds.slice(3 * i, 3 * i + 3).map(([, p]) => p), [toy.head, toy.body, toy.feet]);
+  });
+  const stages = f.calls("machineStage").map(([s]) => s);
+  assert.deepEqual(stages.slice(0, 4), ["head", "body", "feet", null]);
+  // the first toy always has a wish; the bot grants it: proud line, with the toy's name in words
+  const wish = f.calls("machineOrder")[0][0];
+  assert.ok(wish && ["head", "body", "feet"].includes(wish.slot));
+  assert.equal(runs[0][wish.slot], wish.pickId);
+  const from = idx(t, "say:machine_order");
+  assert.deepEqual(t.slice(from, idx(t, "say:machine_wish_yes") + 1).filter((x) => /^say|setPrompt:go|machineRun/.test(x) && x !== "say:machine_good"),
+    ["say:machine_order", "say:machine_head", "say:machine_body", "say:machine_feet", "say:machine_go", "factory.setPrompt:go",
+      "factory.machineRun", "say:machine_wish_yes"]);
+  const parts = makeContent().toys.parts;
+  const name = `${parts.head[runs[0].head]} ${parts.body[runs[0].body]} ${parts.feet[runs[0].feet]}`;
+  assert.ok(f.says().some((s) => s.startsWith("machine_wish_yes") && s.endsWith(name)));
+  const piece = f.says().find((s) => s.startsWith("machine_order"));
+  assert.ok(piece.endsWith(wish.slot === "head" ? parts.head[wish.pickId] : `toy ${parts[wish.slot][wish.pickId]}`));
+  // the slot lines are said for the first toy only
+  assert.equal(count(f.cats().slice(0, f.cats().indexOf("machine_done")), "machine_head"), 1);
+  assert.deepEqual(before(f, "machineOrder", "machine_done").at(-1), [null]);
 });
 
-test("machine: a wrong part feeds nothing and gets a hint after two", T, async () => {
-  let n = 0;
-  const f = await solo("machine", { bot: { wrong: (_, right) => (n++ < 2 ? PICK(other(right.id)) : undefined) } });
-  const toy = f.calls("machineOrder")[0][0];
-  const first = makeContent().toys.find((t) => t.id === toy).steps[0];
-  assert.equal(count(f.cats().slice(0, 12), "machine_bad"), 2);
-  assert.deepEqual(f.calls("flashPick").filter(([, k]) => k === "hint")[0], [first, "hint"]);
-  assert.equal(f.calls("machineFeed")[0][0], first); // the first part fed is the right one
+test("machine: a wish not granted is a happy surprise, never a mistake", T, async () => {
+  const f = await solo("machine", { bot: { choose: (slot, wish) => (wish?.slot === slot ? others(wish.pickId)[0] : "green") } });
+  const wished = before(f, "machineOrder", "machine_done").filter(([w]) => w).length;
+  assert.equal(count(f.cats(), "machine_wish_surprise"), wished);
+  assert.equal(count(f.cats(), "machine_wish_yes"), 0);
+  assert.ok(f.calls("flashPick").every(([, kind]) => kind !== "bad"));
 });
 
-test("machine: in Story the duck sometimes pulls the lever himself, never for the first toy", T, async () => {
+test("machine: with no wish the order says to invent anything; the toy is shown proudly", T, async () => {
+  const f = await solo("machine", { io: { random: () => 0.99 } }); // no wish after the first, no duck
+  assert.ok(f.calls("machineOrder")[0][0]); // the first toy always wishes
+  assert.equal(count(f.cats(), "machine_free"), 3);
+  assert.equal(count(f.cats(), "machine_toy"), 3);
+});
+
+test("machine: played by voice, each slot is announced at every toy", T, async () => {
+  const f = await solo("machine", {}, voice());
+  assert.equal(count(f.cats(), "machine_feet"), 4);
+  assert.equal(count(f.cats(), "machine_head"), 4 + 1); // and the next pass has begun
+});
+
+test("machine: in Story the duck pulls the lever early once; the missing parts come at random", T, async () => {
   const f = await story({ io: { random: () => 0 } });
-  const toys = f.calls("machineOrder").map(([id]) => id);
-  const runs = f.calls("machineRun").map(([id]) => id);
-  assert.equal(runs[0], toys[0]); // the first toy is a real one, with its Go
-  assert.equal(runs[1], "giant_rubber_duck");
-  assert.equal(f.calls("machineRun").length, 2);
+  const runs = f.calls("machineRun").map(([toy]) => toy);
+  assert.equal(runs.length, 2);
   const t = f.trace();
   const lever = idx(t, "factory.duck:pull_lever");
-  assert.ok(lever > idx(t, "factory.machineRun:" + toys[0]));
-  const after = t.slice(lever).filter((x) => /^say:|machineRun|duck/.test(x));
-  assert.deepEqual(after.slice(0, 4), ["factory.duck:pull_lever", "factory.machineRun:giant_rubber_duck", "say:duck_lever", "say:machine_funny"]);
-  // that toy counts as done: no Go was asked for it
-  assert.equal(count(f.calls("setPrompt").map(([k]) => k), "go") >= 1, true);
-  assert.equal(count(t, "say:machine_go"), 1);
-  assert.ok(f.says().some((s) => s.startsWith("machine_funny") && s.includes("name_giant_rubber_duck")));
-  const looks = f.log.filter((e) => e.name === "look" || e.name === "factory.machineRun");
-  assert.ok(looks.some((e, i) => e.name === "factory.machineRun" && looks[i - 1]?.args[0] === "screen")); // he looks at the screen first
+  assert.ok(lever > t.indexOf("factory.machineRun")); // never the first toy
+  assert.deepEqual(t.slice(lever).filter((x) => /^say:|machineRun|duck/.test(x)).slice(0, 4),
+    ["factory.duck:pull_lever", "factory.machineRun", "say:duck_lever", "say:machine_funny"]);
+  // he pulled it after the head: one part fed for that toy, the toy still has its three parts
+  assert.equal(f.calls("machineFeed").length, 3 + 1);
+  assert.deepEqual(Object.keys(runs[1]), ["head", "body", "feet"]);
+  assert.equal(count(t, "say:machine_go"), 1); // no Go for the duck's toy
+  assert.ok(f.says().some((s) => s.startsWith("machine_funny") && s.endsWith(`${runs[1].head === "red" ? "bear" : runs[1].head} spots wheels`)));
+  const looks = f.log.filter((e) => e.name === "look" || e.name === "factory.duck");
+  assert.ok(looks.some((e, i) => e.name === "factory.duck" && e.args[0] === "pull_lever" && looks[i - 1]?.args[0] === "screen"));
 });
 
-test("machine: alone, never the duck's gag", T, async () => {
-  const f = await solo("machine", { io: { random: () => 0 } });
-  assert.equal(f.calls("duck").filter(([g]) => g === "pull_lever").length, 0);
+test("machine: alone, the duck's gag only comes now and then", T, async () => {
+  const never = await solo("machine", { io: { random: () => 0.99 } });
+  assert.equal(never.calls("duck").filter(([g]) => g === "pull_lever").length, 0);
+  const once = await solo("machine", { io: { random: () => 0 } });
+  assert.equal(once.calls("duck").filter(([g]) => g === "pull_lever").length, 1);
 });
 
-// ---- wrap -----------------------------------------------------------------------------------
+// ---- wrap: memory in rhythm -------------------------------------------------------------------
 
-test("wrap: the sequence grows by one at each success, and the record follows", T, async () => {
+test("wrap: the beat starts, the papers are shown one per beat, then repeated; the sequence grows; the record follows", T, async () => {
   const f = await story();
-  assert.deepEqual(f.calls("wrapShow").length, 2 + 3 + 4);
+  assert.equal(f.calls("wrapShow").length, 2 + 3 + 4);
   assert.deepEqual(f.calls("wrapFinish"), [[true], [true], [true]]);
   assert.equal(f.calls("wrapAdd").length, 9);
-  // the sequence shown is the sequence repeated
-  const shown = f.calls("wrapShow").map(([p]) => p).slice(0, 2);
-  assert.deepEqual(f.calls("wrapAdd").map(([p]) => p).slice(0, 2), shown);
-  // objective hidden while it is repeated
+  assert.deepEqual(f.calls("wrapAdd").map(([p]) => p).slice(0, 2), f.calls("wrapShow").map(([p]) => p).slice(0, 2));
+  assert.ok(f.calls("wrapAdd").every(([, onBeat]) => typeof onBeat === "boolean"));
+  const t = f.trace();
+  const beat = t.indexOf("factory.wrapBeat");
+  assert.ok(beat < t.findIndex((x) => x.startsWith("factory.wrapShow")));
+  assert.deepEqual(f.calls("wrapBeat")[0], [800]);
+  assert.deepEqual(f.calls("wrapBeat").at(-1), [null]);
   assert.ok(f.calls("setObjective").some(([o]) => o?.hidden === true));
   assert.deepEqual(f.calls("setRecord").at(-1), [4]);
   assert.equal(f.storeValue("santa.wrapRecord"), 4);
-  assert.ok(f.cats().includes("wrap_record"));
   assert.ok(f.says().some((s) => s.startsWith("wrap_record") && s.endsWith("four")));
 });
 
-test("wrap: a mistake pops the paper, funny and never sad; the next child restarts at the start; the record is kept", T, async () => {
-  const f = await story({ bot: { wrong: (sim, right) => (sim.state.shown.length === 3 && sim.state.added.length === 0 ? PICK(other(right.id)) : undefined) } });
+test("wrap: a right paper close to the beat earns a star; off the beat it is still right", T, async () => {
+  // all papers red; the presses come 4 beats after the beat started, then half a beat later
+  const f = await play({ script: [MODE("4"), PICK("red"), WAIT(400), PICK("red"), ABORT], random: () => 0, speechMs: 1600 });
+  assert.deepEqual(f.calls("wrapAdd"), [["red", true], ["red", false]]);
+  assert.deepEqual(f.calls("wrapFinish"), [[true]]);
+  // every paper on the beat: the rhythm line
+  const g = await play({ script: [MODE("4"), PICK("red"), WAIT(800), PICK("red"), ABORT], random: () => 0, speechMs: 1600 });
+  assert.deepEqual(g.calls("wrapAdd"), [["red", true], ["red", true]]);
+  assert.ok(g.cats().includes("wrap_rhythm"));
+  assert.equal(offBeat(1000, 0, 800), 200);
+  assert.equal(offBeat(1500, 0, 800), 100);
+  assert.equal(offBeat(-100, 0, 800), 100);
+});
+
+test("wrap: played by voice, the beat is slower and every right paper is on it", T, async () => {
+  const f = await play({ script: [MODE("4"), PICK("red"), WAIT(400), PICK("red"), ABORT], random: () => 0, speechMs: 1600 }, voice());
+  assert.deepEqual(f.calls("wrapBeat")[0], [1000]);
+  assert.deepEqual(f.calls("wrapAdd"), [["red", true], ["red", true]]);
+});
+
+test("wrap: a wrong paper pops into confetti, funny and never sad; the next child restarts short; the record is kept", T, async () => {
+  const f = await story({ bot: { wrong: (sim, right) => (sim.state.shown.length === 3 && sim.state.added.length === 0 ? PICK(others(right.id)[0]) : undefined) } });
   assert.deepEqual(f.calls("wrapFinish"), [[true], [false], [true]]);
-  // 2 (ok), 3 (mistake), 2 again
   assert.equal(f.calls("wrapShow").length, 2 + 3 + 2);
   assert.equal(count(f.cats(), "wrap_oops"), 1);
   assert.deepEqual(f.calls("setRecord").filter(([n]) => n !== null).at(-1), [2]);
   assert.equal(f.storeValue("santa.wrapRecord"), 2);
-  // the mistake never ends the scene: the party and wrap_done come after
   assert.ok(f.cats().includes("wrap_done"));
   assert.equal(f.calls("wrapAdd").length, 2 + 0 + 2);
 });
@@ -216,9 +333,8 @@ test("wrap: an old record is shown, and only a longer sequence beats it", T, asy
 
 test("wrap: the sequence stops growing at max", T, async () => {
   const c = makeContent();
-  const wrap = c.scenes.find((s) => s.id === "wrap");
-  wrap.story.rounds = 5;
-  wrap.max = 3;
+  scene(c, "wrap").story.rounds = 5;
+  scene(c, "wrap").max = 3;
   const f = await story({}, c);
   assert.equal(f.calls("wrapShow").length, 2 + 3 + 2 + 3 + 2);
 });
@@ -231,39 +347,79 @@ test("wrap: the duck gets wrapped once, not on the first present", T, async () =
   assert.equal(count(t, "say:duck_wrapped"), 1);
 });
 
-test("wrap: alone, rounds go on without end (until Escape)", T, async () => {
-  const f = await play({ script: [MODE("4"), limited(bot(), 60), ABORT] });
+test("wrap: alone, rounds go on without end (until Escape), and Escape stops the beat", T, async () => {
+  const f = await play({ script: [MODE("4"), limited(bot(), 60), MENU, ABORT] });
   assert.ok(f.calls("wrapFinish").length > 5);
   assert.ok(!f.cats().includes("wrap_done"));
+  assert.deepEqual(f.calls("wrapBeat").at(-1), [null]);
 });
 
-// ---- sleigh ---------------------------------------------------------------------------------
+// ---- sleigh: the crane ----------------------------------------------------------------------
 
-test("sleigh: red goes left, yellow goes right, the sleigh leans by the difference", T, async () => {
-  const f = await play({ script: [MODE("5"), PICK("red"), PICK("yellow"), PICK("yellow")], random: () => 0.5 }); // size 2 every time
-  assert.deepEqual(f.calls("sleighOffer").slice(0, 3), [[2], [2], [2]]);
-  assert.deepEqual(f.calls("sleighLoad"), [["left", -2], ["right", 0], ["right", 2]]);
-  assert.deepEqual(shown(f.calls("setPicks"))[0], [["red", "yellow"]]);
+test("sleigh: a present swings, Go drops it; square on the pile; the crane gets faster as the pile grows", T, async () => {
+  const f = await solo("sleigh");
+  const swings = before(f, "sleighSwing", "sleigh_done");
+  assert.equal(swings.length, 10);
+  assert.ok(swings.every(([size]) => [1, 2, 3].includes(size)));
+  assert.deepEqual(swings.map(([, ms]) => ms), Array.from({ length: 10 }, (_, pile) => swingPeriod({ periodMs: 2400, fastest: 0.6 }, pile, 0)));
+  assert.ok(swings[9][1] < swings[0][1]);
+  assert.equal(f.calls("sleighDrop").length, 10);
+  assert.ok(f.calls("sleighLand").every(([kind, lean]) => kind === "perfect" && lean === 0));
+  assert.equal(count(f.cats(), "sleigh_perfect"), 10);
+  assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 10, total: 10 }]);
+  assert.equal(f.calls("sleighReady").length, 1);
+  assert.equal(count(f.cats().slice(0, f.cats().indexOf("sleigh_done")), "sleigh_go"), 1); // said for the first present only
+  assert.deepEqual(shown(f.calls("setPicks")), []); // Go is the only input
 });
 
-test("sleigh: green is not offered and is ignored", T, async () => {
-  const f = await play({ script: [MODE("5"), PICK("green"), PICK("red")], random: () => 0.5 });
-  assert.equal(f.calls("sleighLoad").length, 1);
-  assert.equal(f.ios("verdict").find(([x]) => x.id === "green")[1], "not_now");
+test("sleigh: the landing: perfect, ok, slip", () => {
+  assert.equal(landing(0.2), "perfect");
+  assert.equal(landing(-0.21), "ok");
+  assert.equal(landing(0.6), "ok");
+  assert.equal(landing(-0.61), "slip");
+  assert.equal(landing(0.8, { perfect: 0.3, ok: 0.85 }), "ok");
 });
 
-test("sleigh: too much on one side spills the present softly, and it is offered again", T, async () => {
-  // size 3 every time: yellow, yellow spills; yellow again spills (a hint), then red
-  const f = await play({ script: [MODE("5"), PICK("yellow"), PICK("yellow"), PICK("yellow"), bot()], random: () => 0.99 });
-  assert.deepEqual(f.calls("sleighLoad").slice(0, 4), [["right", 3], ["right", 6], ["right", 6], ["left", 0]]);
-  assert.equal(f.calls("sleighSpill").length, 2);
+test("sleigh: picks do nothing, only Go drops", T, async () => {
+  const f = await play({ script: [MODE("5"), PICK("red"), PICK("yellow"), GO, ABORT] });
+  assert.equal(f.calls("sleighDrop").length, 1);
+  assert.ok(f.ios("verdict").filter(([x]) => x.type === "pick").every(([, v]) => v === "not_now"));
+});
+
+test("sleigh: far off the present slips into the snow and comes back slower; the third time Comète guides it", T, async () => {
+  const offsets = [0.9, -0.95, 0.9];
+  const f = await play({ script: [MODE("5"), GO, GO, GO, ABORT], random: () => 0.5, drop: () => offsets.shift() ?? 0 });
+  assert.deepEqual(f.calls("sleighLand"), [["slip", 0], ["slip", 0], ["ok", 0.6 * 0.45]]);
+  const periods = f.calls("sleighSwing").map(([, ms]) => ms);
+  assert.deepEqual(periods.slice(0, 3), [2400, 3000, 3750]);
+  assert.equal(count(f.cats(), "sleigh_slip"), 2);
+  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 1, total: 10 }]);
+});
+
+test("sleigh: the pile leans by where each present lands, the big ones more; too far, the top one slides off", T, async () => {
+  // size 3 every time, always a little to the right: 0.3, 0.6, 0.9 -> spill
+  const f = await solo("sleigh", { io: { random: () => 0.99, drop: () => 0.5 } });
+  const lands = f.calls("sleighLand");
+  assert.deepEqual(lands.slice(0, 3).map(([k, lean]) => [k, Math.round(lean * 100) / 100]), [["ok", 0.3], ["ok", 0.6], ["ok", 0.9]]);
+  assert.equal(f.calls("sleighSpill").length, 2); // at most twice a round
   assert.equal(count(f.cats(), "sleigh_spill"), 2);
-  assert.deepEqual(f.calls("sleighOffer").slice(0, 5), [[3], [3], [3], [3], [3]]); // the same present again
-  assert.deepEqual(f.calls("flashPick").filter(([, k]) => k === "hint")[0], ["red", "hint"]);
-  // nothing counted for a spilled present: 10 loaded presents in the end
-  const g = await solo("sleigh", { io: { random: () => 0.99 } });
-  assert.equal(g.calls("sleighLoad").filter(([, d], i, all) => Math.abs(d) <= 3).length >= 10, true);
-  assert.equal(g.calls("sleighOffer").length >= 11, true);
+  const t = f.trace();
+  assert.ok(idx(t, "factory.sleighSpill") > idx(t, "factory.sleighLand:ok"));
+  // after a spill the pile is straight again, and a present fewer is counted
+  const afterSpill = lands[3];
+  assert.equal(Math.round(afterSpill[1] * 100) / 100, 0.3);
+  assert.ok(f.calls("setCount").some(([c], i, all) => c && all[i - 1]?.[0] && c.n === all[i - 1][0].n - 1));
+  // the round still ends with every present on the pile
+  assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 10, total: 10 }]);
+  assert.equal(lands.length, 12);
+});
+
+test("sleigh: played by voice, the crane swings slower and forgives more", T, async () => {
+  const f = await play({ script: [MODE("5"), GO, ABORT], drop: () => 0.8 }, voice());
+  assert.equal(f.calls("sleighSwing")[0][1], 4400);
+  assert.equal(f.calls("sleighLand")[0][0], "ok");
+  const keys = await play({ script: [MODE("5"), GO, ABORT], drop: () => 0.8 });
+  assert.equal(keys.calls("sleighLand")[0][0], "slip");
 });
 
 test("sleigh: when all are loaded, the reindeer are harnessed; the duck hides in the sack once", T, async () => {
@@ -271,8 +427,7 @@ test("sleigh: when all are loaded, the reindeer are harnessed; the duck hides in
   assert.equal(f.calls("sleighReady").length, 1);
   assert.equal(count(f.cats(), "duck_sack"), 1);
   assert.equal(f.calls("duck").filter(([g]) => g === "hide_in_sack").length, 1);
-  const loads = f.calls("sleighLoad").filter(([, d]) => Math.abs(d) <= 3);
-  assert.equal(loads.length, 6);
+  assert.equal(f.calls("sleighLand").length, 5);
 });
 
 // ---- flight ---------------------------------------------------------------------------------
@@ -282,58 +437,117 @@ test("flight: Go fills the gauge, one step leaks every leakMs with no Go", T, as
   const g = f.calls("flightCharge").map(([r]) => r);
   assert.deepEqual(g, [0, 0.05, 0.1, 0.05, 0.1, 0.05, 0]);
   assert.ok(f.calls("setPrompt").some(([k]) => k === "mash"));
-  assert.equal(count(f.cats(), "flight_charge"), 1); // encouraged once
+  assert.equal(count(f.cats(), "flight_charge"), 1);
   assert.equal(f.calls("takeoff").length, 0);
 });
 
-test("flight: when full, take-off, the duck rides, then the houses", T, async () => {
+test("flight: take-off, then the sky: stars, clouds and houses come down three lanes; every house delivered", T, async () => {
   const f = await story();
   const t = f.trace();
   assert.equal(f.calls("flightCharge").at(-1)[0], 1);
-  assert.ok(idx(t, "factory.takeoff") < idx(t, "factory.flightHouse:" + f.calls("flightHouse")[0][0]));
+  assert.ok(idx(t, "factory.takeoff") < t.findIndex((x) => x.startsWith("factory.flightSpawn")));
   assert.ok(t.includes("factory.duck:ride") && t.includes("say:takeoff"));
-  assert.equal(f.calls("flightHouse").length, 6);
-  assert.deepEqual(f.calls("flightHouse")[0].slice(1), [5000]);
-  assert.deepEqual(f.calls("flightDrop").map(([, ok]) => ok), [true, true, true, true, true, true]);
-  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 6, total: 6 }]);
-  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("six")));
-});
-
-test("flight: a present in the wrong chimney lands in the snow, nobody fails", T, async () => {
-  let n = 0;
-  const f = await story({ bot: { wrong: (sim, right) => (sim.state.house && n++ < 2 ? PICK(other(right.id)) : undefined) } });
-  assert.deepEqual(f.calls("flightDrop").map(([, ok]) => ok), [false, false, true, true, true, true]);
-  assert.deepEqual(f.calls("flightDrop")[0][0], other(f.calls("flightHouse")[0][0]));
-  assert.equal(f.calls("flightHouse").length, 6);
+  const spawns = f.calls("flightSpawn");
+  assert.equal(spawns.filter(([k]) => k === "house").length, 4);
+  assert.ok(spawns.every(([k, lane, eta]) => ["star", "cloud", "house"].includes(k) && ["red", "green", "yellow"].includes(lane) && eta > 0));
+  assert.deepEqual(f.calls("flightDrop"), [[true], [true], [true], [true]]);
+  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 4, total: 4 }]);
   assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("four")));
+  // the sleigh starts in the middle lane; each pick moves it at once
+  assert.deepEqual(f.calls("flightLane")[0], ["green"]);
+  const picks = f.log.filter((e) => e.name === "input" && e.args[0].type === "pick" && f.log.indexOf(e) > f.log.findIndex((x) => x.name === "factory.takeoff"));
+  assert.equal(f.calls("flightLane").length, picks.length + 1);
+  // every thing that came is resolved once: caught, bumped, gone by, or a present dropped
+  assert.equal(f.calls("flightHit").length + f.calls("flightDrop").length, spawns.length);
+  const stars = f.calls("flightHit").filter(([k]) => k === "star").length;
+  assert.ok(stars > 0);
+  assert.ok(f.says().some((s) => s.startsWith("flight_stars") && s.endsWith(makeContent().numbers[stars])));
 });
 
-test("flight: windows with no input: the house goes by, nothing falls, no failure", T, async () => {
-  const f = await story({ bot: { silent: (sim) => !!sim.state.house } });
-  assert.equal(f.calls("flightHouse").length, 6);
-  assert.equal(f.calls("flightDrop").length, 0);
-  // each window waits windowMs for a pick
-  assert.equal(f.ios("nextInput").filter(([ms]) => ms === 5000).length, 6);
+test("flight: a star or a cloud counts only in the sleigh's lane; a cloud is a laugh, nothing lost", T, async () => {
+  // a child who flies into every cloud
+  const cloudy = (sim) => {
+    const s = sim.state;
+    if (s.menu) return s.flying || sim.cats().includes("flight_intro") ? ABORT : MODE("6");
+    if (sim.cats().includes("flight_done")) return ABORT;
+    if (s.prompt === "mash") return GO;
+    if (s.flying && s.picks) {
+      const cloud = s.objects.filter((o) => !o.done && o.kind === "cloud" && o.at >= sim.now()).sort((a, b) => a.at - b.at)[0];
+      if (cloud && cloud.lane !== s.lane) return PICK(cloud.lane);
+    }
+    return WAIT(1e9);
+  };
+  const f = await play({ script: [cloudy] });
+  const hits = f.calls("flightHit");
+  assert.ok(hits.some(([k]) => k === "cloud"));
+  assert.deepEqual(f.calls("flightDrop"), []); // nobody pressed Go: the houses went by
+  assert.equal(hits.filter(([k]) => k === "miss").length >= 6, true);
   assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("zero")));
-  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 6, total: 6 }]);
-  // six silent windows of five seconds: one reminder, no back to the title
-  assert.equal(count(f.cats(), "idle"), 1);
+});
+
+test("flight: Go over a house in another lane drops the present beside the chimney; nobody fails", T, async () => {
+  let n = 0;
+  const f = await story({
+    bot: { wrong: (sim, right) => {
+      const { house } = flightTarget(sim.state, sim.now());
+      if (house && n < 2 && sim.state.flying) {
+        n += right.type === "go" ? 0 : 1;
+        return sim.state.lane === house.lane ? PICK(others(house.lane)[0]) : GO;
+      }
+      return undefined;
+    } },
+  });
+  assert.equal(f.calls("flightDrop")[0][0], false);
+  assert.ok(f.calls("flightDrop").filter(([ok]) => !ok).length >= 1);
+  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 4, total: 4 }]);
+  assert.ok(f.cats().includes("flight_done"));
+});
+
+test("flight: a house's window: Go is shown while it is open; with no Go the house goes by", T, async () => {
+  const f = await story({ bot: { silent: (sim) => sim.state.flying } });
+  assert.equal(f.calls("flightDrop").length, 0);
+  const done = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "flight_done");
+  const prompts = f.log.filter((e, i) => e.name === "factory.setPrompt" && i > f.log.findIndex((x) => x.name === "factory.takeoff") && i < done);
+  assert.equal(prompts.filter((e) => e.args[0] === "go").length, 4);
+  // each window stays open windowMs, then the house goes by
+  const opens = prompts.filter((e) => e.args[0] === "go").map((e) => e.t);
+  const misses = f.log.filter((e) => e.name === "factory.flightHit" && e.args[0] === "miss" && e.args[1] && opens.some((o) => e.t === o + 1400));
+  assert.equal(misses.length >= 4, true);
+  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("zero")));
   assert.ok(!f.cats().includes("back_to_title"));
 });
 
-test("flight: windows with no input for long: three reminders, then the title screen", T, async () => {
-  const f = await solo("flight", { bot: { silent: (sim) => !!sim.state.house }, io: { title: true } });
+test("flight: nobody plays for long in the sky: reminders, then the title screen", T, async () => {
+  const c = makeContent();
+  scene(c, "flight").solo.houses = 20;
+  const f = await solo("flight", { bot: { silent: (sim) => sim.state.flying }, io: { title: true } }, c);
   assert.equal(count(f.cats(), "idle"), 3);
   assert.equal(count(f.cats(), "back_to_title"), 1);
   assert.equal(f.ios("title").length, 1);
-  assert.ok(f.calls("flightHouse").length >= 12);
+  assert.ok(f.cats().indexOf("idle") < f.cats().indexOf("back_to_title"));
 });
 
-test("flight: taps on Go during a window do not close it", T, async () => {
-  const f = await play({ script: [MODE("6"), limited(bot(), 20), GO, GO, PICK("red"), bot()] });
-  assert.equal(f.calls("flightDrop").length >= 1, true);
-  const first = f.calls("flightDrop")[0];
-  assert.equal(first[0], "red");
+test("flight: Escape in the sky goes back to the menu", T, async () => {
+  const f = await play({ script: [bot({ menu: "6" })], noise: [{ on: "factory.flightSpawn", inputs: [MENU] }] });
+  assert.equal(count(f.cats(), "menu"), 2);
+  assert.ok(!f.cats().includes("flight_done"));
+  assert.deepEqual(f.calls("setPicks").at(-1), [null]);
+});
+
+test("flight: played by voice, things come from further and the windows are wide", T, async () => {
+  const f = await solo("flight", {}, voice());
+  const spawns = f.calls("flightSpawn");
+  assert.ok(spawns.filter(([k]) => k === "house").every(([, , eta]) => eta === 7000));
+  assert.ok(spawns.filter(([k]) => k !== "house").every(([, , eta]) => eta === 4000));
+  const keys = await solo("flight");
+  assert.ok(keys.calls("flightSpawn").filter(([k]) => k === "house").every(([, , eta]) => eta === 4500));
+  assert.deepEqual(f.calls("flightDrop").filter(([ok]) => ok).length, 6);
+});
+
+test("flight: the same random gives the same sky", T, async () => {
+  const a = await solo("flight", { io: { random: seeded(11) } });
+  const b = await solo("flight", { io: { random: seeded(11) } });
+  assert.deepEqual(a.calls("flightSpawn"), b.calls("flightSpawn"));
 });
 
 // ---- finale ---------------------------------------------------------------------------------
@@ -349,7 +563,7 @@ test("finale: the duck's letter and hat, Merry Christmas, the fireworks and the 
       .map((x) => (x.startsWith("factory.finale:") ? t.find((y) => y.startsWith("factory.finale:")) : x)),
   );
   assert.ok(f.calls("finale")[0][0].startsWith("merry_christmas"));
-  assert.ok(f.ios("emote").some(([m]) => m === "dance1")); // the dance comes with the line
+  assert.ok(f.ios("emote").some(([m]) => m === "dance1"));
 });
 
 test("finale: the big text comes from the pack screen when it has one", T, async () => {
@@ -366,7 +580,7 @@ test("finale: with a microphone, the child says his wish; no answer is heard kin
   const silent = await story({ io: { listens: [false] } });
   assert.deepEqual(silent.cats().filter((c) => c === "wish_ask" || c === "wish_nothing"), ["wish_ask", "wish_nothing"]);
   const broken = await story({ io: { listens: ["throw"] } });
-  assert.ok(broken.cats().includes("bye")); // a failing microphone never blocks the game
+  assert.ok(broken.cats().includes("bye"));
   const none = await story();
   assert.ok(!none.cats().includes("wish_ask"));
 });
@@ -378,9 +592,8 @@ test("rounds are the numbers of scenes.json", T, async () => {
   for (const s of c.scenes) { if (s.story) for (const k of Object.keys(s.story)) s.story[k] = 1; }
   const f = await story({}, c);
   assert.equal(f.calls("mailLetter").length, 1);
-  assert.equal(f.calls("machineOrder").length, 1);
-  assert.equal(f.calls("sleighOffer").length, 1);
-  assert.equal(f.calls("flightHouse").length, 1);
+  assert.equal(f.calls("machineRun").length, 1);
+  assert.equal(f.calls("sleighLand").length, 1);
+  assert.equal(f.calls("flightSpawn").filter(([k]) => k === "house").length, 1);
   assert.equal(f.calls("wrapFinish").length, 1);
-  assert.ok(SCENE_OF_SOLO.mail);
 });

@@ -26,8 +26,10 @@ test("the data and the French pack make the content of the engine", () => {
   assert.equal(content.numbers[3], "trois");
   assert.deepEqual(Object.keys(content.modes), ["story", "mail", "machine", "wrap", "sleigh", "flight"]);
   assert.equal(content.modes.mail.label, "Le courrier");
-  for (const toy of data.toys) assert.ok(content.toyNames[toy.id], toy.id);
-  assert.equal(content.toyNames.giant_rubber_duck, "un canard en caoutchouc géant");
+  for (const slot of data.toys.slots) {
+    for (const pick of content.picks) assert.ok(content.toyNames.parts[slot][pick.id], `${slot}.${pick.id}`);
+  }
+  assert.equal(content.toyNames.parts.head.red, "un ours");
   assert.equal(content.screen.title, "La Fabrique à jouets du Père Noël");
   assert.equal(content.screen.finale, "Joyeux Noël");
   assert.ok(content.guide.situations.arrival);

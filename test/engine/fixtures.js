@@ -10,8 +10,18 @@ export const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "s
   "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
 export const MODE_KEYS = { story: "1", mail: "2", machine: "3", wrap: "4", sleigh: "5", flight: "6" };
 
-const PLACEHOLDER = { turn: " {numero}", machine_order: " {jouet}", machine_toy: " {jouet}", machine_funny: " {jouet}",
-  flight_done: " {nombre}", wrap_record: " {record}" };
+const PLACEHOLDER = { turn: " {numero}", machine_order: " {piece}", machine_toy: " {jouet}", machine_funny: " {jouet}",
+  machine_wish_yes: " {jouet}", machine_wish_surprise: " {jouet}", flight_done: " {nombre}", flight_stars: " {nombre}",
+  wrap_record: " {record}" };
+
+/** Toy names of the fixture: the part ids of toys.json, "bear spots wheels"; a wished body is "toy spots". */
+export function fixtureToyNames(toys = data("toys")) {
+  return {
+    toy: "{head} {body} {feet}",
+    wish: { head: "{head}", body: "toy {body}", feet: "toy {feet}" },
+    parts: toys.parts,
+  };
+}
 
 /** The merged content the engine receives, with lines "<category> A" / "<category> B". */
 export function makeContent({ players = 1, settings = {} } = {}) {
@@ -31,7 +41,7 @@ export function makeContent({ players = 1, settings = {} } = {}) {
     emotions: data("emotions"),
     numbers: NUMBERS,
     modes,
-    toyNames: Object.fromEntries(toys.map((t) => [t.id, `name_${t.id}`])),
+    toyNames: fixtureToyNames(toys),
   };
 }
 
@@ -54,54 +64,88 @@ export function seeded(seed = 7) {
   };
 }
 
-/** Fake factory: records every call and keeps what a child would see, for the bots. */
-function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}) {
+/**
+ * Fake factory: every method of the contract exists, resolves at once and records its call; it keeps
+ * what a child would see, for the bots. `drop(sim)` gives the offset of `sleighDrop` (default 0).
+ */
+function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, clock = () => 0, drop = () => 0) {
   const s = {
-    menu: null, prompt: null, picks: null, letter: null, objective: null, fed: [], shown: [], added: [],
-    size: null, diff: 0, prevDiff: 0, house: null, count: null, turn: null, mode: null, title: false,
+    menu: null, prompt: null, picks: null, letterAt: null, wish: null, stage: null, shown: [], added: [],
+    swinging: null, lean: 0, pile: 0, count: null, turn: null, mode: null,
+    flying: false, lane: null, objects: [], beat: null,
+  };
+  const resolve = (kinds, lane) => {
+    const t = clock();
+    const o = s.objects.find((x) => !x.done && kinds.includes(x.kind) && x.at <= t && (lane === undefined || x.lane === lane));
+    if (o) o.done = true;
   };
   const handlers = {
     showMenu: (m) => { s.menu = m; },
     setPrompt: (k) => { s.prompt = k; },
     setPicks: (p) => { s.picks = p; },
-    setObjective: (o) => { s.objective = o; },
+    setObjective: () => {},
     setCount: (n) => { s.count = n; },
     setTurn: (n) => { s.turn = n; },
     setMode: (m) => { s.mode = m; },
-    mailLetter: (id) => { s.letter = id; },
-    mailSort: (id, ok) => { if (ok) s.letter = null; },
-    machineOrder: () => { s.fed = []; },
-    machineFeed: (p) => { s.fed.push(p); },
-    machineRun: () => { s.fed = []; },
+    mailLetter: (id) => { s.letterAt = id; },
+    mailShuffle: (swaps) => {
+      for (const [a, b] of swaps) {
+        if (s.letterAt === a) s.letterAt = b;
+        else if (s.letterAt === b) s.letterAt = a;
+      }
+    },
+    mailOpen: (id, found) => { if (found) s.letterAt = null; },
+    machineOrder: (wish) => { s.wish = wish; },
+    machineStage: (slot) => { s.stage = slot; },
+    machineRun: () => { s.stage = null; },
+    wrapBeat: (ms) => { s.beat = ms; },
     wrapShow: (p) => { s.shown.push(p); },
     wrapAdd: (p) => { s.added.push(p); },
     wrapFinish: () => { s.shown = []; s.added = []; },
-    sleighOffer: (n) => { s.size = n; },
-    sleighLoad: (_side, diff) => { s.size = null; s.prevDiff = s.diff; s.diff = diff; },
-    sleighSpill: () => { s.diff = s.prevDiff; },
-    flightHouse: (id) => { s.house = id; },
-    flightDrop: () => { s.house = null; },
-    reset: () => { s.letter = null; s.objective = null; s.fed = []; s.shown = []; s.added = []; s.size = null; s.diff = 0; s.house = null; },
+    sleighSwing: (size) => { s.swinging = size; },
+    sleighDrop: () => { s.swinging = null; return { offset: drop(s) }; },
+    sleighLand: (kind, lean) => { s.lean = lean; if (kind !== "slip") s.pile++; },
+    sleighSpill: () => { s.pile--; s.lean = 0; },
+    takeoff: () => { s.flying = true; },
+    flightLane: (id) => { s.lane = id; },
+    flightSpawn: (kind, lane, eta) => { s.objects.push({ kind, lane, at: clock() + eta }); },
+    flightHit: (kind, lane) => { resolve(kind === "miss" ? ["star", "cloud", "house"] : [kind], lane); },
+    flightDrop: () => { resolve(["house"]); },
+    celebrate: () => { s.flying = false; },
+    reset: () => {
+      Object.assign(s, { letterAt: null, wish: null, stage: null, shown: [], added: [], swinging: null, lean: 0, pile: 0,
+        flying: false, lane: null, objects: [], beat: null });
+    },
   };
   const factory = new Proxy({}, {
     get: (_, name) => (...args) => {
       record(`factory.${name}`, ...args);
-      handlers[name]?.(...args); // what the child sees is shown even when the call then fails
+      const value = handlers[name]?.(...args); // what the child sees is shown even when the call then fails
       if (fail.includes(name)) throw new Error(`${name} failed`);
       if (hang.includes(name)) return new Promise(() => {});
       if (reject.includes(name)) return Promise.reject(new Error(`${name} rejected`));
-      return Promise.resolve();
+      return Promise.resolve(value);
     },
   });
   return { factory, state: s };
 }
 
+/** The flight seen by a child: the house under the sleigh now, or the next star or house to reach. */
+export function flightTarget(s, t) {
+  const pending = s.objects.filter((o) => !o.done);
+  const house = pending.find((o) => o.kind === "house" && o.at <= t);
+  if (house) return { house };
+  const next = pending.filter((o) => o.kind !== "cloud" && o.at >= t).sort((a, b) => a.at - b.at)[0];
+  return { next };
+}
+
 /**
- * A child who plays by what the factory shows: the right answer to whatever is waited for.
- * `wrong(sim, right)` may return another input instead (a mistake); `stopAfter` is a category:
- * once it has been said, the bot ends the run at the next wait (the signal aborts).
+ * A child who plays by what the factory shows: the right answer to whatever is waited for (in the
+ * machine, `choose(slot, wish)` or the wished part, else red). `wrong(sim, right)` may return another
+ * input instead (a mistake); `stopAfter` is a category: once it has been said, the bot ends the run
+ * at the next wait (the signal aborts). `silent(sim, right)`: true lets the time pass instead.
  */
-export function bot({ menu = null, stopAfter = null, wrong = null, silent = null } = {}) {
+export function bot({ menu = null, stopAfter = null, wrong = null, silent = null, choose = null } = {}) {
   let chose = false;
   return (sim) => {
     const s = sim.state;
@@ -112,12 +156,14 @@ export function bot({ menu = null, stopAfter = null, wrong = null, silent = null
       return MODE(menu);
     }
     let right;
-    if (s.prompt === "go" || s.prompt === "mash") right = GO;
-    else if (s.letter) right = PICK(s.letter);
-    else if (s.size && s.picks) right = PICK(s.diff > 0 ? "red" : "yellow");
-    else if (s.house) right = PICK(s.house);
-    else if (s.objective && !s.objective.hidden && s.picks) right = PICK(s.objective.steps[s.fed.length]);
-    else if (s.objective?.hidden && s.picks) right = PICK(s.shown[s.added.length]);
+    if (s.flying && s.picks) {
+      const { house, next } = flightTarget(s, sim.now());
+      if (house) right = s.lane === house.lane ? GO : PICK(house.lane);
+      else if (next && next.lane !== s.lane) right = PICK(next.lane);
+    } else if (s.prompt === "go" || s.prompt === "mash") right = GO;
+    else if (s.letterAt && s.picks) right = PICK(s.letterAt);
+    else if (s.stage && s.picks) right = PICK(choose?.(s.stage, s.wish) ?? (s.wish?.slot === s.stage ? s.wish.pickId : "red"));
+    else if (s.beat && s.picks) right = PICK(s.shown[s.added.length]);
     if (silent?.(sim, right)) return WAIT(1e9);
     if (!right) return WAIT(1e9);
     return wrong?.(sim, right) ?? right;
@@ -134,7 +180,7 @@ export function bot({ menu = null, stopAfter = null, wrong = null, silent = null
  */
 export function createFakeIo({
   script = [], noise = [], random = seeded(), store: initial = {}, speechMs = 2000, listens = null,
-  title = false, sayFails = false, factoryOptions = {},
+  title = false, sayFails = false, factoryOptions = {}, drop = () => 0,
 } = {}) {
   const controller = new AbortController();
   const queue = [...script];
@@ -157,12 +203,13 @@ export function createFakeIo({
   const { factory, state } = createFakeFactory((name, ...args) => {
     record(name, ...args);
     fireNoise(name, args[0]);
-  }, factoryOptions);
+  }, factoryOptions, () => now, drop);
 
   const calls = (name) => log.filter((e) => e.name === name);
   const sim = {
     state,
     cats: () => calls("say").map((e) => e.args[1]?.category),
+    now: () => now,
     log,
   };
 
@@ -174,12 +221,14 @@ export function createFakeIo({
       fireNoise("say", text);
       if (controller.signal.aborted) return hang();
       if (sayFails) throw new Error("voice failed");
-      now += speechMs;
+      // In flight the sky goes on while Reachy speaks: no time is taken from it.
+      if (!state.flying) now += speechMs;
       return undefined;
     },
     async emote(move) { record("emote", move); },
     async look(where) { record("look", where); },
     async sleep(ms) { record("sleep", ms); now += ms; },
+    now: () => now,
     random,
     store: {
       async get(key) { record("store.get", key); return data.has(key) ? JSON.parse(data.get(key)) : null; },
@@ -195,6 +244,7 @@ export function createFakeIo({
         let item = queue[0];
         if (!item) { controller.abort(); return hang(); }
         const isBot = typeof item === "function";
+        sim.verdict = verdict ?? null;
         if (isBot) item = item(sim);
         if (!item) { queue.shift(); continue; }
         if (item.abort) { queue.shift(); controller.abort(); return hang(); }

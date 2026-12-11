@@ -9,7 +9,7 @@
 //  - a failing voice, gesture or animation never blocks the game;
 //  - a category with no line says nothing.
 
-import { numberWords } from "./words.js";
+import { numberWords, toyName, partName } from "./words.js";
 
 /** Nobody plays: this many reminders in a row, then `back_to_title`. */
 export const IDLE_REMINDERS_BEFORE_TITLE = 3;
@@ -33,6 +33,15 @@ export function createContext(io, content) {
   const picks = content.picks ?? [];
   const pickIds = picks.map((p) => p.id);
   const canLeave = typeof io.title === "function";
+  // Played by voice, or set so: the timing games wait longer and forgive more (docs/specs/contract.md).
+  const slow = (settings.pace ?? (settings.playMode === "voice" ? "slow" : "normal")) === "slow";
+  /** The io's clock in ms (`io.now`), or the computer's: only differences are used. */
+  const now = () => {
+    try {
+      const t = typeof io.now === "function" ? Number(io.now()) : NaN;
+      return Number.isFinite(t) ? t : Date.now();
+    } catch { return Date.now(); }
+  };
   const st = { turn: 1, announced: null, quiet: 0, quietMs: 0, lastPraised: false };
   const lastVariant = new Map();
 
@@ -132,6 +141,17 @@ export function createContext(io, content) {
     }
     return text;
   }
+  // A line said while the game goes on (flight): never awaited, never two at once; a line asked for
+  // while another one is said is dropped. `hush()` waits for the one being said.
+  let talking = null;
+  function chatter(category, vars, detail) {
+    if (talking || signal.aborted || !lines[category]?.variants?.length) return false;
+    talking = say(category, vars, detail).catch(() => {}).finally(() => { talking = null; });
+    return true;
+  }
+  async function hush() {
+    if (talking) await guard(talking);
+  }
   /** A small line now and then, never twice in a row. */
   async function sometimes(category, vars, detail) {
     if (!st.lastPraised && io.random() < PRAISE_PROBABILITY) {
@@ -168,14 +188,19 @@ export function createContext(io, content) {
       throw new ToTitle();
     }
   }
-  /** Silent time that is not a wait for an input (flight): a reminder after idleMs, as elsewhere. */
-  async function noteSilence(ms) {
+  /**
+   * Silent time that is not a wait for an input (flight): a reminder after idleMs, as elsewhere.
+   * `live`: the game goes on meanwhile, so the reminder is not awaited.
+   */
+  async function noteSilence(ms, { live = false } = {}) {
     st.quietMs += ms;
-    if (st.quietMs >= idleMs) {
-      st.quietMs = 0;
-      await say("idle");
-      await silence();
-    }
+    if (st.quietMs < idleMs) return;
+    st.quietMs = 0;
+    const leaving = canLeave && st.quiet + 1 >= IDLE_REMINDERS_BEFORE_TITLE;
+    if (!live) await say("idle");
+    else if (leaving) { await hush(); await say("idle"); }
+    else chatter("idle");
+    await silence();
   }
   // Drops whatever arrived while we were speaking or animating. A menu request is never dropped.
   async function drain({ menu = true } = {}) {
@@ -234,17 +259,46 @@ export function createContext(io, content) {
   async function go(prompt = "go", options = {}) {
     await awaitInput((x) => x.type === "go", { ...options, prompt, verdict: (x) => (x.type === "go" ? "ok" : "not_now") });
   }
-  /** A pick within `ms` (flight): its id, or null when nobody picked. No reminder of its own. */
-  async function pickWithin(allowed, ms) {
+  /**
+   * Inputs and timers together (flight): `events` are `{ t, run }`, `t` in ms from the start; each
+   * `run(at)` is called once its time has come, in order, and may `add(t, run)` more. Between them
+   * every input is handed to `onInput(x, at)` at once (`at`: ms since the start). Built on
+   * `io.nextInput({ timeoutMs })` and the io's clock: an event that comes late (a slow machine, a
+   * reminder) runs as soon as it can, still in order. Resolves when no event is left.
+   */
+  async function timeline(events, { onInput = () => {}, verdict = null } = {}) {
+    const queue = [];
+    const add = (t, run) => {
+      const e = { t: Math.max(0, Number(t) || 0), run };
+      let i = queue.length;
+      while (i > 0 && queue[i - 1].t > e.t) i--;
+      queue.splice(i, 0, e);
+      return e;
+    };
+    for (const e of events) add(e.t, e.run);
     await drain();
-    for (let k = 0; k < 4; k++) { // a few taps on Go do not close the window
-      const x = await guard(io.nextInput({ timeoutMs: ms, verdict: pickVerdict(allowed) }));
-      if (!x) { await noteSilence(ms); return null; }
+    const start = now();
+    const elapsed = () => now() - start;
+    let quietFrom = elapsed();
+    while (queue.length > 0) {
+      while (queue.length > 0 && queue[0].t <= elapsed()) {
+        const e = queue.shift();
+        await e.run(e.t, add);
+      }
+      if (queue.length === 0) break;
+      const wait = Math.max(1, Math.ceil(queue[0].t - elapsed()));
+      const x = await guard(io.nextInput({ timeoutMs: wait, verdict }));
+      if (!x) {
+        const quiet = elapsed() - quietFrom;
+        quietFrom = elapsed();
+        await noteSilence(Math.max(wait, quiet), { live: true });
+        continue;
+      }
       touch();
+      quietFrom = elapsed();
       if (x.type === "menu") throw new ToMenu();
-      if (isPick(allowed)(x)) return x.id;
+      await onInput(x, elapsed());
     }
-    return null;
   }
   /** The end of a round asks for no key: a short pause, then the game goes on with the next child. */
   async function endOfRound() {
@@ -263,16 +317,18 @@ export function createContext(io, content) {
   // ---- scene -------------------------------------------------------------------------
   /** Clears the HUD and the props of the scene we leave. */
   async function cleanScene() {
+    try { await hush(); } catch (e) { if (e instanceof Quit) throw e; }
     for (const [name, value] of [["setObjective", null], ["setTurn", null], ["setMode", null], ["setPicks", null],
       ["setPrompt", null], ["setCount", null], ["setListening", false]]) fx(name, value);
     await act("reset");
   }
 
   return {
-    io, factory, content, signal, settings, players, idleMs, pickIds, st,
-    guard, dispose, randInt, randomItem, together, act, fx, look, say, sometimes, fill,
-    turn, awaitInput, pick, go, pickWithin, drain, endOfRound, touch, noteSilence, load, save, cleanScene,
+    io, factory, content, signal, settings, players, idleMs, pickIds, st, slow, now,
+    guard, dispose, randInt, randomItem, together, act, fx, look, say, sometimes, chatter, hush, fill,
+    turn, awaitInput, pick, go, timeline, drain, endOfRound, touch, noteSilence, load, save, cleanScene,
     Quit, ToMenu, ToTitle,
-    toyName: (id) => content.toyNames?.[id] ?? id,
+    toyName: (toy) => toyName(toy, content.toyNames),
+    partName: (slot, pick) => partName(slot, pick, content.toyNames),
   };
 }

@@ -49,18 +49,11 @@
     "À bientôt. Micro Duck vous fait coucou avec son bonnet tout neuf.",
     "Bonne nuit de Noël, mes chers lutins. Micro Duck aussi vous dit merci."
   ],
-
   "arrival": [
     "Nous voici devant la fabrique, le soir de Noël. Regardez ses fenêtres briller.",
     "C'est le soir de Noël. Voici ma fabrique, la maison aux toits tout blancs.",
     "Bienvenue, c'est le soir de Noël. Le petit qui glisse, c'est Micro Duck.",
     "Le soir de Noël, la fabrique brille. Et voici Micro Duck, en glissade."
-  ],
-  "story_eve": [
-    "Le traîneau part à minuit. Micro Duck, mon apprenti, n'a pas encore son bonnet.",
-    "Le traîneau s'envole à minuit. Micro Duck a son écharpe, pas encore de bonnet.",
-    "Tout doit être prêt pour minuit. Micro Duck est apprenti : pas encore de bonnet.",
-    "Regardez l'horloge : départ à minuit. Micro Duck n'a pas encore son bonnet de lutin."
   ],
   "duck_slide": [
     "Micro Duck freine avec le bec. C'est sa technique.",
@@ -79,39 +72,53 @@
     "Entrez, entrez. Il fait tout chaud là-dedans.",
     "Et voilà. La grande porte à couronne vous accueille, toute lumineuse."
   ],
-
   "mail_intro": [
-    "Madame Tampon trie le courrier. Chaque lettre va dans le sac au même dessin.",
-    "Six bras pour Madame Tampon. Chaque lettre rejoint le sac au même dessin.",
-    "Le courrier des enfants arrive. Cœur, sapin ou étoile, chaque lettre rejoint son sac.",
-    "Aidez Madame Tampon. Chaque lettre va dans le sac qui a son dessin."
+    "Madame Tampon cache la lettre dorée dans un sac. Suivez-la des yeux.",
+    "La lettre dorée tombe dans un sac. Les sacs dansent. Retrouvez-la.",
+    "Regardez bien le sac de la lettre dorée. Madame Tampon va mélanger.",
+    "Madame Tampon joue à cache-cache avec la lettre dorée. Suivez le bon sac."
+  ],
+  "mail_watch": [
+    "Regardez bien. La lettre dorée tombe dans un sac.",
+    "Les yeux grands ouverts. Suivez le sac de la lettre.",
+    "Attention, la lettre plonge dans un sac. Ne le quittez pas des yeux."
+  ],
+  "mail_faster": [
+    "Madame Tampon accélère. Ses six bras s'amusent.",
+    "Encore un peu plus vite. Gardez l'œil sur le sac.",
+    "Oh, Madame Tampon prend de l'élan. Ça va tourner plus vite.",
+    "Un échange de plus. Madame Tampon adore ce jeu."
+  ],
+  "mail_find": [
+    "Les sacs s'arrêtent. Montrez le sac de la lettre.",
+    "Stop. Choisissez le sac de la lettre dorée.",
+    "Tout est immobile. Trouvez le sac de la lettre."
   ],
   "mail_good": [
-    "Hop, dans le sac.",
-    "Pile dans le bon sac.",
-    "Tamponnée et rangée. Madame Tampon applaudit avec ses six mains.",
-    "Bien rangée. Le Père Noël la lira ce soir.",
-    "Bravo. Le sac fait un petit sourire.",
-    "Et une de plus. Le dataset grossit.",
-    "Parfait. Madame Tampon tamponne de joie."
+    "Trouvée. La lettre dorée s'envole vers le tapis.",
+    "Bravo, c'était ce sac-là.",
+    "Bien vu. Madame Tampon applaudit avec ses six mains.",
+    "La voilà. Des yeux de lutin, vraiment.",
+    "Pile le bon sac. La lettre fait un petit salut.",
+    "Trouvée. Madame Tampon tamponne de joie."
   ],
   "mail_bad": [
-    "Boing, la lettre a rebondi. Elle cherche le sac avec son dessin.",
-    "Oups, ce sac est un peu chatouilleux. On en essaie un autre.",
-    "La lettre a fait du trampoline. Regardez bien son dessin.",
-    "Ce sac garde un autre dessin. La lettre revient en riant.",
-    "Tiens, elle est revenue. Cette lettre aime se promener.",
-    "Pas grave, Madame Tampon a six mains pour la rattraper."
+    "Oh, une chaussette. La lettre se cache dans un autre sac.",
+    "Boing, un ressort. La lettre est ailleurs.",
+    "Une boule de neige. Le sac rigole. On en essaie un autre.",
+    "Tiens, un vieux bonnet. La lettre joue encore à cache-cache.",
+    "Un canard en plastique. Pas la lettre, mais il est mignon.",
+    "Coucou, un grelot. La lettre attend dans un autre sac."
   ],
   "mail_hint": [
-    "Regardez, le bon sac clignote.",
-    "Petit coup de main : le sac qui brille est le bon.",
-    "Madame Tampon montre le bon sac. Il clignote."
+    "Regardez, un sac gigote. La lettre est dedans.",
+    "Petit coup de main : le sac qui brille cache la lettre.",
+    "Madame Tampon fait gigoter le bon sac."
   ],
   "mail_done": [
-    "Toutes les lettres sont triées. Les sacs de datasets sont pleins à craquer.",
+    "Toutes les lettres sont retrouvées. Les datasets sont pleins à craquer.",
     "Bravo, le courrier est rangé. Madame Tampon fait une danse à six bras.",
-    "Plus une lettre sur le tapis. Le Père Noël va être ravi.",
+    "Plus une lettre cachée. Le Père Noël va être ravi.",
     "Courrier terminé. Madame Tampon vous tamponne un grand merci."
   ],
   "duck_bag": [
@@ -121,25 +128,38 @@
     "Micro Duck voulait poster quelque chose en cachette. Plouf, dans le sac.",
     "Madame Tampon a failli tamponner Micro Duck. Il ressort tout content."
   ],
-  "story_letter": [
-    "Une lettre sur sa tête, tamponnée d'une patte de canard. Mystère, je la garde.",
-    "Tiens, une lettre à patte de canard. Mystère. Je la garde pour plus tard.",
-    "Personne ne connaît cette lettre à patte de canard. Je la garde au chaud.",
-    "Micro Duck ressort coiffé d'une lettre. Tampon patte de canard. Gardons-la pour plus tard."
-  ],
-
   "machine_intro": [
-    "Voici Boulon, l'ingénieur lutin. Les pièces dans l'ordre, puis Go pour la manette.",
-    "La machine à cadeaux de Boulon. Trois pièces dans l'ordre, puis Go.",
-    "Boulon a construit une machine géniale. Mettez les pièces dans l'ordre, puis Go.",
-    "Bienvenue chez Boulon. Suivez les couleurs dans l'ordre, puis tirez la manette avec Go."
+    "Voici Boulon. Choisissez une tête, un corps et des pieds, puis Go.",
+    "La machine de Boulon invente des jouets. Une tête, un corps, des pieds.",
+    "Chez Boulon, vous inventez le jouet. Trois pièces, puis Go pour la manette.",
+    "Boulon a vingt-sept jouets dans sa machine. Choisissez les pièces, puis Go."
   ],
   "machine_order": [
-    "Nouvelle commande : {jouet}.",
-    "Une lettre demande {jouet}. Au travail.",
-    "Boulon lit la commande. Il faut {jouet}.",
-    "Commande spéciale pour un enfant : {jouet}.",
-    "Ce soir, quelqu'un attend {jouet}. On s'y met."
+    "Cette lettre demande {piece}. Le reste, c'est vous qui inventez.",
+    "Un enfant voudrait {piece}. Pour le reste, faites comme vous voulez.",
+    "Commande du jour : {piece}. Le reste est une surprise.",
+    "La lettre dit : {piece}. Inventez tout le reste.",
+    "Boulon lit la lettre : {piece}. Le reste, c'est à vous."
+  ],
+  "machine_free": [
+    "Pas de commande cette fois. Inventez le jouet que vous voulez.",
+    "Lettre toute blanche. Boulon dit : inventez ce qui vous plaît.",
+    "Aucune commande. La machine attend vos idées."
+  ],
+  "machine_head": [
+    "D'abord, une tête.",
+    "Choisissez une tête.",
+    "Une tête pour commencer."
+  ],
+  "machine_body": [
+    "Maintenant, le corps.",
+    "Choisissez un corps.",
+    "Et voici les corps."
+  ],
+  "machine_feet": [
+    "Et pour finir, les pieds.",
+    "Choisissez des pieds.",
+    "Les pieds, maintenant."
   ],
   "machine_good": [
     "Clac, la pièce est en place.",
@@ -149,12 +169,6 @@
     "Bien vu. Encore un petit morceau de magie.",
     "Ding. Boulon est tout fier."
   ],
-  "machine_bad": [
-    "Oups, la machine recrache la pièce. Elle en veut une autre.",
-    "Cette pièce-là chatouille la machine. Regardez la couleur suivante.",
-    "La machine fait la grimace. Elle préfère la couleur qui suit.",
-    "Pouf, la pièce ressort. La machine est très gourmande aujourd'hui."
-  ],
   "machine_go": [
     "Tout est prêt. Go, pour tirer la grande manette.",
     "Les trois pièces sont dedans. Appuyez sur Go.",
@@ -162,10 +176,22 @@
   ],
   "machine_toy": [
     "Et voilà {jouet}. Boulon en pleure de joie.",
-    "Tadam, {jouet}. Un enfant va sauter de joie.",
-    "La machine a fabriqué {jouet}. Quel beau modèle.",
-    "Pouf, {jouet} sort de la machine. Encore un modèle réussi.",
-    "Voici {jouet}, direction la grande porte de la fabrique."
+    "Tadam, {jouet}. Quelle invention.",
+    "La machine a fabriqué {jouet}. Un modèle tout neuf.",
+    "Pouf, voici {jouet}. Personne n'y avait pensé.",
+    "Voici {jouet}. Boulon le dessine dans son carnet."
+  ],
+  "machine_wish_yes": [
+    "Voici {jouet}, comme dans la lettre.",
+    "Tadam, {jouet}. La commande est parfaite.",
+    "Et voilà {jouet}. Un enfant va sauter de joie.",
+    "Commande réussie : {jouet}. Boulon est tout fier."
+  ],
+  "machine_wish_surprise": [
+    "Oh, {jouet}. Pas prévu, mais encore mieux.",
+    "Surprise, {jouet}. La lettre va adorer.",
+    "Voici {jouet}. Une surprise, c'est encore plus beau.",
+    "Tiens, {jouet}. Boulon n'en revient pas, c'est génial."
   ],
   "duck_lever": [
     "Oh non, Micro Duck a tiré la manette tout seul.",
@@ -186,11 +212,10 @@
     "Quel travail. Les étagères de la fabrique ont de nouveaux modèles.",
     "La machine souffle un petit nuage en forme de cœur. Elle est contente."
   ],
-
   "wrap_intro": [
-    "Voici les pingouins emballeurs. Regardez les papiers, puis refaites la même suite.",
-    "Les pingouins montrent des papiers. Retenez l'ordre, puis refaites pareil.",
-    "Chez les pingouins, on regarde bien, puis on emballe dans le même ordre."
+    "Les pingouins montrent les papiers en rythme. Refaites la même suite.",
+    "Écoutez le rythme des pingouins. Retenez les papiers, puis refaites pareil.",
+    "Chez les pingouins, on regarde, on retient, et on emballe en rythme."
   ],
   "wrap_watch": [
     "Regardez bien les pingouins.",
@@ -198,8 +223,8 @@
     "Les pingouins montrent les papiers. Regardez l'ordre."
   ],
   "wrap_your_turn": [
-    "À vous. Mêmes papiers, même ordre.",
-    "Votre tour. Refaites la suite des papiers.",
+    "À vous. Mêmes papiers, en rythme.",
+    "Votre tour. Refaites la suite, sur le rythme.",
     "À vous d'emballer, dans le même ordre."
   ],
   "wrap_good": [
@@ -208,6 +233,12 @@
     "Parfait. Les pingouins font une glissade de joie.",
     "Quelle mémoire. Le paquet est magnifique.",
     "Joli paquet. La suite va être un peu plus longue."
+  ],
+  "wrap_rhythm": [
+    "Pile en rythme. Les pingouins dansent de joie.",
+    "Quel rythme. Une étoile sur chaque papier.",
+    "Tout en musique. Le paquet brille d'étoiles.",
+    "En rythme parfait. Les pingouins tapent des ailes."
   ],
   "wrap_oops": [
     "Pouf, des confettis. Et un pingouin tout emballé.",
@@ -233,25 +264,42 @@
     "Bravo, les lutins. Les pingouins vous font leur plus beau salut.",
     "Emballage terminé. On ne voit plus un seul bout de jouet."
   ],
-
   "sleigh_intro": [
-    "Voici Comète, le renne du chargement. Rouge à gauche, jaune à droite.",
-    "Comète charge le traîneau. Rouge à gauche, jaune à droite, sans pencher.",
-    "Le traîneau ne doit pas pencher. Rouge met à gauche, jaune met à droite.",
-    "Gros cadeaux, petits cadeaux. Rouge à gauche, jaune à droite, et ça tient droit."
+    "Voici Comète et sa grue. Go lâche le cadeau sur le traîneau.",
+    "Le cadeau se balance. Appuyez sur Go quand il est au milieu.",
+    "Comète empile les cadeaux. Go au bon moment, et la pile monte droite.",
+    "Une grue, des cadeaux, un traîneau. Go pour lâcher, bien au milieu."
   ],
-  "sleigh_good": [
-    "Bien calé.",
-    "Hop, chargé.",
-    "Le traîneau reste bien droit.",
-    "Joli. Comète tape du sabot de bonheur.",
-    "Parfait équilibre."
+  "sleigh_go": [
+    "Go pour lâcher le cadeau.",
+    "Attendez le milieu, puis Go.",
+    "Quand il passe au milieu, appuyez sur Go."
+  ],
+  "sleigh_perfect": [
+    "Pile au milieu. Comète tape du sabot.",
+    "Parfait, bien droit sur la pile.",
+    "En plein centre. Quel lâcher de lutin.",
+    "Tout droit. La pile est fière d'elle.",
+    "Au millimètre. Comète fait un clin d'œil."
+  ],
+  "sleigh_ok": [
+    "Il penche un peu, mais il tient.",
+    "Hop, sur la pile.",
+    "Un peu de travers, très joli quand même.",
+    "Bien posé. La pile se dandine.",
+    "Il tient. Comète sourit."
+  ],
+  "sleigh_slip": [
+    "Oups, il a glissé dans la neige toute douce. Il revient.",
+    "Plouf, dans la neige. Comète le remet sur le tapis.",
+    "Le cadeau a fait de la luge. Il revient, plus doucement.",
+    "À côté, dans la neige moelleuse. On le refait, tranquille."
   ],
   "sleigh_spill": [
-    "Oups, le traîneau penchait. Un cadeau a glissé tout doux dans la neige.",
-    "Un cadeau a fait de la luge. On le recharge.",
-    "Le traîneau a penché un peu. Le cadeau se roule dans la neige.",
-    "Glissade. Le cadeau est tombé dans la neige toute douce. On le remet."
+    "Oups, la pile penchait. Le cadeau du haut glisse dans la neige.",
+    "Le cadeau du haut a fait de la luge. La pile se redresse.",
+    "Trop penché. Un cadeau roule dans la neige toute douce.",
+    "Glissade. Le cadeau du haut se roule dans la neige."
   ],
   "duck_sack": [
     "Ce sac bouge tout seul. Micro Duck veut tant venir faire la tournée.",
@@ -264,7 +312,6 @@
     "Tout est chargé. Les rennes sont attelés, écoutez les grelots.",
     "Bravo, les lutins. Un traîneau aussi bien rangé, c'est rare."
   ],
-
   "flight_intro": [
     "Le Père Noël est prêt. Tapez tous sur Go pour remplir la magie.",
     "Pour décoller, il faut de la magie. Tapez sur Go, encore et encore.",
@@ -275,18 +322,6 @@
     "Plus vite, les lutins. Le traîneau frétille.",
     "Ça chauffe. Les rennes grattent la neige.",
     "Presque. Encore quelques petits coups de Go."
-  ],
-  "story_stuck": [
-    "Oh, la jauge est bloquée tout près du haut. Il manque une étincelle.",
-    "Tiens, la magie ne monte plus. Il lui manque une petite étincelle.",
-    "Presque plein, puis plus rien. Ce n'est pas vous : il manque une étincelle.",
-    "Il manque un tout petit cran. La jauge attend une étincelle."
-  ],
-  "story_spark": [
-    "Coin ! Micro Duck a fait jaillir l'étincelle.",
-    "Un coin-coin magique. C'était ça, l'étincelle qui manquait.",
-    "Micro Duck a fait coin, et pouf, une étincelle. La jauge déborde de magie.",
-    "Bravo, Micro Duck. Ta petite étincelle a réveillé toute la magie."
   ],
   "takeoff": [
     "Minuit sonne. On s'envole, accrochez vos bonnets.",
@@ -301,9 +336,22 @@
     "Micro Duck est du voyage. Il fait coucou à chaque étoile."
   ],
   "flight_houses": [
-    "Voici les maisons. Chaque cadeau va dans la cheminée de sa couleur.",
-    "Regardez la couleur de la cheminée, puis lâchez le cadeau pareil.",
-    "Une cheminée rouge, un cadeau rouge. Pareil pour toutes les couleurs."
+    "Les couleurs changent de couloir. Go lâche le cadeau sur la cheminée.",
+    "Attrapez les étoiles avec les couleurs. Go au-dessus d'une cheminée.",
+    "Rouge, vert, jaune pour changer de couloir. Go pour livrer les maisons."
+  ],
+  "flight_star": [
+    "Une étoile de plus.",
+    "Hop, une étoile attrapée.",
+    "Ding, encore une étoile.",
+    "Une étoile pour la guirlande.",
+    "Les étoiles adorent ce traîneau."
+  ],
+  "flight_cloud": [
+    "Pouf, un nuage. Le bonnet du Père Noël est tout de travers.",
+    "Atchoum, un nuage de neige. Tout le monde rigole.",
+    "Un nuage tout mou. Le traîneau est plein de flocons.",
+    "Pouf. Micro Duck a de la neige sur le bec."
   ],
   "flight_good": [
     "Pile dans la cheminée.",
@@ -322,7 +370,11 @@
     "Tournée terminée. Le compteur de cadeaux affiche {nombre}.",
     "Le Père Noël compte les cadeaux livrés : {nombre}. Merci, les lutins."
   ],
-
+  "flight_stars": [
+    "Étoiles attrapées en chemin : {nombre}. Quelle guirlande.",
+    "La guirlande du traîneau compte ses étoiles : {nombre}.",
+    "Et les étoiles attrapées : {nombre}. Le ciel est jaloux."
+  ],
   "wish_ask": [
     "Avant la fête, dis-moi. Quel cadeau tu rêves d'avoir ?",
     "Petit secret de lutin. Quel jouet aimerais-tu trouver sous le sapin ?",
@@ -332,18 +384,6 @@
     "Ton vœu est un secret. Le Père Noël l'a sûrement entendu.",
     "Je n'ai pas bien entendu. Pas grave, garde-le dans ton cœur.",
     "Chut, un vœu silencieux. Ce sont les plus magiques."
-  ],
-  "story_reveal": [
-    "Le Père Noël ouvre la lettre mystère. Elle est signée Coin. C'est Micro Duck.",
-    "Le Père Noël ouvre la lettre mystère : Micro Duck rêve d'être un vrai lutin.",
-    "Des pattes de mouche, ou plutôt de canard. C'est la lettre de Micro Duck.",
-    "La lettre mystère est de Micro Duck. Pas de jouet, il veut être lutin."
-  ],
-  "story_hat": [
-    "Le Père Noël lui donne son bonnet. Micro Duck est un vrai lutin !",
-    "Le voilà lutin. Snif, une paillette dans l'œil, et pas de main pour l'essuyer.",
-    "Le bonnet lui va à merveille. Moi, j'ai juste un flocon dans l'œil.",
-    "Micro Duck a son bonnet de lutin. Je ne pleure pas, c'est la neige."
   ],
   "merry_christmas": [
     "Joyeux Noël à tous les lutins, et au plus petit, Micro Duck !",
@@ -356,5 +396,41 @@
     "Lettres, jouets, paquets, traîneau, tournée. Et un nouveau lutin. Vous avez tout fait.",
     "Le Père Noël est content. Grâce à vous, Noël est prêt.",
     "Quelle soirée. Même Micro Duck a fini par aider, et il a son bonnet."
+  ],
+  "story_eve": [
+    "Le traîneau part à minuit. Micro Duck, mon apprenti, n'a pas encore son bonnet.",
+    "Le traîneau s'envole à minuit. Micro Duck a son écharpe, pas encore de bonnet.",
+    "Tout doit être prêt pour minuit. Micro Duck est apprenti : pas encore de bonnet.",
+    "Regardez l'horloge : départ à minuit. Micro Duck n'a pas encore son bonnet de lutin."
+  ],
+  "story_letter": [
+    "Une lettre sur sa tête, tamponnée d'une patte de canard. Mystère, je la garde.",
+    "Tiens, une lettre à patte de canard. Mystère. Je la garde pour plus tard.",
+    "Personne ne connaît cette lettre à patte de canard. Je la garde au chaud.",
+    "Micro Duck ressort coiffé d'une lettre. Tampon patte de canard. Gardons-la pour plus tard."
+  ],
+  "story_stuck": [
+    "Oh, la jauge est bloquée tout près du haut. Il manque une étincelle.",
+    "Tiens, la magie ne monte plus. Il lui manque une petite étincelle.",
+    "Presque plein, puis plus rien. Ce n'est pas vous : il manque une étincelle.",
+    "Il manque un tout petit cran. La jauge attend une étincelle."
+  ],
+  "story_spark": [
+    "Coin ! Micro Duck a fait jaillir l'étincelle.",
+    "Un coin-coin magique. C'était ça, l'étincelle qui manquait.",
+    "Micro Duck a fait coin, et pouf, une étincelle. La jauge déborde de magie.",
+    "Bravo, Micro Duck. Ta petite étincelle a réveillé toute la magie."
+  ],
+  "story_reveal": [
+    "Le Père Noël ouvre la lettre mystère. Elle est signée Coin. C'est Micro Duck.",
+    "Le Père Noël ouvre la lettre mystère : Micro Duck rêve d'être un vrai lutin.",
+    "Des pattes de mouche, ou plutôt de canard. C'est la lettre de Micro Duck.",
+    "La lettre mystère est de Micro Duck. Pas de jouet, il veut être lutin."
+  ],
+  "story_hat": [
+    "Le Père Noël lui donne son bonnet. Micro Duck est un vrai lutin !",
+    "Le voilà lutin. Snif, une paillette dans l'œil, et pas de main pour l'essuyer.",
+    "Le bonnet lui va à merveille. Moi, j'ai juste un flocon dans l'œil.",
+    "Micro Duck a son bonnet de lutin. Je ne pleure pas, c'est la neige."
   ]
 }

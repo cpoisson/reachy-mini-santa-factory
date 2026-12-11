@@ -13,7 +13,7 @@ const NEEDS = {
   flight: ["houses"],
 };
 export const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
-const PLACEHOLDERS = new Set(["numero", "jouet", "nombre", "record", "prenom"]);
+const PLACEHOLDERS = new Set(["numero", "jouet", "piece", "nombre", "record", "prenom"]);
 
 /** Returns a list of human-readable problems (empty when the content is fine). */
 export function validateContent(content, emotions) {
@@ -56,17 +56,37 @@ export function validateContent(content, emotions) {
       }
     }
     for (const id of SCENE_IDS) if (!sceneIds.has(id)) add(`scenes: missing "${id}"`);
-    if (sceneIds.has("flight")) {
-      const f = c.scenes.find((x) => x.id === "flight");
-      for (const key of ["taps", "leakMs", "windowMs"]) if (!(f[key] > 0)) add(`scenes.flight.${key}: must be a positive number`);
-    }
+    const scene = (id) => c.scenes.find((x) => x.id === id);
+    const positive = (id, keys) => {
+      const sc = scene(id);
+      if (!sc) return;
+      for (const part of [sc, sc.slow ?? {}]) {
+        for (const key of keys) {
+          if (key in part && !(part[key] > 0)) add(`scenes.${id}${part === sc ? "" : ".slow"}.${key}: must be a positive number`);
+        }
+      }
+      for (const key of keys) if (!(key in sc)) add(`scenes.${id}.${key}: must be a positive number`);
+    };
+    const range = (id, key) => {
+      const sc = scene(id);
+      for (const part of sc ? [sc, sc.slow ?? {}] : []) {
+        const v = part[key];
+        if (v === undefined && part !== sc) continue;
+        if (!Array.isArray(v) || v.length !== 2 || !v.every((x) => x > 0)) add(`scenes.${id}${part === sc ? "" : ".slow"}.${key}: must be [first, last], two positive numbers`);
+      }
+    };
+    positive("flight", ["taps", "leakMs", "etaMs", "houseEtaMs", "windowMs"]);
+    range("flight", "rowMs");
+    range("mail", "swaps");
+    range("mail", "stepMs");
+    positive("wrap", ["beatMs"]);
+    positive("sleigh", ["periodMs", "perfect", "ok", "spillAt"]);
+    const sl = scene("sleigh");
+    if (sl && !(sl.ok >= sl.perfect)) add("scenes.sleigh.ok: must be at least perfect");
     if (sceneIds.has("wrap")) {
       const w = c.scenes.find((x) => x.id === "wrap");
       if (!(w.start >= 1)) add("scenes.wrap.start: must be at least 1");
       if (!(w.max >= w.start)) add("scenes.wrap.max: must be at least start");
-    }
-    if (sceneIds.has("sleigh") && !(c.scenes.find((x) => x.id === "sleigh").tiltMax >= 3)) {
-      add("scenes.sleigh.tiltMax: must be at least 3, or a present of size 3 could never be loaded");
     }
     for (const sc of c.scenes) {
       if (sc.menu && typeof c.modes?.[sc.id]?.label !== "string") add(`modes.${sc.id}: missing label`);
@@ -74,24 +94,16 @@ export function validateContent(content, emotions) {
     if (typeof c.modes?.story?.label !== "string") add("modes.story: missing label");
   }
 
-  // toys
-  if (!Array.isArray(c.toys)) add("toys: missing list");
+  // toys: three slots, a part for each pick in each; the pack names every part
+  const toys = c.toys;
+  if (!toys || !Array.isArray(toys.slots) || toys.slots.length === 0) add("toys.slots: missing list (head, body, feet)");
   else {
-    const toyIds = new Set();
-    let plain = 0;
-    let funny = 0;
-    for (const [i, t] of c.toys.entries()) {
-      if (!t || typeof t.id !== "string") { add(`toys[${i}]: missing id`); continue; }
-      if (toyIds.has(t.id)) add(`toys[${i}]: duplicate toy id "${t.id}"`);
-      toyIds.add(t.id);
-      if (typeof c.toyNames?.[t.id] !== "string") add(`toyNames.${t.id}: missing name`);
-      if (t.funny) { funny++; continue; }
-      plain++;
-      if (!Array.isArray(t.steps) || t.steps.length === 0) add(`toys.${t.id}: no steps`);
-      else if (pickIds.size === 3) for (const id of t.steps) if (!pickIds.has(id)) add(`toys.${t.id}: unknown pick "${id}" in steps`);
+    for (const slot of toys.slots) {
+      for (const id of pickIds) {
+        if (typeof toys.parts?.[slot]?.[id] !== "string") add(`toys.parts.${slot}.${id}: missing part`);
+        if (typeof c.toyNames?.parts?.[slot]?.[id] !== "string") add(`toyNames.parts.${slot}.${id}: missing name`);
+      }
     }
-    if (plain === 0) add("toys: no toy to build (the machine game would be empty)");
-    if (funny === 0) add("toys: no funny toy (the duck's gag would have no toy)");
   }
 
   // lines

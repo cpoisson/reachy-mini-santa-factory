@@ -1,14 +1,8 @@
-[
-  { "id": "train", "steps": ["red", "yellow", "green"] },
-  { "id": "teddy", "steps": ["yellow", "yellow", "red"] },
-  { "id": "robot", "steps": ["green", "red", "yellow"] },
-  { "id": "rocket", "steps": ["red", "green", "green"] },
-  { "id": "drum", "steps": ["yellow", "red", "red"] },
-  { "id": "kite", "steps": ["green", "yellow", "red"] },
-  { "id": "car", "steps": ["red", "red", "green"] },
-  { "id": "doll", "steps": ["yellow", "green", "yellow"] },
-  { "id": "giant_rubber_duck", "funny": true },
-  { "id": "sock_with_wheels", "funny": true },
-  { "id": "square_ball", "funny": true },
-  { "id": "teddy_with_propeller", "funny": true }
-]
+{
+  "slots": ["head", "body", "feet"],
+  "parts": {
+    "head": { "red": "bear", "green": "rabbit", "yellow": "dragon" },
+    "body": { "red": "spots", "green": "stripes", "yellow": "spring" },
+    "feet": { "red": "wheels", "green": "rocket", "yellow": "flippers" }
+  }
+}

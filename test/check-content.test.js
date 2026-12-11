@@ -46,8 +46,11 @@ test("an incomplete language pack gets the list of what is missing or wrong", ()
   found(/« screen\.playersKey » inconnu/);
   found(/« screen\.playVoice » manquant/);
   found(/jeu « modes\.mail » sans « label »/);
-  found(/jouet « toyNames\.teddy » manquant/);
-  found(/jouet « toyNames\.bike » inconnu/);
+  found(/pièce « toyNames\.parts\.head\.yellow » manquante/);
+  found(/pièce « toyNames\.parts\.feet\.red » manquante/);
+  found(/« toyNames\.parts\.hands » inconnu/);
+  found(/« toyNames\.toy »: placeholder « \{colour\} » inconnu/);
+  found(/« toyNames\.wish\.head » manquant/);
   found(/« go » doit donner les mots/);
   found(/« numbers » doit donner les nombres en lettres/);
   // Picks: missing, unknown, keys
@@ -60,13 +63,17 @@ test("an incomplete language pack gets the list of what is missing or wrong", ()
   found(/catégorie « welcome » variante 3: question interdite/);
   found(/catégorie « welcome » variante 4: chiffre dans le texte/);
   found(/catégorie « welcome » variante 5: un seul point d'exclamation/);
-  found(/catégorie « machine_order » variante 1: placeholder « \{jouet\} » manquant/);
+  found(/catégorie « machine_order » variante 1: placeholder « \{piece\} » manquant/);
   found(/catégorie « machine_order » variante 1: placeholder « \{toy\} » inconnu/);
-  found(/catégorie « machine_order » variante 2: placeholder « \{jouet\} » manquant/);
+  found(/catégorie « machine_order » variante 2: placeholder « \{piece\} » manquant/);
 });
 
 test("lines: words are counted with the longest toy name, and only wish_ask asks", () => {
-  has(broken((f) => { f.lines.machine_toy[0] = "Et voilà {jouet}, tout beau, tout neuf, tout brillant, tout doux."; }), /machine_toy » variante 1: 15 mots/);
+  // the longest French toy is six words ("un dragon à rayures à roulettes"), the longest wish four
+  has(broken((f) => { f.lines.machine_order[0] = "Cette lettre demande {piece}, avec beaucoup de petites paillettes dorées tout partout."; }), /machine_order » variante 1: 15 mots/);
+  has(broken((f) => { f.pack.toyNames.parts.head.red = "un ours (brun)"; }), /pièce « toyNames\.parts\.head\.red »: parenthèse/);
+  has(broken((f) => { f.pack.toyNames.toy = { red: "{head} {body} {feet}", green: "{head} {body} {feet}" }; }), /« toyNames\.toy\.yellow » manquant/);
+  has(broken((f) => { f.lines.machine_toy[0] = "Et voilà {jouet}, tout beau, tout neuf, tout brillant, tout doux."; }), /machine_toy » variante 1: 16 mots/);
   has(broken((f) => { f.lines.wish_ask[0] = "Dis-moi ton cadeau de rêve."; }), /wish_ask » variante 1: la réplique doit finir par une question/);
   has(broken((f) => { f.lines.idle[0] = "Tu es là ?"; }), /idle » variante 1: question interdite/);
   has(broken((f) => { f.lines.bye[0] = "Au revoir, les LUTINS."; }), /mot en capitales « LUTINS. »/);

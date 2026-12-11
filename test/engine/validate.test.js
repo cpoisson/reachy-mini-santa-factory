@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validateContent } from "../../web/engine/validate.js";
-import { numberWords } from "../../web/engine/words.js";
 import { makeContent } from "./fixtures.js";
 
 const problems = (mutate) => {
@@ -30,16 +29,19 @@ test("scenes", () => {
   assert.ok(has(problems((c) => { c.scenes = c.scenes.filter((s) => s.id !== "wrap"); }), 'missing "wrap"'));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "mail").story.letters = 0; }), "mail.story.letters"));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").taps = 0; }), "flight.taps"));
-  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "sleigh").tiltMax = 2; }), "tiltMax"));
+  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "sleigh").ok = 0.1; }), "sleigh.ok"));
+  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").rowMs = [1000]; }), "flight.rowMs"));
+  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").slow.windowMs = 0; }), "flight.slow.windowMs"));
+  assert.ok(has(problems((c) => { delete c.scenes.find((s) => s.id === "wrap").beatMs; }), "wrap.beatMs"));
+  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "mail").swaps = "two"; }), "mail.swaps"));
   assert.ok(has(problems((c) => { delete c.modes.sleigh; }), "modes.sleigh"));
   assert.deepEqual(problems((c) => { c.scenes.find((s) => s.id === "wrap").solo.rounds = 0; }), []); // until Escape
 });
 
-test("toys and their names", () => {
-  assert.ok(has(problems((c) => { c.toys[0].steps = ["red", "blue"]; }), 'unknown pick "blue"'));
-  assert.ok(has(problems((c) => { delete c.toyNames.train; }), "toyNames.train"));
-  assert.ok(has(problems((c) => { c.toys = c.toys.filter((t) => t.funny); }), "no toy to build"));
-  assert.ok(has(problems((c) => { c.toys = c.toys.filter((t) => !t.funny); }), "no funny toy"));
+test("toys: a part for each pick in each slot, and its name in the pack", () => {
+  assert.ok(has(problems((c) => { c.toys = { parts: c.toys.parts }; }), "toys.slots"));
+  assert.ok(has(problems((c) => { c.toys = { ...c.toys, parts: { ...c.toys.parts, feet: { red: "wheels" } } }; }), "toys.parts.feet.green"));
+  assert.ok(has(problems((c) => { c.toyNames = { ...c.toyNames, parts: { ...c.toyNames.parts, head: { red: "bear" } } }; }), "toyNames.parts.head.yellow"));
 });
 
 test("lines: shape, emotion and placeholders", () => {
@@ -47,9 +49,4 @@ test("lines: shape, emotion and placeholders", () => {
   assert.ok(has(problems((c) => { c.lines.idle.emotion = "no_such_move"; }), "unknown emotion"));
   assert.ok(has(problems((c) => { c.lines.idle.variants = ["hello {name}"]; }), "{name}"));
   assert.ok(has(problems((c) => { c.lines.idle = ["a"]; }), "lines.idle"));
-});
-
-test("numberWords: words from the pack, digits outside the list", () => {
-  assert.equal(numberWords(3, ["zero", "one", "two", "three"]), "three");
-  assert.equal(numberWords(9, ["zero"]), "9");
 });

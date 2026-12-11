@@ -7,7 +7,7 @@
     "Micro Duck is hunting for an elf hat. So far he found a sock.",
     "The elves are coming. I can tell, my bolts are wiggling.",
     "When you are ready, press Go. The door is waiting for you.",
-    "One little Go, and we step into the cozy factory."
+    "One little Go, and we step into the cosy factory."
   ],
   "welcome": [
     "Hello, elves. Welcome to Santa's toy factory.",
@@ -47,20 +47,13 @@
     "Goodbye, elves. The factory will keep your smiles nice and warm.",
     "Thank you, elves. Come back anytime, the door stays open.",
     "See you soon. Micro Duck waves with his brand new hat.",
-    "Merry Christmas night, dear elves. Micro Duck says thank you too."
+    "Have a merry Christmas night, dear elves. Micro Duck says thank you too."
   ],
-
   "arrival": [
     "Here we are at the factory on Christmas Eve. See its windows glow.",
     "It is Christmas Eve. This is my factory, the cosy house with snowy roofs.",
     "Welcome, it is Christmas Eve. The little one sliding in is Micro Duck.",
     "On Christmas Eve the factory glows. And here comes Micro Duck, sliding."
-  ],
-  "story_eve": [
-    "The sleigh leaves at midnight. Micro Duck, my apprentice, has no hat yet.",
-    "The sleigh flies at midnight. Micro Duck has a scarf, but no hat yet.",
-    "Everything must be ready by midnight. Micro Duck is an apprentice: no hat yet.",
-    "See the clock: we leave at midnight. Micro Duck has no elf hat yet."
   ],
   "duck_slide": [
     "Micro Duck stops with his beak. That is his special trick.",
@@ -81,37 +74,52 @@
   ],
 
   "mail_intro": [
-    "Madame Stamp sorts the mail. Each letter goes in the bag with its picture.",
-    "Madame Stamp has six arms. Each letter joins the bag with the same picture.",
-    "Children's letters are coming. Heart, tree or star, each goes in its own bag.",
-    "Help Madame Stamp. Each letter goes in the bag with its picture."
+    "Madame Stamp hides the golden letter in a bag. Follow it with your eyes.",
+    "The golden letter drops into a bag. The bags dance. Find it again.",
+    "Watch the bag with the golden letter. Madame Stamp is about to shuffle.",
+    "Madame Stamp plays hide and seek with the golden letter. Follow the right bag."
+  ],
+  "mail_watch": [
+    "Watch closely. The golden letter drops into a bag.",
+    "Eyes wide open. Follow the bag with the letter.",
+    "Careful, the letter dives into a bag. Keep your eyes on it."
+  ],
+  "mail_faster": [
+    "Madame Stamp speeds up. Her six arms are having fun.",
+    "A little faster now. Keep your eye on the bag.",
+    "Oh, Madame Stamp is winding up. It will spin faster.",
+    "One more swap. Madame Stamp loves this game."
+  ],
+  "mail_find": [
+    "The bags stop. Show the bag with the letter.",
+    "Stop. Pick the bag with the golden letter.",
+    "Everything is still. Find the bag with the letter."
   ],
   "mail_good": [
-    "Hop, into the bag.",
-    "Right in the right bag.",
-    "Stamped and sorted. Madame Stamp claps with all six hands.",
-    "Nicely sorted. Santa will read it tonight.",
-    "Hooray. The bag gives a tiny smile.",
-    "One more letter. The dataset keeps growing.",
-    "Perfect. Madame Stamp is stamping for joy."
+    "Found it. The golden letter flies off to the belt.",
+    "Hooray, it was that bag.",
+    "Well spotted. Madame Stamp claps with all six hands.",
+    "There it is. Real elf eyes.",
+    "The right bag exactly. The letter gives a little wave.",
+    "Found it. Madame Stamp is stamping for joy."
   ],
   "mail_bad": [
-    "Boing, the letter bounced. It is looking for the bag with its picture.",
-    "Oops, that bag is a little ticklish. Let us try another.",
-    "The letter did a trampoline jump. Look closely at its picture.",
-    "That bag keeps a different picture. The letter comes back, laughing.",
-    "Look, it came back. This letter loves to go for walks.",
-    "No worries, Madame Stamp has six hands to catch it."
+    "Oh, a sock. The letter is hiding in another bag.",
+    "Boing, a spring. The letter is somewhere else.",
+    "A snowball. The bag is giggling. We try another one.",
+    "Look, an old hat. The letter is still playing hide and seek.",
+    "A plastic duck. Not the letter, but so cute.",
+    "Hello, a jingle bell. The letter is waiting in another bag."
   ],
   "mail_hint": [
-    "Look, the right bag is blinking.",
-    "Here is a little help: the glowing bag is the right one.",
-    "Madame Stamp points at the right bag. It is blinking."
+    "Look, a bag is wiggling. The letter is inside.",
+    "Here is a little help: the glowing bag hides the letter.",
+    "Madame Stamp makes the right bag wiggle."
   ],
   "mail_done": [
-    "All the letters are sorted. The dataset bags are stuffed full.",
-    "Hooray, the mail is sorted. Madame Stamp dances with six arms.",
-    "Not one letter left on the mat. Santa will be delighted.",
+    "Every letter is found. The datasets are stuffed full.",
+    "Hooray, the mail is done. Madame Stamp dances with six arms.",
+    "Not one letter left hiding. Santa will be delighted.",
     "Mail finished. Madame Stamp stamps you a big thank you."
   ],
   "duck_bag": [
@@ -121,39 +129,47 @@
     "Micro Duck wanted to mail something in secret. Splash, into the bag.",
     "Madame Stamp nearly stamped Micro Duck. He climbs out, all happy."
   ],
-  "story_letter": [
-    "A letter on his head, with a duck foot stamp. Mystery. I keep it.",
-    "Look, a letter with a duck foot stamp. Mystery. I keep it for later.",
-    "Nobody knows this duck foot letter. I will keep it nice and warm.",
-    "Micro Duck climbs out wearing a letter. Duck foot stamp. Keep it for later."
-  ],
 
   "machine_intro": [
-    "This is Bolt, the elf engineer. Parts in order, then Go for the lever.",
-    "Bolt's present machine. Three parts in order, then Go.",
-    "Bolt built a brilliant machine. Put the parts in order, then Go.",
-    "Welcome to Bolt's workshop. Follow the colors in order, then Go pulls the lever."
+    "This is Bolt. Pick a head, a body and some feet, then Go.",
+    "Bolt's machine invents toys. A head, a body, some feet.",
+    "At Bolt's, you invent the toy. Three parts, then Go for the lever.",
+    "Bolt has twenty-seven toys in his machine. Pick the parts, then Go."
   ],
   "machine_order": [
-    "New order: {jouet}.",
-    "A letter asks for {jouet}. To work.",
-    "Bolt reads the order. We need {jouet}.",
-    "Special order for a child: {jouet}.",
-    "Tonight someone is waiting for {jouet}. Let us get busy."
+    "This letter asks for {piece}. You invent the rest.",
+    "A child would like {piece}. The rest is your choice.",
+    "Today's order: {piece}. The rest is a surprise.",
+    "The letter says {piece}. Invent all the rest.",
+    "Bolt reads the letter: {piece}. The rest is yours."
+  ],
+  "machine_free": [
+    "No order this time. Invent any toy you like.",
+    "A blank letter. Bolt says: invent whatever you like.",
+    "No order. The machine is waiting for your ideas."
+  ],
+  "machine_head": [
+    "First, a head.",
+    "Pick a head.",
+    "A head to start with."
+  ],
+  "machine_body": [
+    "Now, the body.",
+    "Pick a body.",
+    "And here are the bodies."
+  ],
+  "machine_feet": [
+    "And last, the feet.",
+    "Pick some feet.",
+    "Now for the feet."
   ],
   "machine_good": [
     "Click, the part is in place.",
     "It hums, it purrs.",
     "Perfect. Bolt raises his screwdriver.",
-    "The machine goes yum. It loves that part.",
+    "The machine says yum. It loves that part.",
     "Nice one. Another little bit of magic.",
     "Ding. Bolt is so proud."
-  ],
-  "machine_bad": [
-    "Oops, the machine spits out the part. It wants a different one.",
-    "That part tickles the machine. Look at the next color.",
-    "The machine makes a funny face. It prefers the next color.",
-    "Poof, the part pops out. The machine is very picky today."
   ],
   "machine_go": [
     "Everything is ready. Go, to pull the big lever.",
@@ -162,10 +178,22 @@
   ],
   "machine_toy": [
     "And here is {jouet}. Bolt is crying happy tears.",
-    "Ta-da, {jouet}. A child will jump for joy.",
-    "The machine made {jouet}. What a beautiful model.",
-    "Poof, {jouet} comes out. Another model done right.",
-    "Here is {jouet}, off to the big factory door."
+    "Ta-da, {jouet}. What an invention.",
+    "The machine made {jouet}. A brand new model.",
+    "Poof, here is {jouet}. Nobody ever thought of that.",
+    "Here is {jouet}. Bolt draws it in his notebook."
+  ],
+  "machine_wish_yes": [
+    "Here is {jouet}, just like the letter.",
+    "Ta-da, {jouet}. The order is perfect.",
+    "There, {jouet}. A child will jump for joy.",
+    "Order done: {jouet}. Bolt is so proud."
+  ],
+  "machine_wish_surprise": [
+    "Oh, {jouet}. Not planned, but even better.",
+    "Surprise, {jouet}. The letter will love it.",
+    "Here is {jouet}. A surprise is even lovelier.",
+    "Look, {jouet}. Bolt cannot believe it. How wonderful."
   ],
   "duck_lever": [
     "Oh no, Micro Duck pulled the lever all by himself.",
@@ -178,7 +206,7 @@
     "Oh, {jouet}. A child will love this surprise present.",
     "The machine invented {jouet}. What a great model.",
     "Ha, {jouet}. The funniest present of the year.",
-    "Here is {jouet}. Bolt writes this invention in his notebook."
+    "Here is {jouet}. Bolt writes it in his notebook."
   ],
   "machine_done": [
     "Hooray, every order is ready. The machine takes a little nap.",
@@ -188,9 +216,9 @@
   ],
 
   "wrap_intro": [
-    "These are the wrapping penguins. Watch the papers, then repeat the same row.",
-    "The penguins show some papers. Remember the order, then do the same.",
-    "At the penguins' workshop, we watch closely, then wrap in the same order."
+    "The penguins show the papers on a beat. Repeat the same row.",
+    "Listen to the penguins' beat. Remember the papers, then do the same.",
+    "With the penguins, we watch, we remember, and we wrap to the beat."
   ],
   "wrap_watch": [
     "Watch the penguins closely.",
@@ -198,8 +226,8 @@
     "The penguins show the papers. Watch the order."
   ],
   "wrap_your_turn": [
-    "Your turn. Same papers, same order.",
-    "Now you. Repeat the row of papers.",
+    "Your turn. Same papers, on the beat.",
+    "Now you. Repeat the row, on the beat.",
     "Time to wrap, in the same order."
   ],
   "wrap_good": [
@@ -208,6 +236,12 @@
     "Perfect. The penguins slide for joy.",
     "What a memory. The parcel looks wonderful.",
     "Lovely parcel. The next row will be a little longer."
+  ],
+  "wrap_rhythm": [
+    "Right on the beat. The penguins dance for joy.",
+    "What rhythm. A star on every paper.",
+    "Right with the music. The parcel sparkles with stars.",
+    "Perfect rhythm. The penguins flap their wings."
   ],
   "wrap_oops": [
     "Poof, confetti. And one penguin all wrapped up.",
@@ -231,30 +265,48 @@
   "wrap_done": [
     "Every present is wrapped. They smell of fresh paper.",
     "Hooray, elves. The penguins give you their best bow.",
-    "Wrapping finished. Not a single toy corner is showing."
+    "Wrapping finished. Not one bit of toy is showing."
   ],
 
   "sleigh_intro": [
-    "This is Comet, the loading reindeer. Red on the left, yellow on the right.",
-    "Comet loads the sleigh. Red on the left, yellow on the right, no tipping.",
-    "The sleigh must not tip. Red goes left, yellow goes right.",
-    "Big presents, small presents. Red left, yellow right, and it stays level."
+    "Here is Comet with the crane. Go drops the present on the sleigh.",
+    "The present swings. Press Go when it is in the middle.",
+    "Comet stacks the presents. Go at the right moment, and the pile grows straight.",
+    "A crane, presents, a sleigh. Go to drop, right in the middle."
   ],
-  "sleigh_good": [
-    "Nicely tucked in.",
-    "Hop, loaded.",
-    "The sleigh stays nice and level.",
-    "Lovely. Comet stamps a hoof for joy.",
-    "Perfect balance."
+  "sleigh_go": [
+    "Go to drop the present.",
+    "Wait for the middle, then Go.",
+    "When it passes the middle, press Go."
+  ],
+  "sleigh_perfect": [
+    "Right in the middle. Comet stamps a hoof.",
+    "Perfect, nice and straight on the pile.",
+    "Bullseye. What a drop, little elf.",
+    "Straight as can be. The pile is proud of itself.",
+    "Bang on. Comet gives a wink."
+  ],
+  "sleigh_ok": [
+    "It leans a little, but it holds.",
+    "Hop, onto the pile.",
+    "A bit crooked, and still very pretty.",
+    "Nicely placed. The pile wiggles.",
+    "It holds. Comet smiles."
+  ],
+  "sleigh_slip": [
+    "Oops, it slid into the soft snow. Here it comes again.",
+    "Plop, into the snow. Comet puts it back on the belt.",
+    "The present went sledding. It comes back, more slowly.",
+    "Just beside it, in the fluffy snow. Again, nice and easy."
   ],
   "sleigh_spill": [
-    "Oops, the sleigh tipped. A present slid softly into the snow.",
-    "A present went sledding. We load it again.",
-    "The sleigh leaned a little. The present is rolling in the snow.",
-    "Whee. The present landed in the soft snow. We put it back."
+    "Oops, the pile was leaning. The top present slides into the snow.",
+    "The top present went sledding. The pile stands up straight.",
+    "Too wobbly. A present rolls into the soft snow.",
+    "Whee. The top present rolls around in the snow."
   ],
   "duck_sack": [
-    "That sack is moving by itself. Micro Duck so wants to join the round.",
+    "That sack is moving by itself. Micro Duck really wants to come along.",
     "Micro Duck is hiding in the sack. He dreams of the Christmas round.",
     "This present has feet. It is Micro Duck, and he wants to ride along.",
     "A sack says quack. Micro Duck dreams of flying with the reindeer."
@@ -276,18 +328,6 @@
     "It is heating up. The reindeer paw the snow.",
     "Almost. A few more taps on Go."
   ],
-  "story_stuck": [
-    "Oh, the gauge is stuck near the top. It needs a spark.",
-    "Look, the magic stopped rising. It is missing a little spark.",
-    "Almost full, then nothing. It is not you: a spark is missing.",
-    "Just one tiny notch is missing. The gauge is waiting for a spark."
-  ],
-  "story_spark": [
-    "Quack! Micro Duck made the spark jump.",
-    "A magic quack. That was the missing spark.",
-    "Micro Duck said quack, and poof, a spark. The gauge is bursting with magic.",
-    "Well done, Micro Duck. Your little spark woke up all the magic."
-  ],
   "takeoff": [
     "Midnight strikes. Up we go, hold on to your hats.",
     "Dong, midnight. The sleigh climbs into the night.",
@@ -301,9 +341,22 @@
     "Micro Duck is along for the ride. He waves at every star."
   ],
   "flight_houses": [
-    "Here come the houses. Each present goes in the chimney of its color.",
-    "Look at the chimney color, then drop a present of the same color.",
-    "A red chimney, a red present. The same for every color."
+    "The colors switch lanes. Go drops the present down the chimney.",
+    "Catch the stars with the colors. Go above a chimney.",
+    "Red, green, yellow to switch lanes. Go to deliver to the houses."
+  ],
+  "flight_star": [
+    "One more star.",
+    "Hop, a star caught.",
+    "Ding, another star.",
+    "A star for the garland.",
+    "The stars love this sleigh."
+  ],
+  "flight_cloud": [
+    "Poof, a cloud. Santa's hat is all crooked.",
+    "Atchoo, a snow cloud. Everybody giggles.",
+    "A squishy cloud. The sleigh is full of snowflakes.",
+    "Poof. Micro Duck has snow on his beak."
   ],
   "flight_good": [
     "Right down the chimney.",
@@ -322,6 +375,11 @@
     "Round finished. The present counter shows {nombre}.",
     "Santa counts the delivered presents: {nombre}. Thank you, elves."
   ],
+  "flight_stars": [
+    "Stars caught on the way: {nombre}. What a garland.",
+    "The sleigh's garland counts its stars: {nombre}.",
+    "And the stars caught: {nombre}. The sky is jealous."
+  ],
 
   "wish_ask": [
     "Before the party, tell me. Which present do you dream of?",
@@ -332,18 +390,6 @@
     "Your wish is a secret. Santa surely heard it.",
     "I did not quite hear. No worries, keep it in your heart.",
     "Shh, a silent wish. Those are the most magical."
-  ],
-  "story_reveal": [
-    "Santa opens the mystery letter. It is signed Quack. It is Micro Duck.",
-    "Santa opens the mystery letter: Micro Duck dreams of being a real elf.",
-    "Wobbly writing, or rather wobbly duck writing. It is Micro Duck's letter.",
-    "The mystery letter is Micro Duck's. No toy, he wants to be an elf."
-  ],
-  "story_hat": [
-    "Santa gives him a hat. Micro Duck is a real elf!",
-    "He is an elf now. Sniff, a sparkle, and no hand to wipe it.",
-    "The hat suits him perfectly. Me, I just have a snowflake in my eye.",
-    "Micro Duck has his elf hat. I am not crying, it is the snow."
   ],
   "merry_christmas": [
     "Merry Christmas to all the elves, and the smallest one, Micro Duck!",
@@ -356,5 +402,42 @@
     "Letters, toys, parcels, sleigh, round. And a new elf. You did it all.",
     "Santa is happy. Thanks to you, Christmas is ready.",
     "What a night. Even Micro Duck ended up helping, and he has his hat."
+  ],
+
+  "story_eve": [
+    "The sleigh leaves at midnight. Micro Duck, my apprentice, has no hat yet.",
+    "The sleigh flies at midnight. Micro Duck has a scarf, but no hat yet.",
+    "Everything must be ready by midnight. Micro Duck is an apprentice: no hat yet.",
+    "See the clock: we leave at midnight. Micro Duck has no elf hat yet."
+  ],
+  "story_letter": [
+    "A letter on his head, with a duck foot stamp. Mystery. I keep it.",
+    "Look, a letter with a duck foot stamp. Mystery. I keep it for later.",
+    "Nobody knows whose duck foot letter this is. I will keep it warm.",
+    "Micro Duck climbs out wearing a letter. Duck foot stamp. Keep it for later."
+  ],
+  "story_stuck": [
+    "Oh, the gauge is stuck near the top. It needs a spark.",
+    "Look, the magic stopped rising. It is missing a little spark.",
+    "Almost full, then nothing. It is not you: a spark is missing.",
+    "Just one tiny notch is missing. The gauge is waiting for a spark."
+  ],
+  "story_spark": [
+    "Quack! Micro Duck made the spark jump.",
+    "A magic quack. That was the missing spark.",
+    "Micro Duck said quack, and poof, a spark. The gauge is bursting with magic.",
+    "Well done, Micro Duck. Your little spark woke up all the magic."
+  ],
+  "story_reveal": [
+    "Santa opens the mystery letter. It is signed Quack. It is Micro Duck.",
+    "Santa opens the mystery letter: Micro Duck dreams of being a real elf.",
+    "Wobbly writing, or rather wobbly duck writing. It is Micro Duck's letter.",
+    "The mystery letter is Micro Duck's. No toy, he wants to be an elf."
+  ],
+  "story_hat": [
+    "Santa gives him a hat. Micro Duck is a real elf!",
+    "He is an elf now. Sniff, a sparkle, and no hand to wipe it.",
+    "The hat suits him perfectly. Me, I just have a snowflake in my eye.",
+    "Micro Duck has his elf hat. I am not crying, it is the snow."
   ]
 }

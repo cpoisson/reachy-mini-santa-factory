@@ -19,7 +19,7 @@ pas.
 
 | Fichier | Ce qu'il contient |
 |---|---|
-| `pack.json` | nom de la langue écrit dans la langue elle-même (`name` : « Deutsch », « Português »), montré tel quel dans les réglages ; voix du Mac (`macVoice`) ; pour chaque couleur la touche (`key`), le nom à l'écran (`label`) et le nom dit (`spoken`) (`picks`) ; les mots qui disent Go à la voix (`go`) ; nombres en lettres (`numbers`, de zéro à vingt au moins) ; nom et accroche des jeux du menu (`modes`) ; nom de chaque jouet, avec son article (`toyNames`) ; textes à l'écran et du décor (`screen`), dont ceux de l'écran des réglages |
+| `pack.json` | nom de la langue écrit dans la langue elle-même (`name` : « Deutsch », « Português »), montré tel quel dans les réglages ; voix du Mac (`macVoice`) ; pour chaque couleur la touche (`key`), le nom à l'écran (`label`) et le nom dit (`spoken`) (`picks`) ; les mots qui disent Go à la voix (`go`) ; nombres en lettres (`numbers`, de zéro à vingt au moins) ; nom et accroche des jeux du menu (`modes`) ; les mots des pièces des jouets et les modèles qui composent leurs vingt-sept noms (`toyNames`, voir `contract.md`, « Route C ») ; textes à l'écran et du décor (`screen`), dont ceux de l'écran des réglages |
 | `lines.json` | les répliques du chef d'atelier, par catégorie, plusieurs variantes chacune |
 | `guide.json` | ce que le jeu dit au modèle de conversation : la situation de chaque catégorie, « À annoncer », « Idée », les messages de geste et de tête, les précisions envoyées par la page (`page`), le paragraphe du jeu à la voix |
 | `instructions.txt` | la personnalité du chef d'atelier, donnée à l'application de conversation |
@@ -27,9 +27,9 @@ pas.
 
 ## Ce qui ne change pas
 
-- Les clés JSON et les `id` (`red`, `giant_rubber_duck`, `mail_good`, `story`...) : seuls les textes
+- Les clés JSON et les `id` (`red`, `head`, `mail_good`, `story`...) : seuls les textes
   se traduisent.
-- Les placeholders entre accolades : `{numero}`, `{jouet}`, `{nombre}`, `{record}` dans les
+- Les placeholders entre accolades : `{numero}`, `{jouet}`, `{piece}`, `{nombre}`, `{record}` dans les
   répliques, `{texte}`, `{prenom}`, `{prenoms}`, `{couleurs}`... dans `guide.json`. Les mêmes que le
   français, à la place qui convient dans la phrase.
 - Le marqueur `[USINE]` dans `instructions.txt` et `guide.json`, tel quel dans toutes les langues.
@@ -70,10 +70,11 @@ enfants de quatre à dix ans :
   crochets, pas de points de suspension, pas d'émojis, pas de mots en capitales ;
 - pas de question : personne ne peut répondre. Seule exception : `wish_ask`, qui doit finir par une
   question ;
-- au moins trois variantes par catégorie, cinq pour `mail_good`, `mail_bad`, `machine_good`, `idle`
-  et `turn` ;
-- les noms de jouets (`toyNames`) gardent leur article (« un petit train ») : les répliques avec
-  `{jouet}` évitent les accords qui dépendent du genre du jouet.
+- au moins trois variantes par catégorie, cinq pour `mail_good`, `mail_bad`, `machine_good`,
+  `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle` et `turn` ;
+- les noms de jouets se composent de leurs pièces (`toyNames`) et gardent leur article (« un ours à
+  pois à roulettes ») : chaque langue choisit ses modèles pour que les vingt-sept noms et les pièces
+  souhaitées (`{piece}`) sonnent bien dans les répliques, que le script vérifie une par une.
 
 ## Les touches
 
