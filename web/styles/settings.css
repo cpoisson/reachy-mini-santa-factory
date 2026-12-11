@@ -2,7 +2,6 @@
 :root { --font-key: "Arial Rounded MT Bold", "Helvetica Rounded", "Avenir Next", "Helvetica Neue", Arial, sans-serif; --ink: #3a2414; --cream: #fff6e0; }
 html, body { margin: 0; height: 100%; background: #1c2f66; overflow: hidden; }
 #factory { position: fixed; inset: 0; }
-}
 
 /* ---- settings: the gear on the title screen, the languages, and the settings screen ---------- */
 .title-settings {

@@ -252,7 +252,7 @@
 .factory:not(:has(.f-picks:not([hidden]))) .f-subtitle { bottom: calc(var(--u) * 3); }
 .f-subtitle p { margin: 0; text-align: center; font-weight: 700; font-size: calc(var(--u) * 4.2); line-height: 1.22; letter-spacing: 0.01em; color: #fffaf0; text-shadow: 0 calc(var(--u) * 0.25) calc(var(--u) * 0.4) rgba(0, 0, 0, 0.35); text-wrap: balance; }
 .f-subtitle.is-long p { font-size: calc(var(--u) * 3.4); }
-.factory.f-title-open .f-subtitle { bottom: calc(var(--u) * 3); }
+.factory.f-title-open .f-subtitle { bottom: calc(var(--u) * 3); max-width: min(calc(100vw - var(--u) * 92), calc(var(--u) * 140)); }
 
 /* ---- microphone ------------------------------------------------------------------------ */
 .f-listen {
