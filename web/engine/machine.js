@@ -4,12 +4,15 @@
 // With several players each child chooses one slot. Once, Micro Duck pulls the lever too early:
 // the parts not chosen yet come at random.
 
+/** Three toys at most per game, in the Story and alone: more is too long for a child. */
+export const MAX_TOYS = 3;
+
 export async function playMachine(ctx, cfg) {
   await ctx.act("goTo", "machine");
   if (cfg.intro) await ctx.say("machine_intro");
   const slots = ctx.content.toys?.slots ?? [];
   const picks = ctx.pickIds;
-  const toys = cfg.toys;
+  const toys = Math.min(cfg.toys, MAX_TOYS);
   // The duck's gag: once in the Story (never the first toy), now and then alone.
   const gagRound = toys >= 2 && (cfg.mode === "story" || ctx.io.random() < (cfg.funnyChance ?? 0));
   const duckAt = gagRound ? 1 + ctx.randInt(toys - 1) : -1;

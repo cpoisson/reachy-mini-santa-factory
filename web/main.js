@@ -393,7 +393,7 @@ async function main() {
   const queue = createInputQueue({ onWaiting: (on) => mic.setWaiting(on) });
   if (voicePlay) {
     robot.onAction?.((action) => {
-      if (queue.waiting) return queue.offer(actionToInput(action, { picks: picks.map((p) => p.id), scenes: content.scenes }));
+      if (queue.waiting) return queue.offer(actionToInput(action, { picks, scenes: content.scenes }));
       queue.stir();
       return null;
     });
