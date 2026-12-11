@@ -23,21 +23,33 @@ export function buildMachine(env) {
   const room = group(g, { p: [0, 0, -6.6] });
   mesh(G.box(), mat("#2d3550"), { p: [0, 0.05, 0], s: [16, 0.1, 4.6], parent: room, receive: true, shadow: false });
   const rack = mat("#4a5470", { metalness: 0.3, roughness: 0.5 });
-  for (const x of [-7.2, -2.8]) mesh(G.box(), rack, { p: [x, 2.4, -0.6], s: [0.2, 4.8, 1.2], parent: room });
-  for (const y of [1.2, 3.0]) mesh(G.box(), rack, { p: [-5, y, -0.6], s: [4.6, 0.15, 1.2], parent: room });
-  const gpus = [buildGpu(room, [-5, 1.85, -0.5]), buildGpu(room, [-5, 3.65, -0.5])];
-  mesh(G.cyl(20), mat("#4a5470"), { p: [5.6, 1.0, -0.4], s: [1.1, 2.0, 1.1], parent: room });
-  const spark = buildSpark(room, [5.6, 2.3, -0.3], -0.25);
+  // the two GPUs stand left of the machine, where nothing hides them
+  const RX = -6.7;
+  for (const x of [RX - 1.9, RX + 1.9]) mesh(G.box(), rack, { p: [x, 2.4, -0.6], s: [0.2, 4.8, 1.2], parent: room });
+  for (const y of [1.2, 3.0]) mesh(G.box(), rack, { p: [RX, y, -0.6], s: [3.8, 0.15, 1.2], parent: room });
+  const gpus = [buildGpu(room, [RX, 1.85, -0.5]), buildGpu(room, [RX, 3.65, -0.5])];
+  gpus.forEach((gp) => gp.group.scale.setScalar(1.08));
   const roomLight = new THREE.PointLight("#9fd8ff", 30, 14, 1.5);
-  roomLight.position.set(0, 4.5, 0.5);
+  roomLight.position.set(RX + 1, 4.5, 1.5);
   room.add(roomLight);
-  const sparkGlow = glowSprite("#ffd56a", 3.4, 0.45);
-  sparkGlow.position.set(5.6, 2.4, 0);
-  room.add(sparkGlow);
+  // the small golden DGX Spark, out in front on its own gift pedestal, glowing, right of Boulon
+  const ped = group(g, { p: [7.1, 0, -0.7], r: [0, -0.4, 0] });
+  mesh(G.rbox(0.1), mat("#2fa35a", { roughness: 0.55 }), { p: [0, 0.75, 0], s: [2.1, 1.5, 2.1], parent: ped, receive: true });
+  mesh(G.box(), mat("#ffd21e", { roughness: 0.4 }), { p: [0, 0.75, 0], s: [0.25, 1.54, 2.14], parent: ped });
+  mesh(G.box(), mat("#ffd21e", { roughness: 0.4 }), { p: [0, 0.75, 0], s: [2.14, 1.54, 0.25], parent: ped });
+  const spark = buildSpark(ped, [0, 1.9, 0], 0);
+  spark.group.scale.setScalar(1.25);
+  const sparkGlow = glowSprite("#ffd56a", 4.2, 0.5);
+  sparkGlow.position.set(0, 2.1, 0.2);
+  ped.add(sparkGlow);
+  const sparkLight = new THREE.PointLight("#ffd56a", 12, 7, 1.6);
+  sparkLight.position.set(0, 3.4, 1.4);
+  ped.add(sparkLight);
   buildGarland(room, [-7.5, 5.6, -1.6], [7.5, 5.6, -1.6], 0.8, 16);
   const roomSign = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(T("decorMachineRoom", "Les grosses machines qui réfléchissent"), { w: 1024, h: 128, bg: "#1f3a5c", fg: "#cfe9ff", border: "#9fd8ff", size: 0.45 }), roughness: 0.6, emissive: "#ffffff", emissiveIntensity: 0.15 }));
   roomSign.scale.set(7, 0.875, 1);
-  roomSign.position.set(0, 6.6, 2.1);
+  roomSign.scale.set(5.6, 0.7, 1);
+  roomSign.position.set(RX, 6.3, 2.1);
   room.add(roomSign);
   // the glass and its frame
   const glass = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ color: "#bfe4ff", transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.3, depthWrite: false }));
@@ -108,7 +120,7 @@ export function buildMachine(env) {
   shake.add(sign);
 
   // the order board
-  const board = group(g, { p: [-5.8, 0, -1.6], r: [0, 0.35, 0] });
+  const board = group(g, { p: [-6.6, 0, -0.5], r: [0, 0.45, 0] });
   mesh(G.cyl(8), mat("#a8693a"), { p: [-0.9, 1.6, 0], s: [0.1, 3.2, 0.1], parent: board });
   mesh(G.cyl(8), mat("#a8693a"), { p: [0.9, 1.6, 0], s: [0.1, 3.2, 0.1], parent: board });
   mesh(G.box(), mat("#c98b52"), { p: [0, 3.0, -0.06], s: [2.4, 2.8, 0.1], parent: board });
