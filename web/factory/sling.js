@@ -350,7 +350,7 @@ export function buildSling(env) {
         return;
       }
       st.max = clamp(Number(state.max ?? 1), 0.05, 1);
-      st.need = clamp(Number(state.need ?? 0.7), 0.05, 1);
+      st.need = clamp(Number(state.need ?? 0.7), 0.15, 1); // 0 (any pull flies) still shows a short gauge
       st.armed = true;
       st.held = false;
       st.target = 0;

@@ -120,8 +120,9 @@ test("nobody plays in a game: three reminders, the scene is cleared, the title s
     const cats = f.cats();
     const at = cats.indexOf("back_to_title");
     assert.ok(at > 0, id);
-    assert.equal(cats.slice(0, at).filter((c) => c === "idle").length, IDLE, id);
-    assert.equal(cats[at - 1], "idle", id);
+    const reminder = id === "flight" ? "flight_pull" : "idle"; // the slingshot's own reminder
+    assert.equal(cats.slice(0, at).filter((c) => c === reminder).length, IDLE, id);
+    assert.equal(cats[at - 1], reminder, id);
     const t = f.trace();
     const titleAt = t.indexOf("title");
     assert.ok(t.slice(t.indexOf("say:back_to_title"), titleAt).includes("factory.reset"), id); // cleared before the title

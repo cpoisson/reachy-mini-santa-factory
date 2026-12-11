@@ -21,3 +21,4 @@
 - 2026-12-11: story: a deeper thread: the mystery letter crosses every workshop, each host has a worry and a voice trait, Micro Duck earns four badges that unblock the take-off and earn his hat; beat sheet in specs/story.md, `setStory` and `storyBeat` in the contract, sixteen line categories in the five languages, #45.
 - 2026-12-11: contract: the story mode of the menu has a label and no hint; its book shows a capture of the game, #36.
 - 2026-12-11: contract: the music also steps back while the microphone is open; the duck level follows the new music, #39.
+- 2026-12-11: flight: the take-off is a slingshot (`flightSling`, `flightHop`, `flightStretch`, `pullSling`, the `pull` input and prompt; `flightCharge` and the taps gauge gone); a scene may be played without the voice (`voice: false` in `scenes.json`), the flight is; the Story's stuck gauge becomes a stuck elastic in specs/story.md; lines and guide situations of the take-off in the five languages, #56.

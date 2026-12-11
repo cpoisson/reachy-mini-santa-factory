@@ -48,8 +48,8 @@ quotes (the hosts do not speak).
 | ribbon | the penguins | follow the beat | he hops on three parcels, one, two, three |
 | bell | Comète | do it gently | he catches the falling letter on his head, softly |
 
-**The ending.** At the take-off the gauge sticks one tap short. The four badges light up one after
-the other, each sending a spark into the gauge, while the foreman says the four lessons; then the
+**The ending.** At the take-off the slingshot's elastic sticks short of full. The four badges light
+up one after the other, each sending a spark into the elastic, while the foreman says the four lessons; then the
 quack gives the last spark. In front of Santa, after the letter is read, Santa counts the four
 badges: Micro Duck has done an elf's work all evening, so the hat is earned, not given. Last image:
 Micro Duck with his hat among the whole factory, four lit badges, and the foreman's report.
@@ -78,9 +78,9 @@ French variant of each category. Durations are the longer of the line and what t
 | 15 | sleigh | The game, with the sack gag (incident four) | | `duck_sack` | |
 | 16 | sleigh | **new** The letter is weighed | A golden balance with a feather. The letter lands on the other pan and goes up, lighter than the feather; then the pan slams down, the feather flies. The letter is tossed high; Micro Duck runs under it and it lands softly on his head | `story_sleigh_letter` « Comète pèse la lettre. Légère comme une plume, lourde comme un grand vœu. » | 10 s |
 | 17 | sleigh | **new** Fourth badge | Ticked bubble; the bell goes to the tray: four badges | `story_sleigh_badge` « À l'heure, à l'heure, dit Comète. Un grelot pour Micro Duck, tout en douceur. » | 6 s |
-| 18 | flight | The gauge sticks | One tap short of full, whatever the children do | `story_stuck` | |
-| 19 | flight | **new** The four lessons | The stamp, then the bolt, light up on the tray; each sends a spark into the gauge. Then the ribbon and the bell | `story_recall_a` « Micro Duck ouvre l'œil et voit où ça coince. Il attend le bon moment. » then `story_recall_b` « Puis en rythme, comme les pingouins. Et tout doux, comme chez Comète. » | 10 s |
-| 20 | flight | The quack | The last spark; the gauge fills; take-off at midnight | `story_spark`, `takeoff` | |
+| 18 | flight | The elastic sticks | The children pull the sleigh back; the elastic stops short of full, whatever they do: a spark is missing, not their fault | `story_stuck` | |
+| 19 | flight | **new** The four lessons | The stamp, then the bolt, light up on the tray; each sends a spark into the elastic. Then the ribbon and the bell | `story_recall_a` « Micro Duck ouvre l'œil et voit où ça coince. Il attend le bon moment. » then `story_recall_b` « Puis en rythme, comme les pingouins. Et tout doux, comme chez Comète. » | 10 s |
+| 20 | flight | The quack | The last spark; the elastic stretches all the way by itself; midnight strikes; the children let go (or it goes by itself) | `story_spark`, `takeoff` | |
 | 21 | finale | Santa reads the letter | The letter leaves Micro Duck's head and the tray, and opens big on screen | `story_reveal` | |
 | 22 | finale | **new** The hat is earned | The four badges light one by one and send a spark to Micro Duck; Santa cheers | `story_earned` « Le Père Noël compte quatre insignes. Micro Duck fait déjà un travail de lutin. » | 5 s |
 | 23 | finale | The hat (the tender moment) | The hat comes down on his head | `story_hat` | |

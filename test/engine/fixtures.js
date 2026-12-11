@@ -48,6 +48,7 @@ export function makeContent({ players = 1, settings = {} } = {}) {
 // ---- inputs ---------------------------------------------------------------------------
 export const PICK = (id) => ({ type: "pick", id });
 export const GO = { type: "go" };
+export const PULL = (power = 1) => ({ type: "pull", power });
 export const MENU = { type: "menu" };
 export const MODE = (key) => ({ type: "mode", key });
 export const WAIT = (ms) => ({ wait: ms });
@@ -72,7 +73,7 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
   const s = {
     menu: null, prompt: null, picks: null, letterAt: null, wish: null, stage: null, shown: [], added: [],
     swinging: null, lean: 0, pile: 0, count: null, turn: null, mode: null,
-    flying: false, lane: null, objects: [], beat: null,
+    flying: false, lane: null, objects: [], beat: null, sling: null,
   };
   const resolve = (kinds, lane) => {
     const t = clock();
@@ -106,7 +107,8 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
     sleighDrop: () => { s.swinging = null; return { offset: drop(s) }; },
     sleighLand: (kind, lean) => { s.lean = lean; if (kind !== "slip") s.pile++; },
     sleighSpill: () => { s.pile--; s.lean = 0; },
-    takeoff: () => { s.flying = true; },
+    flightSling: (st) => { s.sling = st ?? null; },
+    takeoff: () => { s.flying = true; s.sling = null; },
     flightLane: (id) => { s.lane = id; },
     flightSpawn: (kind, lane, eta) => { s.objects.push({ kind, lane, at: clock() + eta }); },
     flightHit: (kind, lane) => { resolve(kind === "miss" ? ["star", "cloud", "house"] : [kind], lane); },
@@ -114,7 +116,7 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
     celebrate: () => { s.flying = false; },
     reset: () => {
       Object.assign(s, { letterAt: null, wish: null, stage: null, shown: [], added: [], swinging: null, lean: 0, pile: 0,
-        flying: false, lane: null, objects: [], beat: null });
+        flying: false, lane: null, objects: [], beat: null, sling: null });
     },
   };
   const factory = new Proxy({}, {
@@ -160,7 +162,8 @@ export function bot({ menu = null, stopAfter = null, wrong = null, silent = null
       const { house, next } = flightTarget(s, sim.now());
       if (house) right = s.lane === house.lane ? GO : PICK(house.lane);
       else if (next && next.lane !== s.lane) right = PICK(next.lane);
-    } else if (s.prompt === "go" || s.prompt === "mash") right = GO;
+    } else if (s.prompt === "pull" || (s.sling && !s.flying)) right = PULL(1);
+    else if (s.prompt === "go") right = GO;
     else if (s.letterAt && s.picks) right = PICK(s.letterAt);
     else if (s.stage && s.picks) right = PICK(choose?.(s.stage, s.wish) ?? (s.wish?.slot === s.stage ? s.wish.pickId : "red"));
     else if (s.beat && s.picks) right = PICK(s.shown[s.added.length]);
@@ -234,8 +237,8 @@ export function createFakeIo({
       async get(key) { record("store.get", key); return data.has(key) ? JSON.parse(data.get(key)) : null; },
       async set(key, value) { record("store.set", key, value); data.set(key, JSON.stringify(value)); },
     },
-    nextInput({ timeoutMs, verdict }) {
-      record("nextInput", timeoutMs);
+    nextInput({ timeoutMs, verdict, voice = true }) {
+      record("nextInput", timeoutMs, voice);
       if (log.length > 20000) { controller.abort(); return hang(); } // a runaway game ends the test, not the machine
       if (buffer.length > 0) return Promise.resolve(buffer.shift());
       if (timeoutMs === 0) return Promise.resolve(null);

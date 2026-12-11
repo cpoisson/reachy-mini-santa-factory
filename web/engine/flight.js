@@ -96,6 +96,7 @@ export function flightPattern({ houses = 6, random = Math.random, lanes = ["red"
  * midnight strikes, and the children let go (or it lets go by itself after RELEASE_MS).
  */
 export const PULL = { need: 0.7, step: 0.2, least: 0.15 };
+const less = (need) => (need - PULL.step < PULL.least ? 0 : Math.round((need - PULL.step) * 100) / 100);
 export const STUCK = 0.8;          // Story: how far the elastic stretches before the badges help
 export const RELEASE_MS = 3500;    // Story: the full elastic lets go by itself after this long
 
@@ -115,7 +116,7 @@ async function launch(ctx, cfg) {
     // a weak pull: a funny little hop, never a failure; the next pull needs less
     await ctx.act("flightHop", power);
     await ctx.say("flight_hop");
-    need = Math.max(PULL.least, need - PULL.step);
+    need = less(need); // after three hops, any pull flies
   }
   ctx.fx("flightSling", null);
   if (!story) return;
