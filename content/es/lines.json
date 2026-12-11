@@ -1,238 +1,360 @@
 {
   "title": [
-    "Hola. Soy el Doctor Zinzibus. Especialista en pociones. Casi todas han sobrevivido.",
-    "Esta mañana una poción repintó el techo. De verde. Yo prefería el blanco.",
-    "Ayer mi espuma se comió un calcetín. No sé cuál.",
-    "No tengo manos. Mis pociones lo aprovechan para desbordarse.",
-    "Una vez hice llover dentro de un cajón. Nunca se secó.",
-    "Mi último asistente era un cactus. Vertía bastante despacio.",
-    "Inventé una poción invisible. Desde entonces no la encuentro.",
-    "Mi laboratorio huele a fresa. Nadie usó fresa. Es preocupante.",
-    "Cuando estén listos, pulsen la barra grande. Yo no puedo.",
-    "Espero a mis asistentes. Pulsen la barra grande para empezar. Sin prisa."
-  ],
-  "title_mix": [
-    "A ver. Un poco de esta, un poco de aquella.",
-    "Nuevo experimento. Esta vez va a funcionar.",
-    "Pruebo una mezcla. No se lo digan a nadie.",
-    "Pequeño ensayo mientras espero. Nada puede salir mal.",
-    "Mezclo estas dos. La ciencia avanza.",
-    "Otro intento. El anterior no cuenta."
-  ],
-  "title_experiment": [
-    "Estaba previsto.",
-    "Casi. Es exactamente lo que quería, casi.",
-    "Ya está. Es totalmente normal.",
-    "La poción no leyó la receta. No es culpa mía.",
-    "Muy interesante. Anoto: no repetir jamás.",
-    "Era un ensayo. El de verdad será más tarde.",
-    "El frasco lo entendió mal. Les pasa a los frascos.",
-    "Un éxito. Lo sabía desde el principio.",
-    "Nadie ha visto nada. Muy bien.",
-    "Quería comprobar que el frasco funciona. Funciona."
+    "Hola, soy el jefe de taller de la fábrica de Papá Noel.",
+    "Mi fábrica es una gran caja de juguetes. Siempre está sonriendo.",
+    "Es Nochebuena. El trineo sale justo a medianoche.",
+    "Esta noche es la noche grande. Todo estará listo para medianoche.",
+    "Micro Duck busca un gorro de duende por todas partes. Encontró un calcetín.",
+    "Llegan los duendes. Lo noto, me hormiguean los tornillos.",
+    "Cuando estén listos, pulsa Go. La puerta les espera.",
+    "Un Go chiquito, y entramos calentitos a la fábrica."
   ],
   "welcome": [
-    "Ah. Asistentes. Justo tenía una poción que rescatar.",
-    "Hola, pequeños humanos. No toquen nada. Bueno, sí, pero con suavidad.",
-    "Pasen. No pisen la espuma, todavía está en proceso.",
-    "Hola. Soy el Doctor Zinzibus. El techo está un poco pegajoso."
+    "Hola, duendes. Bienvenidos a la fábrica de juguetes de Papá Noel.",
+    "Ah, duendes nuevecitos. La fábrica estaba esperando su ayuda.",
+    "Bienvenidos, duendes. Aquí hasta los líos se convierten en regalos.",
+    "Hola a todos. Soy el jefe de taller, y estoy contentísimo."
   ],
   "menu": [
-    "Estos son mis juegos. Pulsen el número del que quieran.",
-    "Tengo varios experimentos que proponerles. Pulsen un número.",
-    "Elijan un juego. Pulsen su número en el teclado.",
-    "Varios juegos, un solo teclado. Pulsen un número."
-  ],
-  "mode_recette": [
-    "Modo receta. Yo dicto, ustedes vierten, en orden. Yo miro.",
-    "La receta. Escúchenme y viertan las pociones en el mismo orden.",
-    "Receta del día. Yo leo, ustedes vierten. Es un reparto de tareas.",
-    "Las recetas. Viertan en el orden que yo diga. Yo superviso."
-  ],
-  "mode_piege": [
-    "Modo trampa. Olvidé una poción. Ayúdenme a adivinarla.",
-    "La trampa. Una de mis pociones hace bum. Cuál, ya no lo sé.",
-    "Modo trampa. He perdido una poción. Elegirán por mí.",
-    "Trampa. Una poción explota, la otra no. Olvidé cuál. No es culpa mía.",
-    "Modo trampa. La última poción me la sabía. Ayer. Elegirán ustedes.",
-    "La trampa. Ya no sé cuál hace bum. Ahora es su trabajo."
-  ],
-  "mode_memoire": [
-    "Modo memoria. Yo muestro una serie, ustedes la repiten. Yo ni lo intento.",
-    "Memoria. Miren la serie de pociones y repítanla en el mismo orden.",
-    "Modo memoria. Miren bien y repitan. Un asistente cada vez, es mejor.",
-    "Un juego de memoria. Yo muestro, ustedes retienen y repiten. Fácil, en teoría."
-  ],
-  "mode_libre": [
-    "Juego libre. Inventen mezclas. Las nuevas van a mi grimorio.",
-    "Juego libre. Sin receta. Busquen mezclas que yo no conozca.",
-    "El juego libre. Cada uno inventa una mezcla. Mi grimorio espera las nuevas.",
-    "Juego libre. A ustedes les toca inventar. Yo anoto lo nuevo."
-  ],
-  "mode_invention": [
-    "La poción inventada. Yo pregunto, ustedes responden en voz alta. Cada uno su turno.",
-    "Juego de invención. Díganme qué poner en el frasco. En voz alta.",
-    "Me van a soplar ingredientes. En voz alta. Yo lo anoto todo.",
-    "La poción inventada. Ustedes hablan, yo escucho. Por una vez."
-  ],
-  "invent_ask": [
-    "Preparo una poción para que vuele el radiador. ¿Qué le pones?",
-    "Necesito una poción para volver invisibles los calcetines. ¿Primer ingrediente?",
-    "Quiero una poción que haga bailar a los caracoles. ¿Qué añades?",
-    "Poción para que a las ranas les crezca bigote. ¿Qué le pones?",
-    "Busco una poción contra los lunes. ¿Qué ingrediente propones?",
-    "Una poción para que la lluvia huela a fresa. ¿Qué hay que añadir?",
-    "Fabrico una poción para hacerle cosquillas a las nubes. ¿Tu primer ingrediente?",
-    "Poción para convertir el brócoli en caramelos. Casi lista. ¿Qué falta?"
-  ],
-  "invent_nothing": [
-    "No oí nada. Repítelo, más fuerte.",
-    "Nada. Mis oídos son opcionales. Dilo otra vez, bien fuerte.",
-    "Silencio en el laboratorio. Repite tu ingrediente, más fuerte.",
-    "No entendí. No es culpa mía. Empieza otra vez, más fuerte."
-  ],
-  "invent_result": [
-    "Ya está. Exactamente lo que había previsto. Más o menos.",
-    "Interesante. Nadie se había atrevido con esta mezcla. Se entiende por qué.",
-    "Funciona. No sé para qué sirve, pero funciona.",
-    "Resultado inesperado. Lo anoto como un éxito.",
-    "Bien. Esta poción ya existe. Qué pena para el mundo."
-  ],
-  "good_pour": [
-    "No está mal.",
-    "Correcto. Lo anoto.",
-    "Vaya. Ha funcionado.",
-    "Eso es. Exacto.",
-    "Bien. Lo tenía previsto.",
-    "Pasa. Sigan."
-  ],
-  "wrong_pour": [
-    "Esa no. La poción se equivocó de frasco. Inténtenlo otra vez.",
-    "Ah. Poción equivocada. No tengo manos, no pude comprobarlo.",
-    "No es la correcta. Esas etiquetas son ilegibles, de todos modos.",
-    "No. Esa poción se creía otra. Empiecen de nuevo.",
-    "Fallo. La poción lo hizo a propósito. Prueben otra vez.",
-    "Mm. No es la de la receta. Habrá cambiado de sitio."
-  ],
-  "ask_shake": [
-    "Cuenten conmigo. Tres, dos, uno. Pulsen la barra grande.",
-    "Todo está en el frasco. Tres, dos, uno, pulsen la barra grande.",
-    "Para agitar, cuenten tres, dos, uno. Luego pulsen la barra grande.",
-    "Tres, dos, uno, y la barra grande. Me aparto, por precaución."
-  ],
-  "forbidden_hit": [
-    "Bum. Entonces era la otra. Casi lo había adivinado.",
-    "Ah. Explotó. Era la otra, claro. No es culpa tuya.",
-    "Bum. O sea que era la otra. Mi memoria me debe disculpas.",
-    "Bum. Esa no. Mi memoria está de vacaciones. Todos están bien."
-  ],
-  "piege_doubt": [
-    "Ay, ay. ¿Era {premiere}? ¿O {seconde}, quizá? Elige por mí.",
-    "Ya no me acuerdo. ¿Es {premiere} o {seconde}? Elige por mí.",
-    "Esa se me escapa. Quizá {premiere}. O {seconde}. ¿Me ayudas?",
-    "Mm. ¿Era {premiere} o {seconde}? Una de las dos hace bum. Elige.",
-    "Lo sabía hace un momento. Ya no. ¿{premiere} o {seconde}? Elige.",
-    "Apunté la respuesta en una poción. Explotó. ¿{premiere} o {seconde}?",
-    "Ni idea. Y eso que soy un científico excelente. ¿{premiere} o {seconde}?"
-  ],
-  "piege_relief": [
-    "Uf. Lo sabía, claro.",
-    "Lo sabía. Nunca dudé. Casi nunca.",
-    "Por supuesto. Justo eso iba a decir.",
-    "Evidentemente. Probaba tu memoria, no la mía."
-  ],
-  "memory_watch": [
-    "Miren bien la serie de pociones. No la repetiré.",
-    "Observen. Muestro una serie. Retengan, ese es todo el juego.",
-    "Atención a las pociones, van a desfilar. Miren el orden.",
-    "Miren la serie. Yo ya la conozco. Bueno, creo."
-  ],
-  "memory_your_turn": [
-    "Les toca. Repitan la serie, en el mismo orden.",
-    "Ahora repitan la serie. Mismo orden, o la poción protesta.",
-    "Les toca, asistentes. La misma serie, el mismo orden.",
-    "Su turno. Repitan la misma serie. Los miro con confianza, o casi."
-  ],
-  "memory_fail": [
-    "Ah. La poción se desbocó. Yo no tengo nada que ver, ustedes tampoco.",
-    "Bum. La serie se escapó. Siempre hace lo mismo.",
-    "Fallo. La poción cambió la serie sola. La vi.",
-    "Bum. Vigilaba la poción, pero sin manos es complicado."
-  ],
-  "memory_record": [
-    "Su récord es de {record} pociones. No lo tenía previsto.",
-    "Récord batido. {record} pociones. Diré que estaba previsto.",
-    "{record} pociones seguidas. Estoy impresionado. Un poco. Ligeramente.",
-    "{record} pociones. Nuevo récord. Es casi sospechoso."
-  ],
-  "libre_invite": [
-    "Asistente número {numero}. Elige dos pociones y agita con la barra grande.",
-    "Asistente número {numero}. Dos pociones a tu gusto y la barra grande.",
-    "Asistente número {numero}. Echa dos pociones al azar y la barra grande.",
-    "Asistente número {numero}, inventa. Dos pociones y la barra grande. Yo anoto."
-  ],
-  "libre_new": [
-    "Vaya. Nunca había visto esto. Lo escribo en el grimorio.",
-    "Nuevo. Fingiré que lo había previsto. Al grimorio.",
-    "Una primera vez. Entra en el grimorio, con mi nombre encima.",
-    "Esta no existía ayer. La guardo en el grimorio."
-  ],
-  "libre_known": [
-    "A esta la conozco. Ya está en el grimorio.",
-    "Ya vista. El grimorio tiene buena memoria, al menos.",
-    "Ya la hicimos. No voy a anotarla dos veces.",
-    "Me suena. Sí, ya está en el grimorio."
+    "Elige un taller. Pulsa su número.",
+    "Estos son los talleres. Un número, y allá vamos.",
+    "Elige un taller en la pantalla. El uno es toda la historia.",
+    "Cada taller tiene su número. El uno recorre toda la fábrica."
   ],
   "idle": [
-    "Me aburro. Voy a contar las baldosas del techo, bajo la espuma.",
-    "El laboratorio está tranquilo. Eso me da mala espina.",
-    "Nadie vierte. Yo no puedo, ya saben por qué.",
-    "Miro el frasco. Él me mira a mí. Empieza a ser incómodo.",
-    "No tengo prisa. Tengo todo el tiempo, y un techo que limpiar.",
-    "Pienso en una nueva catástrofe. Tómense su tiempo."
+    "La caja de juguetes bosteza. Espera sus regalos.",
+    "Micro Duck cuenta copos de nieve. Va por el tres.",
+    "Mientras espero, saco brillo a mis tornillos. Sin prisa.",
+    "Los juguetes se portan muy bien. Esperan a un duende.",
+    "Todo está en calma. Hasta los pingüinos hacen la siesta.",
+    "Un botoncito, y la fábrica despierta."
   ],
   "back_to_title": [
-    "Ya no queda nadie. Vuelvo al inicio. La barra grande me trae de vuelta.",
-    "El laboratorio cierra por falta de asistentes. La barra grande lo vuelve a abrir.",
-    "Dejo de escuchar y vuelvo al inicio. Pulsen la barra grande para jugar.",
-    "Nadie vierte nada. Lo recojo todo. La barra grande me hará volver."
-  ],
-  "next_team": [
-    "Ronda terminada. Para seguir, la barra grande, cuando quieran.",
-    "Siguiente experimento. La barra grande, sin precipitarse.",
-    "Bien. Otra vez la barra grande, y empezamos todo de nuevo.",
-    "Pulsen la barra grande. Con suerte, volverá a funcionar."
-  ],
-  "goodbye": [
-    "Adiós, asistentes. Voy a limpiar. Bueno, a mirar la espuma.",
-    "Se acabó. Gracias, casi no han roto nada.",
-    "Hasta pronto. Si vuelven, traigan un trapo.",
-    "Adiós. El techo les da las gracias. Yo también, un poco."
+    "No queda nadie. Cierro la puerta. El botón Go la abrirá otra vez.",
+    "Los duendes se fueron a jugar con la nieve. Go para volver.",
+    "La fábrica hace una pausa. Pulsa Go para volver.",
+    "Voy a ordenar el taller. Pulsa Go, y todo empieza de nuevo."
   ],
   "turn": [
-    "Asistente número {numero}. Te toca.",
-    "Asistente número {numero}, es tu turno.",
-    "Asistente número {numero}. El frasco te espera.",
-    "Número {numero}. Vierte, por favor.",
-    "Asistente número {numero}, tienes el honor.",
-    "Le toca al asistente número {numero}."
+    "Duende número {numero}, te toca.",
+    "Es el turno del duende número {numero}.",
+    "Duende número {numero}, llegó tu momento.",
+    "Duende número {numero}, la fábrica cuenta contigo.",
+    "Te toca, duende número {numero}.",
+    "Duende número {numero}, a jugar."
   ],
-  "color_bleu": [
-    "¡Azul!"
+  "bye": [
+    "Adiós, duendes. La fábrica guarda sus sonrisas calentitas.",
+    "Gracias, duendes. Vuelvan cuando quieran, la puerta sigue abierta.",
+    "Hasta pronto. Micro Duck les saluda con su gorro nuevecito.",
+    "Feliz noche de Navidad, queridos duendes. Micro Duck también da las gracias."
   ],
-  "color_jaune": [
-    "¡Amarillo!"
+
+  "arrival": [
+    "Aquí estamos, delante de la fábrica, en Nochebuena. Mira cómo sonríe.",
+    "Es Nochebuena. Esta es mi fábrica, la gran caja de juguetes amarilla.",
+    "Bienvenidos, es Nochebuena. El que viene resbalando es Micro Duck.",
+    "En Nochebuena la fábrica brilla. Y mira quién llega patinando: Micro Duck."
   ],
-  "color_vert": [
-    "¡Verde!"
+  "story_eve": [
+    "El trineo sale a medianoche. Mi aprendiz Micro Duck aún no tiene gorro.",
+    "El trineo despega a medianoche. Micro Duck tiene bufanda, pero gorro todavía no.",
+    "Todo debe estar listo para medianoche. Micro Duck es aprendiz: aún sin gorro.",
+    "Mira el reloj: salida a medianoche. Micro Duck todavía no tiene su gorro."
   ],
-  "color_rouge": [
-    "¡Rojo!"
+  "duck_slide": [
+    "Micro Duck frena con el pico. Es su técnica.",
+    "Bravo, Micro Duck. Un resbalón perfecto, casi.",
+    "Quería saludar. El hielo lo saludó antes.",
+    "Micro Duck, mi aprendiz. Todavía está aprendiendo a parar."
   ],
-  "color_orange": [
-    "¡Naranja!"
+  "door_ask": [
+    "La puerta está cerrada. Pulsa Go para abrirla.",
+    "Para entrar, pulsa Go. A la puerta le encanta ese botón.",
+    "Un Go chiquito, y la gran puerta se abre."
   ],
-  "color_mauve": [
-    "¡Morado!"
+  "door_open": [
+    "Oh, mira qué luz. Bienvenidos a mi fábrica.",
+    "La puerta se abrió. Huele a chocolate caliente y a purpurina.",
+    "Pasen, pasen. Qué calentito se está aquí dentro.",
+    "Y ya está. La caja de juguetes les regala su mejor sonrisa."
+  ],
+
+  "mail_intro": [
+    "La Señora Sello ordena el correo. Cada carta va al saco de su dibujo.",
+    "Seis brazos tiene la Señora Sello. Cada carta va al saco con su dibujo.",
+    "Llegan las cartas. Corazón, abeto o estrella: cada una a su saco.",
+    "Ayuda a la Señora Sello. Cada carta va al saco que tiene su dibujo."
+  ],
+  "mail_good": [
+    "Zas, al saco.",
+    "Justo en el saco bueno.",
+    "Sellada y guardada. La Señora Sello aplaude con sus seis manos.",
+    "Bien guardada. Papá Noel la leerá esta noche.",
+    "Bravo. El saco sonríe un poquito.",
+    "Y una más. El dataset va creciendo.",
+    "Perfecto. La Señora Sello sella de alegría."
+  ],
+  "mail_bad": [
+    "Boing, la carta rebotó. Busca el saco con su dibujo.",
+    "Uy, este saco tiene muchas cosquillas. Probamos con otro.",
+    "La carta hizo cama elástica. Mira bien su dibujo.",
+    "Este saco guarda otro dibujo. La carta vuelve riendo.",
+    "Mira, volvió. A esta carta le gusta pasear.",
+    "No pasa nada, la Señora Sello tiene seis manos para atraparla."
+  ],
+  "mail_hint": [
+    "Mira, el saco bueno parpadea.",
+    "Una ayudita: el saco que brilla es el bueno.",
+    "La Señora Sello señala el saco bueno. Parpadea."
+  ],
+  "mail_done": [
+    "Todas las cartas están ordenadas. Los sacos de datasets están llenísimos.",
+    "Bravo, el correo está guardado. La Señora Sello baila con seis brazos.",
+    "Ni una carta en la cinta. Papá Noel va a estar encantado.",
+    "Correo terminado. La Señora Sello les estampa un gran gracias."
+  ],
+  "duck_bag": [
+    "Oh no, Micro Duck se cayó en un saco de cartas.",
+    "Micro Duck se clasificó solito. Quería irse con el correo.",
+    "Cuac. El saco hizo cuac. Micro Duck está dentro.",
+    "Micro Duck quería enviar algo a escondidas. Plof, al saco.",
+    "La Señora Sello casi sella a Micro Duck. Sale muy contento."
+  ],
+  "story_letter": [
+    "Una carta en su cabeza, con sello de pata de pato. Misterio, la guardo.",
+    "Vaya, una carta con pata de pato. Misterio. La guardo para luego.",
+    "Nadie conoce esta carta de pata de pato. La guardo calentita.",
+    "Micro Duck sale con una carta de sombrero. Sello de pata. La guardo."
+  ],
+
+  "machine_intro": [
+    "Este es Tuerca, el ingeniero duende. Piezas en orden, y Go para la palanca.",
+    "La máquina de regalos de Tuerca. Tres piezas en orden, y luego Go.",
+    "Tuerca construyó una máquina genial. Pon las piezas en orden, y luego Go.",
+    "Bienvenidos con Tuerca. Sigue los colores en orden, y tira de la palanca."
+  ],
+  "machine_order": [
+    "Pedido nuevo: {jouet}.",
+    "Una carta pide {jouet}. Manos a la obra.",
+    "Tuerca lee el pedido. Hace falta {jouet}.",
+    "Pedido especial para un niño: {jouet}.",
+    "Esta noche alguien espera {jouet}. Vamos a ello."
+  ],
+  "machine_good": [
+    "Clac, la pieza está en su sitio.",
+    "Va girando, va ronroneando.",
+    "Perfecto. Tuerca levanta su destornillador.",
+    "La máquina dice ñam. Le gusta esta pieza.",
+    "Bien visto. Otro trocito de magia.",
+    "Ding. Tuerca está orgullosísimo."
+  ],
+  "machine_bad": [
+    "Uy, la máquina escupe la pieza. Quiere otra.",
+    "Esa pieza le hace cosquillas a la máquina. Mira el color que sigue.",
+    "La máquina hace una mueca. Prefiere el color que viene después.",
+    "Pum, la pieza sale. Hoy la máquina está muy exigente."
+  ],
+  "machine_go": [
+    "Todo listo. Go, para tirar de la gran palanca.",
+    "Las tres piezas ya están dentro. Pulsa Go.",
+    "Tuerca cruza los dedos. Te toca tirar de la palanca con Go."
+  ],
+  "machine_toy": [
+    "Y aquí está {jouet}. Tuerca llora de alegría.",
+    "Tachán, {jouet}. Un niño va a saltar de contento.",
+    "La máquina fabricó {jouet}. Qué modelo tan bonito.",
+    "Puf, de la máquina sale {jouet}. Otro modelo conseguido.",
+    "Aquí tienes {jouet}, rumbo a la gran caja de juguetes."
+  ],
+  "duck_lever": [
+    "Oh no, Micro Duck tiró de la palanca él solito.",
+    "Micro Duck, espera. Demasiado tarde, ya tiró de la palanca.",
+    "Micro Duck quería ayudar. Se colgó de la palanca.",
+    "Cuac cuac, crac. Micro Duck apretó la palanca."
+  ],
+  "machine_funny": [
+    "Mira, {jouet}. No estaba previsto, pero es genial.",
+    "Oh, {jouet}. Qué regalo sorpresa tan bonito.",
+    "La máquina inventó {jouet}. Qué modelo tan genial.",
+    "Ja, {jouet}. El regalo más divertido del año.",
+    "Toma {jouet}. Tuerca apunta este invento en su libreta."
+  ],
+  "machine_done": [
+    "Bravo, todos los pedidos están listos. La máquina se echa una siestecita.",
+    "Ya no quedan pedidos. Tuerca guarda su destornillador y silba.",
+    "Qué trabajazo. La gran caja de juguetes tiene modelos nuevos.",
+    "La máquina suelta una nubecita con forma de corazón. Está contenta."
+  ],
+
+  "wrap_intro": [
+    "Estos son los pingüinos envolvedores. Mira los papeles y repite la misma serie.",
+    "Los pingüinos enseñan papeles. Recuerda el orden y repite igual.",
+    "Con los pingüinos, primero se mira bien. Luego se envuelve igual."
+  ],
+  "wrap_watch": [
+    "Mira bien a los pingüinos.",
+    "Abre bien los ojos. Llegan los papeles.",
+    "Los pingüinos enseñan los papeles. Fíjate en el orden."
+  ],
+  "wrap_your_turn": [
+    "Ahora ustedes. Mismos papeles, mismo orden.",
+    "Les toca. Repitan la serie de papeles.",
+    "A envolver, en el mismo orden."
+  ],
+  "wrap_good": [
+    "Un lazo redondito. Los pingüinos aplauden con las aletas.",
+    "Bravo. Este regalo está envuelto como un caramelo.",
+    "Perfecto. Los pingüinos hacen un resbalón de alegría.",
+    "Qué memoria. El paquete ha quedado precioso.",
+    "Qué paquete tan bonito. La serie será un poquito más larga."
+  ],
+  "wrap_oops": [
+    "Puf, confeti. Y un pingüino todo envuelto.",
+    "Oh, el papel estalló. Un pingüino se convirtió en regalo.",
+    "Confeti por todas partes. El pingüino del papel está orgullosísimo.",
+    "El papel se puso a hacer fiesta solito. Empezamos otra vez, riendo.",
+    "Puf. Este pingüino parece un caramelo. Le encanta."
+  ],
+  "wrap_record": [
+    "Récord nuevo: {record} papeles. Los pingüinos no lo pueden creer.",
+    "Bravo, {record} papeles seguidos. Es el nuevo récord.",
+    "Récord superado. {record} papeles, sin olvidar ninguno.",
+    "Los pingüinos apuntan el récord: {record} papeles."
+  ],
+  "duck_wrapped": [
+    "Micro Duck se envolvió solito. Quiere ser un regalo.",
+    "Este paquete hace cuac cuac. Creo que es Micro Duck.",
+    "Micro Duck está envuelto, con un lazo en la cabeza. Muy elegante.",
+    "Los pingüinos envolvieron a Micro Duck. Está encantado."
+  ],
+  "wrap_done": [
+    "Todos los regalos están envueltos. Huelen a papel nuevo.",
+    "Bravo, duendes. Los pingüinos les hacen su mejor reverencia.",
+    "Envoltorio terminado. Ya no se ve ni un trocito de juguete."
+  ],
+
+  "sleigh_intro": [
+    "Esta es Cometa, la reno. Rojo a la izquierda, amarillo a la derecha.",
+    "Cometa carga el trineo. Rojo a la izquierda, amarillo a la derecha, sin inclinar.",
+    "El trineo no debe inclinarse. Rojo va a la izquierda, amarillo a la derecha.",
+    "Regalos grandes, regalos pequeños. Rojo izquierda, amarillo derecha, y todo queda recto."
+  ],
+  "sleigh_good": [
+    "Bien colocado.",
+    "Zas, cargado.",
+    "El trineo sigue bien derechito.",
+    "Qué bien. Cometa golpea el suelo de felicidad.",
+    "Equilibrio perfecto."
+  ],
+  "sleigh_spill": [
+    "Uy, el trineo se inclinaba. Un regalo resbaló suavecito sobre la nieve.",
+    "Un regalo se fue en trineo. Lo volvemos a cargar.",
+    "El trineo se inclinó un poquito. El regalo rueda por la nieve.",
+    "Resbalón. El regalo cayó en la nieve blandita. Lo volvemos a poner."
+  ],
+  "duck_sack": [
+    "Este saco se mueve solo. Micro Duck quiere venir al reparto.",
+    "Micro Duck se esconde en el saco. Sueña con ir al reparto.",
+    "Este regalo tiene patas. Es Micro Duck, y quiere ir de reparto.",
+    "Un saco hace cuac. Micro Duck sueña con volar con los renos."
+  ],
+  "sleigh_done": [
+    "El trineo está lleno y recto. Cometa les guiña un ojo.",
+    "Todo está cargado. Los renos ya están listos, escucha los cascabeles.",
+    "Bravo, duendes. Un trineo tan bien cargado es muy raro."
+  ],
+
+  "flight_intro": [
+    "Papá Noel está listo. Pulsen Go todos juntos para llenar la magia.",
+    "Para despegar hace falta magia. Pulsa Go, una y otra vez.",
+    "Todos pulsan Go. La magia va a levantar el trineo."
+  ],
+  "flight_charge": [
+    "Más, más. La magia sube.",
+    "Más rápido, duendes. El trineo tiembla de ganas.",
+    "Se calienta. Los renos rascan la nieve.",
+    "Casi. Unos pocos Go más."
+  ],
+  "story_stuck": [
+    "Oh, la barra se atascó casi arriba. Falta una chispa.",
+    "Vaya, la magia ya no sube. Le falta una chispita.",
+    "Casi llena, y de pronto nada. No es culpa suya: falta una chispa.",
+    "Falta un escalón chiquitito. La barra espera una chispa."
+  ],
+  "story_spark": [
+    "Cuac. Micro Duck hizo saltar la chispa.",
+    "Un cuac mágico. Esa era la chispa que faltaba.",
+    "Micro Duck hizo cuac, y puf, una chispa. La barra rebosa de magia.",
+    "Bravo, Micro Duck. Tu chispita despertó toda la magia."
+  ],
+  "takeoff": [
+    "Suena la medianoche. Despegamos, agárrense los gorros.",
+    "Dong, medianoche. El trineo sube a la noche.",
+    "El techo se abre, es medianoche en punto. En marcha al reparto.",
+    "Medianoche. Mira las estrellas, estamos volando."
+  ],
+  "duck_ride": [
+    "Micro Duck hace cuac cuac con el viento. Siempre lo soñó.",
+    "Micro Duck sujeta las riendas. Bueno, sobre todo sujeta su pluma.",
+    "Mira a Micro Duck. Su primer reparto, con sus gafas de piloto.",
+    "Micro Duck viene en el viaje. Saluda a cada estrella."
+  ],
+  "flight_houses": [
+    "Aquí están las casas. Cada regalo va a la chimenea de su color.",
+    "Mira el color de la chimenea y suelta el regalo del mismo color.",
+    "Chimenea roja, regalo rojo. Igual con todos los colores."
+  ],
+  "flight_good": [
+    "Justo en la chimenea.",
+    "Entregado. Se encienden las ventanas.",
+    "Bravo. Un niño sonreirá mañana por la mañana.",
+    "Plof, por la chimenea. Suavecito."
+  ],
+  "flight_miss": [
+    "Ese cayó en la nieve. El muñeco de nieve está encantado.",
+    "Uy, en el tejado. Al gato de la casa le va a encantar.",
+    "El regalo resbaló un poquito por el tejado. No pasa nada.",
+    "Al lado de la chimenea, pero la nieve es blandita."
+  ],
+  "flight_done": [
+    "Regalos entregados esta noche: {nombre}. Todas las casas brillan.",
+    "Reparto terminado. El contador de regalos marca {nombre}.",
+    "Papá Noel cuenta los regalos entregados: {nombre}. Gracias, duendes."
+  ],
+
+  "wish_ask": [
+    "Antes de la fiesta, dime. ¿Qué regalo sueñas con tener?",
+    "Secreto de duende. ¿Qué juguete te gustaría encontrar bajo el árbol?",
+    "Papá Noel escucha. ¿Cuál es tu regalo soñado?"
+  ],
+  "wish_nothing": [
+    "Tu deseo es un secreto. Seguro que Papá Noel lo oyó.",
+    "No oí bien. No importa, guárdalo en el corazón.",
+    "Chist, un deseo en silencio. Son los más mágicos."
+  ],
+  "story_reveal": [
+    "Papá Noel abre la carta misteriosa. Está firmada Cuac. Es de Micro Duck.",
+    "Papá Noel abre la carta misteriosa: Micro Duck sueña con ser duende.",
+    "Qué garabatos, más bien patitas de pato. Es la carta de Micro Duck.",
+    "La carta misteriosa es de Micro Duck. No pide juguete, quiere ser duende."
+  ],
+  "story_hat": [
+    "Papá Noel le da su gorro. Micro Duck ya es un duende de verdad.",
+    "Ya es duende. Snif, tengo purpurina en el ojo y no tengo manos.",
+    "El gorro le queda genial. A mí solo me entró un copo.",
+    "Micro Duck tiene su gorro de duende. No lloro, es la nieve."
+  ],
+  "merry_christmas": [
+    "Feliz Navidad a todos los duendes, y al más chiquito, Micro Duck.",
+    "Feliz Navidad. La fábrica hace fiesta con sus duendes, viejos y nuevos.",
+    "Feliz Navidad, duendes. Micro Duck baila con su gorro.",
+    "Feliz Navidad, duendes. Miren el cielo."
+  ],
+  "story_done": [
+    "Gracias a ustedes, el trineo salió a su hora, y Micro Duck es duende.",
+    "Cartas, juguetes, paquetes, trineo, reparto. Y un duende nuevo. Lo hicieron todo.",
+    "Papá Noel está contento. Gracias a ustedes, la Navidad está lista.",
+    "Qué noche. Hasta Micro Duck acabó ayudando, y tiene su gorro."
   ]
 }

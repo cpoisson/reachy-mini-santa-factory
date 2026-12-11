@@ -70,15 +70,15 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], langu
         await language.set(body.lang);
         return { lang: language.current };
       case "/api/look":
-        // Head turn towards the screen, away from it, or back to the children (Docteur voice only),
+        // Head turn towards the screen, away from it, or back to the children (guide voice only),
         // on the side the page chose (`screenSide`), else on SCREEN_SIDE.
         if (!bridge.look || !["screen", "away", "front"].includes(body.where)) return { ok: false };
         return bridge.look(body.where, ["left", "right"].includes(body.screenSide) ? body.screenSide : undefined);
       case "/api/mic":
-        // Push-to-talk, only with the Docteur voice.
+        // Push-to-talk, only with the guide voice.
         return bridge.mic ? bridge.mic(body.on === true) : { ok: false, muted: true };
       case "/api/listen": {
-        // One child's spoken answer: the microphone opens, then the Docteur replies (Docteur voice only).
+        // One child's spoken answer: the microphone opens, then the guide replies (guide voice only).
         if (!bridge.listen) return { heard: false };
         const ms = Number(body.timeoutMs);
         return bridge.listen(Number.isFinite(ms) ? { timeoutMs: Math.min(20000, Math.max(2000, ms)) } : {});

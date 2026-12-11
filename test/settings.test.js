@@ -30,21 +30,21 @@ test("settings: the very first visit is told apart, then the saved object is rea
 
 test("settings: the keys of before are moved into one object, once", () => {
   const store = memory({
-    "savant-fou:players": JSON.stringify(["Lune", "", "Soleil #1"]),
-    "savant-fou:lang": "en",
-    "savant-fou:screen": "right",
-    "savant-fou:record": "6",
+    "santa-factory:players": JSON.stringify(["Lune", "", "Soleil #1"]),
+    "santa-factory:lang": "en",
+    "santa-factory:screen": "right",
+    "santa-factory:record": "6",
   });
   const { settings, firstVisit } = loadSettings(store);
   assert.equal(firstVisit, false);
   assert.deepEqual(settings, { version: 1, lang: "en", players: 3, names: ["Lune", "", "Soleil"], play: "auto", screen: "right" });
-  for (const key of ["savant-fou:players", "savant-fou:lang", "savant-fou:screen"]) assert.equal(store.getItem(key), null, key);
-  assert.equal(store.getItem("savant-fou:record"), "6", "the game's own keys stay");
+  for (const key of ["santa-factory:players", "santa-factory:lang", "santa-factory:screen"]) assert.equal(store.getItem(key), null, key);
+  assert.equal(store.getItem("santa-factory:record"), "6", "the game's own keys stay");
   // An old list without any name: its number of players only.
-  const unnamed = memory({ "savant-fou:players": JSON.stringify(["", "", "", "", ""]) });
+  const unnamed = memory({ "santa-factory:players": JSON.stringify(["", "", "", "", ""]) });
   assert.deepEqual(loadSettings(unnamed).settings, { ...DEFAULT_SETTINGS, players: 5 });
   // Only the language: one player.
-  assert.deepEqual(loadSettings(memory({ "savant-fou:lang": "pt" })).settings, { ...DEFAULT_SETTINGS, lang: "pt" });
+  assert.deepEqual(loadSettings(memory({ "santa-factory:lang": "pt" })).settings, { ...DEFAULT_SETTINGS, lang: "pt" });
 });
 
 test("settings: anything odd is cleaned; a browser that cannot store is not asked at every visit", () => {

@@ -1,55 +1,125 @@
 {
   "name": "Português",
-  "macVoice": "Luciana",
+  "macVoice": "Joana",
+  "picks": {
+    "red": {
+      "key": "v",
+      "label": "Vermelho",
+      "spoken": "vermelho"
+    },
+    "green": {
+      "key": "e",
+      "label": "Verde",
+      "spoken": "verde"
+    },
+    "yellow": {
+      "key": "a",
+      "label": "Amarelo",
+      "spoken": "amarelo"
+    }
+  },
+  "go": [
+    "go",
+    "vai",
+    "vamos",
+    "em frente",
+    "toca a andar"
+  ],
+  "modes": {
+    "story": {
+      "label": "A história",
+      "hint": "A fábrica toda, do princípio ao fim"
+    },
+    "mail": {
+      "label": "O correio",
+      "hint": "Separa as cartas"
+    },
+    "machine": {
+      "label": "A máquina",
+      "hint": "Fabrica brinquedos"
+    },
+    "wrap": {
+      "label": "O embrulho",
+      "hint": "Lembra-te dos papéis"
+    },
+    "sleigh": {
+      "label": "O trenó",
+      "hint": "Carrega sem inclinar"
+    },
+    "flight": {
+      "label": "As entregas",
+      "hint": "Entrega os presentes"
+    }
+  },
+  "toyNames": {
+    "train": "um comboio pequeno",
+    "teddy": "um urso de peluche",
+    "robot": "um robô que dança",
+    "rocket": "um foguete",
+    "drum": "um tambor",
+    "kite": "um papagaio de papel",
+    "car": "um carrinho",
+    "doll": "uma boneca",
+    "giant_rubber_duck": "um pato de borracha gigante",
+    "sock_with_wheels": "uma meia com rodinhas",
+    "square_ball": "uma bola quadrada",
+    "teddy_with_propeller": "um urso com hélice"
+  },
   "screen": {
-    "titleSmall": "O laboratório do",
-    "titleBig": "Doutor Zinzibus",
+    "title": "A Fábrica de Brinquedos do Pai Natal",
+    "go": "Go",
     "space": "Espaço",
     "enter": "Enter",
-    "assistant": "Assistente",
+    "escape": "Esc",
+    "next": "Outra vez",
+    "mash": "Carrega depressa",
+    "talk": "Fala",
+    "player": "Duende",
     "record": "Recorde",
-    "grimoire": "Grimório",
-    "settings": "Configurações",
-    "language": "Idioma",
+    "finale": "Feliz Natal",
+    "midnight": "Meia-noite",
+    "duckLetter": "Querido Pai Natal,\nnão quero nenhum brinquedo.\nQueria ser um verdadeiro duende.\nQuá",
+    "decorHub": "Hub",
+    "decorHubBoard": "Entregas da noite",
+    "decorDatasets": "Datasets",
+    "decorModels": "Modelos",
+    "decorMail": "Correio",
+    "decorMachine": "Máquina de presentes",
+    "decorWrap": "Embrulho",
+    "decorSleigh": "Trenó",
+    "decorFlight": "Pista de descolagem",
+    "decorMachineRoom": "As grandes máquinas que pensam",
+    "shelf1": "Modelo ursinho",
+    "shelf2": "Modelo foguete",
+    "shelf3": "Modelo comboio",
+    "shelf4": "Modelo pato gigante",
+    "shelf5": "Modelos pequenos",
+    "shelf6": "Modelos enormes",
+    "hostTampon": "Dona Carimbo",
+    "hostBoulon": "Parafuso",
+    "hostPenguins": "Os pinguins",
+    "hostComete": "Cometa",
+    "hostSanta": "Pai Natal",
+    "settings": "Definições",
+    "language": "Língua",
+    "music": "Música",
     "players": "Jogadores",
     "playersNames": "Dar nomes",
-    "playersNote": "Um nome ou um nome inventado por jogador, ou nada. Eles ficam guardados neste navegador, onde outros apps do robô abertos nele podem lê-los, e são enviados ao robô e ao seu serviço de voz durante a partida.",
+    "playersNote": "Um nome ou alcunha por jogador, ou nada. Ficam guardados neste navegador, onde outras aplicações do robô abertas aqui os podem ler, e são enviados ao robô e ao seu serviço de voz durante o jogo.",
     "playersForget": "Esquecer os jogadores",
-    "play": "Jeito de jogar",
-    "playAuto": "Automático",
+    "play": "Maneira de jogar",
+    "playAuto": "Automática",
     "playAutoHint": "Conforme o número de jogadores:",
-    "playVoice": "Com a voz",
-    "playVoiceHint": "A criança fala com o Doutor, que despeja e sacode por ela (a barra de espaço também sacode). O microfone do robô fica aberto enquanto o jogo espera a criança. Para uma ou duas crianças.",
-    "playKeys": "Com o teclado",
-    "playKeysHint": "As crianças jogam com as teclas. O Doutor só escuta no jogo Invenção, ou enquanto P estiver apertada. Para um grupo.",
-    "playNoVoice": "Aqui o Doutor não consegue escutar: o jogo é com o teclado.",
-    "screenSide": "Onde fica a tela",
+    "playVoice": "À voz",
+    "playVoiceHint": "A criança fala com o chefe da oficina, que joga por ela. O microfone do robô abre quando o jogo espera pela criança. Para uma ou duas crianças.",
+    "playKeys": "No teclado",
+    "playKeysHint": "As crianças jogam com as teclas. O chefe da oficina só ouve o desejo de Natal, ou quando se mantém P premido. Para um grupo.",
+    "playNoVoice": "Aqui, o chefe da oficina não pode ouvir: joga-se no teclado.",
+    "screenSide": "Onde está o ecrã",
     "screenLeft": "À esquerda do robô",
     "screenRight": "À direita do robô",
     "cancel": "Cancelar (Esc)",
     "ok": "Confirmar (Enter)"
-  },
-  "modes": {
-    "recette": {
-      "label": "Receita",
-      "hint": "Siga a receita"
-    },
-    "piege": {
-      "label": "Armadilha",
-      "hint": "Adivinhe a poção certa"
-    },
-    "memoire": {
-      "label": "Memória",
-      "hint": "Guarde a sequência"
-    },
-    "libre": {
-      "label": "Livre",
-      "hint": "Invente suas misturas"
-    },
-    "invention": {
-      "label": "Invenção",
-      "hint": "Diga seu ingrediente"
-    }
   },
   "numbers": [
     "zero",
@@ -68,10 +138,10 @@
     "treze",
     "catorze",
     "quinze",
-    "dezesseis",
-    "dezessete",
+    "dezasseis",
+    "dezassete",
     "dezoito",
-    "dezenove",
+    "dezanove",
     "vinte",
     "vinte e um",
     "vinte e dois",

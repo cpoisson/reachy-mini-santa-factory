@@ -1,5 +1,5 @@
 // The players: how many, and a name or nickname for each. Kept with the settings of this browser
-// (web/settings.js), never in the repository. With the Docteur voice the names are sent to the robot
+// (web/settings.js), never in the repository. With the guide voice the names are sent to the robot
 // and, through it, to its cloud voice service: in the persona (inside the Reachy Mini app) and in the
 // lines that call a child.
 
@@ -7,7 +7,7 @@ export const MAX_PLAYERS = 12;
 export const MAX_NAME = 20;
 
 /**
- * One name as the Docteur may hear it: letters of any script (with their accents), spaces, apostrophes
+ * One name as the guide may hear it: letters of any script (with their accents), spaces, apostrophes
  * and hyphens only, spaces collapsed, 20 characters at most. A name is only a name: nothing typed
  * here can read as a sentence or an instruction to him.
  */

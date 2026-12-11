@@ -1,238 +1,360 @@
 {
   "title": [
-    "Guten Tag. Ich bin Doktor Zinzibus. Experte für Tränke. Fast alle haben überlebt.",
-    "Heute Morgen hat ein Trank die Decke gestrichen. Grün. Ich mochte Weiß lieber.",
-    "Gestern hat mein Schaum eine Socke gefressen. Welche, weiß ich nicht.",
-    "Ich habe keine Hände. Meine Tränke nutzen das aus und laufen über.",
-    "Einmal habe ich in einer Schublade Regen gemacht. Sie ist nie wieder trocken geworden.",
-    "Mein letzter Assistent war ein Kaktus. Er hat nicht besonders schnell gegossen.",
-    "Ich habe einen unsichtbaren Trank erfunden. Seitdem finde ich ihn nicht mehr.",
-    "Mein Labor riecht nach Erdbeeren. Ich habe keine benutzt. Das ist beunruhigend.",
-    "Wenn ihr bereit seid, drückt die große Leertaste. Ich kann das nicht.",
-    "Ich warte auf meine Assistenten. Drückt die große Leertaste. Ohne Eile."
-  ],
-  "title_mix": [
-    "Mal sehen. Ein bisschen von dem, ein bisschen von dem.",
-    "Neues Experiment. Diesmal klappt es bestimmt.",
-    "Ich probiere eine Mischung. Sagt es niemandem.",
-    "Kleiner Versuch zwischendurch. Da kann nichts schiefgehen.",
-    "Ich mische diese zwei. Die Wissenschaft schreitet voran.",
-    "Noch ein Versuch. Der letzte zählt nicht."
-  ],
-  "title_experiment": [
-    "Das war geplant.",
-    "Fast. Genau das wollte ich. Fast.",
-    "So. Das ist völlig normal.",
-    "Der Trank hat das Rezept nicht gelesen. Nicht meine Schuld.",
-    "Sehr interessant. Ich notiere: niemals wiederholen.",
-    "Das war nur ein Test. Der echte kommt später.",
-    "Die Flasche hat mich falsch verstanden. Das passiert Flaschen.",
-    "Ein Erfolg. Das wusste ich von Anfang an.",
-    "Niemand hat etwas gesehen. Sehr gut.",
-    "Ich wollte prüfen, ob die Flasche funktioniert. Sie funktioniert."
+    "Hallo, ich bin der Werkstattchef der Fabrik des Weihnachtsmanns.",
+    "Meine Fabrik ist eine große Spielzeugkiste. Sie lächelt den ganzen Tag.",
+    "Es ist Heiligabend. Der Schlitten startet pünktlich um Mitternacht.",
+    "Heute ist der große Abend. Bis Mitternacht müssen alle Spielzeuge fertig sein.",
+    "Micro Duck sucht überall eine Wichtelmütze. Gefunden hat er eine Socke.",
+    "Die Wichtel kommen. Ich spür's, meine Schrauben zappeln schon.",
+    "Wenn ihr bereit seid, drückt auf Go. Die Tür wartet auf euch.",
+    "Ein kleines Go, und wir gehen rein in die warme Fabrik."
   ],
   "welcome": [
-    "Ah. Assistenten. Ich muss gerade einen Trank retten.",
-    "Hallo, ihr kleinen Menschen. Fasst nichts an. Doch, aber vorsichtig.",
-    "Kommt rein. Tretet nicht in den Schaum, er ist noch in Arbeit.",
-    "Guten Tag. Ich bin Doktor Zinzibus. Die Decke ist ein bisschen klebrig."
+    "Hallo, ihr Wichtel. Willkommen in der Spielzeugfabrik des Weihnachtsmanns.",
+    "Ah, brandneue Wichtel. Die Fabrik hat auf euch gewartet.",
+    "Willkommen, ihr Wichtel. Hier werden sogar Missgeschicke zu Geschenken.",
+    "Hallo zusammen. Ich bin der Werkstattchef, und ich freue mich riesig."
   ],
   "menu": [
-    "Hier sind meine Spiele. Drückt die Nummer von dem, das ihr wollt.",
-    "Ich habe mehrere Experimente für euch. Drückt eine Nummer.",
-    "Sucht ein Spiel aus. Drückt seine Nummer auf der Tastatur.",
-    "Mehrere Spiele, nur eine Tastatur. Drückt eine Nummer."
-  ],
-  "mode_recette": [
-    "Rezept. Ich diktiere, ihr gießt, der Reihe nach. Ich schaue zu.",
-    "Das Rezept. Hört mir zu, dann gießt die Tränke in derselben Reihenfolge.",
-    "Rezept des Tages. Ich lese, ihr gießt. Das ist Arbeitsteilung.",
-    "Die Rezepte. Gießt in der Reihenfolge, die ich sage. Ich beaufsichtige."
-  ],
-  "mode_piege": [
-    "Falle. Ich habe einen Trank vergessen. Ihr helft mir beim Raten.",
-    "Die Falle. Einer meiner Tränke macht Bumm. Welcher, weiß ich nicht mehr.",
-    "Falle. Ich habe einen Trank verlegt. Ihr wählt für mich.",
-    "Falle. Ein Trank explodiert, der andere nicht. Welcher, ist mir entfallen. Nicht meine Schuld.",
-    "Falle. Den letzten Trank kannte ich. Gestern. Ihr wählt.",
-    "Die Falle. Welcher Bumm macht, weiß ich nicht mehr. Das ist jetzt eure Arbeit."
-  ],
-  "mode_memoire": [
-    "Memory. Ich zeige eine Reihe, ihr macht sie nach. Ich versuche es gar nicht.",
-    "Memory. Schaut euch die Reihe der Tränke an, dann macht sie nach.",
-    "Memory. Gut aufpassen, dann nachmachen. Ein Assistent nach dem anderen ist besser.",
-    "Ein Merkspiel. Ich zeige, ihr merkt euch, ihr macht nach. Einfach, in der Theorie."
-  ],
-  "mode_libre": [
-    "Freispiel. Erfindet Mischungen. Die neuen kommen in mein Zauberbuch.",
-    "Freispiel. Kein Rezept. Sucht Mischungen, die ich nicht kenne.",
-    "Das Freispiel. Jeder erfindet eine Mischung. Mein Zauberbuch wartet auf neue.",
-    "Freispiel. Ihr erfindet. Ich schreibe alles Neue auf."
-  ],
-  "mode_invention": [
-    "Der erfundene Trank. Ich frage, ihr antwortet laut. Einer nach dem anderen.",
-    "Das Erfindungsspiel. Sagt mir, was in die Flasche kommt. Laut.",
-    "Ihr verratet mir Zutaten. Laut. Ich schreibe alles auf.",
-    "Der erfundene Trank. Ihr redet, ich höre zu. Ausnahmsweise."
-  ],
-  "invent_ask": [
-    "Ich brauche einen Trank, der die Heizung fliegen lässt. Was kommt hinein?",
-    "Ich brauche einen Trank für unsichtbare Socken. Die erste Zutat?",
-    "Ich will einen Trank, der Schnecken tanzen lässt. Was gibst du dazu?",
-    "Trank für Schnurrbärte bei Fröschen. Was kommt hinein?",
-    "Ich suche einen Trank gegen Montage. Welche Zutat schlägst du vor?",
-    "Ein Trank, damit Regen nach Erdbeeren riecht. Was muss hinein?",
-    "Ich baue einen Trank zum Kitzeln von Wolken. Deine erste Zutat?",
-    "Trank, der Brokkoli in Bonbons verwandelt. Fast fertig. Was fehlt noch?"
-  ],
-  "invent_nothing": [
-    "Ich habe nichts gehört. Sag es noch mal, lauter.",
-    "Nichts gehört. Meine Ohren sind Sonderzubehör. Sag es noch mal, ganz laut.",
-    "Stille im Labor. Sag deine Zutat noch mal, lauter.",
-    "Ich habe nichts verstanden. Nicht meine Schuld. Noch mal, lauter."
-  ],
-  "invent_result": [
-    "So. Genau das, was ich geplant hatte. Ungefähr.",
-    "Interessant. Diese Mischung hat sich noch nie jemand getraut. Man versteht, warum.",
-    "Es funktioniert. Wozu, weiß ich nicht, aber es funktioniert.",
-    "Unerwartetes Ergebnis. Ich notiere es als Erfolg.",
-    "Gut. Diesen Trank gibt es jetzt. Pech für die Welt."
-  ],
-  "good_pour": [
-    "Nicht schlecht.",
-    "Richtig. Ich notiere.",
-    "Sieh an. Es hat geklappt.",
-    "So. Genau.",
-    "Gut. Das hatte ich vorhergesehen.",
-    "Das geht. Weiter so."
-  ],
-  "wrong_pour": [
-    "Nicht der. Der Trank hat die falsche Flasche erwischt. Versuch es noch mal.",
-    "Ah. Falscher Trank. Ich habe keine Hände, ich konnte nicht nachprüfen.",
-    "Das ist nicht der richtige. Die Etiketten sind sowieso unleserlich.",
-    "Nein. Dieser Trank hielt sich für einen anderen. Noch mal.",
-    "Daneben. Der Trank hat es mit Absicht getan. Versuch es noch mal.",
-    "Hm. Das ist nicht der aus dem Rezept. Er hat wohl den Platz getauscht."
-  ],
-  "ask_shake": [
-    "Zählt mit mir. Drei, zwei, eins. Drückt die große Leertaste.",
-    "Alles ist in der Flasche. Drei, zwei, eins, drückt die große Leertaste.",
-    "Zum Schütteln zählt ihr drei, zwei, eins. Dann die große Leertaste.",
-    "Drei, zwei, eins, dann die große Leertaste. Ich gehe vorsichtshalber zurück."
-  ],
-  "forbidden_hit": [
-    "Bumm. Es war also der andere. Fast hätte ich es geahnt.",
-    "Ah. Er ist explodiert. Es war der andere, klar. Nicht deine Schuld.",
-    "Bumm. Also war es der andere. Mein Gedächtnis schuldet mir eine Entschuldigung.",
-    "Bumm. Nicht der. Mein Gedächtnis hat Urlaub. Allen geht es gut."
-  ],
-  "piege_doubt": [
-    "Oje. War es {premiere}? Oder {seconde}? Such du für mich aus.",
-    "Ich weiß nicht mehr. Ist es {premiere} oder {seconde}? Such du aus.",
-    "Die ist mir entfallen. Vielleicht {premiere}. Oder {seconde}. Kannst du mir helfen?",
-    "Hm. War es {premiere} oder {seconde}? Einer macht Bumm. Wähle.",
-    "Eben wusste ich es noch. Jetzt nicht mehr. {premiere} oder {seconde}? Wähle.",
-    "Ich hatte die Antwort auf einen Trank geschrieben. Er ist explodiert. {premiere} oder {seconde}?",
-    "Keine Ahnung. Dabei bin ich ein ausgezeichneter Wissenschaftler. {premiere} oder {seconde}?"
-  ],
-  "piege_relief": [
-    "Uff. Ich wusste es natürlich.",
-    "Ich wusste es. Ich habe nie gezweifelt. Fast nie.",
-    "Klar. Genau das wollte ich gerade sagen.",
-    "Natürlich. Ich habe dein Gedächtnis getestet, nicht meins."
-  ],
-  "memory_watch": [
-    "Schaut euch die Reihe der Tränke genau an. Ich wiederhole sie nicht.",
-    "Aufpassen. Ich zeige eine Reihe. Merkt sie euch, das ist das ganze Spiel.",
-    "Achtung, die Tränke laufen gleich durch. Merkt euch die Reihenfolge.",
-    "Schaut auf die Reihe. Ich kenne sie schon. Glaube ich."
-  ],
-  "memory_your_turn": [
-    "Ihr seid dran. Macht die Reihe nach, in derselben Reihenfolge.",
-    "Jetzt macht die Reihe nach. Gleiche Reihenfolge, sonst protestiert der Trank.",
-    "Ihr seid dran, Assistenten. Gleiche Reihe, gleiche Reihenfolge.",
-    "Euer Zug. Macht dieselbe Reihe nach. Ich sehe euch vertrauensvoll an, fast."
-  ],
-  "memory_fail": [
-    "Ah. Der Trank ist durchgegangen. Ich bin unschuldig, ihr auch.",
-    "Bumm. Die Reihe ist ausgerissen. Das macht sie immer.",
-    "Daneben. Der Trank hat die Reihe selbst verändert. Ich habe es gesehen.",
-    "Bumm. Ich habe den Trank beobachtet, aber ohne Hände ist das schwierig."
-  ],
-  "memory_record": [
-    "Euer Rekord liegt bei {record} Tränken. Damit hatte ich nicht gerechnet.",
-    "Rekord geschlagen. {record} Tränke. Ich sage einfach, das war geplant.",
-    "{record} Tränke hintereinander. Ich bin beeindruckt. Ein bisschen. Leicht.",
-    "{record} Tränke. Neuer Rekord. Das ist fast verdächtig."
-  ],
-  "libre_invite": [
-    "Assistent Nummer {numero}. Wähle zwei Tränke, dann schüttle mit der großen Leertaste.",
-    "Assistent Nummer {numero}. Zwei Tränke deiner Wahl, dann die große Leertaste.",
-    "Assistent Nummer {numero}. Gieß zwei Tränke, irgendwelche, dann die große Leertaste.",
-    "Assistent Nummer {numero}, erfinde etwas. Zwei Tränke, dann die große Leertaste. Ich notiere."
-  ],
-  "libre_new": [
-    "Sieh an. Das habe ich noch nie gesehen. Ich schreibe es ins Zauberbuch.",
-    "Neu. Ich tue so, als hätte ich es geplant. Ab ins Zauberbuch.",
-    "Eine Premiere. Eintrag im Zauberbuch, mit meinem Namen darauf.",
-    "Die gab es gestern noch nicht. Ich lege sie ins Zauberbuch."
-  ],
-  "libre_known": [
-    "Die kenne ich. Sie steht schon im Zauberbuch.",
-    "Schon gesehen. Das Zauberbuch hat ein gutes Gedächtnis, im Gegensatz zu mir.",
-    "Die haben wir schon gemacht. Ich schreibe sie nicht zweimal auf.",
-    "Kommt mir bekannt vor. Ja, sie steht schon im Zauberbuch."
+    "Sucht euch eine Werkstatt aus. Drückt auf ihre Nummer.",
+    "Hier sind die Werkstätten. Eine Nummer, und los geht's.",
+    "Wählt eine Werkstatt auf dem Bildschirm. Die Eins ist die ganze Geschichte.",
+    "Jede Werkstatt hat eine Nummer. Mit der Eins besucht ihr die ganze Fabrik."
   ],
   "idle": [
-    "Mir ist langweilig. Ich zähle die Fliesen an der Decke, unter dem Schaum.",
-    "Das Labor ist ruhig. Das macht mich misstrauisch.",
-    "Niemand gießt. Ich kann nicht, ihr wisst warum.",
-    "Ich schaue die Flasche an. Sie schaut zurück. Das wird peinlich.",
-    "Ich habe keine Eile. Ich habe viel Zeit und eine Decke zu putzen.",
-    "Ich denke über eine neue Katastrophe nach. Lasst euch Zeit."
+    "Die Spielzeugkiste gähnt. Sie wartet auf eure Geschenke.",
+    "Micro Duck zählt Schneeflocken. Bei drei ist er gerade.",
+    "Ich poliere meine Schrauben, bis es weitergeht. Lasst euch Zeit.",
+    "Die Spielzeuge sitzen ganz brav. Sie warten auf einen Wichtel.",
+    "Alles ist still. Sogar die Pinguine machen ein Nickerchen.",
+    "Ein kleiner Knopf, und die Fabrik wacht auf."
   ],
   "back_to_title": [
-    "Niemand mehr da. Ich gehe zurück zum Anfang. Die große Leertaste holt mich zurück.",
-    "Das Labor schließt mangels Assistenten. Die große Leertaste öffnet es wieder.",
-    "Ich höre nicht mehr zu und gehe zum Anfang. Große Leertaste zum Spielen.",
-    "Niemand gießt. Ich räume auf. Die große Leertaste ruft mich zurück."
-  ],
-  "next_team": [
-    "Runde vorbei. Weiter geht es mit der großen Leertaste, wann ihr wollt.",
-    "Nächstes Experiment. Die große Leertaste, ohne Hast.",
-    "Gut. Noch mal die große Leertaste, und alles beginnt von vorn.",
-    "Drückt die große Leertaste. Mit etwas Glück klappt es wieder."
-  ],
-  "goodbye": [
-    "Auf Wiedersehen, Assistenten. Ich putze jetzt. Na ja, ich schaue dem Schaum zu.",
-    "Das war es. Danke, ihr habt fast nichts kaputt gemacht.",
-    "Bis bald. Wenn ihr wiederkommt, bringt einen Wischmopp mit.",
-    "Tschüss. Die Decke dankt euch. Ich auch, ein bisschen."
+    "Niemand mehr da. Ich mache die Tür zu. Der Go-Knopf öffnet sie wieder.",
+    "Die Wichtel spielen im Schnee. Drückt Go, dann seid ihr zurück.",
+    "Die Fabrik macht Pause. Drückt auf Go, um wiederzukommen.",
+    "Ich räume die Werkstatt auf. Mit Go geht alles von vorn los."
   ],
   "turn": [
-    "Assistent Nummer {numero}. Du bist dran.",
-    "Assistent Nummer {numero}, jetzt bist du an der Reihe.",
-    "Assistent Nummer {numero}. Die Flasche wartet auf dich.",
-    "Nummer {numero}. Gieß bitte.",
-    "Assistent Nummer {numero}, die Ehre gehört dir.",
-    "Jetzt ist Assistent Nummer {numero} an der Reihe."
+    "Wichtel Nummer {numero}, du bist dran.",
+    "Jetzt kommt Wichtel Nummer {numero}.",
+    "Wichtel Nummer {numero}, das ist dein Moment.",
+    "Wichtel Nummer {numero}, die Fabrik zählt auf dich.",
+    "Du bist dran, Wichtel Nummer {numero}.",
+    "Wichtel Nummer {numero}, jetzt spielst du."
   ],
-  "color_bleu": [
-    "Blau!"
+  "bye": [
+    "Tschüss, ihr Wichtel. Die Fabrik hält euer Lächeln schön warm.",
+    "Danke, ihr Wichtel. Kommt wieder, wann ihr wollt, die Tür bleibt offen.",
+    "Bis bald. Micro Duck winkt euch mit seiner brandneuen Mütze.",
+    "Gute Weihnachtsnacht, liebe Wichtel. Micro Duck sagt auch danke."
   ],
-  "color_jaune": [
-    "Gelb!"
+
+  "arrival": [
+    "Wir stehen vor der Fabrik, am Heiligabend. Schaut, wie sie lächelt.",
+    "Es ist Heiligabend. Das ist meine Fabrik, die große gelbe Spielzeugkiste.",
+    "Willkommen am Heiligabend. Der Kleine, der da rutscht, ist Micro Duck.",
+    "Am Heiligabend glitzert die Fabrik. Und da rutscht Micro Duck heran."
   ],
-  "color_vert": [
-    "Grün!"
+  "story_eve": [
+    "Der Schlitten startet um Mitternacht. Micro Duck, mein Lehrling, hat noch keine Mütze.",
+    "Um Mitternacht hebt der Schlitten ab. Micro Duck hat einen Schal, aber keine Mütze.",
+    "Bis Mitternacht muss alles fertig sein. Micro Duck ist Lehrling: noch keine Mütze.",
+    "Schaut auf die Uhr: Abflug um Mitternacht. Micro Duck hat noch keine Wichtelmütze."
   ],
-  "color_rouge": [
-    "Rot!"
+  "duck_slide": [
+    "Micro Duck bremst mit dem Schnabel. Das ist seine Technik.",
+    "Bravo, Micro Duck. Fast eine perfekte Rutschpartie.",
+    "Er wollte Hallo sagen. Das Eis hat schneller Hallo gesagt.",
+    "Micro Duck, mein Lehrling. Er lernt noch, wie man stehen bleibt."
   ],
-  "color_orange": [
-    "Orange!"
+  "door_ask": [
+    "Die Tür ist zu. Drückt auf Go, damit sie aufgeht.",
+    "Zum Reinkommen drückt auf Go. Die Tür liebt diesen Knopf.",
+    "Ein kleines Go, und das große Tor geht auf."
   ],
-  "color_mauve": [
-    "Lila!"
+  "door_open": [
+    "Oh, schaut das Licht an. Willkommen in meiner Fabrik.",
+    "Die Tür ist offen. Es duftet nach heißer Schokolade und Glitzer.",
+    "Kommt rein, kommt rein. Hier drinnen ist es mollig warm.",
+    "Und tadaa. Die Spielzeugkiste lächelt euch ihr schönstes Lächeln zu."
+  ],
+
+  "mail_intro": [
+    "Frau Stempel sortiert die Post. Jeder Brief gehört in den Sack mit demselben Bild.",
+    "Sechs Arme hat Frau Stempel. Jeder Brief kommt in den Sack mit seinem Bild.",
+    "Die Kinderpost kommt an. Herz, Tanne oder Stern: Jeder Brief hat seinen Sack.",
+    "Helft Frau Stempel. Jeder Brief gehört in den Sack mit seinem Bild."
+  ],
+  "mail_good": [
+    "Hopp, rein in den Sack.",
+    "Genau in den richtigen Sack.",
+    "Gestempelt und einsortiert. Frau Stempel klatscht mit allen sechs Händen.",
+    "Gut verstaut. Der Weihnachtsmann liest ihn heute Abend.",
+    "Bravo. Der Sack lächelt ein bisschen.",
+    "Und noch einer. Das Dataset wächst.",
+    "Prima. Frau Stempel stempelt vor Freude."
+  ],
+  "mail_bad": [
+    "Boing, der Brief ist abgeprallt. Er sucht den Sack mit seinem Bild.",
+    "Hoppla, dieser Sack ist kitzlig. Wir probieren einen anderen.",
+    "Der Brief hat Trampolin gespielt. Schaut genau auf sein Bild.",
+    "Dieser Sack hat ein anderes Bild. Der Brief kommt lachend zurück.",
+    "Da ist er wieder. Dieser Brief geht gern spazieren.",
+    "Nicht schlimm, Frau Stempel fängt ihn mit sechs Händen auf."
+  ],
+  "mail_hint": [
+    "Schaut, der richtige Sack blinkt.",
+    "Kleine Hilfe: Der Sack, der leuchtet, ist der richtige.",
+    "Frau Stempel zeigt auf den richtigen Sack. Er blinkt."
+  ],
+  "mail_done": [
+    "Alle Briefe sind sortiert. Die Dataset-Säcke sind zum Platzen voll.",
+    "Bravo, die Post ist aufgeräumt. Frau Stempel tanzt mit allen sechs Armen.",
+    "Kein einziger Brief liegt mehr auf dem Band. Der Weihnachtsmann wird sich freuen.",
+    "Post erledigt. Frau Stempel stempelt euch ein großes Dankeschön."
+  ],
+  "duck_bag": [
+    "Oh nein, Micro Duck ist in einen Briefsack gefallen.",
+    "Micro Duck hat sich selbst sortiert. Er wollte mit der Post reisen.",
+    "Quak. Der Sack hat Quak gemacht. Micro Duck steckt drin.",
+    "Micro Duck wollte heimlich etwas verschicken. Plumps, rein in den Sack.",
+    "Frau Stempel hätte Micro Duck fast gestempelt. Er kommt ganz glücklich raus."
+  ],
+  "story_letter": [
+    "Ein Brief auf seinem Kopf, mit einem Entenpfoten-Stempel. Geheimnis, ich behalte ihn.",
+    "Nanu, ein Brief mit Entenpfote. Geheimnisvoll. Ich hebe ihn für später auf.",
+    "Niemand kennt diesen Brief mit der Entenpfote. Ich halte ihn schön warm.",
+    "Micro Duck kommt mit einem Brief auf dem Kopf raus. Entenpfoten-Stempel. Später mehr."
+  ],
+
+  "machine_intro": [
+    "Das ist Bolzen, der Wichtel-Ingenieur. Teile der Reihe nach, dann Go für den Hebel.",
+    "Bolzens Geschenkemaschine. Drei Teile der Reihe nach, dann Go.",
+    "Bolzen hat eine geniale Maschine gebaut. Teile der Reihe nach, dann Go.",
+    "Willkommen bei Bolzen. Folgt den Farben der Reihe nach, dann Go für den Hebel."
+  ],
+  "machine_order": [
+    "Neue Bestellung: {jouet}.",
+    "In einem Brief steht ein Wunsch: {jouet}. An die Arbeit.",
+    "Bolzen liest die Bestellung. Gewünscht wird: {jouet}.",
+    "Sonderbestellung von einem Kind: {jouet}.",
+    "Heute Nacht wartet jemand auf dieses Geschenk: {jouet}. Los geht's."
+  ],
+  "machine_good": [
+    "Klack, das Teil sitzt.",
+    "Es läuft, es brummt.",
+    "Prima. Bolzen reckt seinen Schraubenzieher hoch.",
+    "Die Maschine macht mjam. Dieses Teil schmeckt ihr.",
+    "Gut gesehen. Noch ein Stückchen Zauber.",
+    "Ding. Bolzen ist mächtig stolz."
+  ],
+  "machine_bad": [
+    "Hoppla, die Maschine spuckt das Teil aus. Sie will ein anderes.",
+    "Dieses Teil kitzelt die Maschine. Schaut auf die nächste Farbe.",
+    "Die Maschine verzieht das Gesicht. Ihr schmeckt die nächste Farbe besser.",
+    "Puff, das Teil kommt zurück. Die Maschine ist heute sehr wählerisch."
+  ],
+  "machine_go": [
+    "Alles bereit. Drückt Go, um den großen Hebel zu ziehen.",
+    "Die drei Teile sind drin. Drückt auf Go.",
+    "Bolzen drückt die Daumen. Ihr zieht den Hebel mit Go."
+  ],
+  "machine_toy": [
+    "Und da ist es: {jouet}. Bolzen weint vor Freude.",
+    "Tadaa: {jouet}. Ein Kind wird vor Freude hüpfen.",
+    "Aus der Maschine kommt: {jouet}. Was für ein schönes Modell.",
+    "Puff, da kommt {jouet} heraus. Wieder ein gelungenes Modell.",
+    "Hier ist {jouet}, und ab in die große Spielzeugkiste."
+  ],
+  "duck_lever": [
+    "Oh nein, Micro Duck hat ganz allein den Hebel gezogen.",
+    "Micro Duck, warte. Zu spät, er hat den Hebel gezogen.",
+    "Micro Duck wollte helfen. Jetzt hängt er am Hebel.",
+    "Quak quak, knack. Micro Duck hat den Hebel gedrückt."
+  ],
+  "machine_funny": [
+    "Nanu, {jouet}. Das war nicht geplant, aber es ist großartig.",
+    "Oh, {jouet}. Ein Kind wird dieses Überraschungsgeschenk lieben.",
+    "Die Maschine hat getüftelt: {jouet}. Was für ein tolles Modell.",
+    "Ha, {jouet}. Das lustigste Geschenk des Jahres.",
+    "Da ist {jouet}. Bolzen schreibt diese Erfindung in sein Heft."
+  ],
+  "machine_done": [
+    "Bravo, alle Bestellungen sind fertig. Die Maschine macht ein Nickerchen.",
+    "Keine Bestellung mehr. Bolzen steckt pfeifend seinen Schraubenzieher weg.",
+    "Das war Arbeit. Die große Spielzeugkiste hat neue Modelle.",
+    "Die Maschine pustet ein Wölkchen in Herzform. Sie ist zufrieden."
+  ],
+
+  "wrap_intro": [
+    "Hier sind die Pinguine. Schaut auf die Papiere, dann macht dieselbe Reihe nach.",
+    "Die Pinguine zeigen Papiere. Merkt euch die Reihe, dann macht sie nach.",
+    "Bei den Pinguinen schaut man genau hin und packt dann in derselben Reihenfolge ein."
+  ],
+  "wrap_watch": [
+    "Schaut genau auf die Pinguine.",
+    "Macht die Augen weit auf. Die Papiere kommen.",
+    "Die Pinguine zeigen die Papiere. Merkt euch die Reihenfolge."
+  ],
+  "wrap_your_turn": [
+    "Jetzt ihr. Dieselben Papiere, dieselbe Reihenfolge.",
+    "Ihr seid dran. Macht die Reihe der Papiere nach.",
+    "Jetzt packt ihr ein, in derselben Reihenfolge."
+  ],
+  "wrap_good": [
+    "Eine schöne runde Schleife. Die Pinguine klatschen mit den Flügeln.",
+    "Bravo. Dieses Geschenk ist eingepackt wie ein Bonbon.",
+    "Prima. Die Pinguine rutschen vor Freude.",
+    "Was für ein Gedächtnis. Das Paket ist wunderschön.",
+    "Hübsches Paket. Die nächste Reihe wird etwas länger."
+  ],
+  "wrap_oops": [
+    "Puff, Konfetti. Und ein Pinguin, ganz eingepackt.",
+    "Oh, das Papier ist geplatzt. Ein Pinguin ist zum Geschenk geworden.",
+    "Überall Konfetti. Der Pinguin im Papier ist mächtig stolz.",
+    "Das Papier hat ganz allein gefeiert. Wir fangen lachend neu an.",
+    "Puff. Dieser Pinguin sieht aus wie ein Bonbon. Er findet das toll."
+  ],
+  "wrap_record": [
+    "Neuer Rekord: {record} Papiere. Die Pinguine staunen.",
+    "Bravo, {record} Papiere hintereinander. Das ist der neue Rekord.",
+    "Rekord geknackt. {record} Papiere, ohne eins zu vergessen.",
+    "Die Pinguine schreiben den Rekord auf: {record} Papiere."
+  ],
+  "duck_wrapped": [
+    "Micro Duck hat sich selbst eingepackt. Er will ein Geschenk sein.",
+    "Dieses Paket macht Quak quak. Ich glaube, das ist Micro Duck.",
+    "Micro Duck ist eingepackt, mit Schleife auf dem Kopf. Sehr schick.",
+    "Die Pinguine haben Micro Duck eingepackt. Er freut sich riesig."
+  ],
+  "wrap_done": [
+    "Alle Geschenke sind eingepackt. Sie duften nach neuem Papier.",
+    "Bravo, ihr Wichtel. Die Pinguine verbeugen sich ganz tief vor euch.",
+    "Fertig eingepackt. Man sieht kein Stückchen Spielzeug mehr."
+  ],
+
+  "sleigh_intro": [
+    "Das ist Komet, das Rentier fürs Beladen. Rot nach links, gelb nach rechts.",
+    "Komet belädt den Schlitten. Rot nach links, gelb nach rechts, ohne zu kippen.",
+    "Der Schlitten darf nicht kippen. Rot lädt links, gelb lädt rechts.",
+    "Große Geschenke, kleine Geschenke. Rot links, gelb rechts, dann liegt alles gerade."
+  ],
+  "sleigh_good": [
+    "Gut verstaut.",
+    "Hopp, aufgeladen.",
+    "Der Schlitten bleibt schön gerade.",
+    "Schön. Komet stampft vor Glück mit dem Huf.",
+    "Perfekt im Gleichgewicht."
+  ],
+  "sleigh_spill": [
+    "Hoppla, der Schlitten hat gekippt. Ein Geschenk ist sanft in den Schnee gerutscht.",
+    "Ein Geschenk ist Schlitten gefahren. Wir laden es wieder auf.",
+    "Der Schlitten hat ein bisschen gewackelt. Das Geschenk kullert durch den Schnee.",
+    "Ritsch. Das Geschenk liegt im ganz weichen Schnee. Wir laden es wieder auf."
+  ],
+  "duck_sack": [
+    "Dieser Sack wackelt von allein. Micro Duck will so gern mit auf die Tour.",
+    "Micro Duck versteckt sich im Sack. Er träumt von der Tour.",
+    "Dieses Geschenk hat Füße. Das ist Micro Duck, er will mit auf die Tour.",
+    "Ein Sack macht Quak. Micro Duck träumt davon, mit den Rentieren zu fliegen."
+  ],
+  "sleigh_done": [
+    "Der Schlitten ist voll und gerade. Komet zwinkert euch zu.",
+    "Alles ist geladen. Die Rentiere sind angespannt, hört die Glöckchen.",
+    "Bravo, ihr Wichtel. Ein so schön gepackter Schlitten ist selten."
+  ],
+
+  "flight_intro": [
+    "Der Weihnachtsmann ist bereit. Tippt alle auf Go, um den Zauber zu füllen.",
+    "Zum Abheben braucht es Zauber. Tippt auf Go, immer wieder.",
+    "Alle tippen auf Go. Der Zauber hebt den Schlitten hoch."
+  ],
+  "flight_charge": [
+    "Weiter, weiter. Der Zauber steigt.",
+    "Schneller, ihr Wichtel. Der Schlitten kribbelt.",
+    "Es wird heiß. Die Rentiere scharren im Schnee.",
+    "Fast. Noch ein paar kleine Go."
+  ],
+  "story_stuck": [
+    "Oh, die Anzeige hängt kurz vor dem Ende. Es fehlt ein Funke.",
+    "Nanu, der Zauber steigt nicht mehr. Ihm fehlt ein kleiner Funke.",
+    "Fast voll, dann nichts mehr. Ihr seid nicht schuld: Es fehlt ein Funke.",
+    "Es fehlt nur ein winziges Stück. Die Anzeige wartet auf einen Funken."
+  ],
+  "story_spark": [
+    "Quak! Micro Duck hat den Funken geschlagen.",
+    "Ein magisches Quak. Das war der Funke, der gefehlt hat.",
+    "Micro Duck hat gequakt, und puff, ein Funke. Die Anzeige läuft über vor Zauber.",
+    "Bravo, Micro Duck. Dein kleiner Funke hat den ganzen Zauber geweckt."
+  ],
+  "takeoff": [
+    "Mitternacht schlägt. Wir heben ab, haltet eure Mützen fest.",
+    "Bong, Mitternacht. Der Schlitten steigt in die Nacht.",
+    "Das Dach öffnet sich, es ist Punkt Mitternacht. Auf zur Tour.",
+    "Mitternacht. Schaut zu den Sternen, wir fliegen."
+  ],
+  "duck_ride": [
+    "Micro Duck quakt im Wind. Davon hat er geträumt.",
+    "Micro Duck hält die Zügel. Na ja, vor allem hält er seine Feder.",
+    "Schaut Micro Duck an. Seine erste Tour, mit Pilotenbrille.",
+    "Micro Duck fliegt mit. Er winkt jedem Stern zu."
+  ],
+  "flight_houses": [
+    "Da sind die Häuser. Jedes Geschenk kommt in den Schornstein seiner Farbe.",
+    "Schaut auf die Farbe des Schornsteins, dann lasst das Geschenk in derselben fallen.",
+    "Roter Schornstein, rotes Geschenk. Genauso bei allen anderen Farben."
+  ],
+  "flight_good": [
+    "Genau in den Schornstein.",
+    "Geliefert. Die Fenster gehen an.",
+    "Bravo. Morgen früh wird ein Kind lächeln.",
+    "Plumps, in den Schornstein. Ganz sanft."
+  ],
+  "flight_miss": [
+    "Dieses ist in den Schnee gefallen. Der Schneemann freut sich riesig.",
+    "Hoppla, aufs Dach. Die Katze im Haus wird es lieben.",
+    "Das Geschenk ist ein Stück übers Dach gerutscht. Nicht schlimm.",
+    "Neben den Schornstein, aber der Schnee ist ganz weich."
+  ],
+  "flight_done": [
+    "Heute Nacht geliefert: {nombre} Geschenke. Alle Häuser leuchten.",
+    "Tour beendet. Der Geschenkezähler zeigt {nombre}.",
+    "Der Weihnachtsmann zählt die gelieferten Geschenke: {nombre}. Danke, ihr Wichtel."
+  ],
+
+  "wish_ask": [
+    "Vor dem Fest sag mir eins. Welches Geschenk wünschst du dir am meisten?",
+    "Kleines Wichtel-Geheimnis. Welches Spielzeug möchtest du unterm Baum finden?",
+    "Der Weihnachtsmann hört zu. Was ist dein Traumgeschenk?"
+  ],
+  "wish_nothing": [
+    "Dein Wunsch bleibt ein Geheimnis. Der Weihnachtsmann hat ihn bestimmt gehört.",
+    "Ich habe nicht gut gehört. Nicht schlimm, behalte ihn in deinem Herzen.",
+    "Pst, ein stiller Wunsch. Das sind die zauberhaftesten."
+  ],
+  "story_reveal": [
+    "Der Weihnachtsmann öffnet den geheimen Brief. Unterschrift: Quak. Das ist Micro Duck.",
+    "Der Weihnachtsmann öffnet den geheimen Brief: Micro Duck wäre so gern ein echter Wichtel.",
+    "Krakelschrift, genauer gesagt Entenschrift. Das ist der Brief von Micro Duck.",
+    "Der geheime Brief ist von Micro Duck. Kein Spielzeug, er will ein Wichtel sein."
+  ],
+  "story_hat": [
+    "Der Weihnachtsmann gibt ihm die Mütze. Micro Duck ist ein echter Wichtel!",
+    "Jetzt ist er Wichtel. Schnief, ein Glitzer im Auge, und keine Hand zum Wischen.",
+    "Die Mütze steht ihm prima. Ich habe nur eine Schneeflocke im Auge.",
+    "Micro Duck hat seine Wichtelmütze. Ich weine nicht, das ist der Schnee."
+  ],
+  "merry_christmas": [
+    "Frohe Weihnachten, ihr Wichtel, und dem Kleinsten, Micro Duck!",
+    "Frohe Weihnachten. Die Fabrik feiert mit ihren Wichteln, alten und neuen.",
+    "Frohe Weihnachten, ihr Wichtel! Micro Duck tanzt mit seiner Mütze.",
+    "Frohe Weihnachten, ihr Wichtel! Schaut zum Himmel."
+  ],
+  "story_done": [
+    "Dank euch ist der Schlitten pünktlich los, und Micro Duck ist Wichtel.",
+    "Briefe, Spielzeug, Pakete, Schlitten, Tour. Und ein neuer Wichtel. Ihr habt alles geschafft.",
+    "Der Weihnachtsmann ist zufrieden. Dank euch ist Weihnachten bereit.",
+    "Was für ein Abend. Sogar Micro Duck hat geholfen, und er hat seine Mütze."
   ]
 }

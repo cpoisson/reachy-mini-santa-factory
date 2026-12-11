@@ -3,3 +3,9 @@
 ## 2026-12-10
 
 * Repository created from a copy of Potion Lab; new common contract for the factory, the engine, the content and the robot layer; three.js 0.170 vendored.
+
+## 2026-12-11
+
+* Route M: `scripts/build-models.py`, the two decimated GLBs (Micro Duck, Reachy Mini), `web/factory/models.js`, `web/models-demo.html` (#6).
+* French pack of the factory (`content/fr/`: pack, lines, guide, persona); personality of the foreman and translators' guide rewritten; the potion content and the other language packs removed until their own ticket (#4).
+* The promo video (`video/`): 45 s in French, fframes, real footage of the game filmed on a virtual clock, music rendered offline from the game's own tunes (#13).

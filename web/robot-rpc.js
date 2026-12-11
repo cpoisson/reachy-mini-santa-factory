@@ -1,12 +1,12 @@
 // The robot, when the page runs inside the Reachy Mini app (http://reachy-mini.local:7860/): no Node
 // server, the page talks to the app itself over its JSON-RPC WebSocket (/rpc, same origin). Same
 // functions as web/robot-client.js, plus `start` (persona, language, muted microphone) and
-// `onStatus` (the robot indicator). The voice itself is web/docteur-core.js, as on the server.
+// `onStatus` (the robot indicator). The voice itself is web/guide-core.js, as on the server.
 // Voice play (docs/specs/contract.md, « Jeu à la voix »): `start` turns the app's game tools on or
 // off (`game.voice`), and `onAction` hands their `game.action` notifications to the page.
 // web/robot-mode.js picks this module or robot-client.js.
 
-import { createDocteurVoice } from './docteur-core.js';
+import { createGuideVoice } from './guide-core.js';
 import { personaInstructions, playerNames, withVoicePlay } from './persona.js';
 import { VOICE_MIC_OPEN_SECONDS } from './voice-play.js';
 import { BASE } from './base.js';
@@ -24,7 +24,7 @@ export function chooseScreenSide(search = '', storage = globalThis.localStorage)
 }
 
 /**
- * `rpc`: an open web/docteur-core.js createRpc on the app's /rpc. `app`: what `game.config` answered.
+ * `rpc`: an open web/guide-core.js createRpc on the app's /rpc. `app`: what `game.config` answered.
  * `langs`: the language packs the page has (content/langs.json).
  */
 export function createRobotRpc({
@@ -39,7 +39,8 @@ export function createRobotRpc({
 }) {
   const t = { retryMs: 3000, appWithinMs: 30000, restartGraceMs: 1500, ...timings };
   let texts = {};
-  const voice = createDocteurVoice({ rpc, texts: () => texts, motion: 'game', screenSide, log, now, timings });
+  let categories = null; // content/lines.json: which lines are announced, which get a gesture
+  const voice = createGuideVoice({ rpc, texts: () => texts, categories: () => categories, motion: 'game', screenSide, log, now, timings });
   const statusListeners = new Set();
   let wanted = null; // what start() was last asked: { lang, players, texts, solo, voicePlay }
   let version = 0; // bumped by start(), so an older one gives up
@@ -61,18 +62,18 @@ export function createRobotRpc({
     return res.text();
   }
 
-  // game.voice: the two game tools (game_choose, game_pour) and the longer microphone limit, or neither.
+  // game.voice: the three game tools (game_pick, game_go, game_menu: the app announces them) and the longer microphone limit, or neither.
   const voiceParams = (on) => (on ? { enabled: true, max_open_seconds: VOICE_MIC_OPEN_SECONDS } : { enabled: false });
 
   // The persona for this language and these players (with the voice-play paragraph in voice play),
   // the game tools on or off, the language, then the microphone off. The fork reconnects once, at
   // language.set, with the new instructions and tools.
-  async function applyOnce({ lang, players, texts: docteur, solo = false, voicePlay }) {
+  async function applyOnce({ lang, players, texts: guide, solo = false, voicePlay }) {
     const [instructions, greeting] = await Promise.all([readText(lang, 'instructions.txt'), readText(lang, 'greeting.txt')]);
     await voice.waitForApp(t.appWithinMs);
-    const persona = personaInstructions({ instructions, texts: docteur }, playerNames(players), { solo });
+    const persona = personaInstructions({ instructions, texts: guide }, playerNames(players), { solo });
     await rpc.call('game.persona', {
-      instructions: voicePlay ? withVoicePlay(persona, docteur) : persona,
+      instructions: voicePlay ? withVoicePlay(persona, guide) : persona,
       greeting: greeting.trim(),
       restart: false,
     }, 10000);
@@ -112,7 +113,9 @@ export function createRobotRpc({
   // returns null otherwise, and the page stays silent, so that an idle page (the desktop app's panel,
   // a forgotten tab) never answers before the one being played.
   rpc.on('game.action', (action) => {
-    if (!voiceOn || !onAction || typeof action?.id !== 'string') return;
+    // The call to answer: `call_id` when the app sends one, else `id`.
+    const callId = action?.call_id ?? action?.id;
+    if (!voiceOn || !onAction || typeof callId !== 'string') return;
     let verdict;
     try {
       verdict = onAction(action);
@@ -123,14 +126,14 @@ export function createRobotRpc({
     if (verdict == null) return;
     const ok = verdict === 'ok';
     const reason = typeof verdict === 'string' && /^[a-z][a-z0-9_]{0,31}$/.test(verdict) ? verdict : 'unknown';
-    rpc.call('game.action_result', ok ? { id: action.id, ok } : { id: action.id, ok, reason }, 3000)
+    rpc.call('game.action_result', ok ? { id: callId, ok } : { id: callId, ok, reason }, 3000)
       .catch((err) => log.warn?.(`[voice] game.action_result failed: ${err.message}`));
   });
 
   const robot = {
     async getConfig() {
       const lang = langs.includes(app.language) ? app.language : langs.includes('fr') ? 'fr' : langs[0];
-      return { robot: voice.robotState, voice: 'docteur', lang, langs, screenSide };
+      return { robot: voice.robotState, voice: 'guide', lang, langs, screenSide };
     },
 
     // The language is applied with the persona (start), at every page load.
@@ -142,9 +145,11 @@ export function createRobotRpc({
     canPlayByVoice,
 
     /**
-     * `cb(action)` for each game.action ({id, type, game?, potion?}) while this page has voice play
-     * on; it returns "ok" or a refusal (`not_now`, `already_poured`, `unknown`), synchronously, or
-     * null when this page is not waiting for a child: then nothing is answered.
+     * `cb(action)` for each game.action while this page has voice play on: `{ type: "pick", id }`
+     * (a pick id), `{ type: "go" }` or `{ type: "mode", id }` (a mode id), passed on as received,
+     * plus `call_id` when the app sends one (else the call is answered under `id`). It returns "ok"
+     * or a refusal (`not_now`, `unknown`), synchronously, or null when this page is not waiting for
+     * a child: then nothing is answered.
      */
     onAction(cb) {
       onAction = cb;
@@ -155,16 +160,17 @@ export function createRobotRpc({
 
     /**
      * Applies the persona of `lang` (content/<lang>/instructions.txt, greeting.txt, and the names of
-     * `players` with the rule of `texts`, its docteur.json), voice play on or off (`voicePlay`: its
+     * `players` with the rule of `texts`, its guide.json), voice play on or off (`voicePlay`: its
      * paragraph in the persona, the game tools), the app's language, and mutes the microphone. The
      * app may still be starting: it waits for it, and tries again until it is done or start is
      * called again. Never throws.
      */
-    async start({ lang, players = [], texts: docteur = {}, solo = false, voicePlay = false }) {
+    async start({ lang, players = [], texts: guide = {}, categories: lines = null, solo = false, voicePlay = false }) {
       const mine = ++version;
-      wanted = { lang, players, texts: docteur, solo, voicePlay: Boolean(voicePlay) && canPlayByVoice };
+      wanted = { lang, players, texts: guide, categories: lines, solo, voicePlay: Boolean(voicePlay) && canPlayByVoice };
       voiceOn = false;
-      texts = docteur;
+      texts = guide;
+      categories = lines;
       setReady(false);
       for (;;) {
         try {
@@ -174,23 +180,24 @@ export function createRobotRpc({
           return { ok: true };
         } catch (err) {
           if (mine !== version) return { ok: false };
-          log.warn?.(`[docteur] not ready yet, retrying: ${err.message}`);
+          log.warn?.(`[guide] not ready yet, retrying: ${err.message}`);
           await sleep(t.retryMs);
           if (mine !== version) return { ok: false };
         }
       }
     },
 
-    /** `cb("live" | "mock")` each time the Docteur becomes ready, or stops being so. */
+    /** `cb("live" | "mock")` each time the guide becomes ready, or stops being so. */
     onStatus(cb) {
       statusListeners.add(cb);
       return () => statusListeners.delete(cb);
     },
 
     // Resolves at the end of his speech. Before he is ready, after the time the line would take.
-    async say(text, meta = {}) {
+    // `meta` = { category, detail?, gesture? }, given by the caller.
+    async say(text, { category, detail, gesture } = {}) {
       for (const done of waits) done();
-      const answer = await voice.say(text, meta);
+      const answer = await voice.say(text, { category, detail, gesture });
       if (answer.durationMs > 0) {
         await new Promise((resolve) => {
           const done = () => {

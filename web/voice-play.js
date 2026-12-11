@@ -1,11 +1,10 @@
-// Voice play (docs/specs/contract.md, « Jeu à la voix »): the child speaks to the Docteur, whose four
-// tools (game_choose, game_pour, game_shake, game_menu, in the Reachy Mini app) reach the page as
+// Voice play (docs/specs/contract.md, « Jeu à la voix »): the child speaks to the guide, whose
+// tools (game_pick, game_go, game_mode, game_menu, in the Reachy Mini app) reach the page as
 // `game.action` notifications; the space bar and Escape still work. No DOM here, so all of it is tested with a fake RPC:
 //  - createInputQueue: the one path of every input to the engine, keys and voice actions alike;
 //  - actionToInput: a game.action as an engine input;
 //  - createMicPolicy: when the robot's microphone is open.
 
-import { MODES } from './engine/game.js';
 
 /** How long the app may leave the microphone open in voice play (game.voice max_open_seconds). */
 export const VOICE_MIC_OPEN_SECONDS = 120;
@@ -17,7 +16,7 @@ export const HOLD_MAX_MS = 30000;
 /**
  * The inputs of the engine (its `io.nextInput`). A key is handed to the wait in progress, whatever it
  * is, and dropped when nobody waits (children mash keys during speech and animations); Escape is
- * kept for the next wait. A voice action is first judged by the wait's `verdict` (web/engine/game.js)
+ * kept for the next wait. A voice action is first judged by the wait's `verdict` (web/engine/context.js)
  * and handed over only when it is "ok". The first input ends the wait, so a key and a voice action
  * never both act on the same wait. `onWaiting(on)`: the engine starts or stops waiting for a child.
  *
@@ -125,28 +124,27 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
 }
 
 /**
- * A game.action ({type: "choose", game} | {type: "pour", potion} | {type: "shake"} | {type: "menu"})
- * as an engine input, exactly the one its key gives (space bar, Escape); null when it names no game
- * or potion of the game.
+ * A game.action ({ type: "pick", id } | { type: "go" } | { type: "mode", id } | { type: "menu" }) as
+ * an engine input, exactly the one its key gives; null when it names no pick or game of the factory.
  */
-export function actionToInput(action, potionIds = []) {
+export function actionToInput(action, { picks = [], scenes = [] } = {}) {
   if (!action || typeof action !== 'object') return null;
-  if (action.type === 'choose') {
-    const mode = MODES.find((m) => m.id === action.game);
-    return mode ? { type: 'mode', key: mode.key } : null;
+  if (action.type === 'pick') return picks.includes(action.id) ? { type: 'pick', id: action.id } : null;
+  if (action.type === 'go') return { type: 'go' };
+  if (action.type === 'mode') {
+    const offered = action.id === 'story' || scenes.some((s) => s.menu && s.id === action.id);
+    return offered ? { type: 'mode', id: action.id } : null;
   }
-  if (action.type === 'pour') return potionIds.includes(action.potion) ? { type: 'potion', potionId: action.potion } : null;
-  if (action.type === 'shake') return { type: 'shake' };
   if (action.type === 'menu') return { type: 'menu' };
   return null;
 }
 
 /**
  * When the robot's microphone is open. `mic(on)`: robot.mic. `setListening(on)`: the « microphone
- * open » sign (lab.setListening), shown in voice play only.
+ * open » sign on the page, shown in voice play only.
  *  - `held`: push-to-talk (the `p` key), in both ways of playing, for `holdMaxMs` at most;
- *  - `voice` only: open while the engine waits for a child (`waiting`) and the Docteur is not
- *    saying a line of the game (`speaking`); closed otherwise: during his [LABO] lines, the
+ *  - `voice` only: open while the engine waits for a child (`waiting`) and the guide is not
+ *    saying a line of the game (`speaking`); closed otherwise: during his [USINE] lines, the
  *    animations, after Escape, at the end of a round, on the title screen. Every `rearmMs` while
  *    open for a wait, muted and opened again, because the app mutes it at its limit
  *    (VOICE_MIC_OPEN_SECONDS) and unmuting does not extend it.
@@ -233,7 +231,7 @@ export function createMicPolicy({
     setHidden(on) {
       hidden = Boolean(on);
       if (hidden) {
-        // Closed even when the policy thinks it is (Invention's own listening opens it outside the policy).
+        // Closed even when the policy thinks it is (a game's own listening opens it outside the policy).
         stopRearm();
         open = false;
         send(false);
@@ -258,16 +256,4 @@ export function createMicPolicy({
       return chain;
     },
   };
-}
-
-/**
- * What the Docteur is told at the start of a round of Recette (`intro`) and Libre (`libre_invite`)
- * by voice: the line's own detail, then the pack's `page.voiceRound` (docteur.json): the child will
- * say the colours aloud, then shake with the space bar. Other lines and games are left as they are.
- */
-export function voiceRoundMeta(meta, mode, page = {}) {
-  const roundStart = (meta?.category === 'intro' && mode === 'recette') || (meta?.category === 'libre_invite' && mode === 'libre');
-  if (!roundStart || !page.voiceRound) return meta;
-  const parts = [meta.detail, page.voiceRound].filter(Boolean).map((part) => String(part).trim().replace(/[.\s]+$/, ''));
-  return { ...meta, detail: parts.join('. ') };
 }

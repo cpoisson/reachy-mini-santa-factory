@@ -1,0 +1,537 @@
+// Santa's toy factory on screen: createFactory(rootEl, { picks, scenes, toys, texts, sound }).
+// API: docs/specs/contract.md, "Route F: the factory on screen", plus onInput(cb).
+//
+// Every method is safe in any order and at any time. Animated methods return a Promise that
+// always resolves (never rejects), also when reset() or goTo() cuts the animation short.
+
+import * as THREE from "three";
+import { createWorld, BOX } from "./world.js";
+import { createTasks, ease } from "./tasks.js";
+import { createFx } from "./fx.js";
+import { createRail } from "./rail.js";
+import { createHud } from "./hud.js";
+import { createDuck } from "./duck.js";
+import { buildToyBox, buildBaubles, buildGarland } from "./props.js";
+import { labelTexture } from "./textures.js";
+import { blinker } from "./mats.js";
+import { walk } from "./kit.js";
+import { buildOutside } from "./outside.js";
+import { buildMail } from "./mail.js";
+import { buildMachine } from "./machine.js";
+import { buildWrap } from "./wrap.js";
+import { buildSleighScene } from "./sleigh.js";
+import { buildFlight } from "./flight.js";
+import { buildFinale } from "./finale.js";
+
+const CSS_URL = new URL("../styles/factory.css", import.meta.url).href;
+const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
+const INDOOR = new Set(["mail", "machine", "wrap", "sleigh", "flight"]);
+const GAG_SCENE = { slide_in: "outside", fall_in_bag: "mail", letter: "mail", pull_lever: "machine", wrapped: "wrap", hide_in_sack: "sleigh", ride: "flight", spark: "flight" };
+const DEFAULT_PICKS = [
+  { id: "red", color: "#e5343a", seal: "heart", arrow: "ArrowLeft" },
+  { id: "green", color: "#2fa35a", seal: "tree", arrow: "ArrowDown" },
+  { id: "yellow", color: "#ffd21e", seal: "star", arrow: "ArrowRight" },
+];
+
+function ensureStyles() {
+  if (document.querySelector("link[data-factory-css]")) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = CSS_URL;
+  link.dataset.factoryCss = "";
+  document.head.append(link);
+}
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInput } = {}) {
+  if (!rootEl) throw new Error("createFactory: root element missing");
+  ensureStyles();
+  rootEl.classList.add("factory");
+
+  const pickList = (Array.isArray(picks) && picks.length ? picks : DEFAULT_PICKS)
+    .filter((p) => p && p.id)
+    .map((p) => ({ ...p, id: String(p.id), color: p.color || "#999999", seal: p.seal || "star" }));
+  const pickById = (id) => pickList.find((p) => p.id === id) ?? null;
+  const sceneDefs = Array.isArray(scenes) ? scenes : [];
+  const toyList = Array.isArray(toys) ? toys : [];
+  const T = (key, fallback) => {
+    const v = texts?.[key];
+    return typeof v === "string" && v ? v : fallback;
+  };
+  const sfx = (name) => {
+    try {
+      sound?.sfx?.play?.(name);
+    } catch (e) {
+      console.warn("[factory] sfx", e);
+    }
+  };
+  const music = (fn) => {
+    try {
+      fn(sound?.music);
+    } catch (e) {
+      console.warn("[factory] music", e);
+    }
+  };
+
+  // ---- input ---------------------------------------------------------------------------------
+  const listeners = new Set();
+  if (typeof onInput === "function") listeners.add(onInput);
+  function emit(input) {
+    for (const cb of [...listeners]) {
+      try {
+        cb(input);
+      } catch (e) {
+        console.warn("[factory] onInput", e);
+      }
+    }
+  }
+  let unlocked = false;
+  const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    try {
+      sound?.music?.unlock?.();
+      sound?.sfx?.unlock?.();
+    } catch {}
+  };
+  window.addEventListener("keydown", unlock, true);
+  window.addEventListener("pointerdown", unlock, true);
+
+  // ---- world -----------------------------------------------------------------------------------
+  const world = createWorld(rootEl);
+  const tasks = createTasks(world.onFrame);
+  const fx = createFx(world);
+  const hud = createHud(rootEl, { picks: pickList, T, onInput: emit });
+  const box = buildToyBox(world.scene);
+  // the toy box is the Hub: its name on a big golden-framed plaque above the eyes
+  {
+    const plaque = new THREE.Group();
+    plaque.position.set(0, 18.2, BOX.front + 0.35);
+    plaque.scale.setScalar(1.35);
+    world.scene.add(plaque);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.5, 0.4), new THREE.MeshStandardMaterial({ color: "#ffd21e", metalness: 0.55, roughness: 0.3 }));
+    plaque.add(frame);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.1), new THREE.MeshStandardMaterial({ map: labelTexture(T("decorHub", "Hub"), { w: 512, h: 160, bg: "#e5343a", fg: "#fff8e6", border: "#fff6c8", size: 0.62 }), roughness: 0.5, emissive: "#ffffff", emissiveIntensity: 0.45, emissiveMap: null }));
+    sign.material.emissiveMap = sign.material.map;
+    sign.position.z = 0.21;
+    plaque.add(sign);
+    for (const x of [-3.9, 3.9]) {
+      const st = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), new THREE.MeshStandardMaterial({ color: "#2fa35a", roughness: 0.5 }));
+      st.position.set(x, 0, 0.1);
+      plaque.add(st);
+    }
+  }
+  const duck = createDuck();
+  const env = { world, tasks, fx, picks: pickList, pickById, T, toys: toyList, sfx, duck, box, hud, shared: {} };
+
+  const S = {};
+  S.outside = buildOutside(env);
+  S.mail = buildMail(env);
+  S.machine = buildMachine(env);
+  S.wrap = buildWrap(env);
+  S.sleigh = buildSleighScene(env);
+  S.flight = buildFlight(env);
+  S.finale = buildFinale(env);
+  S.outside.duckScale = 1.2;
+
+  // hall decor: smiling baubles at every depth along the aisle, garlands across
+  const hall = new THREE.Group();
+  world.scene.add(hall);
+  const baubles = [];
+  for (let i = 0; i < 22; i++) {
+    const z = 9 - i * 2.1;
+    baubles.push([(i % 2 ? 1 : -1) * (1.5 + (i % 3) * 1.6), 12.5 + ((i * 7) % 5) * 0.6, z, i % 3, 0.5 + (i % 4) * 0.1, Math.PI / 2 * (i % 2 ? -1 : 1) * 0.5]);
+  }
+  buildBaubles(hall, baubles);
+  for (const z of [8, -2, -12, -22]) buildGarland(hall, [-BOX.hw, 14, z], [BOX.hw, 14, z], 2.5, 22);
+  const eyeBlink = blinker(box.eyes.map((e) => e.group));
+
+  // ---- the camera path ------------------------------------------------------------------------
+  const rail = createRail([
+    { id: "outside", ...S.outside.stage.cam },
+    { pos: V(0, 4.6, 30), look: V(0, 4.4, 0) },
+    { pos: V(0, 4.4, 13.2), look: V(0, 4, -6) },
+    { id: "mail", ...S.mail.stage.cam },
+    { pos: V(0, 5.6, -1), look: V(0, 4.5, -12) },
+    { id: "machine", ...S.machine.stage.cam },
+    { pos: V(0, 5.8, -12.5), look: V(0, 4, -24) },
+    { id: "wrap", ...S.wrap.stage.cam },
+    { id: "sleigh", ...S.sleigh.stage.cam },
+    { id: "flight", ...S.flight.stage.cam },
+    { pos: V(0, 15, -2), look: V(0, 17, 12) },
+    { pos: V(0, 24, 20), look: V(0, 12, 34) },
+    { id: "finale", ...S.finale.stage.cam },
+  ]);
+  rail.place(world, "outside");
+
+  let current = "outside";
+  function placeDuck(id = current) {
+    const s = S[id];
+    if (!s) return;
+    s.stage.group.add(duck.group);
+    const sp = s.duckSpot;
+    duck.group.position.set(sp.x, 0, sp.z);
+    duck.group.rotation.set(0, sp.yaw ?? 0, 0);
+    duck.group.scale.setScalar(s.duckScale ?? 1);
+    duck.group.visible = true;
+    duck.play("idle");
+  }
+  placeDuck("outside");
+
+  function setVisibility() {
+    S.finale.stage.group.visible = current === "finale";
+  }
+  setVisibility();
+
+  // ---- frame ------------------------------------------------------------------------------------
+  const camPos = world.camera.position;
+  const near = (s, d = 46) => s.stage.group.position.distanceTo(camPos) < d;
+  world.onFrame((dt, t) => {
+    duck.update(dt);
+    eyeBlink.update(dt);
+    for (const id of SCENE_IDS) {
+      const s = S[id];
+      if (id === "mail" || id === "machine" || id === "wrap") s.stage.group.visible = near(s);
+      if (id === "sleigh") s.stage.group.visible = current === "sleigh" || current === "flight" || near(s);
+      try {
+        s.update(dt, t);
+        if (s.host && (id !== "flight" || s.stage.group.visible)) s.host.update(dt, t);
+      } catch (e) {
+        console.warn("[factory] update", id, e);
+      }
+    }
+    hall.visible = world.inside > 0.01 || camPos.z < BOX.front + 2;
+  });
+
+  // ---- pointer: 3D objects --------------------------------------------------------------------------
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  function onCanvasClick(e) {
+    const r = world.renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, world.camera);
+    const offered = hud.offered;
+    const objs = (S[current]?.pickables ?? []).filter((o) => o.visible !== false);
+    const hits = objs.length ? ray.intersectObjects(objs, true) : [];
+    for (const h of hits) {
+      let o = h.object;
+      while (o && o.userData.pick == null) o = o.parent;
+      const id = o?.userData.pick;
+      if (id != null && offered.has(String(id))) return emit({ type: "pick", id: String(id) });
+    }
+    emit(null);
+  }
+  world.renderer.domElement.addEventListener("click", onCanvasClick);
+  const onOverlayClick = (e) => {
+    if (e.target.closest?.("button")) return;
+    if (e.target.closest?.(".f-title, .f-menu")) emit(null);
+  };
+  rootEl.addEventListener("click", onOverlayClick);
+
+  // ---- helpers ---------------------------------------------------------------------------------------
+  const safe = (fn) => (...args) => {
+    try {
+      return fn(...args);
+    } catch (e) {
+      console.warn("[factory]", e);
+      return undefined;
+    }
+  };
+  const safeP = (fn) => (...args) => {
+    try {
+      return Promise.resolve(fn(...args)).catch((e) => console.warn("[factory]", e));
+    } catch (e) {
+      console.warn("[factory]", e);
+      return Promise.resolve();
+    }
+  };
+  const method = (sceneId, name) =>
+    safeP((...args) => tasks.run(`scene:${sceneId}:${name}`, (task) => S[sceneId].methods[name](task, ...args)));
+
+  // ---- stage ------------------------------------------------------------------------------------------
+  function goTo(id) {
+    const s = S[id];
+    if (!s) {
+      console.warn(`[factory] goTo: unknown scene "${id}"`);
+      return Promise.resolve();
+    }
+    tasks.abort();
+    const prev = current;
+    current = id;
+    setVisibility();
+    const def = sceneDefs.find((d) => d.id === id);
+    if (def?.music) music((m) => m?.play?.(def.music));
+    const wasAirborne = S.flight.airborne;
+    if (prev !== id) S[prev].clear();
+    if (INDOOR.has(id) && !S.outside.isDoorOpen()) tasks.run("door", (t) => S.outside.openDoorQuick(t));
+    return tasks.run("ride", async (task) => {
+      task.finally(() => {
+        if (prev === "flight" && id !== "flight") S.flight.leave();
+      });
+      placeDuck(id);
+      s.enter?.();
+      let extra = [];
+      if (prev === "flight" && wasAirborne) {
+        extra =
+          id === "finale"
+            ? [{ pos: V(24, 26, -40), look: V(0, 10, -10) }, { pos: V(18, 20, 26), look: V(0, 10, 8) }]
+            : [{ pos: V(0, 34, -26), look: V(0, 4, -32) }];
+        rail.at = rail.indexOf("flight");
+      }
+      await rail.ride(task, world, id, extra);
+      if (id === "outside") S.outside.closeDoor();
+    });
+  }
+
+  function reset() {
+    tasks.abort((tag) => tag !== "ride" && tag !== "door");
+    for (const id of SCENE_IDS) {
+      try {
+        S[id].clear();
+      } catch (e) {
+        console.warn("[factory] clear", id, e);
+      }
+    }
+    fx.clear();
+    hud.reset();
+    if (!(current === "flight" && duck.group.parent !== S.flight.stage.group && S.flight.airborne)) placeDuck(current);
+    return tasks.run("reset", (t) => t.wait(350));
+  }
+
+  function showTitle(on) {
+    hud.showTitle(Boolean(on));
+    if (on && current !== "outside") goTo("outside");
+  }
+
+  function flashPick(id, kind) {
+    hud.flashPick(String(id), kind);
+    try {
+      S[current].highlight(String(id), kind);
+    } catch (e) {
+      console.warn("[factory] highlight", e);
+    }
+  }
+
+  function setSpeaking(on) {
+    rootEl.classList.toggle("f-speaking", Boolean(on));
+    music((m) => m?.duck?.(Boolean(on)));
+  }
+
+  function celebrate() {
+    host("cheer");
+    return tasks.run("celebrate", async (task) => {
+      const s = S[current];
+      sfx("tada");
+      for (const x of [-3.5, 3.5]) fx.confetti(s.stage.world(x, 2.5, 1.5), { count: 120, speed: 7 });
+      fx.sparkle(s.stage.world(0, 4, 1), { count: 80, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 5, life: 1.4 });
+      if (duck.group.parent === s.stage.group) duck.play("cheer");
+      await task.wait(900);
+      fx.confetti(s.stage.world(0, 3, 2), { count: 80, speed: 6 });
+      await task.wait(1100);
+    });
+  }
+
+  // ---- characters ---------------------------------------------------------------------------------------
+  function host(mood) {
+    tasks.abort("host");
+    return tasks.run("host", async (task) => {
+      const h = S[current].host;
+      if (!h) return task.wait(300);
+      await h.play(String(mood), task);
+    });
+  }
+
+  let duckTask = 0;
+  function duckGag(gag) {
+    tasks.abort("duck");
+    const me = ++duckTask;
+    return tasks.run("duck", async (task) => {
+      const s = S[current];
+      let name = String(gag);
+      if (GAG_SCENE[name] && GAG_SCENE[name] !== current) name = "waddle";
+      if (!GAG_SCENE[name] && !["waddle", "wave", "idle"].includes(name)) name = "waddle";
+      let stay = false;
+      task.finally(() => {
+        if (!stay && me === duckTask && task.aborted) placeDuck(current);
+      });
+      // the duck starts from its spot, on the floor of the current stage (the spark can also
+      // come from the sleigh, where he rides)
+      const inSleigh = name === "spark" && duck.group.visible && duck.group.parent && duck.group.parent !== world.scene;
+      if (!inSleigh && (duck.group.parent !== s.stage.group || !duck.group.visible)) placeDuck(current);
+      duck.group.rotation.x = duck.group.rotation.z = 0;
+      if (s.gags[name]) {
+        stay = (await s.gags[name](task, duck)) === "stay";
+      } else if (name === "waddle") {
+        const sp = s.duckSpot;
+        env.sfx("quack");
+        await walk(task, duck, sp.x + (sp.x < 0 ? 2.2 : -2.2), sp.z + 0.6, 0);
+        await duck.play("wave");
+        await walk(task, duck, sp.x, sp.z, sp.yaw);
+      } else {
+        if (name === "wave") env.sfx("quack");
+        await duck.play(name);
+      }
+      stay = stay || false;
+    });
+  }
+
+  // ---- Micro Duck's wish: his elf hat, the clock, his letter ---------------------------------------------
+  // the hat state wanted last: an interrupted ceremony ends on it, never on its own idea
+  let hatOn = true;
+  function duckHat(on) {
+    hatOn = !!on;
+    const wasOn = duck.hat.visible;
+    tasks.abort("hat");
+    duck.setHat(hatOn && wasOn); // at once, even when a ceremony or a gag is running
+    return tasks.run("hat", async (task) => {
+      if (!on) {
+        if (wasOn) {
+          fx.puff(duck.hat.getWorldPosition(new THREE.Vector3()), { count: 4, size: 0.3, rise: 0.6, life: 0.8 });
+          sfx("pop");
+        }
+        duck.setHat(false);
+        return;
+      }
+      // the ceremony: the hat comes down from the sky, spinning, onto his head. In the finale the
+      // camera comes close first, and Santa cheers.
+      const h = duck.hat, rest = duck.hatRest;
+      task.finally(() => duck.setHat(hatOn));
+      if (current === "finale" && duck.group.visible) {
+        const d = duck.group.getWorldPosition(new THREE.Vector3());
+        const tall = duck.height * duck.group.scale.y;
+        const from = { pos: world.camera.position.clone(), look: world.look.clone() };
+        const to = { pos: d.clone().add(new THREE.Vector3(0, tall * 1.1, tall * 3.4)), look: d.clone().add(new THREE.Vector3(0, tall * 0.8, 0)) };
+        task.finally(() => {
+          if (current === "finale" && ![...tasks.live].some((t) => t.tag === "ride")) cameraTo(S.finale.stage.cam, 1100);
+        });
+        tasks.run("santa:hat", (t) => S.finale.host.play("cheer", t)); // everyone cheers with Santa
+        duck.setHat(false);
+        await task.tween(1000, (k) => {
+          world.camera.position.lerpVectors(from.pos, to.pos, k);
+          world.look.lerpVectors(from.look, to.look, k);
+        }, ease.inOut);
+      }
+      duck.setHat(true);
+      sfx("whoosh");
+      await task.tween(1000, (k, raw) => {
+        h.position.set(rest.p.x, rest.p.y + 3.2 * (1 - k), rest.p.z);
+        h.rotation.set(rest.r.x, rest.r.y + (1 - raw) * Math.PI * 4, rest.r.z);
+        h.scale.setScalar(0.6 + 0.4 * raw);
+      }, ease.outBounce);
+      duck.setHat(true);
+      sfx("tada");
+      const top = duck.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.4, 0));
+      fx.sparkle(top, { count: 70, colors: ["#ffd21e", "#fff6c8", "#2fa35a", "#e5343a"], speed: 3.5, up: 1.5, life: 1.3 });
+      fx.confetti(top, { count: 50, speed: 4, life: 1.6, scale: 0.6 });
+      if (current === "finale") for (const x of [-4, 4]) fx.confetti(top.clone().add(new THREE.Vector3(x, 2, -1)), { count: 90, speed: 6, life: 2 });
+      if (duck.group.visible) duck.play("cheer");
+      await task.wait(1300);
+    });
+  }
+
+  // a short camera move outside the rail (the close-up of the hat), back to a stage's view
+  function cameraTo(view, ms) {
+    return tasks.run("cam:back", async (task) => {
+      const p0 = world.camera.position.clone(), l0 = world.look.clone();
+      task.finally(() => {
+        if ([...tasks.live].some((t) => t.tag === "ride")) return; // a ride takes the camera from here
+        world.camera.position.copy(view.pos);
+        world.look.copy(view.look);
+      });
+      await task.tween(ms, (k) => {
+        world.camera.position.lerpVectors(p0, view.pos, k);
+        world.look.lerpVectors(l0, view.look, k);
+      }, ease.inOut);
+    });
+  }
+
+  let clockAt = null;
+  function setClock(h) {
+    const hour = h == null || !Number.isFinite(Number(h)) ? null : Math.round(Number(h));
+    hud.setClock(hour);
+    if ((hour === 24 || hour === 0) && clockAt !== hour) sfx("bells");
+    else if (hour != null && clockAt != null && hour !== clockAt) sfx("tick");
+    clockAt = hour;
+  }
+
+  function showLetter(text) {
+    const show = text != null && text !== "";
+    if (show) sfx("paper");
+    if (show && current === "finale" && S.finale.santa) tasks.run("santa:letter", (t) => S.finale.santa.play("think", t));
+    hud.setLetter(show ? String(text) : null);
+    return new Promise((r) => setTimeout(r, show ? 1000 : 450));
+  }
+
+  // ---- the factory -------------------------------------------------------------------------------------
+  const factory = {
+    goTo: safeP(goTo),
+    reset: safeP(reset),
+    showTitle: safe(showTitle),
+    showMenu: safe((modes) => hud.showMenu(modes)),
+    setMode: safe((m) => hud.setMode(m)),
+    setPicks: safe((ids) => hud.setPicks(ids)),
+    flashPick: safe(flashPick),
+    setObjective: safe((o) => hud.setObjective(o)),
+    setPrompt: safe((k) => hud.setPrompt(k)),
+    setCount: safe((c) => hud.setCount(c)),
+    setRecord: safe((n) => hud.setRecord(n)),
+    setTurn: safe((n, name) => hud.setTurn(n, name)),
+    setSubtitle: safe((t) => hud.setSubtitle(t)),
+    setListening: safe((on, kind) => hud.setListening(on, kind)),
+    setSpeaking: safe(setSpeaking),
+    setRobotStatus: safe((s) => hud.setRobotStatus(s)),
+    celebrate: safeP(celebrate),
+    host: safeP(host),
+    duck: safeP(duckGag),
+    duckHat: safeP(duckHat),
+    setClock: safe(setClock),
+    showLetter: safeP(showLetter),
+    openDoor: method("outside", "openDoor"),
+    mailLetter: method("mail", "mailLetter"),
+    mailSort: method("mail", "mailSort"),
+    machineOrder: method("machine", "machineOrder"),
+    machineFeed: method("machine", "machineFeed"),
+    machineRun: method("machine", "machineRun"),
+    wrapShow: method("wrap", "wrapShow"),
+    wrapAdd: method("wrap", "wrapAdd"),
+    wrapFinish: method("wrap", "wrapFinish"),
+    sleighOffer: method("sleigh", "sleighOffer"),
+    sleighLoad: method("sleigh", "sleighLoad"),
+    sleighSpill: method("sleigh", "sleighSpill"),
+    sleighReady: method("sleigh", "sleighReady"),
+    flightCharge: safe((ratio) => {
+      hud.setGauge(ratio);
+      S.flight.sync.flightCharge(ratio);
+    }),
+    takeoff: safeP(() => {
+      hud.setGauge(1);
+      return tasks.run("scene:flight:takeoff", async (task) => {
+        task.finally(() => hud.setGauge(null));
+        await S.flight.methods.takeoff(task);
+      });
+    }),
+    flightHouse: method("flight", "flightHouse"),
+    flightDrop: method("flight", "flightDrop"),
+    finale: safeP((text) => tasks.run("scene:finale:finale", (task) => S.finale.methods.finale(task, text || T("finale", "Joyeux Noël")))),
+    onInput(cb) {
+      if (typeof cb !== "function") return () => {};
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    destroy() {
+      tasks.abort();
+      window.removeEventListener("keydown", unlock, true);
+      window.removeEventListener("pointerdown", unlock, true);
+      rootEl.removeEventListener("click", onOverlayClick);
+      world.dispose();
+      rootEl.replaceChildren();
+      rootEl.classList.remove("factory");
+    },
+    get scene() {
+      return current;
+    },
+  };
+  Object.defineProperty(factory, "_debug", { value: { world, scenes: S, tasks, duck } }); // for the demo and tests
+  return factory;
+}

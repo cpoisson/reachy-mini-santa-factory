@@ -56,5 +56,12 @@
   "wish_ask": { "emotion": "loving1" },
   "wish_nothing": { "emotion": "understanding1" },
   "merry_christmas": { "emotion": "dance1", "gesture": true },
-  "story_done": { "emotion": "grateful1", "gesture": true }
+  "story_done": { "emotion": "grateful1", "gesture": true },
+
+  "story_eve": { "emotion": "enthusiastic1", "info": true },
+  "story_letter": { "emotion": "curious1", "info": true },
+  "story_stuck": { "emotion": "uncertain1", "info": true },
+  "story_spark": { "emotion": "amazed1", "gesture": true },
+  "story_reveal": { "emotion": "loving1", "info": true },
+  "story_hat": { "emotion": "proud1", "gesture": true }
 }

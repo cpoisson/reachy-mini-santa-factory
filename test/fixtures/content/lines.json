@@ -1,0 +1,11 @@
+{
+  "welcome": { "emotion": "welcoming1", "gesture": true },
+  "menu": { "emotion": "helpful1", "info": true },
+  "idle": { "emotion": "inquiring1" },
+  "turn": { "emotion": null, "info": true },
+  "mail_good": { "emotion": "yes1" },
+  "mail_intro": { "emotion": "cheerful1", "info": true },
+  "door_open": { "emotion": "amazed1", "gesture": true },
+  "wrap_oops": { "emotion": "oops1", "gesture": true },
+  "takeoff": { "emotion": "dance1", "gesture": true }
+}

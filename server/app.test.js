@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { createApp } from "./app.js";
 import { createBridge } from "./bridge.js";
 import { createRobot } from "./robot.js";
-import { createTts } from "./tts.js";
-import { fakeSynth, silent, startFakeRobot } from "./fixtures.js";
+import { createTts, hashText } from "./tts.js";
+import { fakeSynth, makeWav, silent, startFakeRobot } from "./fixtures.js";
 
 let dir;
 before(async () => {
@@ -17,7 +17,7 @@ before(async () => {
   await writeFile(join(dir, "web", "index.html"), "<h1>x</h1>");
   await writeFile(join(dir, "web", "m.js"), "export {}");
   await writeFile(join(dir, "content", "emotions.json"), JSON.stringify({ moves: ["laughing1", "curious1"] }));
-  await writeFile(join(dir, "content", "potions.json"), "{}");
+  await writeFile(join(dir, "content", "toys.json"), "{}");
 });
 
 // Boots the whole server against a fake robot (or none) and returns a tiny client.
@@ -84,7 +84,7 @@ test("static files: MIME types, no-store, content/, traversal refused", async ()
     assert.match(html.headers.get("content-type"), /text\/html/);
     assert.equal(html.headers.get("cache-control"), "no-store");
     assert.match((await app.get("/m.js")).headers.get("content-type"), /text\/javascript/);
-    const json = await app.get("/content/potions.json");
+    const json = await app.get("/content/toys.json");
     assert.match(json.headers.get("content-type"), /application\/json/);
     assert.equal((await app.get("/nope.js")).status, 404);
     assert.equal((await app.get("/content/..%2f..%2fpackage.json")).status, 404);
@@ -257,7 +257,7 @@ test("head turn: the page's screen side goes with it, the server's SCREEN_SIDE o
   const looks = [];
   const bridge = {
     robotState: "live",
-    voice: "docteur",
+    voice: "guide",
     screenSide: "right",
     look: (where, side) => (looks.push([where, side]), { ok: true }),
   };
@@ -266,7 +266,7 @@ test("head turn: the page's screen side goes with it, the server's SCREEN_SIDE o
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = (body) => fetch(`${base}/api/look`, { method: "POST", body: JSON.stringify(body) }).then((r) => r.json());
   try {
-    assert.deepEqual(await (await fetch(`${base}/api/config`)).json(), { robot: "live", voice: "docteur", screenSide: "right" });
+    assert.deepEqual(await (await fetch(`${base}/api/config`)).json(), { robot: "live", voice: "guide", screenSide: "right" });
     await post({ where: "screen", screenSide: "left" });
     await post({ where: "away" });
     await post({ where: "front", screenSide: "up" });
@@ -274,5 +274,48 @@ test("head turn: the page's screen side goes with it, the server's SCREEN_SIDE o
     assert.deepEqual(looks, [["screen", "left"], ["away", undefined], ["front", undefined]]);
   } finally {
     await new Promise((r) => (server.closeAllConnections(), server.close(r)));
+  }
+});
+
+test("say: the category, detail and gesture of the page reach the bridge; an unknown move is dropped", async () => {
+  const said = [];
+  const bridge = { robotState: "mock", say: async (text, meta) => (said.push([text, meta]), { durationMs: 0 }) };
+  const server = createApp({ bridge, webDir: join(dir, "web"), contentDir: join(dir, "content"), log: silent });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const post = (body) => fetch(`http://127.0.0.1:${server.address().port}/api/say`, { method: "POST", body: JSON.stringify(body) });
+  try {
+    await post({ text: "Bravo !", category: "mail_good", detail: "Trois sceaux", gesture: "laughing1" });
+    await post({ text: "Hum.", category: 3, gesture: "toc-toc-toc" });
+    assert.deepEqual(said, [
+      ["Bravo !", { category: "mail_good", detail: "Trois sceaux", gesture: "laughing1" }],
+      ["Hum.", { category: undefined, detail: undefined, gesture: undefined }],
+    ]);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test("TTS flow with injected audio: a recorded WAV is served and timed, the synthesiser and the speaker never run", async () => {
+  const voices = join(dir, "voices-injected");
+  await mkdir(voices);
+  await writeFile(join(voices, `${hashText("Ho ho ho")}.wav`), makeWav(1200)); // generated here, never a sound file
+  const synthCalls = [];
+  const tts = createTts({ cacheDir: join(dir, "cache-injected"), voicesDir: voices, synth: fakeSynth(synthCalls) });
+  const bridge = createBridge({ robot: createRobot({ baseUrl: "http://127.0.0.1:1", timeoutMs: 100 }), tts, mode: "mock", log: silent });
+  const server = createApp({ bridge, tts, webDir: join(dir, "web"), contentDir: join(dir, "content"), log: silent });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const res = await fetch(`${base}/api/say`, { method: "POST", body: JSON.stringify({ text: "Ho ho ho" }) });
+    const out = await res.json();
+    assert.equal(out.robot, "mock");
+    assert.equal(out.durationMs, 1200);
+    const wav = await fetch(base + out.audioUrl);
+    assert.equal((await wav.arrayBuffer()).byteLength, makeWav(1200).length);
+    assert.deepEqual(synthCalls, []);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((r) => server.close(r));
   }
 });

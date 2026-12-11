@@ -1,238 +1,360 @@
 {
   "title": [
-    "Hello. I am Doctor Zinzibus. Potion specialist. Almost all my potions survived.",
-    "This morning a potion repainted the ceiling. Green. I preferred white.",
-    "Yesterday my foam ate a sock. I do not know which one.",
-    "I have no hands. My potions take advantage and overflow.",
-    "Once I made it rain inside a drawer. It never dried.",
-    "My last assistant was a cactus. It did not pour very fast.",
-    "I invented an invisible potion. Now I cannot find it.",
-    "My lab smells like strawberries. Nobody used strawberries. That worries me.",
-    "When you are ready, press the big bar. I cannot. No hands.",
-    "I am waiting for my assistants. Press the big bar to start. No rush."
-  ],
-  "title_mix": [
-    "Let me see. A little of this, a little of that.",
-    "New experiment. This time it will work.",
-    "I am trying a mixture. Do not tell anyone.",
-    "A small test while I wait. Nothing can go wrong.",
-    "I am mixing these two. Science moves forward.",
-    "One more try. The last one does not count."
-  ],
-  "title_experiment": [
-    "That was planned.",
-    "Almost. Exactly what I wanted. Almost.",
-    "There. Perfectly normal.",
-    "The potion did not read the recipe. Not my fault.",
-    "Very interesting. I note: never do that again.",
-    "That was a practice run. The real one comes later.",
-    "The vial misunderstood. It happens to vials.",
-    "A success. I knew it all along.",
-    "Nobody saw anything. Very good.",
-    "I wanted to check that the vial works. It works."
+    "Hello, I am the foreman of Santa's toy factory.",
+    "My factory is a big toy box. It smiles all day long.",
+    "It is Christmas Eve. The sleigh leaves at midnight sharp.",
+    "Tonight is the big night. Every toy must be ready by midnight.",
+    "Micro Duck is hunting for an elf hat. So far he found a sock.",
+    "The elves are coming. I can tell, my bolts are wiggling.",
+    "When you are ready, press Go. The door is waiting for you.",
+    "One little Go, and we step into the cozy factory."
   ],
   "welcome": [
-    "Ah. Assistants. I did have a potion that needed rescuing.",
-    "Hello, little humans. Touch nothing. Well, touch things, but gently.",
-    "Come in. Do not step in the foam. It is still happening.",
-    "Hello. I am Doctor Zinzibus. The ceiling is a bit sticky."
+    "Hello, elves. Welcome to Santa's toy factory.",
+    "Ah, brand new elves. The factory was hoping for you.",
+    "Welcome, elves. Here, even mix-ups turn into presents.",
+    "Hello, everyone. I am the foreman, and I am very happy."
   ],
   "menu": [
-    "Here are my games. Press the number of the one you want.",
-    "I have several experiments for you. Press a number.",
-    "Pick a game. Press its number on the keyboard.",
-    "Many games, one keyboard. Press a number."
-  ],
-  "mode_recette": [
-    "Recipe mode. I read, you pour, in order. I watch.",
-    "The recipe. Listen to me, then pour the potions in the same order.",
-    "Recipe of the day. I read, you pour. We share the work.",
-    "Recipes. Pour in the order I say. I supervise."
-  ],
-  "mode_piege": [
-    "Trap mode. I forgot a potion. You will help me guess it.",
-    "The trap. One of my potions goes boom. Which one, I forgot.",
-    "Trap mode. I have mislaid a potion. You will choose for me.",
-    "Trap. One potion explodes, the other does not. I forgot which. Not my fault.",
-    "Trap mode. I knew the last potion. Yesterday. You will choose.",
-    "The trap. I no longer know which one goes boom. Your job now."
-  ],
-  "mode_memoire": [
-    "Memory mode. I show a sequence, you copy it. I would not even try.",
-    "Memory. Watch the potions, then copy them in the same order.",
-    "Memory mode. Watch closely, then copy. One assistant at a time works best.",
-    "A memory game. I show, you remember, you copy. Easy, in theory."
-  ],
-  "mode_libre": [
-    "Free game. Invent mixtures. The new ones go in my spellbook.",
-    "Free game. No recipe. Find mixtures I do not know.",
-    "The free game. Everyone invents a mixture. My spellbook wants new ones.",
-    "Free game. Your turn to invent. I write down anything new."
-  ],
-  "mode_invention": [
-    "The invented potion. I ask, you answer out loud. One at a time.",
-    "Invention game. Tell me what goes in the vial. Out loud.",
-    "You will whisper ingredients to me. Out loud. I write everything down.",
-    "The invented potion. You talk, I listen. For once."
-  ],
-  "invent_ask": [
-    "I am making a potion to make the radiator fly. What goes in it?",
-    "I need a potion to make socks invisible. First ingredient?",
-    "I want a potion that makes snails dance. What do you add?",
-    "Potion to grow mustaches on frogs. What goes in it?",
-    "I am looking for a potion against Mondays. Which ingredient do you suggest?",
-    "A potion so that rain smells like strawberries. What should I add?",
-    "I am making a potion to tickle the clouds. Your first ingredient?",
-    "Potion to turn broccoli into candy. Almost ready. What is missing?"
-  ],
-  "invent_nothing": [
-    "I heard nothing. Say it again, louder.",
-    "Nothing. My ears are optional. Say it again, nice and loud.",
-    "Silence in the lab. Say your ingredient again, louder.",
-    "I did not understand. Not my fault. Try again, louder."
-  ],
-  "invent_result": [
-    "There. Exactly what I planned. More or less.",
-    "Interesting. Nobody ever dared this mixture. I see why.",
-    "It works. I do not know what for, but it works.",
-    "Unexpected result. I will write it down as a success.",
-    "Good. This potion exists now. Sorry, world."
-  ],
-  "good_pour": [
-    "Not bad.",
-    "Correct. I will make a note.",
-    "Look at that. It worked.",
-    "There. Exactly.",
-    "Good. I expected that.",
-    "That passes. Keep going."
-  ],
-  "wrong_pour": [
-    "Not that one. The potion got into the wrong vial. Try again.",
-    "Ah. Wrong potion. I have no hands, I could not check.",
-    "Not that one. These labels are unreadable anyway.",
-    "No. That potion thought it was another one. Start over.",
-    "Wrong. The potion did it on purpose. Try again.",
-    "Hm. That is not in the recipe. It must have moved."
-  ],
-  "ask_shake": [
-    "Count with me. Three, two, one. Press the big bar.",
-    "Everything is in the vial. Three, two, one, press the big bar.",
-    "To shake it, count three, two, one. Then press the big bar.",
-    "Three, two, one, then the big bar. I am stepping back, just in case."
-  ],
-  "forbidden_hit": [
-    "Boom. So it was the other one. I almost guessed.",
-    "Ah. It exploded. It was the other one, obviously. Not your fault.",
-    "Boom. So it was the other one. My memory owes me an apology.",
-    "Boom. Not that one. My memory is on vacation. Everyone is fine."
-  ],
-  "piege_doubt": [
-    "Oh dear. Was it {premiere}? Or maybe {seconde}? Choose for me.",
-    "I forgot. Is it {premiere} or {seconde}? Choose for me.",
-    "That one escapes me. Maybe {premiere}. Or {seconde}. Can you help me?",
-    "Hm. Was it {premiere} or {seconde}? One of them goes boom. Choose.",
-    "I knew a moment ago. Not any more. {premiere} or {seconde}? Choose.",
-    "I wrote the answer on a potion. It exploded. {premiere} or {seconde}?",
-    "No idea. And yet I am an excellent scientist. {premiere} or {seconde}?"
-  ],
-  "piege_relief": [
-    "Phew. I knew it, obviously.",
-    "I knew it. I never doubted. Hardly ever.",
-    "Of course. That is exactly what I was going to say.",
-    "Obviously. I was testing your memory, not mine."
-  ],
-  "memory_watch": [
-    "Watch the potions closely. I will not repeat them.",
-    "Look. I show a sequence. Remember it. That is the whole game.",
-    "Watch the potions, they are about to parade. Check the order.",
-    "Watch the sequence. I know it already. I think."
-  ],
-  "memory_your_turn": [
-    "Your turn. Copy the sequence, in the same order.",
-    "Now copy the sequence. Same order, or the potion complains.",
-    "It is up to you, assistants. Same sequence, same order.",
-    "Your turn. Copy the same sequence. I watch with confidence. Nearly."
-  ],
-  "memory_fail": [
-    "Ah. The potion ran away with itself. Not me, not you.",
-    "Boom. The sequence escaped. It always does that.",
-    "Wrong. The potion changed the sequence by itself. I saw it.",
-    "Boom. I was watching the potion, but without hands it is hard."
-  ],
-  "memory_record": [
-    "Your record is {record} potions. I did not plan for that.",
-    "Record broken. {record} potions. I will say it was planned.",
-    "{record} potions in a row. I am impressed. A little. Slightly.",
-    "{record} potions. New record. That is almost suspicious."
-  ],
-  "libre_invite": [
-    "Assistant number {numero}. Pick two potions, then shake with the big bar.",
-    "Assistant number {numero}. Two potions of your choice, then the big bar.",
-    "Assistant number {numero}. Pour two random potions, then the big bar.",
-    "Assistant number {numero}, invent. Two potions, then the big bar. I take notes."
-  ],
-  "libre_new": [
-    "Well. I never saw that before. I will write it in the spellbook.",
-    "New. I will pretend I planned it. Into the spellbook.",
-    "A first. Into the spellbook, with my name on it.",
-    "That one did not exist yesterday. I am filing it in the spellbook."
-  ],
-  "libre_known": [
-    "That one I know. It is already in the spellbook.",
-    "Seen it. The spellbook has a good memory, unlike me.",
-    "We already made that one. I will not write it twice.",
-    "That rings a bell. Yes, it is already in the spellbook."
+    "Pick a workshop. Press its number.",
+    "Here are the workshops. One number, and off we go.",
+    "Pick a workshop on the screen. Number one is the whole story.",
+    "Every workshop has a number. Number one tours the whole factory."
   ],
   "idle": [
-    "I am bored. I will count the ceiling tiles, under the foam.",
-    "The lab is quiet. That makes me suspicious.",
-    "Nobody is pouring. I cannot, you know why.",
-    "I look at the vial. It looks at me. This is getting awkward.",
-    "I am in no hurry. I have time, and a ceiling to clean.",
-    "I am thinking of a new disaster. Take your time."
+    "The toy box is yawning. It is waiting for your presents.",
+    "Micro Duck is counting snowflakes. He is up to three.",
+    "I am polishing my bolts while we wait. Take your time.",
+    "The toys are sitting nicely. They are waiting for an elf.",
+    "All is calm. Even the penguins are taking a nap.",
+    "One little button, and the factory wakes right up."
   ],
   "back_to_title": [
-    "Nobody left. I go back to the start. The big bar brings me back.",
-    "The lab closes for lack of assistants. The big bar opens it again.",
-    "I stop listening and go back to the start. Big bar to play.",
-    "Nobody is pouring. I am tidying up. The big bar will call me back."
-  ],
-  "next_team": [
-    "Round over. For the next one, the big bar, whenever you like.",
-    "Next experiment. The big bar, no rush.",
-    "Good. The big bar again, and we start over.",
-    "Press the big bar. With luck, it will work again."
-  ],
-  "goodbye": [
-    "Goodbye, assistants. I will clean up. Well, look at the foam.",
-    "That is it. Thank you, you broke almost nothing.",
-    "See you soon. If you come back, bring a mop.",
-    "Goodbye. The ceiling thanks you. Me too, a little."
+    "Nobody here. I will close the door. The Go button opens it again.",
+    "The elves went to play in the snow. Press Go to come back.",
+    "The factory is taking a break. Press Go to come back.",
+    "I am tidying the workshop. Press Go, and we start again."
   ],
   "turn": [
-    "Assistant number {numero}. Your turn.",
-    "Assistant number {numero}, it is your turn.",
-    "Assistant number {numero}. The vial is waiting for you.",
-    "Number {numero}. Pour, please.",
-    "Assistant number {numero}, the honor is yours.",
-    "Assistant number {numero} is up."
+    "Elf number {numero}, your turn.",
+    "Now it is elf number {numero}.",
+    "Elf number {numero}, this is your moment.",
+    "Elf number {numero}, the factory is counting on you.",
+    "Over to you, elf number {numero}.",
+    "Elf number {numero}, time to play."
   ],
-  "color_bleu": [
-    "Blue!"
+  "bye": [
+    "Goodbye, elves. The factory will keep your smiles nice and warm.",
+    "Thank you, elves. Come back anytime, the door stays open.",
+    "See you soon. Micro Duck waves with his brand new hat.",
+    "Merry Christmas night, dear elves. Micro Duck says thank you too."
   ],
-  "color_jaune": [
-    "Yellow!"
+
+  "arrival": [
+    "Here we are at the factory on Christmas Eve. See how it smiles.",
+    "It is Christmas Eve. This is my factory, the big yellow toy box.",
+    "Welcome, it is Christmas Eve. The little one sliding in is Micro Duck.",
+    "On Christmas Eve the factory glows. And here comes Micro Duck, sliding."
   ],
-  "color_vert": [
-    "Green!"
+  "story_eve": [
+    "The sleigh leaves at midnight. Micro Duck, my apprentice, has no hat yet.",
+    "The sleigh flies at midnight. Micro Duck has a scarf, but no hat yet.",
+    "Everything must be ready by midnight. Micro Duck is an apprentice: no hat yet.",
+    "See the clock: we leave at midnight. Micro Duck has no elf hat yet."
   ],
-  "color_rouge": [
-    "Red!"
+  "duck_slide": [
+    "Micro Duck stops with his beak. That is his special trick.",
+    "Well done, Micro Duck. A perfect slide, almost.",
+    "He wanted to say hello. The ice said hello first.",
+    "That is Micro Duck, my apprentice. He is still learning to stop."
   ],
-  "color_orange": [
-    "Orange!"
+  "door_ask": [
+    "The door is closed. Press Go to open it.",
+    "To go in, press Go. The door loves that button.",
+    "One little Go, and the big door swings open."
   ],
-  "color_mauve": [
-    "Violet!"
+  "door_open": [
+    "Oh, look at that light. Welcome to my factory.",
+    "The door is open. It smells like hot chocolate and glitter.",
+    "Come in, come in. It is nice and warm in here.",
+    "There we go. The toy box gives you its biggest smile."
+  ],
+
+  "mail_intro": [
+    "Madame Stamp sorts the mail. Each letter goes in the bag with its picture.",
+    "Madame Stamp has six arms. Each letter joins the bag with the same picture.",
+    "Children's letters are coming. Heart, tree or star, each goes in its own bag.",
+    "Help Madame Stamp. Each letter goes in the bag with its picture."
+  ],
+  "mail_good": [
+    "Hop, into the bag.",
+    "Right in the right bag.",
+    "Stamped and sorted. Madame Stamp claps with all six hands.",
+    "Nicely sorted. Santa will read it tonight.",
+    "Hooray. The bag gives a tiny smile.",
+    "One more letter. The dataset keeps growing.",
+    "Perfect. Madame Stamp is stamping for joy."
+  ],
+  "mail_bad": [
+    "Boing, the letter bounced. It is looking for the bag with its picture.",
+    "Oops, that bag is a little ticklish. Let us try another.",
+    "The letter did a trampoline jump. Look closely at its picture.",
+    "That bag keeps a different picture. The letter comes back, laughing.",
+    "Look, it came back. This letter loves to go for walks.",
+    "No worries, Madame Stamp has six hands to catch it."
+  ],
+  "mail_hint": [
+    "Look, the right bag is blinking.",
+    "Here is a little help: the glowing bag is the right one.",
+    "Madame Stamp points at the right bag. It is blinking."
+  ],
+  "mail_done": [
+    "All the letters are sorted. The dataset bags are stuffed full.",
+    "Hooray, the mail is sorted. Madame Stamp dances with six arms.",
+    "Not one letter left on the mat. Santa will be delighted.",
+    "Mail finished. Madame Stamp stamps you a big thank you."
+  ],
+  "duck_bag": [
+    "Oh no, Micro Duck fell into a letter bag.",
+    "Micro Duck sorted himself. He wanted to leave with the mail.",
+    "Quack. The bag said quack. Micro Duck is inside.",
+    "Micro Duck wanted to mail something in secret. Splash, into the bag.",
+    "Madame Stamp nearly stamped Micro Duck. He climbs out, all happy."
+  ],
+  "story_letter": [
+    "A letter on his head, with a duck foot stamp. Mystery. I keep it.",
+    "Look, a letter with a duck foot stamp. Mystery. I keep it for later.",
+    "Nobody knows this duck foot letter. I will keep it nice and warm.",
+    "Micro Duck climbs out wearing a letter. Duck foot stamp. Keep it for later."
+  ],
+
+  "machine_intro": [
+    "This is Bolt, the elf engineer. Parts in order, then Go for the lever.",
+    "Bolt's present machine. Three parts in order, then Go.",
+    "Bolt built a brilliant machine. Put the parts in order, then Go.",
+    "Welcome to Bolt's workshop. Follow the colors in order, then Go pulls the lever."
+  ],
+  "machine_order": [
+    "New order: {jouet}.",
+    "A letter asks for {jouet}. To work.",
+    "Bolt reads the order. We need {jouet}.",
+    "Special order for a child: {jouet}.",
+    "Tonight someone is waiting for {jouet}. Let us get busy."
+  ],
+  "machine_good": [
+    "Click, the part is in place.",
+    "It hums, it purrs.",
+    "Perfect. Bolt raises his screwdriver.",
+    "The machine goes yum. It loves that part.",
+    "Nice one. Another little bit of magic.",
+    "Ding. Bolt is so proud."
+  ],
+  "machine_bad": [
+    "Oops, the machine spits out the part. It wants a different one.",
+    "That part tickles the machine. Look at the next color.",
+    "The machine makes a funny face. It prefers the next color.",
+    "Poof, the part pops out. The machine is very picky today."
+  ],
+  "machine_go": [
+    "Everything is ready. Go, to pull the big lever.",
+    "All three parts are in. Press Go.",
+    "Bolt crosses his fingers. Pull the lever with Go."
+  ],
+  "machine_toy": [
+    "And here is {jouet}. Bolt is crying happy tears.",
+    "Ta-da, {jouet}. A child will jump for joy.",
+    "The machine made {jouet}. What a beautiful model.",
+    "Poof, {jouet} comes out. Another model done right.",
+    "Here is {jouet}, off to the big toy box."
+  ],
+  "duck_lever": [
+    "Oh no, Micro Duck pulled the lever all by himself.",
+    "Micro Duck, wait. Too late, he pulled the lever.",
+    "Micro Duck wanted to help. He grabbed the lever.",
+    "Quack quack, crack. Micro Duck pressed the lever."
+  ],
+  "machine_funny": [
+    "Well, {jouet}. Not planned, but wonderful.",
+    "Oh, {jouet}. A child will love this surprise present.",
+    "The machine invented {jouet}. What a great model.",
+    "Ha, {jouet}. The funniest present of the year.",
+    "Here is {jouet}. Bolt writes this invention in his notebook."
+  ],
+  "machine_done": [
+    "Hooray, every order is ready. The machine takes a little nap.",
+    "No more orders. Bolt puts away his screwdriver, whistling.",
+    "What a job. The big toy box has brand new models.",
+    "The machine puffs a little heart shaped cloud. It is happy."
+  ],
+
+  "wrap_intro": [
+    "These are the wrapping penguins. Watch the papers, then repeat the same row.",
+    "The penguins show some papers. Remember the order, then do the same.",
+    "At the penguins' workshop, we watch closely, then wrap in the same order."
+  ],
+  "wrap_watch": [
+    "Watch the penguins closely.",
+    "Open your eyes wide. The papers are coming.",
+    "The penguins show the papers. Watch the order."
+  ],
+  "wrap_your_turn": [
+    "Your turn. Same papers, same order.",
+    "Now you. Repeat the row of papers.",
+    "Time to wrap, in the same order."
+  ],
+  "wrap_good": [
+    "A perfect round bow. The penguins clap with their wings.",
+    "Hooray. This present is wrapped like a candy.",
+    "Perfect. The penguins slide for joy.",
+    "What a memory. The parcel looks wonderful.",
+    "Lovely parcel. The next row will be a little longer."
+  ],
+  "wrap_oops": [
+    "Poof, confetti. And one penguin all wrapped up.",
+    "Oh, the paper burst. A penguin turned into a present.",
+    "Confetti everywhere. The wrapped penguin is very proud of himself.",
+    "The paper threw a party all by itself. We try again, laughing.",
+    "Poof. That penguin looks like a candy. He loves it."
+  ],
+  "wrap_record": [
+    "New record: {record} papers. The penguins cannot believe it.",
+    "Hooray, {record} papers in a row. That is the new record.",
+    "Record broken. {record} papers, and nothing forgotten.",
+    "The penguins write down the record: {record} papers."
+  ],
+  "duck_wrapped": [
+    "Micro Duck wrapped himself up. He wants to be a present.",
+    "This parcel says quack quack. I think it is Micro Duck.",
+    "Micro Duck is wrapped with a bow on his head. Very fancy.",
+    "The penguins wrapped up Micro Duck. He is delighted."
+  ],
+  "wrap_done": [
+    "Every present is wrapped. They smell of fresh paper.",
+    "Hooray, elves. The penguins give you their best bow.",
+    "Wrapping finished. Not a single toy corner is showing."
+  ],
+
+  "sleigh_intro": [
+    "This is Comet, the loading reindeer. Red on the left, yellow on the right.",
+    "Comet loads the sleigh. Red on the left, yellow on the right, no tipping.",
+    "The sleigh must not tip. Red goes left, yellow goes right.",
+    "Big presents, small presents. Red left, yellow right, and it stays level."
+  ],
+  "sleigh_good": [
+    "Nicely tucked in.",
+    "Hop, loaded.",
+    "The sleigh stays nice and level.",
+    "Lovely. Comet stamps a hoof for joy.",
+    "Perfect balance."
+  ],
+  "sleigh_spill": [
+    "Oops, the sleigh tipped. A present slid softly into the snow.",
+    "A present went sledding. We load it again.",
+    "The sleigh leaned a little. The present is rolling in the snow.",
+    "Whee. The present landed in the soft snow. We put it back."
+  ],
+  "duck_sack": [
+    "That sack is moving by itself. Micro Duck so wants to join the round.",
+    "Micro Duck is hiding in the sack. He dreams of the Christmas round.",
+    "This present has feet. It is Micro Duck, and he wants to ride along.",
+    "A sack says quack. Micro Duck dreams of flying with the reindeer."
+  ],
+  "sleigh_done": [
+    "The sleigh is full and level. Comet gives you a wink.",
+    "Everything is loaded. The reindeer are ready, listen to the bells.",
+    "Hooray, elves. A sleigh packed this well is rare."
+  ],
+
+  "flight_intro": [
+    "Santa is ready. Everyone tap Go to fill up the magic.",
+    "To take off, we need magic. Tap Go, again and again.",
+    "Everybody taps Go. The magic will lift the sleigh."
+  ],
+  "flight_charge": [
+    "More, more. The magic is rising.",
+    "Faster, elves. The sleigh is wiggling.",
+    "It is heating up. The reindeer paw the snow.",
+    "Almost. A few more taps on Go."
+  ],
+  "story_stuck": [
+    "Oh, the gauge is stuck near the top. It needs a spark.",
+    "Look, the magic stopped rising. It is missing a little spark.",
+    "Almost full, then nothing. It is not you: a spark is missing.",
+    "Just one tiny notch is missing. The gauge is waiting for a spark."
+  ],
+  "story_spark": [
+    "Quack! Micro Duck made the spark jump.",
+    "A magic quack. That was the missing spark.",
+    "Micro Duck said quack, and poof, a spark. The gauge is bursting with magic.",
+    "Well done, Micro Duck. Your little spark woke up all the magic."
+  ],
+  "takeoff": [
+    "Midnight strikes. Up we go, hold on to your hats.",
+    "Dong, midnight. The sleigh climbs into the night.",
+    "The roof opens, it is midnight sharp. Off on the round.",
+    "Midnight. Look at the stars, we are flying."
+  ],
+  "duck_ride": [
+    "Micro Duck quacks in the wind. He always dreamed of this.",
+    "Micro Duck holds the reins. Well, mostly he holds a feather.",
+    "Look at Micro Duck. His first round, with pilot goggles on.",
+    "Micro Duck is along for the ride. He waves at every star."
+  ],
+  "flight_houses": [
+    "Here come the houses. Each present goes in the chimney of its color.",
+    "Look at the chimney color, then drop a present of the same color.",
+    "A red chimney, a red present. The same for every color."
+  ],
+  "flight_good": [
+    "Right down the chimney.",
+    "Delivered. The windows light up.",
+    "Hooray. A child will smile tomorrow morning.",
+    "Plop, down the chimney. Nice and soft."
+  ],
+  "flight_miss": [
+    "That one landed in the snow. The snowman is delighted.",
+    "Oops, on the roof. The house cat will love it.",
+    "The present took a little slide on the roof. No worries.",
+    "Next to the chimney, but the snow is nice and soft."
+  ],
+  "flight_done": [
+    "Presents delivered tonight: {nombre}. Every house is glowing.",
+    "Round finished. The present counter shows {nombre}.",
+    "Santa counts the delivered presents: {nombre}. Thank you, elves."
+  ],
+
+  "wish_ask": [
+    "Before the party, tell me. Which present do you dream of?",
+    "Little elf secret. Which toy would you love under the tree?",
+    "Santa is listening. What is your dream present?"
+  ],
+  "wish_nothing": [
+    "Your wish is a secret. Santa surely heard it.",
+    "I did not quite hear. No worries, keep it in your heart.",
+    "Shh, a silent wish. Those are the most magical."
+  ],
+  "story_reveal": [
+    "Santa opens the mystery letter. It is signed Quack. It is Micro Duck.",
+    "Santa opens the mystery letter: Micro Duck dreams of being a real elf.",
+    "Wobbly writing, or rather wobbly duck writing. It is Micro Duck's letter.",
+    "The mystery letter is Micro Duck's. No toy, he wants to be an elf."
+  ],
+  "story_hat": [
+    "Santa gives him a hat. Micro Duck is a real elf!",
+    "He is an elf now. Sniff, a sparkle, and no hand to wipe it.",
+    "The hat suits him perfectly. Me, I just have a snowflake in my eye.",
+    "Micro Duck has his elf hat. I am not crying, it is the snow."
+  ],
+  "merry_christmas": [
+    "Merry Christmas to all the elves, and the smallest one, Micro Duck!",
+    "Merry Christmas. The factory is celebrating with its elves, old and new.",
+    "Merry Christmas, elves! Micro Duck is dancing in his hat.",
+    "Merry Christmas, elves! Look at the sky."
+  ],
+  "story_done": [
+    "Thanks to you, the sleigh left on time, and Micro Duck is an elf.",
+    "Letters, toys, parcels, sleigh, round. And a new elf. You did it all.",
+    "Santa is happy. Thanks to you, Christmas is ready.",
+    "What a night. Even Micro Duck ended up helping, and he has his hat."
   ]
 }

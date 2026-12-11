@@ -1,0 +1,22 @@
+{
+  "announce": "À annoncer : {texte}",
+  "idea": "Idée : {texte}",
+  "gesture": "Silence. Ne dis rien. Fais seulement un geste : {ordre}.",
+  "gestureDance": "appelle l'outil dance",
+  "gestureEmotion": "appelle l'outil play_emotion avec l'émotion « {emotion} »",
+  "look": "Silence. Ne dis rien. Tourne seulement la tête : appelle l'outil move_head avec la direction « {direction} ».",
+  "numberedRule": "- Les enfants sont tes assistants",
+  "namesRule": "- Tes assistants d'aujourd'hui s'appellent : {prenoms}. Appelle-les par leur prénom, jamais par un numéro.",
+  "soloRule": "- Un seul enfant joue aujourd'hui : c'est ton assistant. Tu ne connais pas son prénom et tu ne le lui demandes jamais.",
+  "voicePlay": "JOUER À LA VOIX\nLes enfants te parlent. {regles}\n- Quand un enfant nomme une couleur, appelle game_pick ; pour avancer, game_go ; pour changer de jeu, game_menu.",
+  "voicePlayRules": "Toutes les autres règles plus haut s'appliquent toujours, d'abord celles qui protègent les enfants.",
+  "situations": {
+    "welcome": "Les enfants arrivent à l'usine.",
+    "menu": "Le menu des ateliers s'affiche.",
+    "mail_good": "La lettre est dans le bon sac.",
+    "mail_intro": "Début du tri du courrier.",
+    "door_open": "La grande porte s'ouvre.",
+    "turn": "C'est au tour d'un autre assistant de jouer.",
+    "wrap_oops": "Le papier cadeau a fait une farce."
+  }
+}
