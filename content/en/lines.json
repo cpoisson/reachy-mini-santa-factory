@@ -1,7 +1,7 @@
 {
   "title": [
     "Hello, I am the foreman of Santa's toy factory.",
-    "My factory is a big toy box. It smiles all day long.",
+    "Here is my factory. Its windows shine like candy.",
     "It is Christmas Eve. The sleigh leaves at midnight sharp.",
     "Tonight is the big night. Every toy must be ready by midnight.",
     "Micro Duck is hunting for an elf hat. So far he found a sock.",
@@ -22,7 +22,7 @@
     "Every workshop has a number. Number one tours the whole factory."
   ],
   "idle": [
-    "The toy box is yawning. It is waiting for your presents.",
+    "The chimneys puff softly. The factory is waiting for your presents.",
     "Micro Duck is counting snowflakes. He is up to three.",
     "I am polishing my bolts while we wait. Take your time.",
     "The toys are sitting nicely. They are waiting for an elf.",
@@ -51,8 +51,8 @@
   ],
 
   "arrival": [
-    "Here we are at the factory on Christmas Eve. See how it smiles.",
-    "It is Christmas Eve. This is my factory, the big yellow toy box.",
+    "Here we are at the factory on Christmas Eve. See its windows glow.",
+    "It is Christmas Eve. This is my factory, the cosy house with snowy roofs.",
     "Welcome, it is Christmas Eve. The little one sliding in is Micro Duck.",
     "On Christmas Eve the factory glows. And here comes Micro Duck, sliding."
   ],
@@ -77,7 +77,7 @@
     "Oh, look at that light. Welcome to my factory.",
     "The door is open. It smells like hot chocolate and glitter.",
     "Come in, come in. It is nice and warm in here.",
-    "There we go. The toy box gives you its biggest smile."
+    "There we go. The big wreath door welcomes you, all aglow."
   ],
 
   "mail_intro": [
@@ -165,7 +165,7 @@
     "Ta-da, {jouet}. A child will jump for joy.",
     "The machine made {jouet}. What a beautiful model.",
     "Poof, {jouet} comes out. Another model done right.",
-    "Here is {jouet}, off to the big toy box."
+    "Here is {jouet}, off to the big factory door."
   ],
   "duck_lever": [
     "Oh no, Micro Duck pulled the lever all by himself.",
@@ -183,7 +183,7 @@
   "machine_done": [
     "Hooray, every order is ready. The machine takes a little nap.",
     "No more orders. Bolt puts away his screwdriver, whistling.",
-    "What a job. The big toy box has brand new models.",
+    "What a job. The factory shelves have brand new models.",
     "The machine puffs a little heart shaped cloud. It is happy."
   ],
 

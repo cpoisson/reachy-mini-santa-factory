@@ -1,7 +1,7 @@
 {
   "title": [
     "Hallo, ich bin der Werkstattchef der Fabrik des Weihnachtsmanns.",
-    "Meine Fabrik ist eine große Spielzeugkiste. Sie lächelt den ganzen Tag.",
+    "Das ist meine Fabrik. Ihre Fenster glänzen wie Bonbons.",
     "Es ist Heiligabend. Der Schlitten startet pünktlich um Mitternacht.",
     "Heute ist der große Abend. Bis Mitternacht müssen alle Spielzeuge fertig sein.",
     "Micro Duck sucht überall eine Wichtelmütze. Gefunden hat er eine Socke.",
@@ -22,7 +22,7 @@
     "Jede Werkstatt hat eine Nummer. Mit der Eins besucht ihr die ganze Fabrik."
   ],
   "idle": [
-    "Die Spielzeugkiste gähnt. Sie wartet auf eure Geschenke.",
+    "Die Schornsteine rauchen leise. Die Fabrik wartet auf eure Geschenke.",
     "Micro Duck zählt Schneeflocken. Bei drei ist er gerade.",
     "Ich poliere meine Schrauben, bis es weitergeht. Lasst euch Zeit.",
     "Die Spielzeuge sitzen ganz brav. Sie warten auf einen Wichtel.",
@@ -51,8 +51,8 @@
   ],
 
   "arrival": [
-    "Wir stehen vor der Fabrik, am Heiligabend. Schaut, wie sie lächelt.",
-    "Es ist Heiligabend. Das ist meine Fabrik, die große gelbe Spielzeugkiste.",
+    "Wir stehen vor der Fabrik, am Heiligabend. Schaut, wie die Fenster leuchten.",
+    "Es ist Heiligabend. Das ist meine Fabrik, das Haus mit den verschneiten Dächern.",
     "Willkommen am Heiligabend. Der Kleine, der da rutscht, ist Micro Duck.",
     "Am Heiligabend glitzert die Fabrik. Und da rutscht Micro Duck heran."
   ],
@@ -77,7 +77,7 @@
     "Oh, schaut das Licht an. Willkommen in meiner Fabrik.",
     "Die Tür ist offen. Es duftet nach heißer Schokolade und Glitzer.",
     "Kommt rein, kommt rein. Hier drinnen ist es mollig warm.",
-    "Und tadaa. Die Spielzeugkiste lächelt euch ihr schönstes Lächeln zu."
+    "Und tadaa. Die große Tür mit dem Kranz begrüßt euch ganz hell."
   ],
 
   "mail_intro": [
@@ -165,7 +165,7 @@
     "Tadaa: {jouet}. Ein Kind wird vor Freude hüpfen.",
     "Aus der Maschine kommt: {jouet}. Was für ein schönes Modell.",
     "Puff, da kommt {jouet} heraus. Wieder ein gelungenes Modell.",
-    "Hier ist {jouet}, und ab in die große Spielzeugkiste."
+    "Hier ist {jouet}, und ab zur großen Tür der Fabrik."
   ],
   "duck_lever": [
     "Oh nein, Micro Duck hat ganz allein den Hebel gezogen.",
@@ -183,7 +183,7 @@
   "machine_done": [
     "Bravo, alle Bestellungen sind fertig. Die Maschine macht ein Nickerchen.",
     "Keine Bestellung mehr. Bolzen steckt pfeifend seinen Schraubenzieher weg.",
-    "Das war Arbeit. Die große Spielzeugkiste hat neue Modelle.",
+    "Das war Arbeit. In den Regalen der Fabrik stehen neue Modelle.",
     "Die Maschine pustet ein Wölkchen in Herzform. Sie ist zufrieden."
   ],
 

@@ -21,8 +21,9 @@ old packs…) are **reference only** and are removed by the integration ticket.
 A game for children aged 4 to 10, alone or in a group, on a large wide screen. Reachy Mini, the robot
 next to the screen, is the cheerful foreman of Santa's robotic toy factory. He takes the children
 through the factory: one workshop per scene, one character and one small game per workshop. Micro
-Duck, a small clumsy duck robot, is his apprentice on screen. The factory is a giant yellow toy box
-with a smiling face: the toys that come out of it are its "models".
+Duck, a small clumsy duck robot, is his apprentice on screen. The factory is a cosy Christmas
+factory-house: snowy roofs, glowing windows, a big arched door with a wreath, smoking chimneys and
+string lights. The toys that come out of it are its "models".
 
 Tone: lightness and smiles. Nothing ever fails: a mistake becomes a funny present. Never the
 child's fault. Warm colours, smiling faces, every scene ends with a small party.
@@ -141,7 +142,7 @@ its Promise resolves. None rejects.
 
 | Scene | Method | Role |
 |---|---|---|
-| outside | `openDoor()` → | the big door of the toy box opens, warm light comes out |
+| outside | `openDoor()` → | the big arched door of the factory opens, warm light comes out |
 | mail | `mailLetter(pickId)` → | a letter with that seal arrives on the belt and waits |
 | mail | `mailSort(pickId, ok)` → | the waiting letter flies into that bag (`ok`), or bounces off it back to the belt (`!ok`) |
 | machine | `machineOrder(toyId \| null)` → | the letter of the order shows the toy wanted |
@@ -166,12 +167,12 @@ API and no engine (list of keys shown in a corner, only on that page).
 ### Decor to build (owner's brief)
 
 - Snow: white, plentiful, soft; snowy firs, a frozen pond in front of the door.
-- The factory is a giant yellow toy box with a big smiling face, lid half open, toys peeking out.
+- The factory is a cosy Christmas factory-house: snowy roofs, glowing windows, a big arched door
+  with a wreath, smoking chimneys, string lights. The building carries no face and no plaque.
   Inside, shelves of boxes labelled like models, bags of letters labelled "datasets", a big board
   of deliveries called "Hub".
 - A machine room seen from the machine workshop: one or two GPUs and a small golden DGX Spark,
   each with red ribbons and bows, tinsel on the fans.
-- The smiling face comes back on baubles and wrapping paper.
 - All decor texts are drawn on canvas textures, so they can come from `texts`.
 
 ## Route S: sound

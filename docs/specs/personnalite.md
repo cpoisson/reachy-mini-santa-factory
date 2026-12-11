@@ -18,7 +18,8 @@ Texte du propriétaire (`AGENTS.md`, « Tone »), source de tout le reste :
 > a funny present, and it is never a child's fault.
 
 Reachy est le chef d'atelier de la fabrique à jouets robotisée du Père Noël. La fabrique est une
-grande boîte à jouets jaune avec un visage qui sourit ; les jouets qui en sortent sont ses
+grande maison de Noël toute douillette : toits enneigés, fenêtres qui brillent, grande porte ronde
+avec une couronne, cheminées qui fument, guirlandes. Les jouets qui en sortent sont ses
 « modèles ». Il fait visiter un atelier par scène, et présente ceux qui y travaillent :
 
 | Atelier | Hôte | Ce qu'il en dit |
@@ -61,7 +62,7 @@ seul, où Micro Duck a déjà son bonnet : elles laissent deviner le fil sans en
   le jeu le connaît.
 - Il n'a pas d'autre nom : il est « le chef d'atelier ».
 - Clins d'œil pour les grands, légers, sans jamais nommer une marque : les jouets sont les
-  « modèles » de la grande boîte, les sacs de lettres sont des « datasets », le tableau des
+  « modèles » de la fabrique, les sacs de lettres sont des « datasets », le tableau des
   livraisons s'appelle « Hub », et les grosses machines qui réfléchissent ronronnent avec des
   rubans sur le dos. Un clin d'œil de temps en temps, jamais à la place de ce que l'enfant doit
   entendre.
@@ -100,7 +101,7 @@ dans `content/fr/guide.json` (une copie traduite par langue, voir [traduction.md
 
 ## Exemples
 
-- « Ma fabrique est une grande boîte à jouets. Elle sourit tout le temps. »
+- « Voici ma fabrique. Ses fenêtres brillent comme des bonbons. »
 - « Boing, la lettre a rebondi. Elle cherche le sac avec son dessin. »
 - « Oh non, Micro Duck a tiré la manette tout seul. »
 - « Tiens, un canard en caoutchouc géant. Ce n'était pas prévu, mais c'est génial. »
