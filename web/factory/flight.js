@@ -557,7 +557,8 @@ export function buildFlight(env) {
       house.family.at = clock;
       const c = house.chimney.localToWorld(new THREE.Vector3(0, 3, 0));
       // fireworks over the village, in the colour of the house, gold and white
-      for (const [i, dx, dy] of [[0, -5, 9], [1, 6, 12], [2, 0, 15]]) bursts.push({ at: clock + 0.15 + i * 0.38, house, v: new THREE.Vector3(dx, dy, -14 - i * 4), colors: [p.color, "#ffd21e", "#ffffff"] });
+      // to the sides of the sleigh, so that it never hides them
+      for (const [i, dx, dy] of [[0, -11, 9], [1, 11, 12], [2, -7, 16], [3, 8, 17]]) bursts.push({ at: clock + 0.1 + i * 0.32, house, v: new THREE.Vector3(dx, dy, -12 - i * 3), colors: [p.color, "#ffd21e", "#ffffff"] });
       env.fx.sparkle(c, { count: 60, colors: ["#ffd21e", "#fff6c8", p.color], speed: 4, up: 2, life: 1.3 });
       // a heart of smoke rises over the cottage, beside the sleigh (right above it, the sleigh would hide it)
       const side = o.lane < (picks.length - 1) / 2 ? -1 : 1;
