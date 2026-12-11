@@ -1,0 +1,9 @@
+# built, filmed or rendered here: all reproducible (see README)
+/target
+/footage/
+/probe/
+/frames/
+media/music.wav
+*.mp4
+*.png
+*.jpg
