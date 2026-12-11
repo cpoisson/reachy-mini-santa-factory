@@ -3,8 +3,8 @@
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
-import { mat, mesh, group, G } from "./mats.js";
-import { badge, buildShelves, buildDatasetPile, buildHubBoard, buildGarland, buildBaubles } from "./props.js";
+import { mat, mesh, group, G, lathe, roundedBox, contactShadow } from "./mats.js";
+import { badge, buildShelves, buildDatasetPile, buildHubBoard, buildBaubles, hangingSign } from "./props.js";
 import { envelopeTexture, labelTexture, canvasTexture, duckLetterTexture } from "./textures.js";
 import { createTampon } from "./hosts.js";
 import { ease } from "./tasks.js";
@@ -14,55 +14,64 @@ const BELT_Y = 3.3, BELT_Z = -1.6, WAIT_X = 0;
 
 export function buildMail(env) {
   const { world, picks, T } = env;
-  const stage = makeStage(world.scene, "mail", [-9, 0, 4], 90);
+  const stage = makeStage(world.scene, "mail", [-9, 0, 4], 90, [0, 6.2, 12.6], [0, 1.4, -1.6]);
   const g = stage.group;
 
   // ---- decor -------------------------------------------------------------------------------
   const shelfLabels = [1, 2, 3, 4, 5, 6].map((i) => T(`shelf${i}`, ["Modèle ourson", "Modèle fusée", "Modèle petit train", "Modèle canard géant", "Petits modèles", "Très grands modèles"][i - 1]));
-  buildShelves(g, shelfLabels, { p: [-4.6, 0, -8.2], w: 7, rows: 3, title: T("decorModels", "Modèles") });
-  buildHubBoard(g, T("decorHub", "Hub"), T("decorHubBoard", "Livraisons de la nuit"), picks, [4.2, 6.2, -8.85]);
-  buildDatasetPile(g, T("decorDatasets", "Datasets"), [-7.4, 0, -3.6], 0.5);
-  buildDatasetPile(g, T("decorDatasets", "Datasets"), [7.6, 0, -5.2], -0.4);
-  buildGarland(g, [-8, 10.5, -8.6], [8, 10.5, -8.6], 1.4, 18);
-  buildBaubles(g, [
-    [-5, 9, -3, 0, 0.55], [-1.5, 10, -5, 1, 0.65], [2.5, 9.4, -2.5, 2, 0.5], [6, 10.2, -4, 0, 0.6], [-7, 11, 1, 2, 0.5],
-  ]);
-  const sign = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(T("decorMail", "Courrier"), { bg: "#e5343a", fg: "#fff8e6", border: "#ffd21e" }), roughness: 0.6 }));
-  sign.scale.set(4, 1, 1);
-  sign.position.set(-5.2, 5.0, BELT_Z - 0.2);
-  g.add(sign);
+  buildShelves(g, shelfLabels, { p: [-4.4, 0, -8.15], w: 7, rows: 3 });
+  buildHubBoard(g, T("decorHub", "Hub"), T("decorHubBoard", "Livraisons de la nuit"), picks, [4.6, 5.2, -8.7]);
+  buildDatasetPile(g, T("decorDatasets", "Datasets"), [-8.2, 0, -4.2], 0.5);
+  buildDatasetPile(g, T("decorDatasets", "Datasets"), [9.0, 0, -6.0], -0.4);
+  buildBaubles(g, [[-2.5, 9.2, -6, 0, 0.5], [1.0, 9.8, -7, 1, 0.55], [8, 9.4, -4, 2, 0.5]], 14.3);
+  hangingSign(g, T("decorMail", "Courrier"), { p: [-4.4, 7.3, -7.95], w: 3.6, h: 0.85 });
 
-  // the belt
+  // the sorting belt: a dark rubber belt on rollers, a red frame with brass trims, iron legs
   const beltTex = canvasTexture(64, 64, (c, w, h) => {
-    c.fillStyle = "#4a4f5c";
+    c.fillStyle = "#3a3436";
     c.fillRect(0, 0, w, h);
-    c.fillStyle = "#5c6272";
+    c.fillStyle = "#4a4446";
     c.fillRect(0, 0, w / 2, h);
   }, { repeat: [24, 1] });
-  const belt = mesh(G.box(), [mat("#3a3f4a"), mat("#3a3f4a"), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.7 }), mat("#3a3f4a"), mat("#3a3f4a"), mat("#3a3f4a")], {
-    p: [-5, BELT_Y - 0.15, BELT_Z],
-    s: [13, 0.3, 1.7],
-    parent: g,
-    receive: true,
+  const BX0 = -11.5, BX1 = 1.6, BL = BX1 - BX0, BC = (BX0 + BX1) / 2;
+  mesh(G.box(), [mat("#2a2628"), mat("#2a2628"), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.75 }), mat("#2a2628"), mat("#2a2628"), mat("#2a2628")], {
+    p: [BC, BELT_Y - 0.12, BELT_Z], s: [BL, 0.24, 1.5], parent: g, receive: true,
   });
-  void belt;
-  for (const x of [-11, -6, -1, 1.2]) for (const z of [-0.7, 0.7]) mesh(G.cyl(8), mat("#c9953f"), { p: [x, BELT_Y / 2 - 0.2, BELT_Z + z], s: [0.12, BELT_Y - 0.3, 0.12], parent: g });
-  mesh(G.box(), mat("#e5343a"), { p: [-5, BELT_Y - 0.05, BELT_Z + 0.9], s: [13, 0.2, 0.12], parent: g });
-  mesh(G.box(), mat("#e5343a"), { p: [-5, BELT_Y - 0.05, BELT_Z - 0.9], s: [13, 0.2, 0.12], parent: g });
+  const frameM = mat("#a3242c", { roughness: 0.5, metalness: 0.1 });
+  const brassM = mat("#c9973f", { metalness: 0.75, roughness: 0.32 });
+  for (const z of [-0.85, 0.85]) {
+    mesh(roundedBox(BL + 0.4, 0.42, 0.22, 0.08), frameM, { p: [BC, BELT_Y - 0.16, BELT_Z + z], parent: g });
+    mesh(G.cyl(8), brassM, { p: [BC, BELT_Y + 0.08, BELT_Z + z], s: [0.05, BL + 0.4, 0.05], r: [0, 0, Math.PI / 2], parent: g, shadow: false });
+  }
+  for (const x of [BX0 - 0.1, BX1 + 0.1]) mesh(G.cyl(16), mat("#3a3436"), { p: [x, BELT_Y - 0.12, BELT_Z], s: [0.18, 1.6, 0.18], r: [Math.PI / 2, 0, 0], parent: g });
+  for (const x of [-10.6, -6, -1.4, 1.0]) for (const z of [-0.7, 0.7]) mesh(G.cyl(8), mat("#2b2522", { metalness: 0.4, roughness: 0.5 }), { p: [x, (BELT_Y - 0.3) / 2, BELT_Z + z], s: [0.1, BELT_Y - 0.3, 0.1], parent: g });
 
   // ---- the three bags -------------------------------------------------------------------------
+  // cloth sacks, open at the top, tied with a rope, the seal of the pick sewn on the front
+  const sackGeo = lathe([[0.05, 0.0], [0.95, 0.12], [1.32, 0.7], [1.38, 1.35], [1.18, 1.95], [0.78, 2.35], [0.68, 2.5], [0.86, 2.72], [1.0, 2.86]], 32);
+  {
+    const p = sackGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const a = Math.atan2(z, x);
+      const k = 1 + Math.sin(a * 7 + y * 2.2) * 0.025 * Math.min(1, y) + (y > 2.6 ? Math.sin(a * 9) * 0.05 : 0);
+      p.setXYZ(i, x * k, y + (y > 2.6 ? Math.sin(a * 5) * 0.06 : 0), z * k);
+    }
+    sackGeo.computeVertexNormals();
+  }
   const bags = new Map();
   const pickables = [];
   picks.forEach((p, i) => {
-    const x = (i - (picks.length - 1) / 2) * 3.9;
+    const x = (i - (picks.length - 1) / 2) * 3.8;
     const bag = group(g, { p: [x, 0, 1.6], name: `bag:${p.id}` });
+    contactShadow(bag, 3.4, 3.0, 0.6);
     const inner = group(bag);
-    const cloth = mat(p.color, { roughness: 0.85 });
-    mesh(G.sphere(20), cloth, { p: [0, 1.25, 0], s: [1.3, 1.3, 1.1], parent: inner, receive: true });
-    mesh(G.cyl(20, 1.25), cloth, { p: [0, 2.45, 0], s: [0.95, 0.6, 0.8], parent: inner });
-    mesh(G.torus(0.18, Math.PI * 2, 24), mat("#fff6d8"), { p: [0, 2.75, 0], s: [0.95, 0.8, 1], r: [Math.PI / 2, 0, 0], parent: inner });
-    mesh(G.cyl(20), mat("#2a1a12", { roughness: 1 }), { p: [0, 2.77, 0], s: [0.9, 0.02, 0.76], parent: inner, shadow: false });
-    badge(p, 1.45, inner, [0, 1.3, 1.12], [-0.1, 0, 0]);
+    const cloth = mat(p.color, { roughness: 0.92, rim: 0.7, side: THREE.DoubleSide });
+    mesh(sackGeo, cloth, { parent: inner, receive: true });
+    mesh(G.cyl(24), mat("#1e1410", { roughness: 1 }), { p: [0, 2.55, 0], s: [0.7, 0.02, 0.7], parent: inner, shadow: false });
+    mesh(G.torus(0.22, Math.PI * 2, 28), mat("#d9b98a", { roughness: 0.9 }), { p: [0, 2.46, 0], s: [0.78, 0.78, 0.9], r: [Math.PI / 2, 0, 0], parent: inner });
+    mesh(G.cyl(32), mat("#fbf4e4", { roughness: 0.8 }), { p: [0, 1.32, 1.36], s: [0.78, 0.06, 0.78], r: [Math.PI / 2 - 0.08, 0, 0], parent: inner });
+    badge(p, 1.42, inner, [0, 1.32, 1.42], [-0.08, 0, 0]);
     inner.userData.pick = p.id;
     bag.userData.pick = p.id;
     const pl = pulser(inner, "#fff2a8", 4, 1.4);
@@ -72,8 +81,8 @@ export function buildMail(env) {
 
   // ---- Madame Tampon ------------------------------------------------------------------------
   const host = createTampon();
-  host.group.position.set(6.6, 0, -2.2);
-  host.group.rotation.y = -0.6;
+  host.group.position.set(6.9, 0, -1.6);
+  host.group.rotation.y = -0.55;
   host.group.scale.setScalar(1.15);
   g.add(host.group);
 

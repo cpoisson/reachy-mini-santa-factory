@@ -10,7 +10,7 @@ import { ease } from "./tasks.js";
 export function buildFinale(env) {
   const { world, picks } = env;
   const stage = makeStage(world.scene, "finale", [0, 0, 17.5], 0);
-  stage.cam = { pos: new THREE.Vector3(0, 6.0, 41), look: new THREE.Vector3(0, 9.0, 8) }; // the whole cast, feet included, and the sky
+  stage.cam = { pos: new THREE.Vector3(0, 5.4, 33.5), look: new THREE.Vector3(0, 3.9, 12) }; // the whole cast, feet included, the door and the lit windows
   const g = stage.group;
 
   const cast = [];

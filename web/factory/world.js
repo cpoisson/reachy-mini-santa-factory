@@ -1,35 +1,43 @@
 // The 3D world: renderer, camera, lights, fog, sky, falling snow and the render loop.
 // The light and fog blend between the blue snowy night outside and the warm light inside the
-// toy box, from the camera position (see `insideness`).
+// factory house, from the camera position (see `insideness`).
 
 import * as THREE from "three";
 import { skyTexture, moonTexture, glowTexture } from "./textures.js";
-import { lerp, clamp } from "./mats.js";
+import { lerp, clamp, RIM } from "./mats.js";
+import { createPost } from "./post.js";
 
-// The toy box: x in [-BOX.hw, BOX.hw], y in [0, BOX.h], z in [BOX.back, BOX.front].
+// The house inside: x in [-BOX.hw, BOX.hw], y in [0, BOX.h], z in [BOX.back, BOX.front].
 export const BOX = { hw: 18, h: 20, front: 12, back: -40 };
 
+// Night outside: a cool moon key, a deep blue fill, a cool rim from behind; the warm light comes
+// from the practicals (windows, lamps, the door). Inside: a warm key from the lamps above, a warm
+// bounce from the wooden floor and a cool rim from the night windows.
 const OUT = {
-  bg: new THREE.Color("#1c2f66"),
-  fog: new THREE.Color("#3a4c86"),
-  sky: new THREE.Color("#9db4ff"),
-  ground: new THREE.Color("#3b4a7a"),
-  hemi: 1.25,
-  key: new THREE.Color("#c9d6ff"),
-  keyI: 1.5,
-  near: 40,
-  far: 170,
+  bg: new THREE.Color("#0c1638"),
+  fog: new THREE.Color("#1f2f62"),
+  sky: new THREE.Color("#6f88d8"),
+  ground: new THREE.Color("#1c2348"),
+  hemi: 1.15,
+  key: new THREE.Color("#bccbff"),
+  keyI: 1.55,
+  rim: new THREE.Color("#8eb2ff"),
+  rimI: 1.4,
+  near: 55,
+  far: 230,
 };
 const IN = {
-  bg: new THREE.Color("#2a1a12"),
-  fog: new THREE.Color("#6b4430"),
-  sky: new THREE.Color("#ffe6c2"),
-  ground: new THREE.Color("#8a5a3a"),
-  hemi: 0.95,
-  key: new THREE.Color("#ffd8a0"),
+  bg: new THREE.Color("#1d120c"),
+  fog: new THREE.Color("#3a2618"),
+  sky: new THREE.Color("#ffd7a6"),
+  ground: new THREE.Color("#5c3522"),
+  hemi: 0.6,
+  key: new THREE.Color("#ffd49c"),
   keyI: 1.7,
-  near: 30,
-  far: 90,
+  rim: new THREE.Color("#9ab8ff"),
+  rimI: 1.1,
+  near: 34,
+  far: 120,
 };
 
 export function insideness(p) {
@@ -89,13 +97,45 @@ function createSnow(count = 11000) {
         float r = length(gl_PointCoord - 0.5);
         float a = smoothstep(0.5, 0.15, r) * vAlpha;
         if (a < 0.02) discard;
-        gl_FragColor = vec4(1.0, 1.0, 1.0, a * 0.95);
+        gl_FragColor = vec4(0.95, 0.97, 1.0, a * 0.8);
       }`,
   });
   const pts = new THREE.Points(g, m);
   pts.frustumCulled = false;
   pts.renderOrder = 5;
   return pts;
+}
+
+// A soft studio for reflections (metals, gold, glass): a cool night above, a warm glow of lamps
+// at the horizon, dark wood below.
+function environment(renderer) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 128;
+  const g = c.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, 0, 128);
+  grd.addColorStop(0, "#2a3c78");
+  grd.addColorStop(0.42, "#6a6f96");
+  grd.addColorStop(0.5, "#e0b27a");
+  grd.addColorStop(0.58, "#5a3a28");
+  grd.addColorStop(1, "#1c120c");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 256, 128);
+  for (const [x, y, r, col] of [[40, 40, 22, "rgba(255,214,150,0.9)"], [150, 34, 26, "rgba(255,226,170,0.85)"], [215, 52, 14, "rgba(190,210,255,0.8)"]]) {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, col);
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = rg;
+    g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromEquirectangular(t).texture;
+  pmrem.dispose();
+  t.dispose();
+  return env;
 }
 
 function createSky() {
@@ -124,14 +164,14 @@ function createSky() {
   );
   g.add(stars);
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTexture(), fog: false, depthWrite: false }));
-  moon.position.set(-120, 150, -300);
-  moon.scale.setScalar(70);
+  moon.position.set(-150, 170, -300);
+  moon.scale.setScalar(46);
   g.add(moon);
   const halo = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: glowTexture(), color: "#9fb4ff", fog: false, transparent: true, opacity: 0.35, depthWrite: false }),
+    new THREE.SpriteMaterial({ map: glowTexture(), color: "#8ea6ff", fog: false, transparent: true, opacity: 0.4, depthWrite: false }),
   );
   halo.position.copy(moon.position);
-  halo.scale.setScalar(200);
+  halo.scale.setScalar(150);
   g.add(halo);
   g.renderOrder = -10;
   return { group: g, moon };
@@ -139,11 +179,11 @@ function createSky() {
 
 export function createWorld(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.domElement.className = "factory-canvas";
   container.append(renderer.domElement);
 
@@ -162,16 +202,22 @@ export function createWorld(container) {
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   const sc = key.shadow.camera;
-  sc.left = -22;
-  sc.right = 22;
-  sc.top = 22;
-  sc.bottom = -22;
-  sc.near = 1;
-  sc.far = 90;
-  key.shadow.bias = -0.0006;
-  key.shadow.normalBias = 0.03;
-  key.shadow.radius = 3;
+  sc.left = -20;
+  sc.right = 20;
+  sc.top = 20;
+  sc.bottom = -20;
+  sc.near = 4;
+  sc.far = 80;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.025;
+  key.shadow.radius = 4;
   scene.add(key, key.target);
+  // a rim from behind and above: it draws the edges of the characters against the background
+  const rim = new THREE.DirectionalLight(OUT.rim.clone(), OUT.rimI);
+  scene.add(rim, rim.target);
+  const post = createPost(renderer);
+  scene.environment = environment(renderer);
+  scene.environmentIntensity = 0.35;
 
   const sky = createSky();
   scene.add(sky.group);
@@ -186,6 +232,7 @@ export function createWorld(container) {
 
   let inside = 0;
   const tmp = new THREE.Color();
+  const dir = new THREE.Vector3(), side = new THREE.Vector3();
   function blendEnvironment() {
     const k = insideness(camera.position);
     inside = k;
@@ -198,9 +245,20 @@ export function createWorld(container) {
     hemi.intensity = lerp(OUT.hemi, IN.hemi, k);
     key.color.copy(tmp.copy(OUT.key).lerp(IN.key, k));
     key.intensity = lerp(OUT.keyI, IN.keyI, k);
-    // the key light follows what the camera looks at, so its shadows stay sharp there
+    rim.color.copy(tmp.copy(OUT.rim).lerp(IN.rim, k));
+    rim.intensity = lerp(OUT.rimI, IN.rimI, k);
+    RIM.color.value.copy(OUT.rim).lerp(IN.key, k);
+    RIM.strength.value = lerp(0.75, 0.55, k);
+    // the key light follows what the camera looks at, so its shadows stay sharp there; it comes
+    // from the camera's left and above, the rim from behind the subject
     key.target.position.copy(look);
-    key.position.set(look.x + lerp(-14, -8, k), look.y + 26, look.z + lerp(16, 10, k));
+    dir.copy(look).sub(camera.position).setY(0);
+    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1);
+    dir.normalize();
+    side.set(-dir.z, 0, dir.x); // camera right
+    key.position.copy(look).addScaledVector(side, lerp(-16, -9, k)).addScaledVector(dir, lerp(-18, -12, k)).setY(look.y + lerp(26, 22, k));
+    rim.target.position.copy(look);
+    rim.position.copy(look).addScaledVector(side, 6).addScaledVector(dir, 14).setY(look.y + 12);
     sky.group.position.copy(camera.position);
   }
 
@@ -244,13 +302,15 @@ export function createWorld(container) {
     snow.material.uniforms.uTime.value = time;
     snow.material.uniforms.uCenter.value.copy(camera.position);
     snow.material.uniforms.uScale.value = height * 0.5;
-    renderer.render(scene, camera);
+    if (post) post.render(scene, camera);
+    else renderer.render(scene, camera);
   }
   raf = requestAnimationFrame(loop);
 
   function dispose() {
     cancelAnimationFrame(raf);
     ro.disconnect();
+    post?.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   }
@@ -263,6 +323,8 @@ export function createWorld(container) {
     onFrame,
     hemi,
     key,
+    rim,
+    post,
     sky,
     get inside() {
       return inside;

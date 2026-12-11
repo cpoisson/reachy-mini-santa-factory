@@ -38,7 +38,7 @@ export function buildOutside(env) {
     const a = Math.random() * Math.PI * 2, d = 12 + Math.random() * 60;
     const x = Math.cos(a) * d, z = 30 + Math.sin(a) * d;
     if (Math.abs(x) < 8 && z < 60) continue;
-    if (Math.abs(x) < BOX.hw + 3 && z < BOX.front + 3 && z > BOX.back - 3) continue; // never inside the toy box
+    if (Math.abs(x) < BOX.hw + 3 && z < BOX.front + 3 && z > BOX.back - 3) continue; // never inside the house
     mounds.push([x, z, 0.6 + Math.random() * 1.4]);
   }
   mounds.push([-8, 16, 1.6], [9, 15, 1.4], [-6, 44, 1.0], [7, 46, 1.2]);
@@ -57,7 +57,7 @@ export function buildOutside(env) {
   for (let i = 0; i < 5; i++)
     mesh(G.box(), mat("#e6f6ff", { roughness: 0.1 }), { p: [-3 + i * 1.6, 0.075, 4 + Math.sin(i) * 1.2], s: [1.2, 0.01, 0.05], r: [0, i, 0], parent: g, shadow: false });
 
-  for (const [x, z] of [[-6.5, -6], [6.5, -6], [-9, 10], [9, 10]]) buildLampPost(g, [x, 0, z]);
+  for (const [x, z] of [[-14.5, -4], [14.5, -4], [-9, 10], [9, 10]]) buildLampPost(g, [x, 0, z]);
   buildSnowman(g, [-11, 0, 3], "#2fa35a").rotation.y = 0.5;
   buildSnowman(g, [12, 0, 6], "#e5343a").rotation.y = -0.6;
 

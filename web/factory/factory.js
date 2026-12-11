@@ -11,9 +11,8 @@ import { createFx } from "./fx.js";
 import { createRail } from "./rail.js";
 import { createHud } from "./hud.js";
 import { createDuck } from "./duck.js";
-import { buildToyBox, buildBaubles, buildGarland } from "./props.js";
-import { labelTexture } from "./textures.js";
-import { blinker } from "./mats.js";
+import { buildBaubles, buildGarland } from "./props.js";
+import { buildFactoryHouse } from "./building.js";
 import { walk } from "./kit.js";
 import { buildOutside } from "./outside.js";
 import { buildMail } from "./mail.js";
@@ -103,26 +102,12 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const tasks = createTasks(world.onFrame);
   const fx = createFx(world);
   const hud = createHud(rootEl, { picks: pickList, T, onInput: emit });
-  const box = buildToyBox(world.scene);
-  // the toy box is the Hub: its name on a big golden-framed plaque above the eyes
-  {
-    const plaque = new THREE.Group();
-    plaque.position.set(0, 18.2, BOX.front + 0.35);
-    plaque.scale.setScalar(1.35);
-    world.scene.add(plaque);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.5, 0.4), new THREE.MeshStandardMaterial({ color: "#ffd21e", metalness: 0.55, roughness: 0.3 }));
-    plaque.add(frame);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.1), new THREE.MeshStandardMaterial({ map: labelTexture(T("decorHub", "Hub"), { w: 512, h: 160, bg: "#e5343a", fg: "#fff8e6", border: "#fff6c8", size: 0.62 }), roughness: 0.5, emissive: "#ffffff", emissiveIntensity: 0.45, emissiveMap: null }));
-    sign.material.emissiveMap = sign.material.map;
-    sign.position.z = 0.21;
-    plaque.add(sign);
-    for (const x of [-3.9, 3.9]) {
-      const st = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), new THREE.MeshStandardMaterial({ color: "#2fa35a", roughness: 0.5 }));
-      st.position.set(x, 0, 0.1);
-      plaque.add(st);
-    }
-  }
+  const box = buildFactoryHouse(world.scene);
   const duck = createDuck();
+  // a soft warm spotlight follows Micro Duck: the star of the show
+  const duckLight = new THREE.SpotLight("#ffe2b8", 0, 24, 0.36, 0.9, 1.2);
+  world.scene.add(duckLight, duckLight.target);
+  const dw = new THREE.Vector3(), toCam = new THREE.Vector3();
   const env = { world, tasks, fx, picks: pickList, pickById, T, toys: toyList, sfx, duck, box, hud, shared: {} };
 
   const S = {};
@@ -135,17 +120,17 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   S.finale = buildFinale(env);
   S.outside.duckScale = 1.2;
 
-  // hall decor: smiling baubles at every depth along the aisle, garlands across
+  // hall decor: garlands with lights hung from the tie beams, baubles under them
   const hall = new THREE.Group();
   world.scene.add(hall);
   const baubles = [];
-  for (let i = 0; i < 22; i++) {
-    const z = 9 - i * 2.1;
-    baubles.push([(i % 2 ? 1 : -1) * (1.5 + (i % 3) * 1.6), 12.5 + ((i * 7) % 5) * 0.6, z, i % 3, 0.5 + (i % 4) * 0.1, Math.PI / 2 * (i % 2 ? -1 : 1) * 0.5]);
-  }
-  buildBaubles(hall, baubles);
-  for (const z of [8, -2, -12, -22]) buildGarland(hall, [-BOX.hw, 14, z], [BOX.hw, 14, z], 2.5, 22);
-  const eyeBlink = blinker(box.eyes.map((e) => e.group));
+  for (const z of [6, -6])
+    for (let i = 0; i < 6; i++) {
+      const x = -10 + i * 4 + (z > 0 ? 0 : 2);
+      baubles.push([x, 11.6 - (i % 2) * 0.7, z, (i + (z > 0 ? 0 : 1)) % 3, 0.42 + (i % 3) * 0.06, 0]);
+    }
+  buildBaubles(hall, baubles, 14.3);
+  for (const z of [6, -6]) buildGarland(hall, [-BOX.hw + 0.5, 14.2, z + 0.35], [BOX.hw - 0.5, 14.2, z + 0.35], 2.2, 26);
 
   // ---- the camera path ------------------------------------------------------------------------
   const rail = createRail([
@@ -189,7 +174,14 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const near = (s, d = 46) => s.stage.group.position.distanceTo(camPos) < d;
   world.onFrame((dt, t) => {
     duck.update(dt);
-    eyeBlink.update(dt);
+    box.update(dt, t);
+    if (duck.group.visible && duck.group.parent) {
+      duck.group.getWorldPosition(dw);
+      toCam.copy(world.camera.position).sub(dw).setY(0).normalize();
+      duckLight.target.position.copy(dw).setY(dw.y + 1);
+      duckLight.position.copy(dw).addScaledVector(toCam, 3.5).setY(dw.y + 9);
+      duckLight.intensity = 14 + 36 * (1 - world.inside);
+    } else duckLight.intensity = 0;
     for (const id of SCENE_IDS) {
       const s = S[id];
       if (id === "mail" || id === "machine" || id === "wrap") s.stage.group.visible = near(s);
@@ -450,6 +442,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   function setClock(h) {
     const hour = h == null || !Number.isFinite(Number(h)) ? null : Math.round(Number(h));
     hud.setClock(hour);
+    box.setClock(hour);
     if ((hour === 24 || hour === 0) && clockAt !== hour) sfx("bells");
     else if (hour != null && clockAt != null && hour !== clockAt) sfx("tick");
     clockAt = hour;

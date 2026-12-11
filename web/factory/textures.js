@@ -43,7 +43,7 @@ export function fitText(g, text, maxW, size, weight = "bold", font = FONT) {
   return s;
 }
 
-// A small smiling face drawn on a canvas (used on paper, baubles, the toy box).
+// A small smiling face drawn on a canvas (used on paper and baubles).
 export function drawSmiley(g, x, y, r, ink = "#3a2414", cheeks = "rgba(255,120,140,0.55)") {
   g.save();
   g.fillStyle = ink;
@@ -119,76 +119,6 @@ export function labelTexture(text, o = {}) {
   );
 }
 
-// The front of the toy box: yellow, a big smile, rosy cheeks, painted stars and dots.
-export function toyBoxFaceTexture() {
-  return cached("boxface", () =>
-    canvasTexture(1440, 800, (g, w, h) => {
-      const grd = g.createLinearGradient(0, 0, 0, h);
-      grd.addColorStop(0, "#ffd84d");
-      grd.addColorStop(1, "#ffc21f");
-      g.fillStyle = grd;
-      g.fillRect(0, 0, w, h);
-      // painted border
-      g.lineWidth = 26;
-      g.strokeStyle = "#ef4a3c";
-      roundRect(g, 40, 40, w - 80, h - 80, 60);
-      g.stroke();
-      g.setLineDash([2, 44]);
-      g.lineCap = "round";
-      g.lineWidth = 16;
-      g.strokeStyle = "#fff6d0";
-      roundRect(g, 76, 76, w - 152, h - 152, 40);
-      g.stroke();
-      g.setLineDash([]);
-      // stars and hearts around
-      const deco = [
-        [170, 170, "star", "#2fa35a"], [1270, 170, "star", "#2fa35a"], [160, 560, "heart", "#e5343a"],
-        [1280, 560, "heart", "#e5343a"], [300, 380, "tree", "#2fa35a"], [1140, 380, "tree", "#2fa35a"],
-      ];
-      for (const [x, y, s, c] of deco) drawSeal(g, s, x, y, 90, c, "#fff6d0", 10);
-      // cheeks (the eyes are 3D)
-      g.fillStyle = "rgba(255, 110, 130, 0.55)";
-      for (const s of [-1, 1]) {
-        g.beginPath();
-        g.ellipse(w / 2 + s * 330, h * 0.38, 95, 55, 0, 0, Math.PI * 2);
-        g.fill();
-      }
-      // the smile
-      g.strokeStyle = "#7a2d12";
-      g.lineWidth = 34;
-      g.lineCap = "round";
-      g.beginPath();
-      g.arc(w / 2, h * 0.08, 340, Math.PI * 0.3, Math.PI * 0.7);
-      g.stroke();
-      g.fillStyle = "#e5343a";
-      g.beginPath();
-      g.arc(w / 2, h * 0.08 + 300, 70, 0, Math.PI);
-      g.fill();
-    }),
-  );
-}
-
-export function wallpaperTexture() {
-  return cached("wallpaper", () =>
-    canvasTexture(
-      256,
-      256,
-      (g, w, h) => {
-        g.fillStyle = "#f7e2b7";
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = "#f1d197";
-        g.fillRect(0, 0, w / 4, h);
-        g.fillRect(w / 2, 0, w / 4, h);
-        drawSeal(g, "star", w * 0.375, h * 0.25, 34, "#e9b64a");
-        drawSeal(g, "heart", w * 0.875, h * 0.75, 30, "#ea8a78");
-        drawSeal(g, "tree", w * 0.375, h * 0.75, 32, "#8cc79a");
-        drawSeal(g, "star", w * 0.875, h * 0.25, 26, "#e9b64a");
-      },
-      { repeat: [10, 3] },
-    ),
-  );
-}
-
 export function woodTexture(repeat = [6, 6]) {
   return cached(`wood:${repeat}`, () =>
     canvasTexture(
@@ -224,12 +154,18 @@ export function snowTexture() {
       256,
       256,
       (g, w, h) => {
-        g.fillStyle = "#f4f8ff";
+        g.fillStyle = "#eef3fc";
         g.fillRect(0, 0, w, h);
-        for (let i = 0; i < 260; i++) {
-          g.fillStyle = Math.random() < 0.5 ? "rgba(190, 210, 240, 0.35)" : "rgba(255,255,255,0.9)";
+        for (let i = 0; i < 90; i++) {
+          g.fillStyle = "rgba(170, 190, 228, 0.12)";
           g.beginPath();
-          g.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 0, Math.PI * 2);
+          g.ellipse(Math.random() * w, Math.random() * h, 8 + Math.random() * 30, 4 + Math.random() * 14, Math.random() * 3, 0, Math.PI * 2);
+          g.fill();
+        }
+        for (let i = 0; i < 160; i++) {
+          g.fillStyle = Math.random() < 0.5 ? "rgba(185, 205, 240, 0.3)" : "rgba(255,255,255,0.9)";
+          g.beginPath();
+          g.arc(Math.random() * w, Math.random() * h, 0.6 + Math.random() * 1.6, 0, Math.PI * 2);
           g.fill();
         }
       },
@@ -640,11 +576,12 @@ export function skyTexture() {
   return cached("sky", () =>
     canvasTexture(16, 512, (g, w, h) => {
       const grd = g.createLinearGradient(0, 0, 0, h);
-      grd.addColorStop(0, "#0b1433");
-      grd.addColorStop(0.42, "#1c2f66");
-      grd.addColorStop(0.5, "#4c5f9e");
-      grd.addColorStop(0.53, "#7c86b8");
-      grd.addColorStop(1, "#7c86b8");
+      grd.addColorStop(0, "#050a1f");
+      grd.addColorStop(0.3, "#0d1a45");
+      grd.addColorStop(0.44, "#1d3170");
+      grd.addColorStop(0.5, "#3d5298");
+      grd.addColorStop(0.52, "#5c6aa6");
+      grd.addColorStop(1, "#2a3668");
       g.fillStyle = grd;
       g.fillRect(0, 0, w, h);
     }),
@@ -661,7 +598,12 @@ export function moonTexture() {
       r.addColorStop(1, "rgba(255,240,200,0)");
       g.fillStyle = r;
       g.fillRect(0, 0, w, w);
-      drawSmiley(g, w / 2, w / 2 + 6, 52, "rgba(150,120,70,0.55)", "rgba(255,170,150,0.35)");
+      g.fillStyle = "rgba(214, 196, 150, 0.35)";
+      for (const [x, y, r] of [[0.4, 0.38, 0.07], [0.6, 0.58, 0.09], [0.44, 0.64, 0.05], [0.62, 0.34, 0.04]]) {
+        g.beginPath();
+        g.arc(x * w, y * w, r * w, 0, Math.PI * 2);
+        g.fill();
+      }
     }),
   );
 }
@@ -692,4 +634,254 @@ export function duckLetterTexture() {
     g.fill();
     drawDuckFoot(g, w / 2, h * 0.58, 58, "#ffd0a0");
   });
+}
+
+// ---- the factory-house -----------------------------------------------------------------------
+// A seeded random, so the textures are the same on every load.
+function seeded(seed = 1) {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+
+// Warm lime plaster, softly mottled.
+export function plasterTexture(base = "#e2cba4", repeat = [4, 3]) {
+  return cached(`plaster:${base}:${repeat}`, () =>
+    canvasTexture(256, 256, (g, w, h) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, w, h);
+      const r = seeded(11);
+      for (let i = 0; i < 220; i++) {
+        g.fillStyle = r() < 0.5 ? "rgba(120, 80, 40, 0.05)" : "rgba(255, 250, 235, 0.07)";
+        g.beginPath();
+        g.ellipse(r() * w, r() * h, 6 + r() * 26, 4 + r() * 16, r() * 3, 0, Math.PI * 2);
+        g.fill();
+      }
+    }, { repeat }),
+  );
+}
+
+// Old red-brown bricks with pale mortar.
+export function brickTexture(repeat = [8, 1]) {
+  return cached(`brick:${repeat}`, () =>
+    canvasTexture(256, 128, (g, w, h) => {
+      g.fillStyle = "#cdb9a0";
+      g.fillRect(0, 0, w, h);
+      const r = seeded(5);
+      const cols = ["#9a4a36", "#8c4030", "#a65640", "#7e3a2c", "#a14e3a"];
+      const bh = h / 4, bw = w / 4;
+      for (let row = 0; row < 4; row++)
+        for (let i = -1; i < 5; i++) {
+          const x = i * bw + (row % 2) * bw * 0.5;
+          g.fillStyle = cols[(r() * cols.length) | 0];
+          g.beginPath();
+          g.roundRect(x + 3, row * bh + 3, bw - 6, bh - 6, 4);
+          g.fill();
+        }
+    }, { repeat }),
+  );
+}
+
+// Wooden planks (floor, doors, the roof seen from inside): `dir` "h" or "v".
+export function planksTexture(base = "#7a5236", repeat = [6, 6], dir = "h", n = 5) {
+  return cached(`planks:${base}:${repeat}:${dir}:${n}`, () =>
+    canvasTexture(256, 256, (g, w, h) => {
+      const c = new THREE.Color(base);
+      const r = seeded(3);
+      if (dir === "v") {
+        g.translate(w, 0);
+        g.rotate(Math.PI / 2);
+      }
+      for (let i = 0; i < n; i++) {
+        const k = 0.9 + r() * 0.2;
+        g.fillStyle = `#${c.clone().multiplyScalar(k).getHexString()}`;
+        g.fillRect(0, (i * h) / n, w, h / n);
+        g.fillStyle = "rgba(30, 15, 5, 0.45)";
+        g.fillRect(0, (i * h) / n, w, 2);
+        g.fillRect((((i * 97) % w) + w * 0.4) % w, (i * h) / n, 2, h / n);
+        g.strokeStyle = "rgba(40, 20, 8, 0.12)";
+        g.lineWidth = 1.5;
+        for (let k2 = 0; k2 < 3; k2++) {
+          g.beginPath();
+          const y = (i * h) / n + 8 + k2 * (h / n / 3.5);
+          g.moveTo(0, y);
+          g.bezierCurveTo(w * 0.3, y + 4, w * 0.6, y - 4, w, y + 1);
+          g.stroke();
+        }
+      }
+    }, { repeat }),
+  );
+}
+
+// Inside walls: dark panelling below, a deep green painted wall with faint gold stars above.
+export function interiorWallTexture(repeat = [6, 1]) {
+  return cached(`inwall:${repeat}`, () =>
+    canvasTexture(256, 512, (g, w, h) => {
+      const top = g.createLinearGradient(0, 0, 0, h);
+      top.addColorStop(0, "#22392f");
+      top.addColorStop(1, "#2f5040");
+      g.fillStyle = top;
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(232, 190, 110, 0.16)";
+      for (const [x, y] of [[0.25, 0.12], [0.75, 0.3], [0.25, 0.48], [0.75, 0.66]]) drawSeal(g, "star", x * w, y * h, 18, "rgba(232, 190, 110, 0.18)");
+    }, { repeat }),
+  );
+}
+
+// A lit window seen from outside: warm light, brighter at the centre, a cross of mullions,
+// a little frost in the corners. The emissive map of the panes.
+export function warmWindowTexture(cols = 2, rows = 2) {
+  return cached(`warmwin:${cols}:${rows}`, () =>
+    canvasTexture(128, 160, (g, w, h) => {
+      const rad = g.createRadialGradient(w / 2, h * 0.6, 4, w / 2, h * 0.55, h * 0.75);
+      rad.addColorStop(0, "#fff0c8");
+      rad.addColorStop(0.45, "#ffc56e");
+      rad.addColorStop(1, "#d9822e");
+      g.fillStyle = rad;
+      g.fillRect(0, 0, w, h);
+      // a hint of shelves and toys inside
+      g.fillStyle = "rgba(120, 50, 20, 0.35)";
+      g.fillRect(0, h * 0.7, w, 5);
+      for (const [x, c, s] of [[0.2, "rgba(200,40,50,0.5)", 18], [0.5, "rgba(40,120,70,0.5)", 14], [0.78, "rgba(230,170,40,0.55)", 20]]) {
+        g.fillStyle = c;
+        g.fillRect(x * w - s / 2, h * 0.7 - s, s, s);
+      }
+      g.fillStyle = "#3b2416";
+      for (let i = 1; i < cols; i++) g.fillRect((i * w) / cols - 3, 0, 6, h);
+      for (let i = 1; i < rows; i++) g.fillRect(0, (i * h) / rows - 3, w, 6);
+      g.fillStyle = "rgba(255, 255, 255, 0.55)";
+      for (const [x, y, s] of [[0, 0, 1], [w, 0, -1]]) {
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + s * 22, y);
+        g.quadraticCurveTo(x + s * 8, y + 8, x, y + 24);
+        g.fill();
+      }
+    }),
+  );
+}
+
+// A window seen from inside: the blue snowy night, a few flakes, frost at the bottom.
+export function nightWindowTexture(cols = 2, rows = 3) {
+  return cached(`nightwin:${cols}:${rows}`, () =>
+    canvasTexture(128, 192, (g, w, h) => {
+      const grd = g.createLinearGradient(0, 0, 0, h);
+      grd.addColorStop(0, "#0d1c4a");
+      grd.addColorStop(0.65, "#2a4592");
+      grd.addColorStop(1, "#5d78c4");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, w, h);
+      const r = seeded(9);
+      g.fillStyle = "rgba(255,255,255,0.8)";
+      for (let i = 0; i < 26; i++) {
+        g.beginPath();
+        g.arc(r() * w, r() * h * 0.85, 0.8 + r() * 1.6, 0, Math.PI * 2);
+        g.fill();
+      }
+      // snowy hills and a fir far away
+      g.fillStyle = "#c9d6f2";
+      g.beginPath();
+      g.moveTo(0, h * 0.86);
+      g.quadraticCurveTo(w * 0.35, h * 0.76, w * 0.6, h * 0.84);
+      g.quadraticCurveTo(w * 0.85, h * 0.9, w, h * 0.82);
+      g.lineTo(w, h);
+      g.lineTo(0, h);
+      g.fill();
+      g.fillStyle = "#1d3a3a";
+      g.beginPath();
+      g.moveTo(w * 0.72, h * 0.58);
+      g.lineTo(w * 0.82, h * 0.82);
+      g.lineTo(w * 0.62, h * 0.82);
+      g.fill();
+      g.fillStyle = "#3a2418";
+      for (let i = 1; i < cols; i++) g.fillRect((i * w) / cols - 3, 0, 6, h);
+      for (let i = 1; i < rows; i++) g.fillRect(0, (i * h) / rows - 3, w, 6);
+    }),
+  );
+}
+
+// The red runner down the aisle: deep red, a gold border, small gold stars.
+export function rugTexture(repeat = [1, 6]) {
+  return cached(`rug:${repeat}`, () =>
+    canvasTexture(256, 256, (g, w, h) => {
+      g.fillStyle = "#8e1f2a";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#d9a441";
+      g.fillRect(14, 0, 10, h);
+      g.fillRect(w - 24, 0, 10, h);
+      g.fillStyle = "#6e1520";
+      g.fillRect(30, 0, 4, h);
+      g.fillRect(w - 34, 0, 4, h);
+      drawSeal(g, "star", w / 2, h * 0.25, 40, "rgba(217, 164, 65, 0.55)");
+      drawSeal(g, "tree", w / 2, h * 0.75, 40, "rgba(217, 164, 65, 0.35)");
+    }, { repeat }),
+  );
+}
+
+// The clock of the gable: cream face, gold numerals, a red ring (the game's clock).
+export function clockFaceTexture() {
+  return cached("clockface", () =>
+    canvasTexture(512, 512, (g, w) => {
+      const c = w / 2;
+      const grd = g.createRadialGradient(c, c * 0.9, 10, c, c, c);
+      grd.addColorStop(0, "#fffaf0");
+      grd.addColorStop(1, "#f1e2c2");
+      g.fillStyle = grd;
+      g.beginPath();
+      g.arc(c, c, c - 4, 0, Math.PI * 2);
+      g.fill();
+      g.lineWidth = 26;
+      g.strokeStyle = "#b8242e";
+      g.stroke();
+      g.fillStyle = "#3a2414";
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const big = i % 3 === 0;
+        g.save();
+        g.translate(c + Math.sin(a) * c * 0.76, c - Math.cos(a) * c * 0.76);
+        g.rotate(a);
+        g.fillStyle = big ? "#b8242e" : "#3a2414";
+        g.fillRect(-(big ? 9 : 5), -(big ? 26 : 16), big ? 18 : 10, big ? 52 : 32);
+        g.restore();
+      }
+    }),
+  );
+}
+
+// A soft round shadow for the ground under things (multiplied).
+export function contactTexture() {
+  return cached("contact", () =>
+    canvasTexture(128, 128, (g, w) => {
+      const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+      r.addColorStop(0, "rgba(0,0,0,0.75)");
+      r.addColorStop(0.45, "rgba(0,0,0,0.42)");
+      r.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = r;
+      g.fillRect(0, 0, w, w);
+    }),
+  );
+}
+
+// A wooden sign board: dark green, a thin gold frame, cream letters.
+export function signTexture(text, o = {}) {
+  const w = o.w ?? 768, h = o.h ?? 192;
+  return cached(`sign:${text}:${w}x${h}:${o.bg ?? ""}`, () =>
+    canvasTexture(w, h, (g) => {
+      g.fillStyle = o.bg ?? "#1f4a38";
+      g.beginPath();
+      g.roundRect(0, 0, w, h, h * 0.16);
+      g.fill();
+      g.lineWidth = h * 0.045;
+      g.strokeStyle = "#e3b45a";
+      g.beginPath();
+      g.roundRect(h * 0.09, h * 0.09, w - h * 0.18, h - h * 0.18, h * 0.1);
+      g.stroke();
+      const size = fitText(g, text, w - h * 0.6, h * 0.5, "bold", FONT);
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = "rgba(0,0,0,0.3)";
+      g.fillText(text, w / 2 + 2, h / 2 + size * 0.06 + 3);
+      g.fillStyle = o.fg ?? "#fbefd2";
+      g.fillText(text, w / 2, h / 2 + size * 0.06);
+    }),
+  );
 }
