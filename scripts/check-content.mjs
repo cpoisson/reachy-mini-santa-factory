@@ -241,7 +241,7 @@ export function checkLanguage(dir, data, reference = null) {
     }
     for (const id of modes) {
       const mode = pack.modes?.[id];
-      if (!isText(mode?.label) || !isText(mode?.hint)) problem(`${file}: jeu « modes.${id} » sans « label » ou sans « hint »`);
+      if (!isText(mode?.label) || (id !== 'story' && !isText(mode?.hint))) problem(`${file}: jeu « modes.${id} » sans « label » ou sans « hint »`);
     }
     for (const id of Object.keys(pack.modes ?? {})) if (!modes.includes(id)) problem(`${file}: jeu « modes.${id} » inconnu`);
 

@@ -2,7 +2,10 @@
 // microphone, robot dot, magic gauge, clock, Micro Duck's letter, finale text. Clicks are reported through `onInput`.
 
 import { sealSvg, duckFootSvg } from "./seals.js";
-import { storyArt, workshopIcons } from "./menu-art.js";
+import { workshopIcons } from "./menu-art.js";
+
+// The picture in the storybook: a capture of the game, the factory house with Micro Duck on the ice.
+const STORY_PICTURE = new URL("../assets/story.jpg", import.meta.url).href;
 
 const ARROWS = { ArrowLeft: "←", ArrowDown: "↓", ArrowRight: "→", ArrowUp: "↑" };
 const MIC = `<svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`;
@@ -165,7 +168,7 @@ export function createHud(root, { picks, T, onInput }) {
     const label = String(story.label ?? story.id ?? "");
     const longest = Math.max(4, ...label.split(/\s+/).map((w) => w.length));
     book.style.setProperty("--len", String(longest));
-    book.innerHTML = `<span class="f-book"><span class="f-book-page f-book-art">${storyArt}</span><span class="f-book-page f-book-text"><span class="f-book-title">${esc(label)}</span>${story.hint ? `<span class="f-book-hint">${esc(story.hint)}</span>` : ""}<span class="keycap">${esc(keyOf(story, storyAt))}</span></span></span><span class="f-book-ribbon"></span>`;
+    book.innerHTML = `<span class="f-book"><span class="f-book-page f-book-art"><img src="${STORY_PICTURE}" alt=""></span><span class="f-book-page f-book-text"><span class="f-book-title">${esc(label)}</span>${story.hint ? `<span class="f-book-hint">${esc(story.hint)}</span>` : ""}<span class="keycap">${esc(keyOf(story, storyAt))}</span></span></span><span class="f-book-ribbon"></span>`;
     book.addEventListener("click", choose(story, storyAt));
 
     const tree = el("div", "f-shops");

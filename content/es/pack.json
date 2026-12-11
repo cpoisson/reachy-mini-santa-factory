@@ -26,10 +26,7 @@
     "ya"
   ],
   "modes": {
-    "story": {
-      "label": "La historia",
-      "hint": "Toda la fábrica, de principio a fin"
-    },
+    "story": { "label": "Modo Historia" },
     "mail": {
       "label": "El correo",
       "hint": "Encuentra la carta en los sacos"
