@@ -35,7 +35,9 @@ const SNOWMAN = { x: 13.7, z: 0.6 };
 export function buildOutside(env) {
   const { world, box } = env;
   const stage = makeStage(world.scene, "outside", [0, 0, 30], 0);
-  stage.cam = { pos: new THREE.Vector3(0, 6, 56), look: new THREE.Vector3(0, 12.5, 0) };
+  // low and close to the rink, so that Micro Duck and his skates read at title distance; the
+  // house stands behind him, its gable under the title
+  stage.cam = { pos: new THREE.Vector3(0, 4.4, 42.5), look: new THREE.Vector3(0, 5.6, 0) };
   const g = stage.group;
   buildGround(world.scene);
   buildForest(world.scene, forestSpots());
@@ -215,6 +217,7 @@ export function buildOutside(env) {
     const d = duck.group;
     busy = true;
     camWant = 1;
+    followX = FOLLOW[0];
     task.finally(() => {
       busy = false;
       camWant = 0;
@@ -302,9 +305,11 @@ export function buildOutside(env) {
     duck.play("idle");
   }
 
-  // ---- the camera comes closer to the rink during the entrance, and goes back to its place ---------
-  let camWant = 0, camK = 0;
-  const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), dw = new THREE.Vector3();
+  // ---- during the entrance the camera comes down onto the ice and follows him, close enough to see
+  // his skates; as he slides towards the snowman it turns to take the snowman in too -----------------
+  const FOLLOW = [-9, 11];
+  let camWant = 0, camK = 0, followX = FOLLOW[0];
+  const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   function shot(dt) {
     if ([...env.tasks.live].some((t) => t.tag === "ride")) {
       camK = 0; // the rail has the camera
@@ -313,19 +318,23 @@ export function buildOutside(env) {
     if (camWant === 0 && camK === 0) return;
     camK += (camWant - camK) * Math.min(1, dt * 2.2);
     if (camWant === 0 && camK < 0.004) camK = 0;
-    duck.group.getWorldPosition(dw);
-    camPos.copy(stage.world(0, 5.2, 16.5));
-    camPos.x = dw.x * 0.25;
-    camLook.set(THREE.MathUtils.clamp(dw.x * 0.6, -7, 8), 2.4, stage.world(0, 0, -1.5).z);
+    const d = duck.group;
+    const x = d.parent === g ? d.position.x : 0;
+    const near = THREE.MathUtils.smoothstep(x, 0, SNOWMAN.x - 5.1);
+    const want = THREE.MathUtils.clamp(x + (SNOWMAN.x - 1.5 - x) * 0.5 * near, FOLLOW[0], FOLLOW[1]);
+    followX += (want - followX) * Math.min(1, dt * 4);
+    camPos.copy(stage.world(followX * 0.8, 2.6 + near * 0.3, RZC + 8.5 + near * 0.6));
+    camLook.copy(stage.world(followX, 1.7 - near * 0.3, RZC - 0.4));
     world.camera.position.lerpVectors(stage.cam.pos, camPos, camK);
     world.look.lerpVectors(stage.cam.look, camLook, camK);
   }
 
-  // ---- while nobody plays: small loops on the rink, a wobble now and then --------------------------
+  // ---- while nobody plays: small loops on the rink, a wobble now and then; the loop stays in the
+  // middle of the title shot, clear of the Go button on the right ---------------------------------------
   const duck = env.duck;
   const lastPos = new THREE.Vector3();
   let theta = 0, wobbleIn = 6, wobbleLeft = 0, wasLooping = false, hadLast = false;
-  const loopAt = (th, out) => out.set(Math.sin(th) * 8.4, 0, RZC + Math.sin(th) * Math.cos(th) * 3.6);
+  const loopAt = (th, out) => out.set(-1 + Math.sin(th) * 6.4, 0, RZC - 0.6 + Math.sin(th) * Math.cos(th) * 2.2);
   const target = new THREE.Vector3(), vel = new THREE.Vector3();
   const duckBusy = () => [...env.tasks.live].some((t) => t.tag === "duck" || t.tag === "hat");
   function idleSkate(dt) {

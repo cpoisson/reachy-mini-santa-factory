@@ -377,20 +377,21 @@
   color: #ffe08a;
   text-shadow: 0 calc(var(--u) * 0.8) 0 #b8222b, 0 calc(var(--u) * 1.4) calc(var(--u) * 2) rgba(0, 0, 0, 0.55), 0 0 calc(var(--u) * 5) rgba(255, 190, 80, 0.6);
 }
-.f-title-go { animation: key-pop 0.5s cubic-bezier(0.34, 1.7, 0.64, 1) 1.8s both; }
-.f-title-go .f-go-label { min-width: calc(var(--u) * 30); height: calc(var(--u) * 13); font-size: calc(var(--u) * 7.5); animation: go-breathe 1.8s ease-in-out 2.3s infinite; }
+/* on the right, above the settings gear of the title screen: the rink and Micro Duck stay free */
+.f-title-go { position: absolute; right: calc(var(--u) * 4); bottom: calc(var(--u) * 11); animation: key-pop 0.5s cubic-bezier(0.34, 1.7, 0.64, 1) 1.8s both; }
+.f-title-go .f-go-label { min-width: calc(var(--u) * 24); height: calc(var(--u) * 12); font-size: calc(var(--u) * 7); animation: go-breathe 1.8s ease-in-out 2.3s infinite; }
 @keyframes key-pop { from { opacity: 0; transform: translateY(calc(var(--u) * 5)) scale(0.3); } to { opacity: 1; transform: none; } }
 .f-title-flakes i { position: absolute; left: var(--x); top: calc(var(--u) * -8); width: calc(var(--u) * 5 * var(--s)); height: calc(var(--u) * 5 * var(--s)); opacity: 0.85; animation: flake var(--d) linear var(--delay) infinite; }
 .f-title-flakes svg { width: 100%; height: 100%; }
 @keyframes flake { to { transform: translate(calc(var(--u) * 6), calc(100vh + var(--u) * 16)) rotate(360deg); } }
 
 /* ---- menu: a storybook for the Story, baubles on a garland for the five workshops ---------- */
-.f-menu { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(8, 14, 40, 0.18), rgba(8, 14, 40, 0.62)); animation: title-veil 0.5s ease-out both; }
+.f-menu { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(8, 14, 40, 0.3), rgba(8, 14, 40, 0.68)); animation: title-veil 0.5s ease-out both; }
 .f-menu-inner { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 177.8); height: calc(var(--u) * 100); transform: translate(-50%, -50%); }
 .f-menu button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .f-menu button:focus { outline: none; }
 
-.f-story { position: absolute; left: calc(var(--u) * 4); top: calc(var(--u) * 10); width: calc(var(--u) * 84); height: calc(var(--u) * 64); transform: rotate(-2.5deg); animation: book-in 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both, book-float 4s ease-in-out 0.7s infinite alternate; transition: filter 0.2s; }
+.f-story { position: absolute; left: calc(var(--u) * 3); top: calc(var(--u) * 12); width: calc(var(--u) * 78); height: calc(var(--u) * 60); transform: rotate(-2.5deg); animation: book-in 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both, book-float 4s ease-in-out 0.7s infinite alternate; transition: filter 0.2s; }
 .f-book {
   position: relative;
   display: flex;
@@ -408,7 +409,7 @@
 .f-book-art { padding: calc(var(--u) * 2); }
 .f-book-art svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 calc(var(--u) * 0.4) calc(var(--u) * 0.6) rgba(60, 30, 10, 0.3)); }
 .f-book-text { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 3) calc(var(--u) * 3.4); text-align: center; }
-.f-book-title { font-family: var(--font-fun); font-weight: 700; line-height: 1.05; font-size: min(calc(var(--u) * 9.5), calc(var(--u) * 62 / var(--len, 8))); color: #b8222b; text-shadow: 0 calc(var(--u) * 0.35) 0 rgba(227, 180, 90, 0.9); }
+.f-book-title { font-family: var(--font-fun); font-weight: 700; line-height: 1.05; font-size: min(calc(var(--u) * 9), calc(var(--u) * 57 / var(--len, 8))); color: #b8222b; text-shadow: 0 calc(var(--u) * 0.35) 0 rgba(227, 180, 90, 0.9); }
 .f-book-title::after { content: ""; display: block; width: 60%; height: calc(var(--u) * 0.5); margin: calc(var(--u) * 1.6) auto 0; border-radius: calc(var(--u) * 0.5); background: linear-gradient(90deg, transparent, #d9a43a 20%, #d9a43a 80%, transparent); }
 .f-book-hint { font-family: var(--font-fun); font-weight: 600; font-size: calc(var(--u) * 3.4); line-height: 1.25; color: #6a4428; text-wrap: balance; }
 .f-book-text .keycap { font-size: calc(var(--u) * 6); height: calc(var(--u) * 10); min-width: calc(var(--u) * 10); border-radius: calc(var(--u) * 2); }
@@ -419,11 +420,11 @@
 @keyframes book-float { from { transform: rotate(-2.5deg) translateY(0); } to { transform: rotate(-1.5deg) translateY(calc(var(--u) * -1.2)); } }
 @keyframes ribbon-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 
-.f-shops { position: absolute; left: calc(var(--u) * 93); top: calc(var(--u) * 5); width: calc(var(--u) * 75); height: calc(var(--u) * 76); }
+.f-shops { position: absolute; left: calc(var(--u) * 90); top: calc(var(--u) * 5); width: calc(var(--u) * 80); height: calc(var(--u) * 76); }
 .f-shops-garland { position: absolute; left: calc(var(--u) * -3); top: 0; width: calc(100% + var(--u) * 6); height: calc(var(--u) * 8); overflow: visible; }
 .f-shops-garland path { fill: none; stroke: #24603c; stroke-width: calc(var(--u) * 2.2); stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 calc(var(--u) * 0.4) calc(var(--u) * 0.5) rgba(0, 0, 0, 0.5)); }
 .f-shops-garland .f-needles { stroke: #3f8a58; stroke-width: calc(var(--u) * 1.2); stroke-dasharray: calc(var(--u) * 0.5) calc(var(--u) * 0.7); filter: none; }
-.f-shop { position: absolute; top: calc(var(--u) * var(--top, 4)); left: calc((var(--j) + 0.5) * 100% / var(--n, 5)); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); transform-origin: 50% 0; animation: shop-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.25s + var(--j) * 0.08s) both, shop-swing 2.6s ease-in-out calc(1s + var(--j) * -0.7s) infinite alternate; }
+.f-shop { position: absolute; top: calc(var(--u) * var(--top, 4)); left: calc((var(--j) + 0.5) * 100% / var(--n, 5)); width: max-content; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); transform-origin: 50% 0; animation: shop-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.25s + var(--j) * 0.08s) both, shop-swing 2.6s ease-in-out calc(1s + var(--j) * -0.7s) infinite alternate; }
 .f-shop-string { width: calc(var(--u) * 0.35); height: calc(var(--u) * 5); background: linear-gradient(#e3b45a, #b9822c); }
 .f-shop.is-low .f-shop-string { height: calc(var(--u) * 37); }
 .f-shop-ball {
@@ -440,9 +441,10 @@
 }
 .f-shop-ball svg { width: 58%; height: 58%; filter: drop-shadow(0 calc(var(--u) * 0.3) calc(var(--u) * 0.3) rgba(0, 0, 0, 0.35)); }
 .f-shop-cap { position: absolute; top: calc(var(--u) * -1.8); left: 50%; width: calc(var(--u) * 4.6); height: calc(var(--u) * 2.4); transform: translateX(-50%); border-radius: calc(var(--u) * 0.6) calc(var(--u) * 0.6) calc(var(--u) * 0.3) calc(var(--u) * 0.3); background: repeating-linear-gradient(90deg, #f0c868 0 calc(var(--u) * 0.6), #b9822c calc(var(--u) * 0.6) calc(var(--u) * 0.9)); }
-.f-shop-tag { display: flex; align-items: center; gap: calc(var(--u) * 1.1); margin-top: calc(var(--u) * 1.4); padding: calc(var(--u) * 0.7) calc(var(--u) * 1.8) calc(var(--u) * 0.7) calc(var(--u) * 0.8); border-radius: calc(var(--u) * 1.4); background: linear-gradient(#fffaf0, #f6e7c8); box-shadow: 0 calc(var(--u) * 0.5) 0 #c9a46a, 0 calc(var(--u) * 0.9) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.4); transform: rotate(calc((var(--j) - 2) * 1.2deg)); transition: transform 0.2s; }
-.f-shop-tag .keycap { font-size: calc(var(--u) * 3.4); height: calc(var(--u) * 5.6); min-width: calc(var(--u) * 5.6); padding: 0 calc(var(--u) * 1); }
-.f-shop-name { font-family: var(--font-fun); font-weight: 700; font-size: calc(var(--u) * 3.5); line-height: 1.05; color: var(--ink); white-space: nowrap; }
+.f-shop-tag { display: flex; align-items: center; gap: calc(var(--u) * 1); margin-top: calc(var(--u) * 1.4); padding: calc(var(--u) * 0.7) calc(var(--u) * 1.8) calc(var(--u) * 0.7) calc(var(--u) * 0.8); border-radius: calc(var(--u) * 1.4); background: linear-gradient(#fffaf0, #f6e7c8); box-shadow: 0 calc(var(--u) * 0.5) 0 #c9a46a, 0 calc(var(--u) * 0.9) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.4); transform: rotate(calc((var(--j) - 2) * 1.2deg)); transition: transform 0.2s; }
+.f-shop-tag .keycap { flex: none; font-size: calc(var(--u) * 3.1); height: calc(var(--u) * 5); min-width: calc(var(--u) * 5); padding: 0 calc(var(--u) * 0.9); }
+/* a long name goes on two lines, so that two tags of a row never meet (widest tag: 5 + 1 + 20 + 2.6 u) */
+.f-shop-name { max-width: calc(var(--u) * 20); font-family: var(--font-fun); font-weight: 700; font-size: calc(var(--u) * 3.3); line-height: 1.05; color: var(--ink); text-align: center; text-wrap: balance; }
 .f-shop:hover .f-shop-ball, .f-shop:focus-visible .f-shop-ball { transform: scale(1.12); box-shadow: inset 0 calc(var(--u) * -1) calc(var(--u) * 2) rgba(0, 0, 0, 0.3), 0 0 calc(var(--u) * 5) var(--b), 0 0 0 calc(var(--u) * 0.6) #fff6d8; }
 .f-shop:hover .f-shop-tag, .f-shop:focus-visible .f-shop-tag { transform: scale(1.08); }
 .f-shop:active .f-shop-ball { transform: scale(0.95); }
