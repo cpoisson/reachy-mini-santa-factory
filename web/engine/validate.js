@@ -9,7 +9,7 @@ const NEEDS = {
   mail: ["letters"],
   machine: ["toys"],
   wrap: ["rounds"],
-  sleigh: ["presents"],
+  sleigh: ["rows"],
   flight: ["houses"],
 };
 export const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
@@ -80,9 +80,10 @@ export function validateContent(content, emotions) {
     range("mail", "swaps");
     range("mail", "stepMs");
     positive("wrap", ["beatMs"]);
-    positive("sleigh", ["periodMs", "perfect", "ok", "spillAt"]);
-    const sl = scene("sleigh");
-    if (sl && !(sl.ok >= sl.perfect)) add("scenes.sleigh.ok: must be at least perfect");
+    // the bay of the sleigh must stay on screen
+    for (const mode of ["story", "solo"]) {
+      if (scene("sleigh")?.[mode]?.rows > 5) add(`scenes.sleigh.${mode}.rows: five rows at most`);
+    }
     if (sceneIds.has("wrap")) {
       const w = c.scenes.find((x) => x.id === "wrap");
       if (!(w.start >= 1)) add("scenes.wrap.start: must be at least 1");

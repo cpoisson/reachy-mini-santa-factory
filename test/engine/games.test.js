@@ -4,7 +4,7 @@ import { makeContent, play, bot, limited, PICK, GO, MENU, MODE, MODE_KEYS, WAIT,
 import { followSack, mailLevel } from "../../web/engine/mail.js";
 import { MAX_TOYS } from "../../web/engine/machine.js";
 import { offBeat } from "../../web/engine/wrap.js";
-import { swingPeriod, landing } from "../../web/engine/sleigh.js";
+import { SHAPES, HELPERS, landing, options, stack, makeLoad } from "../../web/engine/sleigh.js";
 
 const unhandled = [];
 process.on("unhandledRejection", (e) => unhandled.push(e));
@@ -14,6 +14,7 @@ const T = { timeout: 5000 };
 const idx = (arr, x, from = 0) => arr.indexOf(x, from);
 const count = (arr, x) => arr.filter((y) => y === x).length;
 const shown = (calls) => calls.filter(([x]) => x !== null && x !== false); // what is put on screen, not the clearing
+const PICKS = ["red", "green", "yellow"];
 const others = (id) => ["red", "green", "yellow"].filter((x) => x !== id);
 const GAMES = ["mail", "machine", "wrap", "sleigh", "flight"];
 const voice = () => makeContent({ settings: { playMode: "voice" } });
@@ -73,7 +74,7 @@ test("a Story played with random keys at random times always reaches its end (au
       const ok = keys.filter((k) => !sim.verdict || sim.verdict(k) === "ok");
       return r() < 0.25 || ok.length === 0 ? WAIT(1e9) : ok[Math.floor(r() * ok.length)];
     };
-    const f = await play({ script: [monkey], random: seeded(seed), drop: () => r() * 2 - 1 });
+    const f = await play({ script: [monkey], random: seeded(seed) });
     assert.ok(f.cats().includes("bye"), `seed ${seed}`);
     assert.ok(f.log.length < 20000, `seed ${seed}: no runaway`);
   }
@@ -396,80 +397,176 @@ test("wrap: alone, rounds go on without end (until Escape), and Escape stops the
   assert.deepEqual(f.calls("wrapBeat").at(-1), [null]);
 });
 
-// ---- sleigh: the crane ----------------------------------------------------------------------
+// ---- sleigh: the present puzzle -------------------------------------------------------------
 
-test("sleigh: a present swings, Go drops it; square on the pile; the crane gets faster as the pile grows", T, async () => {
-  const f = await solo("sleigh");
-  const swings = before(f, "sleighSwing", "sleigh_done");
-  assert.equal(swings.length, 10);
-  assert.ok(swings.every(([size]) => [1, 2, 3].includes(size)));
-  assert.deepEqual(swings.map(([, ms]) => ms), Array.from({ length: 10 }, (_, pile) => swingPeriod({ periodMs: 2400, fastest: 0.6 }, pile, 0)));
-  assert.ok(swings[9][1] < swings[0][1]);
-  assert.equal(f.calls("sleighDrop").length, 10);
-  assert.ok(f.calls("sleighLand").every(([kind, lean]) => kind === "perfect" && lean === 0));
-  assert.equal(count(f.cats(), "sleigh_perfect"), 10);
-  assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 10, total: 10 }]);
-  assert.equal(f.calls("sleighReady").length, 1);
-  assert.equal(count(f.cats().slice(0, f.cats().indexOf("sleigh_done")), "sleigh_go"), 1); // said for the first present only
-  assert.deepEqual(shown(f.calls("setPicks")), []); // Go is the only input
+/** Where the presents of a load go in the bay they were cut from: the pick of each one, in order. */
+const solution = (load) => load.map(({ shape, col }) => (SHAPES[shape].length > 1 ? (col === 0 ? "red" : "yellow") : PICKS[col]));
+/** A bot option: the child who puts each present where it belongs (the load of a constant random). */
+const solver = (rows, r) => {
+  const places = solution(makeLoad(rows, (n) => Math.min(n - 1, Math.floor(r * n))));
+  return { bot: { place: () => places.shift() }, io: { random: () => r } };
+};
+/** The bay of a run, rebuilt from what the factory was told: the holes filled and the heights at the end. */
+const bay = (f, until = "sleigh_done") => {
+  let heights = [0, 0, 0], holes = 0, piece = null;
+  const end = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === until);
+  for (const e of f.log.slice(0, end < 0 ? undefined : end)) {
+    if (e.name === "factory.sleighPiece") piece = { shape: e.args[0], offered: e.args[1] };
+    if (e.name === "factory.sleighDrop") {
+      const at = piece.offered.find((o) => o.pick === e.args[0]);
+      holes += landing(heights, piece.shape, at.col, 99).holes.length;
+      heights = stack(heights, piece.shape, at.col, at.row);
+    }
+  }
+  return { heights, holes };
+};
+
+test("sleigh: every load is cut out of a full bay: dropped where it belongs, in order, it leaves no hole", () => {
+  for (const rows of [1, 2, 3, 4, 5]) {
+    for (let seed = 1; seed <= 400; seed++) {
+      const r = seeded(seed);
+      const load = makeLoad(rows, (n) => Math.floor(r() * n));
+      let heights = [0, 0, 0];
+      for (const { shape, col, row } of load) {
+        const at = landing(heights, shape, col, rows);
+        assert.deepEqual(at, { row, holes: [], fits: true }, `rows ${rows} seed ${seed}`);
+        // the place it belongs to is one of the places offered
+        assert.ok(options(heights, shape, rows, PICKS).some((o) => o.col === col), `rows ${rows} seed ${seed}`);
+        heights = stack(heights, shape, col, row);
+      }
+      assert.deepEqual(heights, [rows, rows, rows], `rows ${rows} seed ${seed}`);
+      const cells = load.reduce((n, p) => n + SHAPES[p.shape].reduce((a, b) => a + b, 0), 0);
+      assert.equal(cells, 3 * rows);
+      if (rows === 4) assert.ok(load.length >= 6 && load.length <= 8 && new Set(load.map((p) => p.shape)).size >= 3, `seed ${seed}: ${load.length} presents`);
+    }
+  }
 });
 
-test("sleigh: the landing: perfect, ok, slip", () => {
-  assert.equal(landing(0.2), "perfect");
-  assert.equal(landing(-0.21), "ok");
-  assert.equal(landing(0.6), "ok");
-  assert.equal(landing(-0.61), "slip");
-  assert.equal(landing(0.8, { perfect: 0.3, ok: 0.85 }), "ok");
+test("sleigh: where a present lands, the hole it leaves, the places offered", () => {
+  assert.deepEqual(landing([0, 0, 0], "big", 0, 4), { row: 0, holes: [], fits: true });
+  assert.deepEqual(landing([2, 0, 0], "wide", 0, 4), { row: 2, holes: [{ col: 1, row: 0 }, { col: 1, row: 1 }], fits: true });
+  assert.equal(landing([3, 3, 0], "tall", 0, 4).fits, false);
+  assert.equal(landing([0, 0, 0], "wide", 2, 4).fits, false); // it would stick out of the sleigh
+  // a present one column wide: left, middle, right
+  assert.deepEqual(options([0, 1, 2], "cube", 4, PICKS).map((o) => [o.pick, o.col, o.row]), [["red", 0, 0], ["green", 1, 1], ["yellow", 2, 2]]);
+  // a wide one: against the left side (red) or against the right side (yellow), never the middle
+  for (const shape of ["wide", "big", "ell", "jay"]) {
+    assert.deepEqual(options([0, 0, 0], shape, 4, PICKS).map((o) => [o.pick, o.col]), [["red", 0], ["yellow", 1]], shape);
+  }
+  // a place where it would stick out of the top is not offered
+  assert.deepEqual(options([4, 3, 2], "tall", 4, PICKS).map((o) => o.pick), ["yellow"]);
+  assert.deepEqual(options([4, 3, 3], "tall", 4, PICKS), []);
+  assert.deepEqual(stack([2, 0, 0], "ell", 0, 2), [4, 3, 0]);
 });
 
-test("sleigh: picks do nothing, only Go drops", T, async () => {
-  const f = await play({ script: [MODE("5"), PICK("red"), PICK("yellow"), GO, ABORT] });
+test("sleigh: a pick aims, Go drops; every present where it belongs: full rows, no hole, the perfect bay", T, async () => {
+  for (const r of [0, 0.3, 0.5, 0.77, 0.99]) {
+    const f = await solo("sleigh", solver(4, r));
+    assert.deepEqual(f.calls("sleighBay")[0], [4]);
+    const pieces = before(f, "sleighPiece", "sleigh_done");
+    assert.ok(pieces.length >= 5, `${r}: ${pieces.length} presents`);
+    // the next present is announced, the last one has none
+    pieces.forEach(([, , next], i) => assert.equal(next, pieces[i + 1]?.[0] ?? null));
+    assert.equal(before(f, "sleighAim", "sleigh_done").length, pieces.length);
+    assert.equal(before(f, "sleighDrop", "sleigh_done").length, pieces.length);
+    assert.equal(f.calls("sleighFill").length, 0);
+    assert.equal(f.calls("sleighAside").length, 0);
+    assert.deepEqual(bay(f), { heights: [4, 4, 4], holes: 0 });
+    assert.deepEqual(before(f, "sleighRow", "sleigh_done").flatMap(([rows]) => rows), [0, 1, 2, 3]);
+    assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 4, total: 4 }]);
+    assert.equal(before(f, "sleighPerfect", "sleigh_done").length, 1);
+    const cats = f.cats().slice(0, f.cats().indexOf("sleigh_done"));
+    assert.equal(count(cats, "sleigh_perfect"), 1);
+    assert.equal(count(cats, "sleigh_where") + count(cats, "sleigh_side"), 1); // asked for the first present only
+    assert.equal(count(cats, "sleigh_go"), 1); // and Go explained once
+    assert.ok(count(cats, "sleigh_row") >= 1);
+    assert.equal(f.calls("sleighReady").length, 1);
+  }
+});
+
+test("sleigh: the same pick again drops too; Go before any aim, or a place not offered, does nothing", T, async () => {
+  const f = await play({ script: [MODE("5"), GO, PICK("red"), PICK("yellow"), PICK("yellow"), ABORT], random: () => 0 });
+  // (a constant random: the first present is a cube, offered everywhere)
+  assert.deepEqual(f.calls("sleighAim"), [["red"], ["yellow"]]);
+  assert.deepEqual(f.calls("sleighDrop"), [["yellow"]]);
+  assert.equal(f.ios("verdict").find(([x]) => x.type === "go")[1], "not_now");
+  // a constant random whose first present is a wide one
+  const r = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8].find((x) => SHAPES[makeLoad(4, (n) => Math.floor(x * n))[0].shape].length > 1);
+  const wide = await play({ script: [MODE("5"), PICK("green"), PICK("red"), GO, ABORT], random: () => r });
+  const [shape, offered] = wide.calls("sleighPiece")[0];
+  assert.ok(SHAPES[shape].length > 1);
+  assert.deepEqual(offered.map((o) => o.pick), ["red", "yellow"]);
+  assert.deepEqual(shown(wide.calls("setPicks"))[0], [["red", "yellow"]]);
+  assert.equal(wide.ios("verdict").find(([x]) => x.id === "green")[1], "not_now");
+  assert.deepEqual(wide.calls("sleighDrop"), [["red"]]);
+});
+
+test("sleigh: nothing is timed: a present waits as long as it takes", T, async () => {
+  const f = await play({ script: [MODE("5"), WAIT(10 * 60 * 1000), PICK("red"), WAIT(10 * 60 * 1000), GO, ABORT] });
+  assert.equal(f.calls("sleighPiece").length, 2); // the same present was still there, then the next one came
   assert.equal(f.calls("sleighDrop").length, 1);
-  assert.ok(f.ios("verdict").filter(([x]) => x.type === "pick").every(([, v]) => v === "not_now"));
 });
 
-test("sleigh: far off the present slips into the snow and comes back slower; the third time Comète guides it", T, async () => {
-  const offsets = [0.9, -0.95, 0.9];
-  const f = await play({ script: [MODE("5"), GO, GO, GO, ABORT], random: () => 0.5, drop: () => offsets.shift() ?? 0 });
-  assert.deepEqual(f.calls("sleighLand"), [["slip", 0], ["slip", 0], ["ok", 0.6 * 0.45]]);
-  const periods = f.calls("sleighSwing").map(([, ms]) => ms);
-  assert.deepEqual(periods.slice(0, 3), [2400, 3000, 3750]);
-  assert.equal(count(f.cats(), "sleigh_slip"), 2);
-  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 1, total: 10 }]);
+test("sleigh: a hole is never a failure: a helper fills it, the game goes on, the bay ends full and is celebrated", T, async () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    // a child who always answers the last place offered, whatever comes
+    const f = await solo("sleigh", { bot: { place: (p) => p.offered.at(-1).pick }, io: { random: seeded(seed) } });
+    const fills = before(f, "sleighFill", "sleigh_done");
+    const cats = f.cats().slice(0, f.cats().indexOf("sleigh_done"));
+    const b = bay(f);
+    assert.deepEqual(b.heights, [4, 4, 4], `seed ${seed}`);
+    assert.equal(fills.reduce((n, [holes]) => n + holes.length, 0), b.holes, `seed ${seed}`);
+    // the elf and the penguin take turns, each with its line
+    assert.deepEqual(fills.map(([, who]) => who), fills.map((_, i) => HELPERS[i % 2]), `seed ${seed}`);
+    assert.equal(count(cats, "sleigh_hole_elf") + count(cats, "sleigh_hole_penguin"), fills.length, `seed ${seed}`);
+    assert.equal(before(f, "sleighPerfect", "sleigh_done").length, b.holes === 0 ? 1 : 0, `seed ${seed}`);
+    assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 4, total: 4 }], `seed ${seed}`);
+    assert.equal(f.calls("sleighReady").length, 1, `seed ${seed}`);
+    assert.equal(f.calls("celebrate").length, 1, `seed ${seed}`);
+    // a present that fits nowhere any more is put aside, never forced in
+    assert.equal(count(cats, "sleigh_aside"), before(f, "sleighAside", "sleigh_done").length, `seed ${seed}`);
+    for (const [shape, offered] of before(f, "sleighPiece", "sleigh_done")) {
+      for (const o of offered) assert.ok(o.row + Math.max(...SHAPES[shape]) <= 4, `seed ${seed}`);
+    }
+  }
 });
 
-test("sleigh: the pile leans by where each present lands, the big ones more; too far, the top one slides off", T, async () => {
-  // size 3 every time, always a little to the right: 0.3, 0.6, 0.9 -> spill
-  const f = await solo("sleigh", { io: { random: () => 0.99, drop: () => 0.5 } });
-  const lands = f.calls("sleighLand");
-  assert.deepEqual(lands.slice(0, 3).map(([k, lean]) => [k, Math.round(lean * 100) / 100]), [["ok", 0.3], ["ok", 0.6], ["ok", 0.9]]);
-  assert.equal(f.calls("sleighSpill").length, 2); // at most twice a round
-  assert.equal(count(f.cats(), "sleigh_spill"), 2);
-  const t = f.trace();
-  assert.ok(idx(t, "factory.sleighSpill") > idx(t, "factory.sleighLand:ok"));
-  // after a spill the pile is straight again, and a present fewer is counted
-  const afterSpill = lands[3];
-  assert.equal(Math.round(afterSpill[1] * 100) / 100, 0.3);
-  assert.ok(f.calls("setCount").some(([c], i, all) => c && all[i - 1]?.[0] && c.n === all[i - 1][0].n - 1));
-  // the round still ends with every present on the pile
-  assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 10, total: 10 }]);
-  assert.equal(lands.length, 12);
+test("sleigh: a present that fits nowhere waits for the next trip, and small ones finish the bay", T, async () => {
+  let aside = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const f = await solo("sleigh", { bot: { place: (p) => p.offered.at(-1).pick }, io: { random: seeded(seed) } });
+    const pieces = before(f, "sleighPiece", "sleigh_done");
+    const put = pieces.filter(([, offered]) => offered.length === 0);
+    assert.equal(before(f, "sleighAside", "sleigh_done").length, put.length);
+    aside += put.length;
+  }
+  assert.ok(aside > 0);
 });
 
-test("sleigh: played by voice, the crane swings slower and forgives more", T, async () => {
-  const f = await play({ script: [MODE("5"), GO, ABORT], drop: () => 0.8 }, voice());
-  assert.equal(f.calls("sleighSwing")[0][1], 4400);
-  assert.equal(f.calls("sleighLand")[0][0], "ok");
-  const keys = await play({ script: [MODE("5"), GO, ABORT], drop: () => 0.8 });
-  assert.equal(keys.calls("sleighLand")[0][0], "slip");
+test("sleigh: played by voice, the place said is where it falls, at once: no Go, and the question each time", T, async () => {
+  const f = await solo("sleigh", solver(4, 0.5), voice());
+  const drops = before(f, "sleighDrop", "sleigh_done");
+  assert.ok(drops.length >= 6);
+  assert.equal(f.calls("sleighAim").length, 0);
+  assert.ok(!f.calls("setPrompt").some(([k]) => k === "go"));
+  const cats = f.cats().slice(0, f.cats().indexOf("sleigh_done"));
+  // three places for a narrow present, the two sides for a wide one
+  assert.equal(count(cats, "sleigh_where") + count(cats, "sleigh_side"), drops.length);
+  assert.ok(count(cats, "sleigh_where") > 0 && count(cats, "sleigh_side") > 0);
+  assert.equal(count(cats, "sleigh_go"), 0);
+  assert.equal(before(f, "sleighPerfect", "sleigh_done").length, 1);
 });
 
-test("sleigh: when all are loaded, the reindeer are harnessed; the duck hides in the sack once", T, async () => {
+test("sleigh: when the bay is full, the reindeer are harnessed; the duck is wrapped by mistake once", T, async () => {
   const f = await story();
   assert.equal(f.calls("sleighReady").length, 1);
-  assert.equal(count(f.cats(), "duck_sack"), 1);
-  assert.equal(f.calls("duck").filter(([g]) => g === "hide_in_sack").length, 1);
-  assert.equal(f.calls("sleighLand").length, 5);
+  assert.equal(count(f.cats(), "duck_parcel"), 1);
+  assert.equal(f.calls("duck").filter(([g]) => g === "parcel").length, 1);
+  assert.deepEqual(bay(f).heights, [4, 4, 4]);
+  const t = f.trace();
+  // the gag comes in the middle of the game, between two presents
+  assert.ok(idx(t, "factory.duck:parcel") > idx(t, "factory.sleighDrop:" + f.calls("sleighDrop")[0][0]));
+  assert.ok(idx(t, "factory.duck:parcel") < idx(t, "say:sleigh_done"));
 });
 
 // ---- flight ---------------------------------------------------------------------------------
@@ -635,7 +732,7 @@ test("rounds are the numbers of scenes.json", T, async () => {
   const f = await story({}, c);
   assert.equal(f.calls("mailLetter").length, 1);
   assert.equal(f.calls("machineRun").length, 1);
-  assert.equal(f.calls("sleighLand").length, 1);
+  assert.deepEqual(f.calls("sleighBay"), [[1]]);
   assert.equal(f.calls("flightSpawn").filter(([k]) => k === "house").length, 1);
   assert.equal(f.calls("wrapFinish").length, 1);
 });

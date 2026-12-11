@@ -269,50 +269,72 @@
   ],
 
   "sleigh_intro": [
-    "Esta é a Cometa, chefe de carga. Go larga o presente no trenó.",
-    "O presente balança. Carreguem em Go quando estiver ao meio.",
-    "A Cometa tem diploma em pilhas direitas. Go mesmo a meio.",
-    "Uma grua, presentes, um trenó. Go para largar, mesmo ao meio."
+    "Esta é a Cometa, chefe de carga. Cada presente tem o seu lugar.",
+    "Vamos arrumar o trenó. Digam onde fica cada presente, bem apertadinho.",
+    "A Cometa tem diploma em trenós arrumados. Vocês escolhem os lugares.",
+    "Presentes de todas as formas, um só trenó. Cada um precisa do seu lugar."
+  ],
+  "sleigh_where": [
+    "Digam onde fica este presente: esquerda, meio ou direita.",
+    "Este presente espera pelo seu lugar. Esquerda, meio ou direita.",
+    "Coração à esquerda, pinheiro ao meio, estrela à direita. Vocês escolhem.",
+    "Sem vocês ele não cai. Esquerda, meio ou direita, vocês decidem.",
+    "Olhem para os lugares a brilhar. Digam o que querem."
+  ],
+  "sleigh_side": [
+    "Este é largo. Digam esquerda ou direita.",
+    "Um presente grande. Fica encostado ao lado: esquerda ou direita.",
+    "Largo demais para o meio. Coração à esquerda, ou estrela à direita.",
+    "Esse ocupa dois lugares. À esquerda, ou à direita.",
+    "Um largo. A Cometa prefere encostá-lo a um lado: esquerda ou direita."
   ],
   "sleigh_go": [
-    "Go para largar o presente.",
-    "Esperem pelo meio, depois Go.",
-    "Quando passar ao meio, carreguem em Go."
+    "O presente está mesmo por cima. Carreguem em Go para o largar.",
+    "Mudem de lugar se quiserem. Depois Go, e ele cai.",
+    "A grua espera. Carreguem em Go quando gostarem do lugar."
+  ],
+  "sleigh_fit": [
+    "Mesmo no seu lugar. A Cometa bate com o casco.",
+    "Bem encaixado. Estou impressionado, e sou difícil de impressionar.",
+    "Cabe à justa. Que olho de duende.",
+    "Pronto. Nenhum presente fica de fora. A Cometa guarda a régua.",
+    "Pumba, quentinho entre os vizinhos."
+  ],
+  "sleigh_row": [
+    "Uma fila cheia. A Cometa aperta a cinta e marca na lista, duas vezes.",
+    "Fila completa. O guizo toca, a cinta fecha.",
+    "Uma fila inteira, bem apertada. A Cometa respira um pouco melhor.",
+    "Clique, a cinta. Esta fila não se mexe até às chaminés.",
+    "Mais uma fila. A Cometa conta: uma, uma. Conta sempre duas vezes."
+  ],
+  "sleigh_hole_elf": [
+    "Um buraquinho debaixo do presente. Um duende entra com um embrulho minúsculo.",
+    "Sobra um lugar vazio. Um duende fica com ele, feliz por viajar.",
+    "Um buraco. Perfeito, diz um duende, e arruma lá um presente pequenino."
+  ],
+  "sleigh_hole_penguin": [
+    "Um lugarzinho livre. Um pinguim instala-se. Adora viagens.",
+    "Um buraco. Um pinguim salta lá para dentro com o seu embrulhinho.",
+    "Lugar vazio encontrado. Um pinguim tapa-o, todo orgulhoso."
+  ],
+  "sleigh_aside": [
+    "Este já não cabe. Vai na próxima viagem, em primeira classe.",
+    "Já não há lugar para ele. A Cometa guarda-o para a segunda volta.",
+    "Grande demais para o que sobra. Espera pelo próximo trenó."
+  ],
+  "duck_parcel": [
+    "A grua levanta o Micro Duck. A Cometa procura pato na lista, duas vezes.",
+    "Este presente faz quá quá. O Micro Duck queria viajar com a carga.",
+    "O Micro Duck pendurado na grua. Fica registado: incidente grua.",
+    "O Micro Duck arrumou-se sozinho com os presentes. Quase discreto."
   ],
   "sleigh_perfect": [
-    "Mesmo ao meio. A Cometa bate com o casco.",
-    "Perfeito, bem direito. Estou impressionado, e sou muito exigente.",
-    "Em cheio no centro. Que pontaria de duende.",
-    "Tudo direito. A pilha está orgulhosa. E eu tenho orgulho em vocês.",
-    "Ao milímetro. A Cometa tira a régua. Nada a apontar."
-  ],
-  "sleigh_ok": [
-    "Inclina um bocadinho, mas aguenta.",
-    "Zás, em cima da pilha.",
-    "Um pouco torto. Como as minhas antenas, e são muito elegantes.",
-    "Bem pousado. A pilha abana.",
-    "Aguenta. A Cometa sorri."
-  ],
-  "sleigh_slip": [
-    "Ui, escorregou para a neve fofinha. Já volta.",
-    "Plof, na neve. A Cometa põe-no outra vez no tapete.",
-    "O presente foi de trenó. Estava com vontade desde manhã.",
-    "Ao lado, na neve macia. A grua estava com soluços. Outra vez."
-  ],
-  "sleigh_spill": [
-    "Ui, a pilha inclinava. O presente de cima escorrega para a neve.",
-    "O presente de cima quis ver a neve de perto. A pilha endireita-se.",
-    "Inclinou demais. Um presente rebola na neve fofinha.",
-    "Escorregadela. O presente de cima rebola na neve."
-  ],
-  "duck_sack": [
-    "Este saco mexe sozinho. O Micro Duck quer tanto ir às entregas.",
-    "O Micro Duck esconde-se no saco. Eu finjo que não vejo.",
-    "Este presente tem patas. É o Micro Duck, quer ir às entregas.",
-    "Um saco faz quá quá. O Micro Duck sonha voar com as renas."
+    "Nem um buraco. A carga perfeita. A Cometa fica sem palavras, duas vezes.",
+    "Uma carga perfeita, ao milímetro. Nem eu fazia melhor.",
+    "Cabe tudo, sem um buraco. Uma estrela de ouro para os meus duendes."
   ],
   "sleigh_done": [
-    "O trenó está cheio e bem direito. A Cometa pisca-vos o olho.",
+    "O trenó está cheio e bem apertado. A Cometa pisca-vos o olho.",
     "Está tudo carregado. As renas estão atreladas. Já fizeram os alongamentos.",
     "Bravo, duendes. Um trenó tão bem arrumado é raro. Até para mim."
   ],

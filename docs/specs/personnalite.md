@@ -76,7 +76,7 @@ Le chef, lui, veut « zéro incident ce soir ». Il range chaque bêtise de Micr
 incidents, très sérieux. Son rapport, à la fin : quatre incidents, un nouveau lutin, bilan parfait.
 
 Le ton reste léger : tendre, jamais triste ni sirupeux. Les répliques `story_*` ne servent qu'à
-l'histoire ; `duck_bag`, `duck_sack`, `duck_ride` et `takeoff` sont dites aussi dans un atelier
+l'histoire ; `duck_bag`, `duck_parcel`, `duck_ride` et `takeoff` sont dites aussi dans un atelier
 seul, où Micro Duck a déjà son bonnet : elles laissent deviner le fil sans en avoir besoin.
 
 ## Comment il parle
@@ -123,7 +123,7 @@ dernières, qui restent un travail de relecture :
 - Pas de question : personne ne peut lui répondre. Seule exception, `wish_ask`, qui finit par une
   question, car le micro s'ouvre pour la réponse.
 - Au moins trois variantes par catégorie, cinq pour les plus fréquentes (`mail_good`, `mail_bad`,
-  `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`).
+  `machine_good`, `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `idle`, `turn`).
 - Les placeholders : `{numero}` dans `turn`, `{piece}` dans `machine_order` (la pièce souhaitée :
   « un jouet à pois »), `{jouet}` dans `machine_toy`, `machine_wish_yes`, `machine_wish_surprise` et
   `machine_funny` (le nom composé avec son article : « un ours à pois à roulettes »), `{record}` dans

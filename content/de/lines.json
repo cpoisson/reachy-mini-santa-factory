@@ -269,50 +269,72 @@
   ],
 
   "sleigh_intro": [
-    "Das ist Komet, Chef der Verladung. Go lässt das Geschenk auf den Schlitten fallen.",
-    "Das Geschenk schaukelt. Drückt Go, wenn es in der Mitte ist.",
-    "Komet hat ein Diplom für gerade Stapel. Go genau in der Mitte.",
-    "Ein Kran, Geschenke, ein Schlitten. Go zum Loslassen, genau in der Mitte."
+    "Das ist Komet, Chef der Verladung. Jedes Geschenk kommt nach links, Mitte oder rechts.",
+    "Wir packen den Schlitten. Sagt, wohin jedes Geschenk kommt, schön eng.",
+    "Komet hat ein Diplom für ordentliche Schlitten. Ihr wählt die Plätze.",
+    "Geschenke in allen Formen, und ein Schlitten. Findet für jedes einen Platz."
+  ],
+  "sleigh_where": [
+    "Sagt, wohin dieses Geschenk kommt: links, Mitte oder rechts.",
+    "Dieses Geschenk wartet auf seinen Platz. Links, Mitte oder rechts.",
+    "Herz links, Tanne in der Mitte, Stern rechts. Ihr entscheidet.",
+    "Ohne euch fällt es nicht. Links, Mitte oder rechts, ihr bestimmt.",
+    "Schaut auf die leuchtenden Plätze. Sagt, welchen ihr wollt."
+  ],
+  "sleigh_side": [
+    "Das hier ist breit. Sagt links oder rechts.",
+    "Ein großes Geschenk. Es kommt an den Rand: links oder rechts.",
+    "Zu breit für die Mitte. Herz links, oder Stern rechts.",
+    "Das braucht zwei Plätze. Links, oder rechts.",
+    "Ein breites. Komet will es am Rand haben: links oder rechts."
   ],
   "sleigh_go": [
-    "Go, um das Geschenk loszulassen.",
-    "Wartet auf die Mitte, dann Go.",
-    "Wenn es in der Mitte ist, drückt Go."
+    "Das Geschenk hängt genau darüber. Drückt Go, dann fällt es.",
+    "Wechselt den Platz, wenn ihr wollt. Dann Go, und es fällt.",
+    "Der Kran wartet. Drückt Go, wenn euch der Platz gefällt."
+  ],
+  "sleigh_fit": [
+    "Genau an seinem Platz. Komet stampft mit dem Huf.",
+    "Sitzt wie angegossen. Ich staune, und ich staune selten.",
+    "Es passt haargenau. Was für ein Wichtelauge.",
+    "Fertig. Kein Geschenk steht über. Komet steckt das Lineal weg.",
+    "Plumps, schön warm zwischen seinen Nachbarn."
+  ],
+  "sleigh_row": [
+    "Eine volle Reihe. Komet schnallt sie fest und hakt sie ab, zweimal.",
+    "Reihe komplett. Das Glöckchen klingelt, der Gurt schnappt zu.",
+    "Eine ganze Reihe, schön dicht. Komet atmet ein bisschen ruhiger.",
+    "Klack, der Gurt. Diese Reihe rührt sich nicht bis zu den Schornsteinen.",
+    "Noch eine Reihe. Komet zählt: eins, eins. Sie zählt immer zweimal."
+  ],
+  "sleigh_hole_elf": [
+    "Eine kleine Lücke unter dem Geschenk. Ein Wichtel schlüpft hinein, mit einem Minipaket.",
+    "Ein Platz ist noch frei. Ein Wichtel nimmt ihn und reist gern mit.",
+    "Eine Lücke. Perfekt, sagt ein Wichtel, und legt ein ganz kleines Geschenk hinein."
+  ],
+  "sleigh_hole_penguin": [
+    "Ein kleiner freier Platz. Ein Pinguin macht es sich bequem. Er liebt Reisen.",
+    "Eine Lücke. Ein Pinguin hüpft hinein, mit seinem kleinen Paket.",
+    "Freier Platz entdeckt. Ein Pinguin füllt ihn, sehr stolz auf sich."
+  ],
+  "sleigh_aside": [
+    "Das passt nicht mehr hinein. Es fährt beim nächsten Mal mit, erste Klasse.",
+    "Kein Platz mehr dafür. Komet hebt es für die zweite Tour auf.",
+    "Zu groß für den Rest. Es wartet auf den nächsten Schlitten."
+  ],
+  "duck_parcel": [
+    "Der Kran hebt Micro Duck hoch. Komet sucht Ente auf der Liste, zweimal.",
+    "Dieses Geschenk macht Quak quak. Micro Duck wollte mit der Ladung reisen.",
+    "Micro Duck hängt am Kran. Das kommt in die Akte: Vorfall Kran.",
+    "Micro Duck hat sich selbst zu den Geschenken gepackt. Fast unauffällig."
   ],
   "sleigh_perfect": [
-    "Genau in der Mitte. Komet stampft mit dem Huf.",
-    "Perfekt, schön gerade. Ich bin beeindruckt, und das bin ich selten.",
-    "Volltreffer. Was für ein Wichtelwurf.",
-    "Kerzengerade. Der Stapel ist stolz. Und ich bin stolz auf euch.",
-    "Haargenau. Komet holt das Lineal raus. Nichts zu meckern."
-  ],
-  "sleigh_ok": [
-    "Es kippelt ein bisschen, aber es hält.",
-    "Hopp, auf den Stapel.",
-    "Ein bisschen schief. Wie meine Antennen, und die sind sehr elegant.",
-    "Gut gelandet. Der Stapel wackelt fröhlich.",
-    "Es hält. Komet lächelt."
-  ],
-  "sleigh_slip": [
-    "Hoppla, es ist in den weichen Schnee gerutscht. Es kommt wieder.",
-    "Plumps, in den Schnee. Komet legt es zurück aufs Band.",
-    "Das Geschenk ist Schlitten gefahren. Das wollte es schon den ganzen Tag.",
-    "Daneben, in den flauschigen Schnee. Der Kran hatte Schluckauf. Noch einmal."
-  ],
-  "sleigh_spill": [
-    "Hoppla, der Stapel war schief. Das oberste Geschenk rutscht in den Schnee.",
-    "Das oberste Geschenk wollte in den Schnee. Der Stapel steht wieder gerade.",
-    "Zu schief. Ein Geschenk kullert in den ganz weichen Schnee.",
-    "Rutschpartie. Das oberste Geschenk wälzt sich im Schnee."
-  ],
-  "duck_sack": [
-    "Dieser Sack wackelt von allein. Micro Duck will so gern mit auf die Tour.",
-    "Micro Duck versteckt sich im Sack. Ich tue so, als würde ich nichts sehen.",
-    "Dieses Geschenk hat Füße. Das ist Micro Duck, er will mit auf die Tour.",
-    "Ein Sack macht Quak. Micro Duck träumt davon, mit den Rentieren zu fliegen."
+    "Keine einzige Lücke. Die perfekte Ladung. Komet ist sprachlos, zweimal.",
+    "Eine perfekte Ladung, auf den Millimeter gepackt. Besser könnte nicht mal ich es.",
+    "Alles passt, ohne eine Lücke. Ein goldener Stern für meine Wichtel."
   ],
   "sleigh_done": [
-    "Der Schlitten ist voll und gerade. Komet zwinkert euch zu.",
+    "Der Schlitten ist voll und fest verschnürt. Komet zwinkert euch zu.",
     "Alles ist geladen. Die Rentiere sind eingespannt. Sie haben sich schon gedehnt.",
     "Bravo, ihr Wichtel. So ein schön gepackter Schlitten ist selten. Sogar bei mir."
   ],

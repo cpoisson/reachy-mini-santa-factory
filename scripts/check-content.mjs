@@ -18,7 +18,7 @@ export const CONTENT_DIR = join(root, 'content');
 export const PACK_FILES = ['pack.json', 'lines.json', 'guide.json', 'instructions.txt', 'greeting.txt'];
 
 // Lines said often: they need more variants, so that they do not sound repeated.
-export const FREQUENT = ['mail_good', 'mail_bad', 'machine_good', 'sleigh_perfect', 'sleigh_ok', 'flight_star', 'idle', 'turn'];
+export const FREQUENT = ['mail_good', 'mail_bad', 'machine_good', 'sleigh_where', 'sleigh_side', 'sleigh_fit', 'sleigh_row', 'flight_star', 'idle', 'turn'];
 const MIN_VARIANTS = 3;
 const MIN_FREQUENT = 5;
 // The placeholders every variant of a category must keep, and every placeholder the engine fills.

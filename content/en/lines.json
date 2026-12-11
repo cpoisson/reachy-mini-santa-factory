@@ -269,50 +269,72 @@
   ],
 
   "sleigh_intro": [
-    "Here is Comet, head of loading. Go drops the present on the sleigh.",
-    "The present swings. Press Go when it is in the middle.",
-    "Comet has a diploma in straight piles. Go when it is in the middle.",
-    "A crane, presents, a sleigh. Go to drop, right in the middle."
+    "Here is Comet, head of loading. Each present goes left, middle or right.",
+    "We pack the sleigh. Say where each present goes, nice and snug.",
+    "Comet has a diploma in tidy sleighs. You choose the places.",
+    "Presents of every shape, and one sleigh. Find a place for each one."
+  ],
+  "sleigh_where": [
+    "Say where this present goes: left, middle or right.",
+    "This present is waiting for its place. Left, middle or right.",
+    "Heart on the left, tree in the middle, star on the right. You choose.",
+    "It will not fall without you. Left, middle or right, you decide.",
+    "Look at the glowing places. Say the one you want."
+  ],
+  "sleigh_side": [
+    "This one is wide. Say left or right.",
+    "A big present. It goes against a side: left or right.",
+    "Too wide for the middle. Heart on the left, or star on the right.",
+    "That one takes two places. On the left, or on the right.",
+    "A wide one. Comet wants it against a side: left or right."
   ],
   "sleigh_go": [
-    "Go to drop the present.",
-    "Wait for the middle, then Go.",
-    "When it passes the middle, press Go."
+    "The present is right above. Press Go to drop it.",
+    "Change the place if you like. Then Go, and down it comes.",
+    "The crane is waiting. Press Go when you like the place."
+  ],
+  "sleigh_fit": [
+    "Right in its place. Comet stamps a hoof.",
+    "Nice and snug. I am impressed, and I am hard to impress.",
+    "It just fits. What a sharp elf eye.",
+    "Done. Not a present sticks out. Comet puts the ruler away.",
+    "Plop, cosy between its neighbours."
+  ],
+  "sleigh_row": [
+    "A full row. Comet straps it and ticks the list, twice.",
+    "Row complete. The bell rings, the strap clicks shut.",
+    "A whole row, nice and tight. Comet breathes a little easier.",
+    "Click goes the strap. This row will not move until the chimneys.",
+    "One more row. Comet counts: one, one. She always counts twice."
+  ],
+  "sleigh_hole_elf": [
+    "A little gap under the present. An elf slips in with a tiny parcel.",
+    "One empty spot left. An elf takes it, happy to travel.",
+    "A gap. Perfect, says an elf, and tucks in a very small present."
+  ],
+  "sleigh_hole_penguin": [
+    "A little free spot. A penguin settles in. He loves travelling.",
+    "A gap. A penguin hops in with his little parcel.",
+    "Empty spot found. A penguin fills it, very proud of himself."
+  ],
+  "sleigh_aside": [
+    "This one does not fit any more. It takes the next trip, first class.",
+    "No room left for it. Comet keeps it for the second round.",
+    "Too big for what is left. It waits for the next sleigh."
+  ],
+  "duck_parcel": [
+    "The crane lifts Micro Duck. Comet looks for duck on the list, twice.",
+    "This present says quack quack. Micro Duck wanted to travel with the load.",
+    "Micro Duck on the end of the crane. I file that: crane incident.",
+    "Micro Duck packed himself in with the presents. Almost discreet."
   ],
   "sleigh_perfect": [
-    "Right in the middle. Comet stamps a hoof.",
-    "Perfect, nice and straight. I am impressed, and I am hard to impress.",
-    "Bullseye. What a drop, little elf.",
-    "Straight as can be. The pile is proud. I am proud of you.",
-    "Bang on. Comet gets out the ruler. Nothing to add."
-  ],
-  "sleigh_ok": [
-    "It leans a little, but it holds.",
-    "Hop, onto the pile.",
-    "A bit crooked. Like my antennas, and they are very stylish.",
-    "Nicely placed. The pile wiggles.",
-    "It holds. Comet smiles."
-  ],
-  "sleigh_slip": [
-    "Oops, it slid into the soft snow. Here it comes again.",
-    "Plop, into the snow. Comet puts it back on the belt.",
-    "The present went sledding. It has wanted to all day.",
-    "Beside it, in the fluffy snow. The crane had the hiccups. Once more."
-  ],
-  "sleigh_spill": [
-    "Oops, the pile was leaning. The top present slides into the snow.",
-    "The top present wanted to see the snow. The pile stands straight again.",
-    "Too wobbly. A present rolls into the soft snow.",
-    "Whee. The top present rolls around in the snow."
-  ],
-  "duck_sack": [
-    "That sack is moving by itself. Micro Duck really wants to come along.",
-    "Micro Duck is hiding in the sack. I am pretending not to see.",
-    "This present has feet. It is Micro Duck, and he wants to ride along.",
-    "A sack says quack. Micro Duck dreams of flying with the reindeer."
+    "Not one gap. The perfect load. Comet is speechless, twice.",
+    "A perfect load, packed to the millimetre. Even I could not do better.",
+    "Everything fits, not one gap. A gold star for my elves."
   ],
   "sleigh_done": [
-    "The sleigh is full and level. Comet gives you a wink.",
+    "The sleigh is full and strapped tight. Comet gives you a wink.",
     "Everything is loaded. The reindeer are hitched. They did their stretches.",
     "Hooray, elves. A sleigh packed this well is rare. Even for me."
   ],

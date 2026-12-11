@@ -99,24 +99,23 @@ export const SHOTS = [
       [ms(400 + 6 * BEAT), `${F}.wrapFinish(true)`],
     ],
   },
-  // the crane: three presents already on the pile, one more swings, drops, the pile wobbles
+  // the sleigh's load bay: two presents already in, a third one is aimed and dropped, the row is strapped
   {
     name: "sleigh",
     setupMs: 15000,
     setup: [
       ...go("sleigh"),
-      ...[0, 1, 2].flatMap((i) => [
-        [6500 + i * 2600, `${F}.sleighSwing(${[2, 3, 1][i]}, 2000)`],
-        [6500 + i * 2600 + 1700, `${F}.sleighDrop()`],
-        [6500 + i * 2600 + 1700, `${F}.sleighLand("${["perfect", "ok", "perfect"][i]}", ${[0, 0.25, 0.3][i]})`],
-      ]),
+      [6500, `${F}.sleighBay(4)`],
+      [7300, `${F}.sleighPiece("big", [{ pick: "red", col: 0, row: 0 }, { pick: "yellow", col: 1, row: 0 }], "tall")`],
+      [9600, `${F}.sleighDrop("red")`],
+      [10900, `${F}.sleighPiece("tall", [{ pick: "red", col: 0, row: 2 }, { pick: "green", col: 1, row: 2 }, { pick: "yellow", col: 2, row: 0 }], "wide")`],
     ],
     ms: 5000,
     actions: [
-      [0, `SHOT.camL("sleigh", [1.0, 5.6, 10.4], [0.4, 3.6, -0.5], [0.8, 5.2, 9.2], [0.3, 3.6, -0.5], 5000, "linear")`],
-      [0, `${F}.sleighSwing(2, 1600)`],
-      [1500, `${F}.sleighDrop()`],
-      [1500, `${F}.sleighLand("ok", 0.6)`],
+      [300, `${F}.sleighAim("green")`],
+      [1100, `${F}.sleighAim("yellow")`],
+      [1900, `${F}.sleighDrop("yellow")`],
+      [3200, `${F}.sleighRow([0, 1])`],
     ],
   },
   // everyone taps Go: the magic gauge fills, the sleigh leaves through the big arch

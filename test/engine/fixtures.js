@@ -66,12 +66,12 @@ export function seeded(seed = 7) {
 
 /**
  * Fake factory: every method of the contract exists, resolves at once and records its call; it keeps
- * what a child would see, for the bots. `drop(sim)` gives the offset of `sleighDrop` (default 0).
+ * what a child would see, for the bots.
  */
-function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, clock = () => 0, drop = () => 0) {
+function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, clock = () => 0) {
   const s = {
     menu: null, prompt: null, picks: null, letterAt: null, wish: null, stage: null, shown: [], added: [],
-    swinging: null, lean: 0, pile: 0, count: null, turn: null, mode: null,
+    piece: null, aimed: null, count: null, turn: null, mode: null,
     flying: false, lane: null, objects: [], beat: null,
   };
   const resolve = (kinds, lane) => {
@@ -102,10 +102,10 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
     wrapShow: (p) => { s.shown.push(p); },
     wrapAdd: (p) => { s.added.push(p); },
     wrapFinish: () => { s.shown = []; s.added = []; },
-    sleighSwing: (size) => { s.swinging = size; },
-    sleighDrop: () => { s.swinging = null; return { offset: drop(s) }; },
-    sleighLand: (kind, lean) => { s.lean = lean; if (kind !== "slip") s.pile++; },
-    sleighSpill: () => { s.pile--; s.lean = 0; },
+    sleighPiece: (shape, offered, next) => { s.piece = { shape, offered, next }; s.aimed = null; },
+    sleighAim: (pick) => { s.aimed = pick; },
+    sleighDrop: () => { s.piece = null; s.aimed = null; },
+    sleighAside: () => { s.piece = null; },
     takeoff: () => { s.flying = true; },
     flightLane: (id) => { s.lane = id; },
     flightSpawn: (kind, lane, eta) => { s.objects.push({ kind, lane, at: clock() + eta }); },
@@ -113,7 +113,7 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
     flightDrop: () => { resolve(["house"]); },
     celebrate: () => { s.flying = false; },
     reset: () => {
-      Object.assign(s, { letterAt: null, wish: null, stage: null, shown: [], added: [], swinging: null, lean: 0, pile: 0,
+      Object.assign(s, { letterAt: null, wish: null, stage: null, shown: [], added: [], piece: null, aimed: null,
         flying: false, lane: null, objects: [], beat: null });
     },
   };
@@ -141,11 +141,12 @@ export function flightTarget(s, t) {
 
 /**
  * A child who plays by what the factory shows: the right answer to whatever is waited for (in the
- * machine, `choose(slot, wish)` or the wished part, else red). `wrong(sim, right)` may return another
+ * machine, `choose(slot, wish)` or the wished part, else red; in the sleigh, `place(piece)` or the
+ * first place offered, then Go). `wrong(sim, right)` may return another
  * input instead (a mistake); `stopAfter` is a category: once it has been said, the bot ends the run
  * at the next wait (the signal aborts). `silent(sim, right)`: true lets the time pass instead.
  */
-export function bot({ menu = null, stopAfter = null, wrong = null, silent = null, choose = null } = {}) {
+export function bot({ menu = null, stopAfter = null, wrong = null, silent = null, choose = null, place = null } = {}) {
   let chose = false;
   return (sim) => {
     const s = sim.state;
@@ -164,6 +165,7 @@ export function bot({ menu = null, stopAfter = null, wrong = null, silent = null
     else if (s.letterAt && s.picks) right = PICK(s.letterAt);
     else if (s.stage && s.picks) right = PICK(choose?.(s.stage, s.wish) ?? (s.wish?.slot === s.stage ? s.wish.pickId : "red"));
     else if (s.beat && s.picks) right = PICK(s.shown[s.added.length]);
+    else if (s.piece && s.picks) right = PICK(place?.(s.piece) ?? s.piece.offered[0].pick);
     if (silent?.(sim, right)) return WAIT(1e9);
     if (!right) return WAIT(1e9);
     return wrong?.(sim, right) ?? right;
@@ -180,7 +182,7 @@ export function bot({ menu = null, stopAfter = null, wrong = null, silent = null
  */
 export function createFakeIo({
   script = [], noise = [], random = seeded(), store: initial = {}, speechMs = 2000, listens = null,
-  title = false, sayFails = false, factoryOptions = {}, drop = () => 0,
+  title = false, sayFails = false, factoryOptions = {},
 } = {}) {
   const controller = new AbortController();
   const queue = [...script];
@@ -203,7 +205,7 @@ export function createFakeIo({
   const { factory, state } = createFakeFactory((name, ...args) => {
     record(name, ...args);
     fireNoise(name, args[0]);
-  }, factoryOptions, () => now, drop);
+  }, factoryOptions, () => now);
 
   const calls = (name) => log.filter((e) => e.name === name);
   const sim = {
