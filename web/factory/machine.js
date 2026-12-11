@@ -820,7 +820,7 @@ function buildWorkshop(g, picks) {
     mesh(roundedBox(0.5, 0.2, 0.26, 0.08), fur, { p: [0, -0.18, 0], parent: s });
     mesh(G.sphere(10), goldM, { p: [f * 0.38, -0.84, 0.06], s: 0.06, parent: s });
   }
-  [-7.25, -6.15, -5.05, -3.95, 3.55, 4.65, 5.75, 6.85].forEach((x, i) => stocking(x, i));
+  [-7.1, -6.0, -4.9, 4.0, 5.1, 6.2].forEach((x, i) => stocking(x, i));
 
   // ---- the tree on the left: baubles, fairy lights in a spiral, a golden star, presents under it -----
   const TREE = { x: -13.0, z: -7.0, s: 1.0 };
