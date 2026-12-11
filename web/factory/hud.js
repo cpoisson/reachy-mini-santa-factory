@@ -1,8 +1,10 @@
 // The DOM layer above the 3D canvas: title, menu, banners, pick buttons, prompt, subtitle,
-// microphone, robot dot, magic gauge, clock, Micro Duck's letter, finale text. Clicks are reported through `onInput`.
+// microphone, robot dot, magic gauge, clock, the Story's tray (the mystery letter and the four
+// badges), Micro Duck's letter, finale text. Clicks are reported through `onInput`.
 
 import { sealSvg, duckFootSvg } from "./seals.js";
 import { storyArt, workshopIcons } from "./menu-art.js";
+import { BADGE_IDS, badgeSvg, mysteryLetterSvg } from "./badges.js";
 
 const ARROWS = { ArrowLeft: "←", ArrowDown: "↓", ArrowRight: "→", ArrowUp: "↑" };
 const MIC = `<svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`;
@@ -95,7 +97,22 @@ export function createHud(root, { picks, T, onInput }) {
   wish.hidden = true;
   let wishTimer = 0;
 
-  hud.append(clock, wish);
+  // ---- the Story's tray, under the clock: the mystery letter Micro Duck carries, his four badges ---------
+  const tray = el("div", "f-tray");
+  tray.hidden = true;
+  const trayLetter = el("div", "f-tray-letter");
+  trayLetter.innerHTML = mysteryLetterSvg();
+  tray.append(trayLetter);
+  const slots = new Map();
+  for (const id of BADGE_IDS) {
+    const b = el("div", "f-badge");
+    b.dataset.badge = id;
+    b.innerHTML = badgeSvg(id);
+    tray.append(b);
+    slots.set(id, b);
+  }
+
+  hud.append(clock, tray, wish);
   const sparks = new Set();
 
   // ---- title and menu -------------------------------------------------------------------------------------
@@ -398,11 +415,99 @@ export function createHud(root, { picks, T, onInput }) {
     wish.hidden = false;
   }
 
-  // a spark flies from (x, y) (pixels in the factory root) into the magic gauge; resolves on arrival
-  function spark(x, y, ms = 900) {
+  // The Story's tray: `{ letter, badges: [ids] }`, or null to hide it. It stays through reset(), as the clock.
+  function setStory(state) {
+    if (!state || typeof state !== "object") {
+      tray.hidden = true;
+      trayLetter.classList.remove("is-on");
+      for (const b of slots.values()) b.classList.remove("is-on", "is-lit");
+      return;
+    }
+    const earned = new Set(Array.isArray(state.badges) ? state.badges.map(String) : []);
+    tray.hidden = false;
+    if (trayLetter.classList.toggle("is-on", Boolean(state.letter)) && state.letter) pop(trayLetter);
+    for (const [id, b] of slots) {
+      const was = b.classList.contains("is-on");
+      b.classList.toggle("is-on", earned.has(id));
+      if (!was && earned.has(id)) pop(b);
+    }
+  }
+  /** The centre of a badge's place on the tray, in pixels of the factory root; null when hidden. */
+  function badgeAt(id) {
+    const b = slots.get(String(id));
+    if (!b || tray.hidden) return null;
+    const r = b.getBoundingClientRect(), rootBox = root.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - rootBox.left, y: r.top + r.height / 2 - rootBox.top, size: r.width };
+  }
+  /** A badge of the tray lights up for a moment (the take-off, Santa's count). */
+  function lightBadge(id) {
+    const b = slots.get(String(id));
+    if (!b) return;
+    b.classList.remove("is-lit");
+    void b.offsetWidth;
+    b.classList.add("is-lit");
+  }
+  /**
+   * A badge is given: it pops up big at `from` (the host), hops to `via` (Micro Duck), then flies to
+   * its place on the tray, which lights. Points are pixels in the factory root. Resolves at the end.
+   */
+  function awardBadge(id, from, via) {
+    const key = String(id);
+    const slot = slots.get(key);
+    if (!slot) return Promise.resolve();
+    tray.hidden = false;
+    const to = badgeAt(key);
+    const rootBox = root.getBoundingClientRect();
+    const u = Math.min(rootBox.height / 100, (rootBox.width * 0.5625) / 100);
+    const big = u * 17;
+    const a = from ?? { x: rootBox.width / 2, y: rootBox.height * 0.4 };
+    const b = via ?? a;
+    const fly = el("div", "f-badge-fly");
+    fly.innerHTML = `<i class="f-badge-rays"></i>${badgeSvg(key)}`;
+    fly.style.width = fly.style.height = `${big}px`;
+    hud.append(fly);
+    sparks.add(fly);
+    const at = (p, k, rot = 0) => `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) scale(${k}) rotate(${rot}deg)`;
+    const small = to ? to.size / big : 0.4;
+    const end = to ?? b;
+    const frames = [
+      { transform: at(a, 0.05, -40), offset: 0 },
+      { transform: at(a, 1.15, 6), offset: 0.14 },
+      { transform: at(a, 1, 0), offset: 0.2 },
+      { transform: at(a, 1, 0), offset: 0.42 },
+      { transform: at({ x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - u * 9 }, 0.9, 180), offset: 0.52 },
+      { transform: at(b, 0.75, 360), offset: 0.62 },
+      { transform: at(b, 0.75, 360), offset: 0.76 },
+      { transform: at({ x: (b.x + end.x) / 2, y: Math.min(b.y, end.y) - u * 6 }, 0.6, 540), offset: 0.88 },
+      { transform: at(end, small, 720), offset: 1 },
+    ];
+    const ms = 3000;
+    return new Promise((resolve) => {
+      const done = () => {
+        if (!sparks.has(fly)) return resolve();
+        fly.remove();
+        sparks.delete(fly);
+        slot.classList.add("is-on");
+        pop(slot);
+        lightBadge(key);
+        resolve();
+      };
+      const anim = fly.animate?.(frames, { duration: ms, easing: "ease-in-out", fill: "forwards" });
+      if (!anim) fly.style.transform = frames.at(-1).transform;
+      setTimeout(() => fly.classList.add("is-flying"), ms * 0.42);
+      setTimeout(done, ms);
+    });
+  }
+
+  // a spark flies from (x, y) (pixels in the factory root) into the magic gauge, or to the point
+  // `to`; resolves on arrival
+  function spark(x, y, ms = 900, to = null) {
     const rootBox = root.getBoundingClientRect();
     let tx, ty;
-    if (!gauge.hidden) {
+    if (to) {
+      tx = to.x;
+      ty = to.y;
+    } else if (!gauge.hidden) {
       const g = gauge.querySelector(".f-gauge-star").getBoundingClientRect();
       tx = g.left + g.width / 2 - rootBox.left;
       ty = g.top + g.height / 2 - rootBox.top;
@@ -439,9 +544,11 @@ export function createHud(root, { picks, T, onInput }) {
         if (!sparks.has(s)) return resolve();
         s.remove();
         sparks.delete(s);
-        gauge.classList.remove("is-zap");
-        void gauge.offsetWidth;
-        gauge.classList.add("is-zap");
+        if (!to) {
+          gauge.classList.remove("is-zap");
+          void gauge.offsetWidth;
+          gauge.classList.add("is-zap");
+        }
         resolve();
       };
       const anim = s.animate?.(frames, { duration: ms, easing: "cubic-bezier(.4,.1,.6,1)", fill: "forwards" });
@@ -466,6 +573,7 @@ export function createHud(root, { picks, T, onInput }) {
   return {
     showTitle, showMenu, setMode, setPicks, flashPick, setObjective, setPrompt, setCount, setRecord, setTurn,
     setSubtitle, setListening, setRobotStatus, setGauge, showFinale, setClock, setLetter, spark, reset,
+    setStory, badgeAt, lightBadge, awardBadge,
     get offered() {
       return offered;
     },

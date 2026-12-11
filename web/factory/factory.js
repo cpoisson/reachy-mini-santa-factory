@@ -21,6 +21,7 @@ import { buildWrap } from "./wrap.js";
 import { buildSleighScene } from "./sleigh.js";
 import { buildFlight } from "./flight.js";
 import { buildFinale } from "./finale.js";
+import { createStoryBeats } from "./story-beats.js";
 
 const CSS_URL = new URL("../styles/factory.css", import.meta.url).href;
 const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
@@ -120,6 +121,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   S.flight = buildFlight(env);
   S.finale = buildFinale(env);
   S.outside.duckScale = 1.2;
+  const beats = createStoryBeats(env, S); // the Story's letter, worries and badges
 
   // hall decor: garlands with lights hung from the tie beams, baubles under them
   const hall = new THREE.Group();
@@ -176,6 +178,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const near = (s, d = 46) => s.stage.group.position.distanceTo(camPos) < d;
   world.onFrame((dt, t) => {
     duck.update(dt);
+    beats.update(dt, t);
     box.update(dt, t);
     if (duck.group.visible && duck.group.parent) {
       duck.group.getWorldPosition(dw);
@@ -370,6 +373,27 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     });
   }
 
+  // ---- the Story's beats: the letter that crosses the workshops, the worries, the badges ----------------
+  // `name`: "worry", "badge" (arg: its id), "letter_machine", "letter_wrap", "letter_sleigh",
+  // "recall" (arg: a badge id), "honor". A beat of another scene, or an unknown one, resolves at once.
+  function storyBeat(name, arg) {
+    const beat = beats.beat(String(name));
+    if (!beat || (beat.scene && beat.scene !== current)) return Promise.resolve();
+    if (!beat.duck) return tasks.run(`story:${name}`, (task) => beat.run(task, current, arg));
+    // a beat that moves Micro Duck takes him as a gag does: one at a time, back to his spot if cut
+    tasks.abort("duck");
+    const me = ++duckTask;
+    return tasks.run("duck:story", async (task) => {
+      const s = S[current];
+      task.finally(() => {
+        if (me === duckTask && task.aborted) placeDuck(current);
+      });
+      if (duck.group.parent !== s.stage.group || !duck.group.visible) placeDuck(current);
+      duck.group.rotation.x = duck.group.rotation.z = 0;
+      await beat.run(task, current, arg);
+    });
+  }
+
   // ---- Micro Duck's wish: his elf hat, the clock, his letter ---------------------------------------------
   // the hat state wanted last: an interrupted ceremony ends on it, never on its own idea
   let hatOn = true;
@@ -482,6 +506,8 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     duckHat: safeP(duckHat),
     setClock: safe(setClock),
     showLetter: safeP(showLetter),
+    setStory: safe((state) => beats.setStory(state)),
+    storyBeat: safeP(storyBeat),
     openDoor: method("outside", "openDoor"),
     mailLetter: method("mail", "mailLetter"),
     mailShuffle: method("mail", "mailShuffle"),
