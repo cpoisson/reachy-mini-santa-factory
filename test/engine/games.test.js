@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { makeContent, play, bot, limited, PICK, GO, MENU, MODE, MODE_KEYS, WAIT, ABORT, seeded, flightTarget } from "./fixtures.js";
 import { followSack, mailLevel } from "../../web/engine/mail.js";
 import { MAX_TOYS } from "../../web/engine/machine.js";
-import { offBeat } from "../../web/engine/wrap.js";
+import { ODDITIES, WHEEL_GAGS, MAX_HINT, levelOf } from "../../web/engine/wrap.js";
 import { swingPeriod, landing } from "../../web/engine/sleigh.js";
 
 const unhandled = [];
@@ -36,7 +36,6 @@ const story = (options = {}, content = makeContent()) =>
 for (const id of GAMES) {
   test(`${id}: played to the end alone, with its intro and its party`, T, async () => {
     const c = makeContent();
-    scene(c, "wrap").solo.rounds = 4; // alone, wrap has no end: here it has
     const f = await solo(id, {}, c);
     assert.ok(f.cats().includes(`${id}_intro`));
     assert.ok(f.cats().includes(`${id}_done`));
@@ -313,87 +312,125 @@ test("machine: alone, the duck's gag only comes now and then", T, async () => {
   assert.equal(once.calls("duck").filter(([g]) => g === "pull_lever").length, 1);
 });
 
-// ---- wrap: memory in rhythm -------------------------------------------------------------------
+// ---- wrap: spot the odd parcel ----------------------------------------------------------------
 
-test("wrap: the beat starts, the papers are shown one per beat, then repeated; the sequence grows; the record follows", T, async () => {
+const PLACES = ["red", "green", "yellow"];
+const LEVEL = Object.fromEntries(ODDITIES.map((o) => [o.id, o.level]));
+/** A child who first shows `n` parcels that are not the odd one, at each round. */
+const misses = (n) => {
+  let round = -1, done = 0;
+  return (sim, right) => {
+    if (sim.state.oddAt == null || right?.type !== "pick") return undefined;
+    const runs = sim.state.round;
+    if (runs !== round) { round = runs; done = 0; }
+    const left = sim.state.picks.map((p) => p.id ?? p).filter((id) => id !== right.id);
+    return done++ < n && left.length ? PICK(left[0]) : undefined;
+  };
+};
+
+test("wrap: three rounds in Story, a different oddity each, subtler each time, on a place of the game", T, async () => {
   const f = await story();
-  assert.equal(f.calls("wrapShow").length, 2 + 3 + 4);
-  assert.deepEqual(f.calls("wrapFinish"), [[true], [true], [true]]);
-  assert.equal(f.calls("wrapAdd").length, 9);
-  assert.deepEqual(f.calls("wrapAdd").map(([p]) => p).slice(0, 2), f.calls("wrapShow").map(([p]) => p).slice(0, 2));
-  assert.ok(f.calls("wrapAdd").every(([, onBeat]) => typeof onBeat === "boolean"));
+  const runs = f.calls("wrapRun");
+  assert.equal(runs.length, 3);
+  assert.equal(new Set(runs.map(([odd]) => odd)).size, 3);
+  assert.deepEqual(runs.map(([odd]) => LEVEL[odd]), [1, 2, 3]);
+  assert.ok(runs.every(([, place]) => PLACES.includes(place)));
+  assert.equal(f.calls("wrapReveal").length, 3);
+  assert.equal(f.calls("wrapPerfect").length, 0);
+  const cats = f.cats();
+  assert.equal(count(cats, "wrap_which"), 3);
+  assert.deepEqual(cats.filter((c) => c.startsWith("wrap_odd_")), runs.map(([odd]) => `wrap_odd_${odd}`));
   const t = f.trace();
-  const beat = t.indexOf("factory.wrapBeat");
-  assert.ok(beat < t.findIndex((x) => x.startsWith("factory.wrapShow")));
-  assert.deepEqual(f.calls("wrapBeat")[0], [800]);
-  assert.deepEqual(f.calls("wrapBeat").at(-1), [null]);
-  assert.ok(f.calls("setObjective").some(([o]) => o?.hidden === true));
-  assert.deepEqual(f.calls("setRecord").at(-1), [4]);
-  assert.equal(f.storeValue("santa.wrapRecord"), 4);
-  assert.ok(f.says().some((s) => s.startsWith("wrap_record") && s.endsWith("four")));
+  assert.ok(t.findIndex((x) => x.startsWith("factory.wrapRun")) < idx(t, "say:wrap_which"));
+  assert.ok(idx(t, "say:wrap_which") < idx(t, "factory.wrapReveal"));
 });
 
-test("wrap: a right paper close to the beat earns a star; off the beat it is still right", T, async () => {
-  // all papers red; the presses come 4 beats after the beat started, then half a beat later
-  const f = await play({ script: [MODE("4"), PICK("red"), WAIT(400), PICK("red"), ABORT], random: () => 0, speechMs: 1600 });
-  assert.deepEqual(f.calls("wrapAdd"), [["red", true], ["red", false]]);
-  assert.deepEqual(f.calls("wrapFinish"), [[true]]);
-  // every paper on the beat: the rhythm line
-  const g = await play({ script: [MODE("4"), PICK("red"), WAIT(800), PICK("red"), ABORT], random: () => 0, speechMs: 1600 });
-  assert.deepEqual(g.calls("wrapAdd"), [["red", true], ["red", true]]);
-  assert.ok(g.cats().includes("wrap_rhythm"));
-  assert.equal(offBeat(1000, 0, 800), 200);
-  assert.equal(offBeat(1500, 0, 800), 100);
-  assert.equal(offBeat(-100, 0, 800), 100);
+test("wrap: the pool holds at least eight oddities, three levels, and the levels rise", () => {
+  assert.ok(ODDITIES.length >= 8);
+  for (const level of [1, 2, 3]) assert.ok(ODDITIES.filter((o) => o.level === level).length >= 2);
+  assert.deepEqual([0, 1, 2].map((r) => levelOf(r, 3)), [1, 2, 3]);
+  assert.deepEqual([0, 1, 2, 3, 4].map((r) => levelOf(r, 5)), [1, 1, 2, 2, 3]);
+  assert.equal(levelOf(0, 1), 1);
 });
 
-test("wrap: played by voice, the beat is slower and every right paper is on it", T, async () => {
-  const f = await play({ script: [MODE("4"), PICK("red"), WAIT(400), PICK("red"), ABORT], random: () => 0, speechMs: 1600 }, voice());
-  assert.deepEqual(f.calls("wrapBeat")[0], [1000]);
-  assert.deepEqual(f.calls("wrapAdd"), [["red", true], ["red", true]]);
+test("wrap: the odd parcel lands on every place over the games", T, async () => {
+  const places = new Set();
+  for (let seed = 1; seed <= 12; seed++) {
+    const f = await solo("wrap", { io: { random: seeded(seed) } });
+    for (const [, place] of f.calls("wrapRun")) places.add(place);
+    assert.ok(f.calls("wrapRun").every(([odd]) => odd in LEVEL));
+  }
+  assert.deepEqual([...places].sort(), [...PLACES].sort());
 });
 
-test("wrap: a wrong paper pops into confetti, funny and never sad; the next child restarts short; the record is kept", T, async () => {
-  const f = await story({ bot: { wrong: (sim, right) => (sim.state.shown.length === 3 && sim.state.added.length === 0 ? PICK(others(right.id)[0]) : undefined) } });
-  assert.deepEqual(f.calls("wrapFinish"), [[true], [false], [true]]);
-  assert.equal(f.calls("wrapShow").length, 2 + 3 + 2);
-  assert.equal(count(f.cats(), "wrap_oops"), 1);
-  assert.deepEqual(f.calls("setRecord").filter(([n]) => n !== null).at(-1), [2]);
-  assert.equal(f.storeValue("santa.wrapRecord"), 2);
+test("wrap: a parcel that was not the odd one is perfect: no blame, the hint grows, the round goes on", T, async () => {
+  const f = await story({ bot: { wrong: misses(1) } });
+  assert.equal(f.calls("wrapRun").length, 3);
+  assert.equal(f.calls("wrapPerfect").length, 3);
+  assert.equal(f.calls("wrapReveal").length, 3);
+  assert.equal(count(f.cats(), "wrap_perfect"), 3);
   assert.ok(f.cats().includes("wrap_done"));
-  assert.equal(f.calls("wrapAdd").length, 2 + 0 + 2);
-});
-
-test("wrap: an old record is shown, and only a longer sequence beats it", T, async () => {
-  const f = await story({ io: { store: { "santa.wrapRecord": 5 } } });
-  assert.deepEqual(f.calls("setRecord")[0], [5]);
-  assert.equal(f.storeValue("santa.wrapRecord"), 5);
-  assert.equal(count(f.cats(), "wrap_record"), 0);
-  const beaten = await story({ io: { store: { "santa.wrapRecord": 3 } } });
-  assert.equal(beaten.storeValue("santa.wrapRecord"), 4);
-});
-
-test("wrap: the sequence stops growing at max", T, async () => {
-  const c = makeContent();
-  scene(c, "wrap").story.rounds = 5;
-  scene(c, "wrap").max = 3;
-  const f = await story({}, c);
-  assert.equal(f.calls("wrapShow").length, 2 + 3 + 2 + 3 + 2);
-});
-
-test("wrap: the duck gets wrapped once, not on the first present", T, async () => {
-  const f = await story();
   const t = f.trace();
-  assert.equal(count(t, "factory.duck:wrapped"), 1);
-  assert.ok(idx(t, "factory.duck:wrapped") > idx(t, "factory.wrapFinish"));
-  assert.equal(count(t, "say:duck_wrapped"), 1);
+  const run = t.findIndex((x) => x.startsWith("factory.wrapRun"));
+  const perfect = t.findIndex((x) => x.startsWith("factory.wrapPerfect"));
+  assert.ok(run < perfect && perfect < idx(t, "factory.wrapReveal"));
+  assert.deepEqual(f.calls("wrapHint"), [[1], [1], [1]]);
+  // the parcel that left is no longer offered
+  const [gone] = f.calls("wrapPerfect")[0];
+  const after = f.log.slice(f.log.findIndex((e) => e.name === "factory.wrapPerfect"));
+  const offered = after.find((e) => e.name === "factory.setPicks" && e.args[0]);
+  assert.ok(!offered.args[0].map((p) => p.id ?? p).includes(gone));
 });
 
-test("wrap: alone, rounds go on without end (until Escape), and Escape stops the beat", T, async () => {
-  const f = await play({ script: [MODE("4"), limited(bot(), 60), MENU, ABORT] });
-  assert.ok(f.calls("wrapFinish").length > 5);
-  assert.ok(!f.cats().includes("wrap_done"));
-  assert.deepEqual(f.calls("wrapBeat").at(-1), [null]);
+test("wrap: two perfect parcels, then the odd one is the only one left", T, async () => {
+  const f = await solo("wrap", { bot: { wrong: misses(2) } });
+  const runs = before(f, "wrapRun", "wrap_done").length;
+  assert.equal(before(f, "wrapPerfect", "wrap_done").length, runs * 2);
+  assert.equal(before(f, "wrapReveal", "wrap_done").length, runs);
+  assert.deepEqual(f.calls("wrapHint").slice(0, 2), [[1], [2]]);
+  assert.ok(f.calls("wrapHint").every(([n]) => n >= 1 && n <= MAX_HINT));
+});
+
+test("wrap: a silence makes the odd parcel move more, up to the biggest hint, and nothing ever ends the round", T, async () => {
+  let waited = 0;
+  const f = await solo("wrap", { bot: { silent: (sim) => sim.state.oddAt != null && sim.state.round === 1 && waited++ < 6 } });
+  const first = f.log.findIndex((e) => e.name === "factory.wrapReveal");
+  const hints = f.log.slice(0, first).filter((e) => e.name === "factory.wrapHint").map((e) => e.args[0]);
+  assert.deepEqual(hints.slice(0, 3), [1, 2, 3]);
+  assert.ok(hints.every((n) => n <= MAX_HINT));
+  assert.ok(count(f.cats(), "wrap_hint") >= 3);
+  assert.equal(before(f, "wrapReveal", "wrap_done").length, 5);
+  assert.ok(f.cats().includes("wrap_done"));
+});
+
+test("wrap: no line of the game blames, and the wrong parcel gets its applause before the next try", T, async () => {
+  const f = await story({ bot: { wrong: misses(1) } });
+  const t = f.trace();
+  const at = t.findIndex((x) => x.startsWith("factory.wrapPerfect"));
+  assert.ok(t.slice(at, at + 4).includes("say:wrap_perfect"));
+  assert.ok(!f.cats().some((c) => /oops|bad|wrong|lost/.test(c) && c.startsWith("wrap")));
+});
+
+test("wrap: one wheel gag per game, never on the first round", T, async () => {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const f = await story({ io: { random: seeded(seed) } });
+    const gags = f.calls("duck").map(([g]) => g).filter((g) => WHEEL_GAGS.includes(g));
+    assert.equal(gags.length, 1);
+    const t = f.trace();
+    const at = idx(t, `factory.duck:${gags[0]}`);
+    assert.ok(at > idx(t, "factory.wrapReveal"));
+    assert.equal(count(f.cats(), `duck_${gags[0]}`), 1);
+  }
+});
+
+test("wrap: alone, five rounds, then the party; Escape leaves at any time", T, async () => {
+  const f = await solo("wrap");
+  const runs = before(f, "wrapRun", "wrap_done");
+  assert.equal(runs.length, 5);
+  assert.equal(new Set(runs.map(([odd]) => odd)).size, 5);
+  assert.ok(f.cats().includes("wrap_done"));
+  const g = await play({ script: [MODE("4"), MENU, ABORT] });
+  assert.ok(!g.cats().includes("wrap_done"));
 });
 
 // ---- sleigh: the crane ----------------------------------------------------------------------
@@ -637,5 +674,5 @@ test("rounds are the numbers of scenes.json", T, async () => {
   assert.equal(f.calls("machineRun").length, 1);
   assert.equal(f.calls("sleighLand").length, 1);
   assert.equal(f.calls("flightSpawn").filter(([k]) => k === "house").length, 1);
-  assert.equal(f.calls("wrapFinish").length, 1);
+  assert.equal(f.calls("wrapRun").length, 1);
 });

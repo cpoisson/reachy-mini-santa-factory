@@ -48,7 +48,7 @@
   box-shadow: 0 calc(var(--u) * 0.6) 0 #8a8096, 0 calc(var(--u) * 1) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.45);
 }
 
-/* ---- top left: mode, count, record ------------------------------------------- */
+/* ---- top left: mode, count --------------------------------------------------- */
 .f-left {
   position: absolute;
   top: calc(var(--u) * 3);
@@ -70,7 +70,7 @@
   box-shadow: 0 calc(var(--u) * 0.6) 0 #7a1218, 0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(0, 0, 0, 0.45);
   text-shadow: 0 calc(var(--u) * 0.3) 0 rgba(0, 0, 0, 0.3);
 }
-.f-count, .f-record {
+.f-count {
   font-family: var(--font-fun);
   font-weight: 700;
   font-size: calc(var(--u) * 3.6);
@@ -80,7 +80,6 @@
   background: var(--panel);
   border: calc(var(--u) * 0.25) solid var(--panel-edge);
 }
-.f-record b { color: var(--yellow); font-size: 1.2em; }
 
 /* ---- objective: the row of seals --------------------------------------------- */
 .f-objective {

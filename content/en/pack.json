@@ -11,7 +11,7 @@
     "story": { "label": "Story mode" },
     "mail": { "label": "The mail", "hint": "Find the letter in the bags" },
     "machine": { "label": "The machine", "hint": "Invent your toy" },
-    "wrap": { "label": "The wrapping", "hint": "Remember the papers on the beat" },
+    "wrap": { "label": "The wrapping", "hint": "Spot the odd parcel" },
     "sleigh": { "label": "The sleigh", "hint": "Stack the presents with the crane" },
     "flight": { "label": "The round", "hint": "Fly and deliver the presents" }
   },
@@ -34,7 +34,6 @@
     "mash": "Tap fast",
     "talk": "Speak",
     "player": "Elf",
-    "record": "Record",
     "finale": "Merry Christmas",
     "midnight": "Midnight",
     "duckLetter": "Dear Santa,\nno toy for me.\nI would like to be a real elf.\nQuack",

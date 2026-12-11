@@ -12,7 +12,7 @@
 // play() animates the body only (the factory moves `group` around the scene). Motions:
 // idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack, and on the ice
 // skate, spin, windmill, teeter, belly, bow (setSkates(on) puts his ice skates on); the gag names of the
-// contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever, wrapped,
+// contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever,
 // hide_in_sack). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
 // next play() and resolve after one cycle; the others resolve when they end, back to idle.
 
@@ -27,7 +27,6 @@ const ALIAS = {
   slide_in: "slide",
   fall_in_bag: "fall",
   pull_lever: "hang",
-  wrapped: "wiggle",
   hide_in_sack: "hide",
 };
 const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride", "climb", "skate", "spin", "windmill", "teeter", "belly"]);

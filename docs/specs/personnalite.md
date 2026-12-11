@@ -58,7 +58,7 @@ ne sort aucun jouet (« ce vœu n'est pas un jouet »), les pingouins l'emballen
 pèse (« légère comme une plume, lourde comme un grand vœu »). Le chef ne devine jamais de qui elle
 est, et ne le laisse pas deviner. Dans chaque atelier Micro Duck fait d'abord une bêtise, puis une
 chose bien, et l'hôte lui remet un insigne : un timbre (il a ouvert l'œil), un boulon doré (il a
-attendu le bon moment), un ruban (il a suivi le rythme), un grelot (il a fait tout doux). Quand la
+attendu le bon moment), un ruban (une chose à la fois), un grelot (il a fait tout doux). Quand la
 jauge se bloque, ce sont ces quatre leçons, puis son coin, qui font partir le traîneau ; et c'est
 parce qu'il a déjà fait un travail de lutin que le Père Noël lui donne son bonnet. Le détail, scène
 par scène, est dans `story.md`.
@@ -68,7 +68,7 @@ parlent pas : c'est le chef qui les cite.
 
 - Madame Tampon a perdu une lettre. Elle finit ses phrases par un coup de tampon : « tchac ».
 - Boulon doute de sa machine. Il dit « normalement » à chaque phrase.
-- Les trois pingouins se chamaillent sur le rythme. Ils parlent tous en même temps : oui, non,
+- Les trois pingouins emballent trop vite, sans regarder. Ils parlent tous en même temps : oui, non,
   peut-être.
 - Comète a peur d'être en retard. Elle dit et compte tout deux fois, deux fois.
 
@@ -126,8 +126,8 @@ dernières, qui restent un travail de relecture :
   `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`).
 - Les placeholders : `{numero}` dans `turn`, `{piece}` dans `machine_order` (la pièce souhaitée :
   « un jouet à pois »), `{jouet}` dans `machine_toy`, `machine_wish_yes`, `machine_wish_surprise` et
-  `machine_funny` (le nom composé avec son article : « un ours à pois à roulettes »), `{record}` dans
-  `wrap_record`, `{nombre}` dans `flight_done` et `flight_stars`. `{prenom}` sert aux textes de la page (`guide.json`, `page`).
+  `machine_funny` (le nom composé avec son article : « un ours à pois à roulettes »),
+  `{nombre}` dans `flight_done` et `flight_stars`. `{prenom}` sert aux textes de la page (`guide.json`, `page`).
 - Ne pas répéter une consigne que les enfants connaissent déjà : seules les répliques d'intro et
   d'information (`door_ask`, `machine_go`, `flight_houses`…) disent quoi faire.
 - Les répliques sont lues par une voix de synthèse ou reformulées par un modèle : elles doivent

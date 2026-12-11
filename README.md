@@ -20,7 +20,7 @@ goes a little wrong, and turns into something good.
 | `1` | The Story | every scene in order, about ten minutes |
 | `2` | The mail | each letter goes to the bag with the same seal |
 | `3` | The machine | three parts in order, then Go pulls the lever |
-| `4` | Wrapping | remember the papers and wrap in the same order |
+| `4` | Wrapping | three parcels, one is wrapped wrong: say where it is |
 | `5` | The sleigh | left or right, and the sleigh must stay level |
 | `6` | The round | everyone taps Go to take off, then a present for each chimney |
 

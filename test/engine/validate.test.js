@@ -32,10 +32,9 @@ test("scenes", () => {
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "sleigh").ok = 0.1; }), "sleigh.ok"));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").rowMs = [1000]; }), "flight.rowMs"));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").slow.windowMs = 0; }), "flight.slow.windowMs"));
-  assert.ok(has(problems((c) => { delete c.scenes.find((s) => s.id === "wrap").beatMs; }), "wrap.beatMs"));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "mail").swaps = "two"; }), "mail.swaps"));
   assert.ok(has(problems((c) => { delete c.modes.sleigh; }), "modes.sleigh"));
-  assert.deepEqual(problems((c) => { c.scenes.find((s) => s.id === "wrap").solo.rounds = 0; }), []); // until Escape
+  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "wrap").solo.rounds = 0; }), "wrap.solo.rounds"));
 });
 
 test("toys: a part for each pick in each slot, and its name in the pack", () => {

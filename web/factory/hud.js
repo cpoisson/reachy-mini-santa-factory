@@ -31,13 +31,12 @@ export function createHud(root, { picks, T, onInput }) {
     onInput(input);
   };
 
-  // ---- top: mode banner, count, record; objective; turn ------------------------------------
+  // ---- top: mode banner, count; objective; turn ------------------------------------
   const left = el("div", "f-left");
   const mode = el("div", "f-mode");
   const count = el("div", "f-count");
-  const record = el("div", "f-record");
-  mode.hidden = count.hidden = record.hidden = true;
-  left.append(mode, count, record);
+  mode.hidden = count.hidden = true;
+  left.append(mode, count);
   const objective = el("div", "f-objective");
   objective.hidden = true;
   const turn = el("div", "f-turn");
@@ -292,17 +291,6 @@ export function createHud(root, { picks, T, onInput }) {
     count.textContent = text;
     count.hidden = false;
     if (changed) pop(count);
-  }
-
-  function setRecord(n) {
-    const v = n == null ? null : Math.floor(Number(n));
-    if (!Number.isFinite(v)) {
-      record.hidden = true;
-      return;
-    }
-    record.innerHTML = `${esc(T("record", "Record"))} <b>${v}</b>`;
-    record.hidden = false;
-    pop(record);
   }
 
   function setTurn(n, name) {
@@ -568,13 +556,12 @@ export function createHud(root, { picks, T, onInput }) {
     setObjective(null);
     setPrompt(null);
     setCount(null);
-    setRecord(null);
     setGauge(null);
     for (const b of buttons.values()) b.classList.remove("is-hint", "is-ok", "is-bad");
   }
 
   return {
-    showTitle, showMenu, setMode, setPicks, flashPick, setObjective, setPrompt, setCount, setRecord, setTurn,
+    showTitle, showMenu, setMode, setPicks, flashPick, setObjective, setPrompt, setCount, setTurn,
     setSubtitle, setListening, setRobotStatus, setGauge, showFinale, setClock, setLetter, spark, reset,
     setStory, badgeAt, lightBadge, awardBadge,
     get offered() {

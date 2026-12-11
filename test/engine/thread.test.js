@@ -160,10 +160,11 @@ test("the tray: empty at the start, the letter from the mail to the reveal, one 
 test("each badge is given once the workshop's game is played, after its duck gag", T, async () => {
   const f = await story();
   const b = beats(f);
-  for (const [scene, gag, badge] of [["mail", "letter", "stamp"], ["machine", "pull_lever", "bolt"], ["wrap", "wrapped", "ribbon"], ["sleigh", "hide_in_sack", "bell"]]) {
+  for (const [scene, gag, badge] of [["mail", "letter", "stamp"], ["machine", "pull_lever", "bolt"], ["wrap", "wheel_", "ribbon"], ["sleigh", "hide_in_sack", "bell"]]) {
     const at = b.indexOf(`beat:badge:${badge}`);
-    assert.ok(b.indexOf(`duck:${gag}`) < at, `${scene}: he blunders first`);
-    assert.ok(b.indexOf(`goTo:${scene}`) < b.indexOf(`duck:${gag}`), scene);
+    const blunder = b.findIndex((x) => x.startsWith(`duck:${gag}`)); // wrap: one of the wheel's gags
+    assert.ok(blunder >= 0 && blunder < at, `${scene}: he blunders first`);
+    assert.ok(b.indexOf(`goTo:${scene}`) < blunder, scene);
     assert.ok(at < b.indexOf(`say:${scene}_done`), scene);
     // the tray shows the badge right after the beat, also when the factory has no animation
     assert.ok(b[at + 1].startsWith("tray:") && b[at + 1].endsWith(badge), scene);

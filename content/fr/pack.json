@@ -11,7 +11,7 @@
     "story": { "label": "Mode Histoire" },
     "mail": { "label": "Le courrier", "hint": "Retrouve la lettre dans les sacs" },
     "machine": { "label": "La machine", "hint": "Invente ton jouet" },
-    "wrap": { "label": "L'emballage", "hint": "Retiens les papiers en rythme" },
+    "wrap": { "label": "L'emballage", "hint": "Trouve le paquet bizarre" },
     "sleigh": { "label": "Le traîneau", "hint": "Empile les cadeaux avec la grue" },
     "flight": { "label": "La tournée", "hint": "Vole et livre les cadeaux" }
   },
@@ -34,7 +34,6 @@
     "mash": "Tape vite",
     "talk": "Parle",
     "player": "Lutin",
-    "record": "Record",
     "finale": "Joyeux Noël",
     "midnight": "Minuit",
     "duckLetter": "Cher Père Noël,\npas de jouet pour moi.\nJe voudrais être un vrai lutin.\nCoin",
