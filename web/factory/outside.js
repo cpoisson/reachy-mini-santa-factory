@@ -161,12 +161,18 @@ export function buildOutside(env) {
   snowman.rotation.y = -0.85;
   const smHat = snowman.userData.hat, smHead = snowman.userData.head;
   const hatHome = { p: smHat.position.clone(), q: smHat.quaternion.clone() };
-  let hatOnDuck = null;
+  // on Micro Duck the hat sits on the top of his head (in the frame of duck.head, the centre of his
+  // head), a bit smaller than on the snowman, cocked to one side; it is his head's child while it is
+  // there, so it follows every bounce
+  const HAT_ON = { p: new THREE.Vector3(0.04, 0.3, 0.02), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(0.22, 0.5, -0.26)), s: 0.62 };
+  let elfHat = null; // his own elf hat, hidden while the top hat sits on him
   function hatBack() {
-    hatOnDuck = null;
+    if (elfHat !== null) env.duck.hat.visible = elfHat;
+    elfHat = null;
     smHead.add(smHat);
     smHat.position.copy(hatHome.p);
     smHat.quaternion.copy(hatHome.q);
+    smHat.scale.setScalar(1);
     snowman.rotation.z = 0;
     smHead.rotation.set(0, 0, 0);
   }
@@ -258,43 +264,51 @@ export function buildOutside(env) {
     // he bounces back a little, flat on the ice, squashed
     glide(task, duck, stop - 0.8, SNOWMAN.z - 0.3, 300, ease.out).catch(() => {});
     g.attach(smHat);
-    const p0 = smHat.position.clone(), q0 = smHat.quaternion.clone();
-    const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.35, 0.4, -0.3));
+    const p0 = smHat.position.clone(), q0 = smHat.quaternion.clone(), s0 = smHat.scale.x;
+    const gq = new THREE.Quaternion(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();
     await task.tween(480, (k, raw) => {
       snowman.rotation.z = Math.sin(raw * Math.PI * 5) * 0.08 * (1 - raw);
       smHead.rotation.z = Math.sin(raw * Math.PI * 4) * 0.18 * (1 - raw);
-      duck.head.getWorldPosition(v);
+      // towards where it will sit on his head, wherever his head is now
+      duck.head.updateWorldMatrix(true, false);
+      duck.head.localToWorld(v.copy(HAT_ON.p));
       g.worldToLocal(v);
-      v.y += 0.8;
+      duck.head.getWorldQuaternion(hq).multiply(HAT_ON.q).premultiply(g.getWorldQuaternion(gq).invert());
+      duck.head.getWorldScale(hs);
       w.lerpVectors(p0, v, k);
       w.y += Math.sin(k * Math.PI) * 1.6;
       smHat.position.copy(w);
-      smHat.quaternion.slerpQuaternions(q0, tilt, k);
-      smHat.rotation.y += raw * 6;
+      smHat.quaternion.slerpQuaternions(q0, hq, k);
+      smHat.rotateY((1 - k) * raw * 6);
+      smHat.scale.setScalar(s0 + (HAT_ON.s * hs.x - s0) * k);
+      if (k > 0.85 && elfHat === null) {
+        elfHat = duck.hat.visible; // the top hat knocks his elf hat away for a moment
+        duck.hat.visible = false;
+      }
     }, ease.in);
-    hatOnDuck = tilt;
+    duck.head.add(smHat);
+    smHat.position.copy(HAT_ON.p);
+    smHat.quaternion.copy(HAT_ON.q);
+    smHat.scale.setScalar(HAT_ON.s);
     env.sfx("boing");
     await task.wait(600);
     // 8. he pops out, the hat flies back home, he shakes the snow off and bows
     env.sfx("pop");
     env.fx.puff(stage.world(d.position.x + 1, 0.6, d.position.z), { count: 14, size: 0.5, rise: 1.2, spread: 1.4, life: 0.9 });
-    hatOnDuck = null;
-    const h0 = smHat.position.clone(), hq = smHat.quaternion.clone();
-    const homeAt = new THREE.Vector3(), homeQ = new THREE.Quaternion();
-    smHead.add(smHat);
-    smHat.position.copy(hatHome.p);
-    smHat.quaternion.copy(hatHome.q);
-    smHat.getWorldPosition(homeAt);
-    smHat.getWorldQuaternion(homeQ);
     g.attach(smHat);
-    g.worldToLocal(homeAt);
-    homeQ.premultiply(g.getWorldQuaternion(new THREE.Quaternion()).invert());
+    if (elfHat !== null) duck.hat.visible = elfHat;
+    elfHat = null;
+    const h0 = smHat.position.clone(), hq0 = smHat.quaternion.clone(), hs0 = smHat.scale.x;
+    smHead.updateWorldMatrix(true, false);
+    const homeAt = g.worldToLocal(smHead.localToWorld(hatHome.p.clone()));
+    const homeQ = smHead.getWorldQuaternion(new THREE.Quaternion()).multiply(hatHome.q).premultiply(g.getWorldQuaternion(gq).invert());
     duck.play("jump");
     d.rotation.y = 0;
     await task.tween(600, (k) => {
       smHat.position.lerpVectors(h0, homeAt, k);
       smHat.position.y += Math.sin(k * Math.PI) * 2.2;
-      smHat.quaternion.slerpQuaternions(hq, homeQ, k);
+      smHat.quaternion.slerpQuaternions(hq0, homeQ, k);
+      smHat.scale.setScalar(hs0 + (1 - hs0) * k);
     }, ease.inOut);
     hatBack();
     env.sfx("quack");
@@ -386,12 +400,6 @@ export function buildOutside(env) {
     shot(dt);
     const d = duck.group;
     if (d.parent === g && d.visible) {
-      if (hatOnDuck) {
-        duck.head.getWorldPosition(v);
-        g.worldToLocal(v);
-        smHat.position.set(v.x, v.y + 0.8, v.z);
-        smHat.quaternion.copy(hatOnDuck);
-      }
       if (hadLast && d.position.distanceTo(lastPos) < 1.5) trace(lastPos, d.position, duck.mode === "belly");
       lastPos.copy(d.position);
       hadLast = true;

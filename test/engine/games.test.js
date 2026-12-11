@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeContent, play, bot, limited, PICK, GO, MENU, MODE, MODE_KEYS, WAIT, ABORT, seeded, flightTarget } from "./fixtures.js";
 import { followSack, mailLevel } from "../../web/engine/mail.js";
+import { MAX_TOYS } from "../../web/engine/machine.js";
 import { offBeat } from "../../web/engine/wrap.js";
 import { swingPeriod, landing } from "../../web/engine/sleigh.js";
 
@@ -173,14 +174,33 @@ test("mail: a sack already opened is ignored", T, async () => {
   assert.ok(f.ios("verdict").some(([x, v]) => x.type === "pick" && v === "not_now"));
 });
 
-test("mail: the duck falls into a bag once, between two letters", T, async () => {
+test("mail: in the Story, Micro Duck climbs out of a bag once, with the letter, after the last letter", T, async () => {
   const f = await story();
   const t = f.trace();
+  assert.equal(count(t, "factory.duck:fall_in_bag"), 0, "no second gag: he climbs out of a bag once");
+  assert.equal(count(t, "factory.duck:letter"), 1);
+  assert.equal(count(t, "say:duck_bag"), 1);
+  assert.equal(count(t, "say:story_letter"), 1);
+  const i = idx(t, "factory.duck:letter");
+  const done = idx(t, "say:mail_done");
+  assert.equal(t.slice(0, i).filter((x) => x.startsWith("factory.mailLetter")).length, scene(makeContent(), "mail").story.letters);
+  assert.ok(t.slice(0, i).some((x) => x.startsWith("factory.mailOpen")));
+  assert.ok(idx(t, "say:story_letter") > i && idx(t, "say:story_letter") < done, "before the party of the mail");
+});
+
+test("mail: alone, the duck falls into a bag once, after the last letter of the first pass only", T, async () => {
+  const c = makeContent();
+  scene(c, "mail").solo.letters = 3;
+  const inner = bot({ menu: MODE_KEYS.mail });
+  const f = await play({ script: [(sim) => (count(sim.cats(), "mail_done") >= 3 ? ABORT : inner(sim))] }, c);
+  const t = f.trace();
+  assert.equal(count(f.cats(), "mail_done"), 3, "three passes");
   assert.equal(count(t, "factory.duck:fall_in_bag"), 1);
   assert.equal(count(t, "say:duck_bag"), 1);
+  assert.equal(count(t, "factory.duck:letter"), 0, "no Story beat alone");
   const i = idx(t, "factory.duck:fall_in_bag");
-  assert.ok(t.slice(0, i).some((x) => x.startsWith("factory.mailOpen")));
-  assert.ok(t.slice(i).some((x) => x.startsWith("factory.mailLetter")));
+  assert.equal(t.slice(0, i).filter((x) => x.startsWith("factory.mailLetter")).length, 3);
+  assert.ok(i < idx(t, "say:mail_done"), "before the party of the first pass");
 });
 
 test("mail: played by voice, the shell game is the same", T, async () => {
@@ -197,7 +217,7 @@ test("machine: the order wishes a part; head, body and feet are chosen freely; G
   const f = await solo("machine");
   const t = f.trace();
   const runs = f.calls("machineRun").map(([toy]) => toy);
-  assert.equal(runs.length, 4);
+  assert.equal(runs.length, 3);
   // each toy is made of the parts fed, slot by slot, in the order of toys.json
   const feeds = f.calls("machineFeed");
   assert.deepEqual(feeds.slice(0, 3).map(([slot]) => slot), ["head", "body", "feet"]);
@@ -236,14 +256,14 @@ test("machine: a wish not granted is a happy surprise, never a mistake", T, asyn
 test("machine: with no wish the order says to invent anything; the toy is shown proudly", T, async () => {
   const f = await solo("machine", { io: { random: () => 0.99 } }); // no wish after the first, no duck
   assert.ok(f.calls("machineOrder")[0][0]); // the first toy always wishes
-  assert.equal(count(f.cats(), "machine_free"), 3);
-  assert.equal(count(f.cats(), "machine_toy"), 3);
+  assert.equal(count(f.cats(), "machine_free"), 2);
+  assert.equal(count(f.cats(), "machine_toy"), 2);
 });
 
 test("machine: played by voice, each slot is announced at every toy", T, async () => {
   const f = await solo("machine", {}, voice());
-  assert.equal(count(f.cats(), "machine_feet"), 4);
-  assert.equal(count(f.cats(), "machine_head"), 4 + 1); // and the next pass has begun
+  assert.equal(count(f.cats(), "machine_feet"), 3);
+  assert.equal(count(f.cats(), "machine_head"), 3 + 1); // and the next pass has begun
 });
 
 test("machine: in Story the duck pulls the lever early once; the missing parts come at random", T, async () => {
@@ -262,6 +282,28 @@ test("machine: in Story the duck pulls the lever early once; the missing parts c
   assert.ok(f.says().some((s) => s.startsWith("machine_funny") && s.endsWith(`${runs[1].head === "red" ? "bear" : runs[1].head} spots wheels`)));
   const looks = f.log.filter((e) => e.name === "look" || e.name === "factory.duck");
   assert.ok(looks.some((e, i) => e.name === "factory.duck" && e.args[0] === "pull_lever" && looks[i - 1]?.args[0] === "screen"));
+});
+
+test("machine: three toys at most, in the Story and alone, the wish first; the count shows it; it ends with a party", T, async () => {
+  for (const [mode, play] of [["story", () => story({ io: { random: () => 0 } })], ["solo", () => solo("machine")]]) {
+    const c = makeContent();
+    assert.ok(scene(c, "machine")[mode].toys <= MAX_TOYS, `${mode} in scenes.json`);
+    const f = await play();
+    const toys = before(f, "machineRun", "machine_done").length;
+    assert.ok(toys >= 1 && toys <= MAX_TOYS, `${mode}: ${toys} toys`);
+    assert.deepEqual(before(f, "setCount", "machine_done").filter(([x]) => x?.total !== undefined).map(([x]) => x.total).filter((n, i, a) => a.indexOf(n) === i).slice(-1), [toys], `${mode}: the count`);
+    assert.ok(before(f, "machineOrder", "machine_done")[0][0], `${mode}: the first toy wishes a part`);
+    const cats = f.cats();
+    const done = cats.indexOf("machine_done");
+    assert.ok(cats.slice(0, done).some((x) => x === "machine_wish_yes" || x === "machine_wish_surprise"), `${mode}: the wish beat`);
+  }
+  // even a scenes.json asking for more makes three toys
+  const c = makeContent();
+  scene(c, "machine").solo.toys = 9;
+  const f = await solo("machine", {}, c);
+  assert.equal(before(f, "machineRun", "machine_done").length, MAX_TOYS);
+  const t = f.trace();
+  assert.equal(t[idx(t, "say:machine_done") + 1], "factory.celebrate");
 });
 
 test("machine: alone, the duck's gag only comes now and then", T, async () => {

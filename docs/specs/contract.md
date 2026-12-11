@@ -34,7 +34,7 @@ child's fault. Warm colours, smiling faces, every scene ends with a small party.
 |---|---|---|---|
 | `outside` | Arrival in the snow, the factory door | (Reachy speaks) | Go opens the door |
 | `mail` | Mail sorting | Madame Tampon, a postal robot with six arms | the shell game: the golden letter drops into one of three sacks, she shuffles them faster and faster, find the sack |
-| `machine` | The present machine | Boulon, the elf engineer | the toy inventor: choose a head, a body and feet (three choices each), Go pulls the lever, one of 27 toys comes out; the order letter wishes one part, the rest is free; no wrong toy |
+| `machine` | The present machine | Boulon, the elf engineer | the toy inventor: choose a head, a body and feet (three choices each), Go pulls the lever, one of 27 toys comes out; the order letter wishes one part, the rest is free; no wrong toy; three toys at most |
 | `wrap` | Wrapping | the penguin wrappers | memory in rhythm: the penguins tap a sequence of papers on the beat, repeat it; in time earns stars; it grows |
 | `sleigh` | Loading the sleigh | Comète, the reindeer in charge of loading | the crane: a present swings over the sleigh, Go drops it; pile them straight, as high as possible |
 | `flight` | Take-off and delivery | Santa | everyone taps Go to take off; then three lanes in the sky: the picks change lane, dodge clouds, catch stars, Go drops the present when a chimney passes under |
@@ -47,12 +47,16 @@ Every game is played with **three picks** and **Go**. The picks are `red`, `gree
 
 | Input | Keys | Mouse / touch | Voice |
 |---|---|---|---|
-| pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` (in the flight, `←` and `→` move the sleigh one lane) | the big button, or the bag / hopper / roll / chimney itself | the colour said aloud |
+| pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` (in the flight, `←` and `→` move the sleigh one lane) | the big button, or the bag / hopper / roll / chimney itself | the colour, the seal or the place said aloud |
 | go | Space | the big Go button | "go" word of the pack |
 | mode | `1`…`7` on the menu | a card of the menu | the name of the game |
 | menu | Escape (on the menu: back to the title screen) | | |
 | settings | Tab on the title screen | the gear | |
 | talk | `p` held (30 s at most) | | |
+
+Each pick is also a place on screen, as its arrow: `red` left, `green` middle, `yellow` right. By voice a
+child may name the place ("à gauche", "in the middle", "rechts"): it is the place at the moment they
+answer; in `mail` the sack standing there, whichever sack it is.
 
 In `sleigh` only `red` (left) and `yellow` (right) are offered.
 
@@ -285,9 +289,12 @@ changes. The flight is for everyone.
    always moves the letter's sack; the same two places are never swapped twice in a row. Right:
    `mailOpen(place, true)`, sometimes `mail_good`. Wrong: `mailOpen(place, false)` (something funny
    pops out), `mail_bad`, then a pick among the places not opened yet; after two wrong sacks
-   `mailReveal(place)` and `mail_hint`. Once per round, between two letters, `duck("fall_in_bag")`
-   and `duck_bag`. End: `mail_done`.
-3. `machine`, the toy inventor. For each toy: `machineOrder(wish)`, a `{ slot, pickId }` (always for
+   `mailReveal(place)` and `mail_hint`. Micro Duck's gag, once per mail game (the Story, or the first
+   pass alone), once the last letter is found: alone `duck("fall_in_bag")` with `duck_bag`; in the
+   Story `duck("letter")` with `duck_bag`, then `story_letter` (he climbs out of a bag once, the letter
+   on his head). End: `mail_done`.
+3. `machine`, the toy inventor. Three toys at most per game, in the Story and alone (`MAX_TOYS`,
+   whatever `scenes.json` says). For each toy: `machineOrder(wish)`, a `{ slot, pickId }` (always for
    the first toy, then with `wishChance`) with `machine_order` (`{piece}`: the wished part in words),
    or `null` with `machine_free`. Then for each slot of `toys.json`, in order: `machineStage(slot)`
    (`machine_head`, `machine_body`, `machine_feet` for the first toy, at every toy when slow), a
@@ -362,7 +369,7 @@ Language pack `content/<lang>/` (French first, the source of the others):
 
 | File | Content |
 |---|---|
-| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken } }`…), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
+| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, words } }`…, `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
 | `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`) |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |
@@ -400,7 +407,9 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
 - `say(text, meta)`: the page passes `{ category, detail }` itself (the engine gives them), so the
   lookup of a category from a text (`createDescriber`) goes away.
 - Voice play: the app's tools become `game_pick { pick }`, `game_go`, `game_menu { game }`;
-  `game.action` carries `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", id }`.
+  `game.action` carries `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", id }`. `game_pick`
+  takes a colour or a place (`left`, `middle`, `right`) and sends the pick id; the page also takes words
+  that name a pick in its language (`pickOf` in `web/voice-play.js`, from the pack's `words`).
 - Three ways to run, as before: `npm start` (conversation app on the robot), `npm run start:tts`
   (the computer's voice through the robot), `npm run start:mock` (no robot, the page plays the voices).
 
@@ -417,7 +426,7 @@ hat yet. Everything he does to help goes a little wrong, and every time it turns
 | Scene | Beat | Lines | Factory |
 |---|---|---|---|
 | outside | It is Christmas Eve, the sleigh leaves at midnight; Micro Duck, the apprentice with no hat yet, slides in | `story_eve` after `arrival` | `setClock(19)`, `duckHat(false)` at the start of the Story |
-| mail | When he climbs out of the bag a letter is stuck on his head, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later | `story_letter` after `duck_bag` | `duck("letter")` |
+| mail | Once every letter is found he climbs out of a bag, a letter stuck on his head, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later | `story_letter` after `duck_bag` | `duck("letter")` (instead of `fall_in_bag`) |
 | machine | (the lever gag) | | `setClock(21)` at the start of the scene |
 | wrap | (the wrapped gag) | | `setClock(22)` |
 | sleigh | (the sack gag): he wants to come on the round | | `setClock(23)` |

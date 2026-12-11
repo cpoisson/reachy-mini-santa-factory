@@ -2,9 +2,10 @@
 // microphone policy), with the real engine on the fake io of test/engine/fixtures.js.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createInputQueue, actionToInput, createMicPolicy, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS, HOLD_MAX_MS } from "../web/voice-play.js";
+import { readFileSync } from "node:fs";
+import { createInputQueue, actionToInput, pickOf, createMicPolicy, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS, HOLD_MAX_MS } from "../web/voice-play.js";
 import { runGame, IDLE_REMINDERS_BEFORE_TITLE } from "../web/engine/story.js";
-import { makeContent, createFakeIo } from "./engine/fixtures.js";
+import { makeContent, createFakeIo, play, bot, MODE_KEYS, ABORT } from "./engine/fixtures.js";
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 5000 };
@@ -92,6 +93,90 @@ test("a game.action becomes the input its key gives; unknown picks and games are
   const q = createInputQueue();
   q.nextInput({ timeoutMs: 20, verdict: () => "ok" });
   assert.equal(q.offer(actionToInput({ type: "mode", id: "cooking" }, ctx)), "unknown");
+});
+
+// ---- a pick named by its colour, its seal or its place, in the five languages -----------------
+// The picks of a language as the page has them (web/content.js): the neutral data with the pack's words.
+const LANGS = JSON.parse(readFileSync(new URL("../content/langs.json", import.meta.url), "utf8"));
+const picksOf = (lang) => {
+  const pack = JSON.parse(readFileSync(new URL(`../content/${lang}/pack.json`, import.meta.url), "utf8"));
+  return makeContent().picks.map((p) => ({ ...p, ...pack.picks[p.id] }));
+};
+// What a child says for each pick: left, middle and right first, then the colour and the seal.
+const SAID = {
+  fr: {
+    red: ["gauche", "à gauche", "À gauche !", "celui de gauche", "le sac de gauche", "rouge", "le cœur", "coeur"],
+    green: ["milieu", "au milieu", "le sac du milieu", "celui du milieu", "au centre", "vert", "le sapin"],
+    yellow: ["droite", "à droite", "celui de droite", "le sac de droite", "jaune", "l'étoile"],
+  },
+  en: {
+    red: ["left", "on the left", "the left one", "the left bag", "red", "the heart"],
+    green: ["middle", "in the middle", "the middle one", "center", "the centre", "green", "the tree"],
+    yellow: ["right", "on the right", "the right one", "the right bag", "yellow", "the star"],
+  },
+  de: {
+    red: ["links", "der linke", "den linken Sack", "rot", "das Herz"],
+    green: ["Mitte", "in der Mitte", "der mittlere", "den mittleren Sack", "grün", "die Tanne", "der Baum"],
+    yellow: ["rechts", "der rechte", "den rechten Sack", "gelb", "der Stern"],
+  },
+  es: {
+    red: ["izquierda", "a la izquierda", "el de la izquierda", "rojo", "el corazón"],
+    green: ["medio", "en el medio", "el del medio", "el centro", "verde", "el árbol"],
+    yellow: ["derecha", "a la derecha", "el de la derecha", "amarillo", "la estrella"],
+  },
+  pt: {
+    red: ["esquerda", "à esquerda", "o da esquerda", "vermelho", "o coração"],
+    green: ["meio", "no meio", "o do meio", "ao centro", "verde", "a árvore"],
+    yellow: ["direita", "à direita", "o da direita", "amarelo", "a estrela"],
+  },
+};
+
+test("every language of the game has its words for the three places", () => {
+  assert.deepEqual([...LANGS].sort(), Object.keys(SAID).sort());
+});
+
+for (const lang of LANGS) {
+  test(`${lang}: left, middle and right name red, green and yellow; colours and seals still do`, () => {
+    const picks = picksOf(lang);
+    for (const [id, phrases] of Object.entries(SAID[lang])) {
+      for (const said of phrases) {
+        assert.equal(pickOf(said, picks), id, `${lang} « ${said} »`);
+        assert.deepEqual(actionToInput({ type: "pick", id: said }, { picks }), { type: "pick", id }, `${lang} « ${said} »`);
+      }
+      assert.equal(pickOf(id, picks), id, "the pick id itself");
+    }
+    for (const said of ["", "bleu", "blue", "blau", "azul", "sac", null, 3]) assert.equal(pickOf(said, picks), null, `${lang} « ${said} »`);
+  });
+
+  test(`${lang}: by voice, the mail game answered with places finds every letter, wherever the sacks went`, T, async () => {
+    const content = makeContent({ settings: { playMode: "voice" } });
+    content.picks = picksOf(lang);
+    const place = { red: SAID[lang].red[1], green: SAID[lang].green[1], yellow: SAID[lang].yellow[1] };
+    // The child names the place where the letter's sack stands now (the fake factory follows it through the swaps).
+    const unheard = [];
+    const byPlace = (sim, right) => {
+      if (right?.type !== "pick") return undefined;
+      const input = actionToInput({ type: "pick", id: place[right.id] }, { picks: content.picks });
+      if (!input) unheard.push(place[right.id]);
+      return input ?? ABORT;
+    };
+    const f = await play({ script: [bot({ menu: MODE_KEYS.mail, stopAfter: "mail_done", wrong: byPlace })] }, content);
+    assert.deepEqual(unheard, [], "every place understood");
+    const letters = content.scenes.find((s) => s.id === "mail").solo.letters;
+    const done = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === "mail_done");
+    const pass = (name) => f.log.slice(0, done).filter((e) => e.name === `factory.${name}`).map((e) => e.args);
+    assert.equal(pass("mailShuffle").length, letters);
+    assert.deepEqual(pass("mailOpen").map(([, found]) => found), Array(letters).fill(true), "every place said opened the right sack");
+    assert.ok(f.ios("input").some(([x]) => x.type === "pick" && x.id === "red"), "left was said");
+  });
+}
+
+test("several picks named: the first one said; the app's ids still work in any language", () => {
+  const picks = picksOf("fr");
+  assert.equal(pickOf("à gauche, non, à droite", picks), "red");
+  assert.equal(pickOf("le sapin à droite", picks), "green");
+  assert.equal(pickOf("yellow", picks), "yellow");
+  assert.equal(pickOf("gauche", ["red", "green", "yellow"]), null, "with ids alone, only the ids");
 });
 
 // ---- the microphone ----------------------------------------------------------------------------
