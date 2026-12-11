@@ -33,6 +33,12 @@
     cam(p0, l0, p1 = p0, l1 = l0, ms = 1, ease = "smooth") {
       move = { p0: v(p0), l0: v(l0), p1: v(p1), l1: v(l1), ms, ease, t0: performance.now() };
     },
+    // the same move, written in the frame of a stage (its own x, y, z: x to the right of its
+    // camera, z towards it), so a shot can frame a workshop without knowing where it stands
+    camL(scene, p0, l0, p1 = p0, l1 = l0, ms = 1, ease = "smooth") {
+      const w = (a) => F._debug.scenes[scene].stage.world(...a);
+      this.cam(w(p0), w(l0), w(p1), w(l1), ms, ease);
+    },
     // a point of a stage in world coordinates, and where Micro Duck stands now
     at(scene, x, y, z) {
       return F._debug.scenes[scene].stage.world(x, y, z).toArray();

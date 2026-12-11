@@ -187,9 +187,11 @@ pub fn confetti<'a>(t: f32, at: f32, n: i32) -> Svgr<'a> {
 
 // ---------------------------------------------------------------- the workshop tag
 
-/// The name of a workshop on a gift tag at the bottom of the frame: it springs up from below,
-/// tilted, with a sparkle burst, sways a little, and drops away at `until`.
-pub fn tag<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, t: f32, at: f32, until: f32, text: &'a str, fill: &'a str, ink: &'a str) -> Svgr<'a> {
+/// What to do in a workshop, on a gift tag centred on (cx, cy) (most often the bottom of the
+/// frame): it springs up from below, tilted, with a sparkle burst, sways a little, and drops
+/// away at `until`.
+#[allow(clippy::too_many_arguments)]
+pub fn tag<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, t: f32, at: f32, until: f32, text: &'a str, fill: &'a str, ink: &'a str, cx: f32, cy: f32) -> Svgr<'a> {
     if t < at || t > until + 0.3 {
         return Svgr::empty();
     }
@@ -197,8 +199,6 @@ pub fn tag<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, t: f32, at: f32,
     let tw = text_w(frame, ctx, text, size, 900);
     let w = tw + 120.;
     let h = 150.;
-    let cx = W / 2.;
-    let cy = 920.;
     let s = bouncy(t, at);
     let rise = (1. - soft(t, at)) * 260.;
     let leave = inn(t, until, 0.25);

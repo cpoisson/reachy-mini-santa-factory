@@ -22,17 +22,24 @@ on the model of the Potion Lab promo. No voice: the music carries the cut.
 
 ## Cut
 
+The Silent Night intro (two bars) plays over the snowy house at night; Jingle Bells starts on
+the rink (5.45 s), and every cut after it falls on a bar or a half bar.
+
 | scene | seconds | footage | on screen |
 | --- | --- | --- | --- |
-| Intro | 0-12.7 | one take: the box in the snow, Micro Duck slides in, the door opens on the first note of Jingle Bells (5.45 s), the camera rides into the mail room | the title, "Le courrier" |
-| Machine | 12.7-16.4 | three parts, the lever, a teddy bear | "La machine à cadeaux" |
-| Wrap | 16.4-20.0 | three papers and a bow | "L'emballage" |
-| Sleigh | 20.0-23.6 | presents loaded, Comète | "Le traîneau" |
-| Midnight | 23.6-30.9 | Micro Duck's letter, then midnight (27.3 s): the spark, the take-off through the roof | "La lettre de Micro Duck", "Minuit !" |
-| Round | 30.9-34.5 | over the village, a present into a chimney | "La grande tournée" |
-| Hat | 34.5-38.2 | Santa's hat comes down on Micro Duck | "Un vrai lutin !" |
-| Noel | 38.2-41.8 | the whole cast in front of the box | "Joyeux Noël" |
-| Card | 41.8-45 | Reachy Mini in the crowd | the title, "avec Reachy Mini" |
+| House | 0-3.6 | the factory-house in the snow at night, the camera comes down towards the rink | the title |
+| Rink | 3.6-9.1 | Micro Duck skates in and belly-slides into the snowman, whose hat lands on him | "Oups !" |
+| Menu | 9.1-10.9 | the storybook menu: the story and the five games | "Cinq jeux et une histoire" |
+| Door | 10.9-14.5 | the door opens, the camera rides through its warm glow into the hall | |
+| Mail | 14.5-18.2 | a letter goes into a sack, the sacks shuffle, the right one opens | "Retrouve la lettre" |
+| Machine | 18.2-22.7 | a head, a body and feet go into the machine, the silly toy pops out | "Invente ton jouet" |
+| Wrap | 22.7-26.4 | three papers lit in rhythm, played back, the present wrapped with a bow | "Emballe en rythme" |
+| Sleigh | 26.4-30.0 | the crane swings and drops a present on a wobbly stack | "Empile les cadeaux" |
+| Takeoff | 30.0-32.7 | the charge gauge fills, the sleigh takes off | "Tous ensemble !" |
+| Lanes | 32.7-36.4 | the flight over the village: a star, a cloud dodged, a present into a chimney | "Livre les cadeaux" |
+| Hat | 36.4-39.1 | Santa's hat comes down on Micro Duck in front of the cast | "Un vrai lutin !" |
+| Noel | 39.1-41.8 | the whole cast in front of the house | "Joyeux Noël" |
+| Card | 41.8-45 | Reachy Mini in the crowd | the title, "avec Reachy Mini", "un vrai petit robot, chef d'atelier" |
 
 ## Make it
 
@@ -44,7 +51,7 @@ node capture/shoot.mjs            # or: node capture/shoot.mjs hat --probe
 node music/render.mjs
 # 3. the video
 cargo run --release -- timeline                        # scenes, durations, audio
-cargo run --release -- strip Midnight -n 12            # contact sheet, writes strip.png
+cargo run --release -- strip Machine -n 12             # contact sheet, writes strip.png
 cargo run --release -- inspect --pops                  # missing media, clipped text, pops
 cargo run --release -- audio analyze                   # loudness per scene
 cargo run --release -- preview 23s                     # real-time window with sound
