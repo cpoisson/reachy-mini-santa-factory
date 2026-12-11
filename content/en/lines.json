@@ -439,5 +439,85 @@
     "He is an elf now. Sniff, a sparkle, and no hand to wipe it.",
     "The hat suits him perfectly. Me, I just have a snowflake in my eye.",
     "Micro Duck has his elf hat. I am not crying, it is the snow."
+  ],
+  "story_goal": [
+    "My goal tonight: zero incidents. Starting now, that is.",
+    "Tonight I am aiming for zero incidents. That slide does not count.",
+    "Tonight's target: zero incidents. I will just note down that slide."
+  ],
+  "story_mail_worry": [
+    "Madame Stamp has lost a letter. She says: search the bags, thunk.",
+    "One letter is missing. Madame Stamp stamps everything in sight: thunk, thunk.",
+    "A letter has vanished. Madame Stamp is in a flap: check the bags, thunk."
+  ],
+  "story_mail_badge": [
+    "The lost letter, thunk. A stamp for Micro Duck: he kept his eyes open.",
+    "The count is right, thunk. Micro Duck earns a stamp for looking so well.",
+    "Madame Stamp breathes again. She sticks a stamp on Micro Duck, for sharp eyes."
+  ],
+  "story_machine_worry": [
+    "Bolt doubts his machine tonight. He keeps saying: in theory, it works.",
+    "Bolt is worried. His machine coughed. In theory, he says, it will be fine.",
+    "Bolt grips his screwdriver. In theory, the machine lasts until midnight. In theory."
+  ],
+  "story_machine_letter": [
+    "The machine reads the mystery letter. Nothing: this wish is not a toy.",
+    "Bolt tries the mystery letter. Puff, a heart of smoke. No toy at all.",
+    "The mystery letter goes through the machine. No toy, only a little heart."
+  ],
+  "story_machine_badge": [
+    "The machine works, Bolt can breathe. A golden bolt for Micro Duck, who waited.",
+    "This time, Micro Duck waited for the signal. Bolt gives him a golden bolt.",
+    "Bolt is reassured, in theory. A golden bolt for the apprentice who can wait."
+  ],
+  "story_wrap_worry": [
+    "The penguins are squabbling. Too fast, too slow, and the third one sulks.",
+    "The penguins argue about the beat. All three talk at the same time.",
+    "Trouble with the penguins. They say yes, no and maybe, all at once."
+  ],
+  "story_wrap_letter": [
+    "Oops, the penguins wrapped the mystery letter. Micro Duck hunts for it, in rhythm.",
+    "The mystery letter got wrapped by mistake. One, two, three: Micro Duck finds it.",
+    "The penguins wrapped the letter. Micro Duck taps the beat, and there it is."
+  ],
+  "story_wrap_badge": [
+    "The penguins agree at last. A ribbon for Micro Duck, king of the beat.",
+    "Yes, yes and yes, say the penguins. A ribbon for Micro Duck's rhythm.",
+    "No more squabble. A ribbon for Micro Duck: he followed the beat."
+  ],
+  "story_sleigh_worry": [
+    "Comet is afraid of being late. She counts everything twice, twice.",
+    "Comet watches the clock. She says: late, late. Let us help her, quick.",
+    "Comet worries about midnight. She repeats everything: quick, quick, presents, presents."
+  ],
+  "story_sleigh_letter": [
+    "Comet weighs the letter. Light as a feather, heavy as a big wish.",
+    "On the scale, the letter weighs nothing. Then boom: a very big wish.",
+    "Comet weighs the mystery letter, twice. So light, and yet such a huge wish."
+  ],
+  "story_sleigh_badge": [
+    "On time, on time, says Comet. A bell for Micro Duck, so gentle.",
+    "Comet breathes out, twice. Micro Duck caught the letter gently: a bell for him.",
+    "The sleigh will be on time. Comet gives a bell to gentle Micro Duck."
+  ],
+  "story_recall_a": [
+    "Micro Duck opens his eyes and spots the trouble. He waits for the moment.",
+    "See his badges. Eyes open, like at the mail. He waits, like with Bolt.",
+    "The stamp shines: eyes open. The bolt shines: he waits for his moment."
+  ],
+  "story_recall_b": [
+    "Then on the beat, like the penguins. And gently, like with Comet.",
+    "The ribbon shines: on the beat. The bell shines: nice and gentle.",
+    "One, two, three, on the beat. And very gently, without bumping anything."
+  ],
+  "story_earned": [
+    "Santa counts four badges. Micro Duck is already doing an elf's job.",
+    "Stamp, bolt, ribbon, bell. Santa says: you are an elf already.",
+    "Santa sees the four badges. This hat, Micro Duck has earned it."
+  ],
+  "story_report": [
+    "My report for tonight: four incidents, one new elf. A perfect result.",
+    "Zero incidents: failed. One more elf: done. I sign with an antenna.",
+    "I am filing my incidents. In the end, each was a very good idea."
   ]
 }

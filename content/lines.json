@@ -77,5 +77,22 @@
   "story_stuck": { "emotion": "uncertain1", "info": true },
   "story_spark": { "emotion": "amazed1", "gesture": true },
   "story_reveal": { "emotion": "loving1", "info": true },
-  "story_hat": { "emotion": "proud1", "gesture": true }
+  "story_hat": { "emotion": "proud1", "gesture": true },
+
+  "story_goal": { "emotion": "proud1" },
+  "story_mail_worry": { "emotion": "uncertain1", "info": true },
+  "story_mail_badge": { "emotion": "relief1", "info": true },
+  "story_machine_worry": { "emotion": "thoughtful1", "info": true },
+  "story_machine_letter": { "emotion": "curious1", "info": true },
+  "story_machine_badge": { "emotion": "relief2", "info": true },
+  "story_wrap_worry": { "emotion": "confused1", "info": true },
+  "story_wrap_letter": { "emotion": "surprised1", "info": true },
+  "story_wrap_badge": { "emotion": "success1", "info": true },
+  "story_sleigh_worry": { "emotion": "impatient2", "info": true },
+  "story_sleigh_letter": { "emotion": "inquiring2", "info": true },
+  "story_sleigh_badge": { "emotion": "relief1", "info": true },
+  "story_recall_a": { "emotion": "attentive2", "info": true },
+  "story_recall_b": { "emotion": "enthusiastic1", "info": true },
+  "story_earned": { "emotion": "loving1", "info": true },
+  "story_report": { "emotion": "proud3" }
 }

@@ -439,5 +439,85 @@
     "Jetzt ist er Wichtel. Schnief, ein Glitzer im Auge, und keine Hand zum Wischen.",
     "Die Mütze steht ihm prima. Ich habe nur eine Schneeflocke im Auge.",
     "Micro Duck hat seine Wichtelmütze. Ich weine nicht, das ist der Schnee."
+  ],
+  "story_goal": [
+    "Mein Ziel für heute Abend: null Zwischenfälle. Also, ab jetzt.",
+    "Heute will ich null Zwischenfälle. Die Rutschpartie zählt nicht.",
+    "Ziel des Abends: null Zwischenfälle. Die Rutschpartie notiere ich nur kurz."
+  ],
+  "story_mail_worry": [
+    "Frau Stempel hat einen Brief verloren. Sie sagt: Sucht in den Säcken, zack.",
+    "Frau Stempel fehlt ein Brief. Sie stempelt alles ab: zack, zack.",
+    "Ein Brief ist weg. Frau Stempel ist ganz aufgeregt: Schaut in die Säcke, zack."
+  ],
+  "story_mail_badge": [
+    "Der verlorene Brief, zack. Eine Briefmarke für Micro Duck: Er hat gut aufgepasst.",
+    "Jetzt stimmt die Zahl, zack. Micro Duck bekommt eine Briefmarke fürs gute Hinschauen.",
+    "Frau Stempel atmet auf. Sie klebt Micro Duck eine Briefmarke an, für scharfe Augen."
+  ],
+  "story_machine_worry": [
+    "Bolzen traut seiner Maschine heute nicht. Er sagt immer: Eigentlich läuft sie.",
+    "Bolzen macht sich Sorgen. Seine Maschine hat gehustet. Eigentlich, sagt er, klappt das.",
+    "Bolzen hält seinen Schraubenzieher fest. Eigentlich hält die Maschine bis Mitternacht. Eigentlich."
+  ],
+  "story_machine_letter": [
+    "Die Maschine liest den geheimen Brief. Nichts: Dieser Wunsch ist kein Spielzeug.",
+    "Bolzen probiert den geheimen Brief. Puff, ein Herz aus Rauch. Kein Spielzeug.",
+    "Der geheime Brief läuft durch die Maschine. Kein Spielzeug, nur ein kleines Herz."
+  ],
+  "story_machine_badge": [
+    "Die Maschine läuft, Bolzen atmet auf. Ein goldener Bolzen für den geduldigen Micro Duck.",
+    "Diesmal hat Micro Duck auf das Zeichen gewartet. Bolzen schenkt ihm einen goldenen Bolzen.",
+    "Bolzen ist beruhigt, eigentlich. Ein goldener Bolzen für den Lehrling, der warten kann."
+  ],
+  "story_wrap_worry": [
+    "Die Pinguine zanken sich. Zu schnell, zu langsam, und der dritte schmollt.",
+    "Die Pinguine streiten um den Takt. Alle drei reden gleichzeitig.",
+    "Streit bei den Pinguinen. Sie sagen ja, nein und vielleicht, alle zusammen."
+  ],
+  "story_wrap_letter": [
+    "Hoppla, die Pinguine haben den geheimen Brief eingepackt. Micro Duck sucht ihn im Takt.",
+    "Der geheime Brief wurde aus Versehen eingepackt. Eins, zwei, drei: Micro Duck findet ihn.",
+    "Die Pinguine haben den Brief eingepackt. Micro Duck klopft im Takt, da ist er."
+  ],
+  "story_wrap_badge": [
+    "Die Pinguine sind sich endlich einig. Eine Schleife für Micro Duck, den Taktkönig.",
+    "Ja, ja und ja, sagen die Pinguine. Eine Schleife für Micro Ducks Taktgefühl.",
+    "Kein Streit mehr. Eine Schleife für Micro Duck: Er ist im Takt geblieben."
+  ],
+  "story_sleigh_worry": [
+    "Komet hat Angst, zu spät zu kommen. Sie zählt alles zweimal, zweimal.",
+    "Komet schaut zur Uhr. Sie sagt: zu spät, zu spät. Helfen wir ihr.",
+    "Komet sorgt sich wegen Mitternacht. Sie sagt alles doppelt: schnell, schnell, Geschenke, Geschenke."
+  ],
+  "story_sleigh_letter": [
+    "Komet wiegt den Brief. Leicht wie eine Feder, schwer wie ein großer Wunsch.",
+    "Auf der Waage wiegt der Brief nichts. Dann bumm: ein sehr großer Wunsch.",
+    "Komet wiegt den geheimen Brief, zweimal. Ganz leicht, und doch ein riesiger Wunsch."
+  ],
+  "story_sleigh_badge": [
+    "Pünktlich, pünktlich, sagt Komet. Ein Glöckchen für Micro Duck, ganz sanft.",
+    "Komet atmet auf, zweimal. Micro Duck hat den Brief sanft gefangen: ein Glöckchen.",
+    "Der Schlitten wird pünktlich sein. Komet schenkt dem sanften Micro Duck ein Glöckchen."
+  ],
+  "story_recall_a": [
+    "Micro Duck schaut genau hin und sieht, wo es klemmt. Er wartet ab.",
+    "Seht seine Abzeichen. Genau hinschauen, wie bei der Post. Warten, wie bei Bolzen.",
+    "Die Briefmarke leuchtet: Augen auf. Der Bolzen leuchtet: Er wartet auf seinen Moment."
+  ],
+  "story_recall_b": [
+    "Dann im Takt, wie die Pinguine. Und ganz sanft, wie bei Komet.",
+    "Die Schleife leuchtet: im Takt. Das Glöckchen leuchtet: schön sanft.",
+    "Eins, zwei, drei, im Takt. Und ganz behutsam, ohne etwas anzustoßen."
+  ],
+  "story_earned": [
+    "Der Weihnachtsmann zählt vier Abzeichen. Micro Duck macht längst die Arbeit eines Wichtels.",
+    "Briefmarke, Bolzen, Schleife, Glöckchen. Der Weihnachtsmann sagt: Du bist längst ein Wichtel.",
+    "Der Weihnachtsmann sieht die vier Abzeichen. Diese Mütze hat sich Micro Duck verdient."
+  ],
+  "story_report": [
+    "Mein Bericht für heute Abend: vier Zwischenfälle, ein neuer Wichtel. Perfektes Ergebnis.",
+    "Null Zwischenfälle: nicht geschafft. Ein Wichtel mehr: geschafft. Ich unterschreibe mit der Antenne.",
+    "Ich hefte meine Zwischenfälle ab. Am Ende war jeder eine sehr gute Idee."
   ]
 }

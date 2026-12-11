@@ -432,5 +432,85 @@
     "Le voilà lutin. Snif, une paillette dans l'œil, et pas de main pour l'essuyer.",
     "Le bonnet lui va à merveille. Moi, j'ai juste un flocon dans l'œil.",
     "Micro Duck a son bonnet de lutin. Je ne pleure pas, c'est la neige."
+  ],
+  "story_goal": [
+    "Mon objectif ce soir : zéro incident. Enfin, à partir de maintenant.",
+    "Ce soir, je vise zéro incident. La glissade ne compte pas.",
+    "Objectif de la soirée : zéro incident. Je note juste cette glissade."
+  ],
+  "story_mail_worry": [
+    "Madame Tampon a perdu une lettre. Elle dit : cherchez dans les sacs, tchac.",
+    "Il manque une lettre à Madame Tampon. Elle tamponne partout : tchac, tchac.",
+    "Une lettre a disparu. Madame Tampon s'affole : fouillez les sacs, tchac."
+  ],
+  "story_mail_badge": [
+    "C'était la lettre perdue, tchac. Un timbre pour Micro Duck : il a ouvert l'œil.",
+    "Le compte est bon, tchac. Micro Duck gagne un timbre : il a bien cherché.",
+    "Madame Tampon respire. Elle colle un timbre à Micro Duck, pour ses bons yeux."
+  ],
+  "story_machine_worry": [
+    "Boulon doute de sa machine ce soir. Il répète : normalement, elle marche.",
+    "Boulon est inquiet. Sa machine a toussé. Normalement, dit-il, ça ira.",
+    "Boulon serre son tournevis. Normalement, la machine tient jusqu'à minuit. Normalement."
+  ],
+  "story_machine_letter": [
+    "La machine lit la lettre mystère. Rien : ce vœu n'est pas un jouet.",
+    "Boulon essaie la lettre mystère. Pouf, un cœur de fumée. Aucun jouet.",
+    "La lettre mystère passe dans la machine. Aucun jouet, juste un petit cœur."
+  ],
+  "story_machine_badge": [
+    "La machine marche, Boulon respire. Un boulon doré pour Micro Duck, qui a attendu.",
+    "Cette fois, Micro Duck a attendu le signal. Boulon lui offre un boulon doré.",
+    "Boulon est rassuré, normalement. Un boulon doré pour l'apprenti qui sait attendre."
+  ],
+  "story_wrap_worry": [
+    "Les pingouins se chamaillent. Trop vite, trop lent, et le troisième boude.",
+    "Les pingouins se disputent le rythme. Ils parlent tous les trois en même temps.",
+    "Dispute chez les pingouins. Ils disent oui, non et peut-être, tous ensemble."
+  ],
+  "story_wrap_letter": [
+    "Oups, les pingouins ont emballé la lettre mystère. Micro Duck la cherche en rythme.",
+    "La lettre mystère est emballée par erreur. Un, deux, trois : Micro Duck la retrouve.",
+    "Les pingouins ont emballé la lettre. Micro Duck tape en rythme, et la voilà."
+  ],
+  "story_wrap_badge": [
+    "Les pingouins sont enfin d'accord. Un ruban pour Micro Duck, roi du rythme.",
+    "Oui, oui et oui, disent les pingouins. Un ruban pour Micro Duck, en rythme.",
+    "Plus de dispute. Un ruban pour Micro Duck : il a suivi le rythme."
+  ],
+  "story_sleigh_worry": [
+    "Comète a peur d'être en retard. Elle compte tout deux fois, deux fois.",
+    "Comète regarde l'horloge. Elle dit : en retard, en retard. Aidons-la vite.",
+    "Comète s'inquiète pour minuit. Elle répète tout : vite, vite, les cadeaux, les cadeaux."
+  ],
+  "story_sleigh_letter": [
+    "Comète pèse la lettre. Légère comme une plume, lourde comme un grand vœu.",
+    "Sur la balance, la lettre ne pèse rien. Puis boum : un très grand vœu.",
+    "Comète pèse la lettre mystère, deux fois. Toute légère, et pourtant un vœu énorme."
+  ],
+  "story_sleigh_badge": [
+    "À l'heure, à l'heure, dit Comète. Un grelot pour Micro Duck, tout en douceur.",
+    "Comète respire, deux fois. Micro Duck a rattrapé la lettre en douceur : un grelot.",
+    "Le traîneau sera à l'heure. Comète offre un grelot à Micro Duck, si délicat."
+  ],
+  "story_recall_a": [
+    "Micro Duck ouvre l'œil et voit où ça coince. Il attend le bon moment.",
+    "Regardez ses insignes. Il ouvre l'œil, comme au courrier. Il attend, comme chez Boulon.",
+    "Le timbre brille : il ouvre l'œil. Le boulon brille : il attend son moment."
+  ],
+  "story_recall_b": [
+    "Puis en rythme, comme les pingouins. Et tout doux, comme chez Comète.",
+    "Le ruban brille : en rythme. Le grelot brille : tout en douceur.",
+    "Un, deux, trois, en rythme. Et tout doucement, sans rien bousculer."
+  ],
+  "story_earned": [
+    "Le Père Noël compte quatre insignes. Micro Duck fait déjà un travail de lutin.",
+    "Timbre, boulon, ruban, grelot. Le Père Noël dit : tu es déjà un lutin.",
+    "Le Père Noël voit les quatre insignes. Ce bonnet, Micro Duck l'a gagné."
+  ],
+  "story_report": [
+    "Mon rapport de la soirée : quatre incidents, un nouveau lutin. Bilan parfait.",
+    "Zéro incident, raté. Un lutin de plus, réussi. Je signe avec une antenne.",
+    "Je classe mes incidents. Finalement, chacun était une très bonne idée."
   ]
 }
