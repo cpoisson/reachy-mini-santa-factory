@@ -14,3 +14,4 @@
 - 2026-12-11: engine: the five games rebuilt on the new mechanics, the scheduler of the flight, the pace for voice play; toy names composed from parts; French lines, the other packs to review, #27.
 - 2026-12-11: content: English, German, Spanish and European Portuguese packs of the five new games reviewed and polished, toy names checked, #27.
 - 2026-12-11: video: the promo remade on the game as it is now (the house, the rink gag, the storybook menu, the five new games, the hat payoff), #13.
+- 2026-12-11: content: the foreman gets his sass back, in the five languages: lines, greeting, persona and its situations rewritten; tone rule of `AGENTS.md`, personality and translators' guide updated, #42.
