@@ -318,12 +318,23 @@ export function buildSleighScene(env) {
   g.add(dots);
   const aimOn = (on) => (ring.visible = shadow.visible = dots.visible = on);
   aimOn(false);
-  // the snow drifts beside the sleigh, where a slipping present lands softly
+  // two low wooden boxes full of fresh snow beside the sleigh, where a slipping present lands softly
   const DRIFT = { left: new THREE.Vector3(-3.1, 0, PILE_STAGE.z + 0.4), right: new THREE.Vector3(3.0, 0, PILE_STAGE.z + 1.9) };
-  const driftSnow = mat("#f2f6ff", { roughness: 0.85 });
-  for (const d of Object.values(DRIFT)) {
-    contactShadow(g, 2.8, 2.2, 0.3).position.set(d.x, 0.015, d.z);
-    for (const [dx, dz, s, h] of [[0, 0, 1.0, 0.55], [0.6, 0.3, 0.7, 0.42], [-0.55, -0.25, 0.75, 0.4]]) mesh(G.sphere(18), driftSnow, { p: [d.x + dx, 0, d.z + dz], s: [s * 1.2, h, s], parent: g, receive: true });
+  const SNOW_TOP = 0.5; // the snow surface in the box
+  const boxSnow = mat("#dfe6f4", { roughness: 0.9 });
+  const BOX = { w: 2.3, d: 1.7, h: 0.46, t: 0.14 };
+  for (const [side, d] of Object.entries(DRIFT)) {
+    const box = group(g, { p: [d.x, 0, d.z], r: [0, side === "left" ? 0.18 : -0.22, 0] });
+    contactShadow(box, BOX.w + 0.6, BOX.d + 0.6, 0.35);
+    for (const [x, z, w, dd] of [[0, BOX.d / 2 - BOX.t / 2, BOX.w, BOX.t], [0, -BOX.d / 2 + BOX.t / 2, BOX.w, BOX.t], [BOX.w / 2 - BOX.t / 2, 0, BOX.t, BOX.d], [-BOX.w / 2 + BOX.t / 2, 0, BOX.t, BOX.d]]) {
+      mesh(roundedBox(w, BOX.h, dd, 0.04), crateM, { p: [x, BOX.h / 2, z], parent: box, receive: true });
+    }
+    for (const x of [-1, 1]) mesh(G.box(), slat, { p: [x * BOX.w * 0.28, BOX.h / 2, BOX.d / 2 + 0.01], s: [0.1, BOX.h * 0.9, 0.03], parent: box, shadow: false });
+    // the snow: a flat bed level with the rim, and soft lumps above it
+    mesh(G.box(), boxSnow, { p: [0, SNOW_TOP - 0.06, 0], s: [BOX.w - BOX.t * 2, 0.12, BOX.d - BOX.t * 2], parent: box, receive: true, shadow: false });
+    for (const [x, z, r, h] of [[-0.35, 0.05, 0.62, 0.24], [0.42, -0.12, 0.55, 0.2], [0.05, 0.3, 0.45, 0.15], [-0.6, -0.35, 0.36, 0.13], [0.7, 0.35, 0.32, 0.12]]) {
+      mesh(G.sphere(18), boxSnow, { p: [x, SNOW_TOP - 0.04, z], s: [r, h, r * 0.85], parent: box, receive: true, shadow: false });
+    }
   }
 
   // ---- the pile: a chain of presents, each one standing on the one below ------------------------------
@@ -523,7 +534,7 @@ export function buildSleighScene(env) {
     if (kindOk === "slip") {
       const side = f.offset < 0 ? "left" : "right";
       const d = DRIFT[side];
-      const land = new THREE.Vector3(d.x + (side === "left" ? -0.2 : 0.2), size * 0.28, d.z + 0.2);
+      const land = new THREE.Vector3(d.x + (side === "left" ? -0.2 : 0.2), SNOW_TOP + size * 0.22, d.z + 0.2);
       task.finally(() => {
         p.position.copy(land);
         p.rotation.set(0.25, 0.5, side === "left" ? 0.4 : -0.4);
@@ -532,7 +543,7 @@ export function buildSleighScene(env) {
       kickSway(0.03);
       await arc(task, p, land, 0.9, 760, ease.in, [0.25, 1.2, side === "left" ? 2.5 : -2.5]);
       env.sfx("puff");
-      env.fx.puff(stage.world(land.x, 0.4, land.z), { count: 12, size: 0.45, rise: 1.1, spread: 1.5, life: 1.1 });
+      env.fx.puff(stage.world(land.x, SNOW_TOP + 0.2, land.z), { count: 12, size: 0.45, rise: 1.1, spread: 1.5, life: 1.1 });
       env.fx.sparkle(stage.world(land.x, 0.8, land.z), { count: 16, colors: ["#ffffff", "#dfe9ff"], speed: 2, life: 0.8 });
       await task.wait(250);
       // Comète fetches it and puts it back on the belt
@@ -633,7 +644,7 @@ export function buildSleighScene(env) {
     g.attach(p);
     drop(e.joint);
     const d = DRIFT[side];
-    const land = new THREE.Vector3(d.x + s * 0.3, e.size * 0.28, d.z - 0.2);
+    const land = new THREE.Vector3(d.x + s * 0.3, SNOW_TOP + e.size * 0.22, d.z - 0.2);
     spilled.add(p);
     task.finally(() => {
       p.position.copy(land);
@@ -651,7 +662,7 @@ export function buildSleighScene(env) {
     kickSway(0.05);
     await arc(task, p, land, 0.6, 760, ease.in, [0.3, 0.4, -s * 2.2]);
     env.sfx("puff");
-    env.fx.puff(stage.world(land.x, 0.3, land.z), { count: 10, size: 0.4, rise: 0.8, spread: 1.4, life: 1 });
+    env.fx.puff(stage.world(land.x, SNOW_TOP + 0.2, land.z), { count: 10, size: 0.4, rise: 0.8, spread: 1.4, life: 1 });
     await task.wait(500);
   }
   const spilled = new Set();
