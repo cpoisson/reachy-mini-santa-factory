@@ -11,6 +11,7 @@ import { playWrap } from "./wrap.js";
 import { playSleigh } from "./sleigh.js";
 import { playFlight } from "./flight.js";
 import { playFinale } from "./finale.js";
+import { startThread, endThread } from "./thread.js";
 
 export { IDLE_REMINDERS_BEFORE_TITLE } from "./context.js";
 
@@ -69,9 +70,11 @@ export async function runGame(io, content) {
   // The Story: Micro Duck's wish. He starts with no elf hat; the clock runs to midnight.
   async function story() {
     ctx.fx("duckHat", false);
+    startThread(ctx); // no letter and no badge yet
     try {
       for (const scene of scenes) await playScene(scene.id, "story", true);
     } finally {
+      endThread(ctx);
       ctx.fx("setClock", null); // back to the menu or the title screen: no clock
     }
   }

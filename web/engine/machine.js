@@ -4,11 +4,14 @@
 // With several players each child chooses one slot. Once, Micro Duck pulls the lever too early:
 // the parts not chosen yet come at random.
 
+import { worry, letterBeat, badge } from "./thread.js";
+
 /** Three toys at most per game, in the Story and alone: more is too long for a child. */
 export const MAX_TOYS = 3;
 
 export async function playMachine(ctx, cfg) {
   await ctx.act("goTo", "machine");
+  await worry(ctx, cfg, "machine"); // Boulon doubts his machine tonight
   if (cfg.intro) await ctx.say("machine_intro");
   const slots = ctx.content.toys?.slots ?? [];
   const picks = ctx.pickIds;
@@ -65,6 +68,9 @@ export async function playMachine(ctx, cfg) {
     await ctx.act("machineOrder", null);
     ctx.fx("setCount", { n: i + 1, total: toys });
   }
+  // The Story: the machine reads the mystery letter and makes no toy; Micro Duck waited for the signal.
+  await letterBeat(ctx, cfg, "machine");
+  await badge(ctx, cfg, "machine");
   await ctx.say("machine_done");
   await ctx.act("celebrate");
 }

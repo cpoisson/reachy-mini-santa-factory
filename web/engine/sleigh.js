@@ -4,6 +4,8 @@
 // ones more; leaning too far, the top present slides off and the pile straightens. The pile grows,
 // the crane swings faster. The round ends when the pile has all its presents.
 
+import { worry, letterBeat, badge } from "./thread.js";
+
 /** How much a present of each size leans the pile, per unit of offset. */
 export const LEAN_WEIGHT = { 1: 0.3, 2: 0.45, 3: 0.6 };
 const SLOWER_AFTER_SLIP = 1.25; // a slipped present swings this much slower the next time
@@ -27,6 +29,7 @@ export function swingPeriod(cfg, pile, slips) {
 
 export async function playSleigh(ctx, cfg) {
   await ctx.act("goTo", "sleigh");
+  await worry(ctx, cfg, "sleigh"); // Comète is afraid of being late
   if (cfg.intro) await ctx.say("sleigh_intro");
   const presents = cfg.presents;
   const tolerances = { perfect: cfg.perfect ?? 0.2, ok: cfg.ok ?? 0.6 };
@@ -85,6 +88,9 @@ export async function playSleigh(ctx, cfg) {
     }
     item++;
   }
+  // The Story: Comète weighs the mystery letter; Micro Duck catches it, gently.
+  await letterBeat(ctx, cfg, "sleigh");
+  await badge(ctx, cfg, "sleigh");
   await ctx.together(ctx.act("sleighReady"), ctx.say("sleigh_done"));
   await ctx.act("celebrate");
 }

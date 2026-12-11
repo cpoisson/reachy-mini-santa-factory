@@ -3,6 +3,8 @@
 // beat is still right. A wrong paper pops into confetti, never sad: the record is kept and the next
 // child starts again short. The sequence grows by one at each present, up to `max`.
 
+import { worry, letterBeat, badge } from "./thread.js";
+
 export const WRAP_RECORD_KEY = "santa.wrapRecord";
 
 /** How far `t` is from the nearest beat of a grid started at `anchor`, in ms (0 to beatMs / 2). */
@@ -13,6 +15,7 @@ export function offBeat(t, anchor, beatMs) {
 
 export async function playWrap(ctx, cfg) {
   await ctx.act("goTo", "wrap");
+  await worry(ctx, cfg, "wrap"); // the penguins bicker about the rhythm
   if (cfg.intro) await ctx.say("wrap_intro");
   const start = cfg.start ?? 2;
   const max = Math.max(start, cfg.max ?? 8);
@@ -93,6 +96,9 @@ export async function playWrap(ctx, cfg) {
     ctx.fx("wrapBeat", null);
   }
   await commit(achieved);
+  // The Story: the penguins wrapped the mystery letter by mistake; Micro Duck finds it, in rhythm.
+  await letterBeat(ctx, cfg, "wrap");
+  await badge(ctx, cfg, "wrap");
   await ctx.say("wrap_done");
   await ctx.act("celebrate");
 }
