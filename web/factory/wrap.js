@@ -258,7 +258,12 @@ export function buildWrap(env) {
     wrapBox.position.set(d.position.x, H * 0.5, d.position.z);
     wrapBox.scale.y = 0.001;
     g.add(wrapBox);
-    task.finally(() => drop(wrapBox));
+    let opened = false;
+    task.finally(() => {
+      // cut short, the parcel bursts open with a puff: he is never left hidden, nor shown at once
+      if (!opened) env.fx.puff(stage.world(wrapBox.position.x, 0.9, wrapBox.position.z), { count: 8, size: 0.4, rise: 0.8, spread: 1 });
+      drop(wrapBox);
+    });
     env.sfx("paper");
     await task.tween(350, (k) => {
       wrapBox.scale.y = Math.max(0.001, H * k);
@@ -274,6 +279,7 @@ export function buildWrap(env) {
     env.sfx("quack");
     env.sfx("pop");
     env.fx.confetti(stage.world(-2.6, 1.4, 3.0), { count: 120, colors: [pick.color, "#ffffff", "#ffd21e"], speed: 6 });
+    opened = true;
     drop(wrapBox);
     d.visible = true;
     await duck.play("jump");

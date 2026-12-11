@@ -140,7 +140,7 @@ its Promise resolves. None rejects.
 | Method | Role |
 |---|---|
 | `host(mood)` → | the host of the current scene: `"hello"`, `"happy"`, `"giggle"`, `"think"`, `"cheer"` |
-| `duck(gag)` → | Micro Duck: `"slide_in"` (outside, on the ice), `"waddle"`, `"fall_in_bag"` (mail), `"pull_lever"` (machine), `"wrapped"` (wrap), `"hide_in_sack"` (sleigh), `"ride"` (flight), `"wave"`, `"idle"`; a gag of another scene plays as `"waddle"`. He never jumps: a gag ends where it left him (the slide by the snowman, then he skates on from there); a gag cut short sends him back to his spot, except on the rink, where he stays where he is; leaving the rink, he stays on the ice until the camera no longer sees him |
+| `duck(gag)` → | Micro Duck: `"slide_in"` (outside, on the ice), `"waddle"`, `"fall_in_bag"` (mail), `"pull_lever"` (machine), `"wrapped"` (wrap), `"hide_in_sack"` (sleigh), `"ride"` (flight), `"wave"`, `"idle"`; a gag of another scene plays as `"waddle"`. He never jumps or vanishes in sight: a gag ends where it left him (the slide by the snowman, then he skates on from there); a gag cut short (by `reset()`, another gag or `goTo()`) gets him up where he is and he walks back to his spot, except on the rink, where he stays where he is; when the camera leaves a scene he stays where he is until it can see neither him nor his new spot, and if it always could, he walks in to his spot from behind the camera; a gag asked meanwhile waits for him. The finale's cast also stays until the camera no longer sees it: back to the title, the camera looks up at the stars and comes down on the rink, and the door swings shut |
 
 ### Per scene
 
@@ -187,9 +187,10 @@ API and no engine (list of keys shown in a corner, only on that page).
 - The factory is a cosy Christmas factory-house: snowy roofs, glowing windows, a big arched door
   with a wreath, smoking chimneys, string lights. The building carries no face and no plaque.
   Inside, shelves of boxes labelled like models, bags of letters labelled with plain words, a big
-  board of deliveries called "Hub". The mail belt comes in through a hatch in the front wall (an
-  arch, a dark tunnel, rubber flaps that swing as a letter passes, a lamp) and leaves into a red
-  post box: no letter appears out of nothing.
+  board of deliveries called "Hub". The mail belt comes in through a hatch in a pier of the front
+  wall and leaves through the same hatch in a short wall that closes the mail room on the side of
+  the wrapping room (an arch, a dark tunnel, rubber flaps that swing as a letter passes, a lamp;
+  both walls go from floor to ceiling in the walls' colours): no letter appears out of nothing.
 - A machine room seen from the machine workshop: one or two GPUs and a small golden DGX Spark,
   each with red ribbons and bows, tinsel on the fans.
 - All decor texts are drawn on canvas textures, so they can come from `texts`.

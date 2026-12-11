@@ -577,6 +577,9 @@
   box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 2) rgba(0, 0, 0, 0.35);
 }
 .f-turn[hidden] ~ .f-tray { top: calc(var(--u) * 27); }
+/* the clock and the tray move up or down with the turn banner, and fade out when they go */
+.f-clock, .f-tray { transition: top 0.4s ease; }
+.f-clock.is-leaving, .f-tray.is-leaving { transition: top 0.4s ease, opacity 0.45s; opacity: 0; }
 .f-tray svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .f-tray-letter {
   width: calc(var(--u) * 7.2);
