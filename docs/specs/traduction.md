@@ -60,8 +60,10 @@ pas.
 
 ## Le ton
 
-Le chef d'atelier est joyeux, chaleureux, fier de sa fabrique ; rien ne rate jamais et ce n'est
-jamais la faute d'un enfant (voir [personnalite.md](personnalite.md)). Des phrases courtes pour des
+Le chef d'atelier est chaleureux et pince-sans-rire, très fier de sa fabrique ; il taquine lui-même,
+Micro Duck, les machines et les rennes, jamais un enfant ; rien ne rate jamais et ce n'est jamais la
+faute d'un enfant (voir [personnalite.md](personnalite.md)). Une blague se réécrit dans chaque
+langue pour y être drôle : on traduit l'intention, pas les mots. Des phrases courtes pour des
 enfants de quatre à dix ans :
 
 - au plus 14 mots par réplique, en comptant `{jouet}` comme le nom de jouet le plus long ;
