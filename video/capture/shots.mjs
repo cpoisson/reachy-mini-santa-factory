@@ -26,7 +26,7 @@ export const SHOTS = [
       [ms(SN + 0.75 * BAR), `${F}.goTo("mail")`],
       [ms(SN + 1.6 * BAR), `${F}.setClock(20)`],
       [ms(SN + 2.1 * BAR), `${F}.mailLetter("red")`],
-      [ms(SN + 2.7 * BAR), `${F}.mailSort("red", true)`],
+      [ms(SN + 2.7 * BAR), `${F}.mailOpen("red", true)`],
       [ms(SN + 3.1 * BAR), `${F}.duck("letter")`],
     ],
   },
@@ -37,11 +37,11 @@ export const SHOTS = [
     ms: 4200,
     actions: [
       [0, `SHOT.cam([-1, 4.9, -7], [10.6, 2.7, -7], [1.2, 4.5, -7], [10.6, 2.6, -7], 4200, "linear")`],
-      [0, `${F}.machineOrder("teddy")`],
-      [150, `${F}.machineFeed("red")`],
-      [450, `${F}.machineFeed("yellow")`],
-      [750, `${F}.machineFeed("green")`],
-      [1050, `${F}.machineRun("teddy")`],
+      [0, `${F}.machineOrder({ slot: "feet", pickId: "green" })`],
+      [150, `${F}.machineFeed("head", "red")`],
+      [450, `${F}.machineFeed("body", "yellow")`],
+      [750, `${F}.machineFeed("feet", "green")`],
+      [1050, `${F}.machineRun({ head: "red", body: "yellow", feet: "green" })`],
     ],
   },
   {
@@ -51,9 +51,10 @@ export const SHOTS = [
     ms: 4200,
     actions: [
       [0, `SHOT.cam([2.5, 5.4, -18], [-10, 2.2, -18], [0.6, 4.9, -18], [-10, 2.1, -18], 4200, "linear")`],
-      [100, `${F}.wrapAdd("red")`],
-      [550, `${F}.wrapAdd("green")`],
-      [1000, `${F}.wrapAdd("yellow")`],
+      [0, `${F}.wrapBeat(450)`],
+      [100, `${F}.wrapAdd("red", true)`],
+      [550, `${F}.wrapAdd("green", true)`],
+      [1000, `${F}.wrapAdd("yellow", true)`],
       [1450, `${F}.wrapFinish(true)`],
     ],
   },
@@ -64,14 +65,16 @@ export const SHOTS = [
     ms: 4200,
     actions: [
       [0, `SHOT.cam([0, 6, -20.8], [0, 2.2, -33.2], [0, 5.2, -23.2], [0, 2.2, -33.2], 4200, "linear")`],
-      [0, `${F}.sleighOffer(2)`],
-      [1000, `${F}.sleighLoad("left", 2)`],
-      [1700, `${F}.sleighOffer(1)`],
-      [2600, `${F}.sleighLoad("right", 0)`],
+      [0, `${F}.sleighSwing(2, 1600)`],
+      [1500, `${F}.sleighDrop()`],
+      [1500, `${F}.sleighLand("perfect", 0)`],
+      [2000, `${F}.sleighSwing(1, 1600)`],
+      [3300, `${F}.sleighDrop()`],
+      [3300, `${F}.sleighLand("ok", 0.3)`],
     ],
   },
   // Micro Duck's mystery letter over the sleigh, then midnight: the clock rings, his quack is the
-  // spark the magic lacked, the gauge fills and the sleigh takes off through the roof.
+  // spark the magic lacked, the gauge fills and the sleigh takes off through the big arch.
   {
     name: "midnight",
     setupMs: 7000,
@@ -94,8 +97,8 @@ export const SHOTS = [
     setup: [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [7000, `${F}.takeoff()`]],
     ms: 4200,
     actions: [
-      [0, `${F}.flightHouse("red", 4000)`],
-      [1250, `${F}.flightDrop("red", true)`],
+      [0, `${F}.flightSpawn("house", "green", 1500)`],
+      [1250, `${F}.flightDrop(true)`],
     ],
   },
   // The finale: Santa gives Micro Duck his hat (close on him), then everyone says Merry Christmas

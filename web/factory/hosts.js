@@ -89,7 +89,12 @@ function makeRig(rig) {
     }
   }
   restArms();
-  return { group: rig.root, play, update, rig };
+  // hold(true): the scene drives the arms itself (the idle sway leaves them alone)
+  const hold = (on) => {
+    busy = !!on;
+    if (!on) restArms();
+  };
+  return { group: rig.root, play, update, rig, hold };
 }
 
 const toon = (c, o = {}) => mat(c, { rim: true, roughness: 0.6, ...o });
@@ -286,6 +291,7 @@ export function createComete() {
   mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, false, -Math.PI / 2, Math.PI), toon("#d22f38"), { p: [0, 0.02, 0.15], s: [0.24, 0.03, 0.22], parent: cap });
   mesh(G.sphere(8), toon("#f6efe2"), { p: [0, 0.27, 0], s: 0.06, parent: cap });
   const rig = makeRig({ root, hop, body: deer.group, head: deer.head, arms: [], eyes: deer.eyes });
+  rig.legs = deer.legs;
   const basePlay = rig.play;
   rig.play = async (mood, task) => {
     task.finally(() => deer.legs.forEach((l) => (l.rotation.x = 0)));
@@ -338,7 +344,7 @@ export function createSanta() {
   }
   mesh(G.sphere(12), toon("#f2a184"), { p: [0, 0.02, 0.5], s: [0.1, 0.09, 0.08], parent: head });
   // the hat
-  const hat = group(head, { p: [0, 0.32, -0.02], r: [-0.1, 0, 0] });
+  const hat = group(head, { p: [0, 0.32, -0.02], r: [-0.1, 0, 0], name: "santa-hat" });
   mesh(G.cyl(20, 0.6), toon(red), { p: [0, 0.22, 0], s: [0.5, 0.44, 0.5], parent: hat });
   const tip = group(hat, { p: [0, 0.42, 0], r: [-0.5, 0, -0.35] });
   mesh(G.cone(16), toon(red), { p: [0, 0.26, 0], s: [0.3, 0.55, 0.3], parent: tip });

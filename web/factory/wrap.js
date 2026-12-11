@@ -1,10 +1,13 @@
-// Wrapping with the penguins: three rolls of paper, a present on the table; a penguin shows a
-// roll, strips of paper go on the present, then a bow (or confetti, and a penguin wears it).
+// Wrapping with the penguins: memory in rhythm. Three rolls of paper, a present on the table, a
+// candy-cane metronome; the penguins bob on the beat and lift their rolls to show the sequence,
+// strips of paper go on the present (a little star when in time), then a bow (or confetti, and a
+// penguin wears it).
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
 import { mat, mesh, group, G, roundedBox, lathe, contactShadow } from "./mats.js";
-import { badge, bow, buildShelves, buildBaubles, buildWrappedBox, hangingSign } from "./props.js";
+import { badge, bow, buildShelves, buildBaubles, buildWrappedBox, hangingSign, candyCane, glowSprite } from "./props.js";
+import { sealGeometry } from "./seals.js";
 import { labelTexture, paperTexture } from "./textures.js";
 import { createPenguins } from "./hosts.js";
 import { ease } from "./tasks.js";
@@ -41,9 +44,10 @@ export function buildWrap(env) {
     mesh(G.box(), mat("#d9a066", { roughness: 0.85 }), { s: [BOX.w, BOX.h, BOX.d], parent: card, receive: true });
     mesh(G.box(), mat("#c48a52", { roughness: 0.85 }), { p: [0, BOX.h / 2, 0], s: [BOX.w + 0.01, 0.02, 0.1], parent: card, shadow: false });
     strips = [];
+    stars = 0;
     finished = false;
   }
-  let strips = [], finished = false;
+  let strips = [], finished = false, stars = 0;
 
   // the rolls and the penguins
   const rolls = new Map();
@@ -75,10 +79,44 @@ export function buildWrap(env) {
     peng.group.position.set(x, 1.45, -3.7);
     peng.group.scale.setScalar(1.25);
     host.group.add(peng.group);
-    rolls.set(p.id, { stand, roll, x, pulse: pulser(stand, "#fff2a8", 3, 1.4), penguin: peng, pick: p });
+    const glow = glowSprite(p.color, 3.6, 0);
+    glow.position.set(0, 0, -0.3);
+    roll.add(glow);
+    rolls.set(p.id, { stand, roll, glow, x, pulse: pulser(stand, "#fff2a8", 3, 1.4), penguin: peng, pick: p });
     pickables.push(stand);
   });
   newBox();
+
+  // ---- the beat: a candy-cane metronome on the table, its lamp flashes on every beat --------------
+  const metro = group(table, { p: [-1.95, TABLE_Y + 0.1, 0.8], r: [0, 0.35, 0] });
+  const woodM = mat("#8a5a36", { roughness: 0.6 });
+  mesh(lathe([[0, 0], [0.42, 0], [0.4, 0.1], [0.22, 0.9], [0.12, 1.0], [0, 1.0]], 4), woodM, { r: [0, Math.PI / 4, 0], parent: metro });
+  const lampM = new THREE.MeshStandardMaterial({ color: "#fff1b8", emissive: "#ffc23a", emissiveIntensity: 0.3, roughness: 0.3 });
+  mesh(G.sphere(16), lampM, { p: [0, 1.12, 0], s: 0.17, parent: metro, shadow: false });
+  const lampGlow = glowSprite("#ffd36a", 2.2, 0);
+  lampGlow.position.set(0, 1.12, 0.1);
+  metro.add(lampGlow);
+  const pend = group(metro, { p: [0, 0.22, 0.18] });
+  const cane = candyCane(1.3);
+  pend.add(cane);
+  cane.position.set(-0.05, 0, 0);
+  mesh(G.sphere(10), mat("#e5343a", { roughness: 0.4 }), { p: [0, 0.75, 0.02], s: 0.09, parent: pend, shadow: false });
+  let beatMs = 0, beatT0 = 0, lastBeat = -1, flash = 0;
+  function wrapBeat(ms) {
+    const v = Number(ms);
+    beatMs = Number.isFinite(v) && v >= 150 ? v : 0;
+    beatT0 = performance.now();
+    lastBeat = -1;
+    if (!beatMs) {
+      pend.rotation.z = 0;
+      for (const r of rolls.values()) {
+        r.penguin.rig.hop.position.y = 0;
+        r.penguin.rig.hop.rotation.z = 0;
+        r.penguin.rig.hop.scale.set(1, 1, 1);
+      }
+    }
+  }
+  const beatLen = () => beatMs || 640;
 
   let hats = new Set();
   const flying = new Set();
@@ -97,28 +135,31 @@ export function buildWrap(env) {
     await scaleTo(task, present, 1, 350);
   }
 
+  // a penguin lifts its roll high, on the beat, the roll glowing in its colour; one beat long
   async function wrapShow(task, pickId) {
     const r = rolls.get(pickId);
-    if (!r) return;
+    if (!r) return task.wait(beatLen());
     if (finished) env.tasks.run("wrap:fresh", (t) => freshBox(t));
+    const B = beatLen();
     task.finally(() => {
       r.roll.position.y = ROLL_Y;
+      r.roll.rotation.x = 0;
+      r.glow.material.opacity = 0;
       r.penguin.rig.arms.forEach((a) => (a.pivot.rotation.z = a.side * a.rest));
     });
     env.sfx("paper");
     r.pulse.trigger("ok");
-    await task.tween(180, (k) => {
-      r.roll.position.y = ROLL_Y + k * 1.4;
-      r.penguin.rig.arms.forEach((a) => (a.pivot.rotation.z = a.side * (a.rest + k * 2.6)));
-    }, ease.out);
-    await task.wait(260);
-    await task.tween(200, (k) => {
-      r.roll.position.y = ROLL_Y + 1.4 - k * 1.4;
-      r.penguin.rig.arms.forEach((a) => (a.pivot.rotation.z = a.side * (a.rest + (1 - k) * 2.6)));
-    }, ease.in);
+    env.fx.sparkle(stage.world(r.x, ROLL_Y + 1.6, -2.2), { count: 26, color: r.pick.color, speed: 3, life: 0.7 });
+    await task.tween(B, (k, raw) => {
+      const up = raw < 0.25 ? ease.outBack(raw / 0.25) : raw < 0.65 ? 1 : 1 - ease.inOut((raw - 0.65) / 0.35);
+      r.roll.position.y = ROLL_Y + up * 1.5;
+      r.roll.rotation.x = raw * Math.PI * 2;
+      r.glow.material.opacity = up * 0.85;
+      r.penguin.rig.arms.forEach((a) => (a.pivot.rotation.z = a.side * (a.rest + up * 2.6)));
+    }, ease.linear);
   }
 
-  async function wrapAdd(task, pickId) {
+  async function wrapAdd(task, pickId, onBeat) {
     const r = rolls.get(pickId);
     if (!r) return;
     if (finished) await freshBox(task);
@@ -147,7 +188,22 @@ export function buildWrap(env) {
     flying.delete(sheet);
     drop(sheet);
     await task.tween(250, (k) => (strip.scale.y = Math.max(0.001, (BOX.h + 0.04) * k)), ease.outBack);
+    if (onBeat) {
+      // in time: a sparkle and a little golden star on the present
+      env.sfx("ding");
+      env.fx.sparkle(stage.world(x, TABLE_Y + BOX.h + 0.5, 2.8 + BOX.d / 2), { count: 34, colors: ["#ffd21e", "#fff6c8", r.pick.color], speed: 3.2, life: 0.9 });
+      const n2 = stars++;
+      const star = mesh(starGeo, mat("#ffd21e", { metalness: 0.5, roughness: 0.3, emissive: "#c88a00", emissiveIntensity: 0.5 }), {
+        p: [-BOX.w / 2 + 0.3 + ((n2 * 0.53) % (BOX.w - 0.6)), -BOX.h / 2 + 0.3 + ((n2 * 0.37 + 0.2) % (BOX.h - 0.6)), BOX.d / 2 + 0.06],
+        s: 0.001,
+        parent: card,
+        shadow: false,
+      });
+      task.finally(() => star.scale.setScalar(0.26));
+      await task.tween(260, (k) => star.scale.setScalar(Math.max(0.001, k * 0.26)), ease.outBack);
+    }
   }
+  const starGeo = sealGeometry("star", 1, 0.08);
 
   async function wrapFinish(task, ok) {
     if (ok) {
@@ -244,12 +300,37 @@ export function buildWrap(env) {
       for (const r of rolls.values()) {
         r.pulse.stop();
         r.roll.position.y = ROLL_Y;
+        r.roll.rotation.x = 0;
+        r.glow.material.opacity = 0;
       }
+      wrapBeat(null);
     },
     update(dt, t) {
       for (const r of rolls.values()) r.pulse.update(dt);
       present.rotation.y = Math.sin(t * 0.5) * 0.15;
+      flash = Math.max(0, flash - dt * 4);
+      if (beatMs) {
+        const ph = (performance.now() - beatT0) / beatMs;
+        const n = Math.floor(ph), f = ph - n;
+        if (n !== lastBeat) {
+          lastBeat = n;
+          flash = 1;
+          if (env.current === "wrap") env.sfx("tick");
+        }
+        // the cane swings from side to side, one side per beat, eased like a real metronome
+        pend.rotation.z = Math.cos(Math.PI * (n + f)) * 0.42;
+        const bob = Math.pow(1 - f, 3);
+        [...rolls.values()].forEach((r, i) => {
+          const hop = r.penguin.rig.hop;
+          hop.position.y = Math.sin(f * Math.PI) * 0.12;
+          hop.scale.set(1 + bob * 0.08, 1 - bob * 0.1, 1 + bob * 0.08);
+          hop.rotation.z = (i % 2 ? 1 : -1) * Math.sin(Math.PI * (n + f)) * 0.06;
+        });
+      }
+      lampM.emissiveIntensity = 0.3 + flash * 3;
+      lampGlow.material.opacity = flash * 0.9;
     },
+    sync: { wrapBeat },
     methods: { wrapShow, wrapAdd, wrapFinish },
     gags: { wrapped },
   };

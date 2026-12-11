@@ -620,11 +620,11 @@ export function buildFactoryHouse(scene) {
   nightWindow([BOX.hw - 0.02, 6.6, -34.0], -Math.PI / 2);
   for (const x of [-11.5, 11.5]) nightWindow([x, 6.4, BOX.back + 0.03], 0, 3.0, 5.6);
 
-  // pendant lamps over the workshops, each a warm light
+  // pendant lamps over the workshops, each a warm light (the sleigh hall's pair hangs wide, clear of the crane)
   const lampShade = mat("#2f5a45", { roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide });
   const bulbM = mat("#fff0c8", { emissive: "#ffc46e", emissiveIntensity: 4 });
   const hallLights = [];
-  for (const [x, z, y, k] of [[-5.5, 4, 11.2, 45], [6.0, -7, 11.2, 45], [-5.5, -18, 11.2, 45], [-3.6, -30, 11.0, 42], [3.6, -30, 11.0, 42], [0, 8.5, 12.2, 25]]) {
+  for (const [x, z, y, k] of [[-5.5, 4, 11.2, 45], [6.0, -7, 11.2, 45], [-5.5, -18, 11.2, 45], [-7.8, -30, 11.0, 42], [7.8, -30, 11.0, 42], [0, 8.5, 12.2, 25]]) {
     I.add(new THREE.CylinderGeometry(0.03, 0.03, HOUSE.wall - y, 4), ironM, { p: [x, (HOUSE.wall + y) / 2, z] });
     I.add(new THREE.ConeGeometry(1.0, 0.9, 20, 1, true), lampShade, { p: [x, y, z] });
     I.add(new THREE.SphereGeometry(0.3, 12, 8), bulbM, { p: [x, y - 0.35, z] });
