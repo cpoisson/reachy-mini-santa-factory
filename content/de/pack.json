@@ -2,9 +2,9 @@
   "name": "Deutsch",
   "macVoice": "Anna",
   "picks": {
-    "red": { "key": "r", "label": "Rot", "spoken": "rot" },
-    "green": { "key": "g", "label": "Grün", "spoken": "grün" },
-    "yellow": { "key": "e", "label": "Gelb", "spoken": "gelb" }
+    "red": { "key": "r", "label": "Rot", "spoken": "rot", "words": ["rote", "roten", "Herz", "links", "linke", "linken"] },
+    "green": { "key": "g", "label": "Grün", "spoken": "grün", "words": ["grüne", "grünen", "Baum", "Tanne", "Tannenbaum", "Mitte", "mittlere", "mittleren"] },
+    "yellow": { "key": "e", "label": "Gelb", "spoken": "gelb", "words": ["gelbe", "gelben", "Stern", "rechts", "rechte", "rechten"] }
   },
   "go": ["go", "los", "los geht's", "auf geht's", "na dann los"],
   "modes": {

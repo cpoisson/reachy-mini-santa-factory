@@ -2,9 +2,9 @@
   "name": "Français",
   "macVoice": "Thomas",
   "picks": {
-    "red": { "key": "r", "label": "Rouge", "spoken": "rouge" },
-    "green": { "key": "v", "label": "Vert", "spoken": "vert" },
-    "yellow": { "key": "j", "label": "Jaune", "spoken": "jaune" }
+    "red": { "key": "r", "label": "Rouge", "spoken": "rouge", "words": ["cœur", "gauche"] },
+    "green": { "key": "v", "label": "Vert", "spoken": "vert", "words": ["verte", "sapin", "arbre", "milieu", "centre"] },
+    "yellow": { "key": "j", "label": "Jaune", "spoken": "jaune", "words": ["étoile", "droite"] }
   },
   "go": ["go", "vas-y", "allez", "c'est parti", "en avant"],
   "modes": {

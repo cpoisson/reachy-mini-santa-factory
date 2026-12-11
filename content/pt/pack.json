@@ -5,17 +5,20 @@
     "red": {
       "key": "v",
       "label": "Vermelho",
-      "spoken": "vermelho"
+      "spoken": "vermelho",
+      "words": ["vermelha", "coração", "esquerda"]
     },
     "green": {
       "key": "e",
       "label": "Verde",
-      "spoken": "verde"
+      "spoken": "verde",
+      "words": ["árvore", "pinheiro", "meio", "centro"]
     },
     "yellow": {
       "key": "a",
       "label": "Amarelo",
-      "spoken": "amarelo"
+      "spoken": "amarelo",
+      "words": ["amarela", "estrela", "direita"]
     }
   },
   "go": [

@@ -2,9 +2,9 @@
   "name": "English",
   "macVoice": "Daniel",
   "picks": {
-    "red": { "key": "r", "label": "Red", "spoken": "red" },
-    "green": { "key": "g", "label": "Green", "spoken": "green" },
-    "yellow": { "key": "y", "label": "Yellow", "spoken": "yellow" }
+    "red": { "key": "r", "label": "Red", "spoken": "red", "words": ["heart", "left"] },
+    "green": { "key": "g", "label": "Green", "spoken": "green", "words": ["tree", "middle", "center", "centre"] },
+    "yellow": { "key": "y", "label": "Yellow", "spoken": "yellow", "words": ["star", "right"] }
   },
   "go": ["go", "let's go", "here we go", "off we go", "go go"],
   "modes": {
