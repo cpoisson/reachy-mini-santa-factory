@@ -21,3 +21,4 @@
 - 2026-12-11: story: a deeper thread: the mystery letter crosses every workshop, each host has a worry and a voice trait, Micro Duck earns four badges that unblock the take-off and earn his hat; beat sheet in specs/story.md, `setStory` and `storyBeat` in the contract, sixteen line categories in the five languages, #45.
 - 2026-12-11: contract: the story mode of the menu has a label and no hint; its book shows a capture of the game, #36.
 - 2026-12-11: contract: the music also steps back while the microphone is open; the duck level follows the new music, #39.
+- 2026-12-11: factory: the machine room loses its "big thinking machines" sign (key `decorMachineRoom` removed from the five packs); its left bay becomes a toy-shop window: shelves of toys, a little tree with a toy train, a music box and a jack-in-the-box, #58.
