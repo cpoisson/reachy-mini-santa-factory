@@ -6,22 +6,26 @@
       "key": "v",
       "label": "Vermelho",
       "spoken": "vermelho",
+      "say": "à esquerda",
       "words": ["vermelha", "coração", "esquerda"]
     },
     "green": {
       "key": "e",
       "label": "Verde",
       "spoken": "verde",
+      "say": "no meio",
       "words": ["árvore", "pinheiro", "meio", "centro"]
     },
     "yellow": {
       "key": "a",
       "label": "Amarelo",
       "spoken": "amarelo",
+      "say": "à direita",
       "words": ["amarela", "estrela", "direita"]
     }
   },
   "go": [
+    "abracadabra",
     "go",
     "vai",
     "vamos",
@@ -75,6 +79,17 @@
         "yellow": "com barbatanas"
       }
     }
+  },
+  "toyWords": {
+    "bear": ["o ursinho", "ursinho", "urso", "peluche"],
+    "rabbit": ["o coelho", "coelho", "coelhinho", "lebre"],
+    "dragon": ["o dragão", "dragão", "dino", "dinossauro", "monstro"],
+    "spots": ["as bolinhas", "bolinhas", "bolas", "pintas"],
+    "stripes": ["as riscas", "riscas", "riscado", "listras", "zebra"],
+    "spring": ["a molinha", "molinha", "mola", "molas", "boing"],
+    "wheels": ["as rodas", "rodas", "roda", "patins"],
+    "rocket": ["o foguete", "foguete", "foguetes"],
+    "flippers": ["as barbatanas", "barbatanas", "barbatana"]
   },
   "screen": {
     "title": "A Fábrica de Brinquedos do Pai Natal",

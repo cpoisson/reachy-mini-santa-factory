@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, cpSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkData, checkLangsList, checkLanguage, loadData, loadReference, packLanguages, CONTENT_DIR, PACK_FILES, FREQUENT } from "../scripts/check-content.mjs";
+import { checkData, checkLangsList, checkLanguage, loadData, loadReference, packLanguages, syllables, CONTENT_DIR, PACK_FILES, FREQUENT } from "../scripts/check-content.mjs";
 
 const data = loadData();
 const reference = loadReference();
@@ -109,6 +109,26 @@ test("guide.json: the voice-play paragraph says the other rules still apply (voi
   has(broken((f) => { f.guide.voicePlay = f.guide.voicePlay.replace("{regles}", "Cette partie passe avant les règles."); }), /« voicePlay » doit contenir \{regles\} une seule fois/);
   has(broken((f) => { f.guide.voicePlay = `${f.guide.voicePlay.replace("{regles}", "")}\n{regles}`; }), /avant la première ligne « - »/);
   has(broken((f) => { delete f.guide.voicePlayRules; }), /« voicePlayRules » \(seule la règle des questions change/);
+});
+
+test("by voice, what the guide asks the children to say is long enough for the robot to hear", () => {
+  assert.deepEqual(["go", "oui", "rouge", "gauche", "à gauche", "au milieu", "ganz links", "der Hase", "abracadabra"].map(syllables), [1, 1, 1, 1, 2, 3, 2, 2, 5]);
+  has(broken((f) => { f.pack.picks.red.say = "gauche"; }), /pick « red »: « say » « gauche » trop court/);
+  has(broken((f) => { f.pack.picks.red.say = "tout à gauche"; f.pack.picks.red.words = ["cœur"]; }), /« say » « tout à gauche » ne désigne pas cette couleur/);
+  has(broken((f) => { delete f.pack.picks.green.say; }), /pick « green »: « say » .* manquant/);
+  has(broken((f) => { f.pack.go = ["go", "abracadabra"]; }), /« go » commence par le mot magique .* « go » est trop court/);
+  has(broken((f) => { f.guide.voicePlay = f.guide.voicePlay.replaceAll("abracadabra", "sésame"); }), /« voicePlay » doit demander le mot magique « abracadabra »/);
+  has(broken((f) => { f.guide.page.voicePick = "Jeu à la voix : à gauche ou à droite"; }), /« page\.voicePick » doit demander « au milieu »/);
+  has(broken((f) => { f.guide.page.voiceShown = "Jeu à la voix : {red} à gauche"; }), /« page\.voiceShown » doit contenir \{red\} \{green\} \{yellow\}/);
+  has(broken((f) => { f.guide.page.voiceGo = "Jeu à la voix : le mot magique"; }), /« page\.voiceGo » doit contenir \{go\}/);
+  // toyWords: every part has its names; a name never points to two parts shown together, nor to a colour.
+  has(broken((f) => { delete f.pack.toyWords.rabbit; }), /« toyWords\.rabbit » doit donner les noms/);
+  has(broken((f) => { f.pack.toyWords.bear[0] = "ours"; }), /« toyWords\.bear »: le premier nom, « ours », est trop court/);
+  has(broken((f) => { f.pack.toyWords.rabbit.push("nounours"); }), /« nounours » ne trouve pas cette pièce parmi les trois de « head »/);
+  has(broken((f) => { f.pack.toyWords.rocket.push("étoile"); }), /« toyWords\.rocket »: « étoile » est déjà un mot de la couleur « yellow »/);
+  has(broken((f) => { f.pack.toyWords.unicorn = ["la licorne"]; }), /« toyWords\.unicorn » inconnu/);
+  // A name may come back in another slot: the parts of one slot only are shown together.
+  assert.deepEqual(broken((f) => { f.pack.toyWords.wheels.push("le lapin à roulettes"); }), []);
 });
 
 test("instructions.txt keeps the marker and the rule of numbered players", () => {

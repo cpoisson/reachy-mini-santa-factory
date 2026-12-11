@@ -2,11 +2,11 @@
   "name": "Deutsch",
   "macVoice": "Anna",
   "picks": {
-    "red": { "key": "r", "label": "Rot", "spoken": "rot", "words": ["rote", "roten", "Herz", "links", "linke", "linken"] },
-    "green": { "key": "g", "label": "Grün", "spoken": "grün", "words": ["grüne", "grünen", "Baum", "Tanne", "Tannenbaum", "Mitte", "mittlere", "mittleren"] },
-    "yellow": { "key": "e", "label": "Gelb", "spoken": "gelb", "words": ["gelbe", "gelben", "Stern", "rechts", "rechte", "rechten"] }
+    "red": { "key": "r", "label": "Rot", "spoken": "rot", "say": "ganz links", "words": ["rote", "roten", "Herz", "links", "linke", "linken"] },
+    "green": { "key": "g", "label": "Grün", "spoken": "grün", "say": "in der Mitte", "words": ["grüne", "grünen", "Baum", "Tanne", "Tannenbaum", "Mitte", "mittlere", "mittleren"] },
+    "yellow": { "key": "e", "label": "Gelb", "spoken": "gelb", "say": "ganz rechts", "words": ["gelbe", "gelben", "Stern", "rechts", "rechte", "rechten"] }
   },
-  "go": ["go", "los", "los geht's", "auf geht's", "na dann los"],
+  "go": ["Abrakadabra", "Abracadabra", "go", "los", "los geht's", "auf geht's", "na dann los"],
   "modes": {
     "story": { "label": "Geschichten-Modus" },
     "mail": { "label": "Die Post", "hint": "Finde den Brief in den Säcken" },
@@ -23,6 +23,17 @@
       "body": { "red": "Punkten", "green": "Streifen", "yellow": "Sprungfedern" },
       "feet": { "red": "Rädern", "green": "Raketenfüßen", "yellow": "Flossen" }
     }
+  },
+  "toyWords": {
+    "bear": ["der Teddybär", "Teddybär", "Teddy", "Bär", "Bären", "Bärchen"],
+    "rabbit": ["der Hase", "Hase", "Hasen", "Häschen", "Kaninchen"],
+    "dragon": ["der Drache", "Drache", "Drachen", "Dino", "Dinosaurier", "Monster"],
+    "spots": ["die Punkte", "Punkte", "Punkten", "gepunktet", "Tupfen"],
+    "stripes": ["die Streifen", "Streifen", "gestreift", "Zebra"],
+    "spring": ["die Sprungfeder", "Sprungfeder", "Sprungfedern", "Feder", "Federn", "boing"],
+    "wheels": ["die Räder", "Räder", "Rädern", "Rad", "Rollen", "Rollschuhe"],
+    "rocket": ["die Rakete", "Rakete", "Raketen", "Raketenfüße", "Raketenfüßen"],
+    "flippers": ["die Flossen", "Flossen", "Flosse", "Schwimmflossen"]
   },
   "screen": {
     "title": "Die Spielzeugfabrik des Weihnachtsmanns",

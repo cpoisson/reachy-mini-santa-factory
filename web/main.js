@@ -10,7 +10,7 @@ import { loadSettings, saveSettings, forgetNames, sessionSettings, pickLanguage,
 import { openSettings, settingsOpen, gearIcon, SETTINGS_KEY_NAME } from './settings-screen.js';
 import * as apiRobot from './robot-client.js';
 import { chooseRobot } from './robot-mode.js';
-import { createInputQueue, actionToInput, createMicPolicy } from './voice-play.js';
+import { createInputQueue, actionToInput, createMicPolicy, shownNames, voiceDetail } from './voice-play.js';
 
 // The robot client: web/robot-client.js with the Node server, web/robot-rpc.js inside the Reachy
 // Mini app (web/robot-mode.js decides, at page start).
@@ -390,8 +390,6 @@ async function main() {
     // A child playing alone, without a name, has no number: nothing is shown.
     factory.setTurn(alone ? null : n, names[n - 1]);
   };
-  // Go both validates and continues: the screen always shows the same key.
-  factoryForEngine.setPrompt = (kind) => factory.setPrompt(kind === 'next' ? 'go' : kind);
   // The sleigh's lane, from the engine, until the picks go away at the end of the flight.
   let flightLane = null;
   factoryForEngine.flightLane = (id) => {
@@ -402,16 +400,43 @@ async function main() {
     if (!ids) flightLane = null;
     return factory.setPicks(ids);
   };
+  // What the machine shows on each pick now (`{ red: "bear", … }`, content/toys.json), so that a
+  // child may name it by voice (« le nounours »); also told to the app (robot.setShown).
+  let shown = null;
+  const setShown = (next) => {
+    if (next === shown) return;
+    shown = next;
+    if (voicePlay) robot.setShown?.(shownNames(shown, content.toyWords))?.catch?.(() => {});
+  };
+  factoryForEngine.machineStage = (slot) => {
+    setShown(slot ? content.toys?.parts?.[slot] ?? null : null);
+    return factory.machineStage(slot);
+  };
+  factoryForEngine.reset = () => {
+    setShown(null);
+    return factory.reset();
+  };
+  // By voice, the Go button shows the magic word the guide asks for (pack.json, the first of `go`).
+  const sayGo = String(content.go?.[0] ?? '');
+  const goLabel = voicePlay && sayGo ? sayGo[0].toUpperCase() + sayGo.slice(1) : null;
+  // Go both validates and continues: the screen always shows the same key.
+  factoryForEngine.setPrompt = (kind) => {
+    const k = kind === 'next' ? 'go' : kind;
+    return factory.setPrompt(k, k === 'go' ? goLabel ?? undefined : undefined);
+  };
 
   const mic = createMicPolicy({ mic: (on) => robot.mic(on), setListening: (on) => factory.setListening(on, 'voice'), voice: voicePlay });
   const queue = createInputQueue({ onWaiting: (on) => mic.setWaiting(on) });
   if (voicePlay) {
     robot.onAction?.((action) => {
-      if (queue.waiting) return queue.offer(actionToInput(action, { picks, scenes: content.scenes }));
+      if (queue.waiting) return queue.offer(actionToInput(action, { picks, scenes: content.scenes, shown: shownNames(shown, content.toyWords) }));
       queue.stir();
       return null;
     });
   }
+  // A child talking to the robot is someone playing: the wait starts its silence again, so that no
+  // reminder cuts in while a child is still answering (the game never judges a voice by its timing).
+  robot.onSpeech?.(() => queue.stir());
   const onVisibility = () => mic.setHidden(document.visibilityState === 'hidden');
   document.addEventListener('visibilitychange', onVisibility);
   onVisibility();
@@ -467,6 +492,9 @@ async function main() {
         text = fillText(page.turnByName, { prenom: name });
         meta = { category: 'turn', detail: fillText(page.turnOf, { prenom: name }) };
       }
+      // By voice, a line that asks the children something tells the guide what to have them say.
+      const ask = voicePlay ? voiceDetail(meta.category, { page, go: content.go, shown, toyWords: content.toyWords }) : null;
+      if (ask) meta = { ...meta, detail: [meta.detail, ask].filter(Boolean).join('. ') };
       if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
       pendingGesture = null;
       if (!guideVoice) factory.setSubtitle(text);

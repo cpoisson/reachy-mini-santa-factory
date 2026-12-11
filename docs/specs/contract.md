@@ -48,7 +48,7 @@ Every game is played with **three picks** and **Go**. The picks are `red`, `gree
 | Input | Keys | Mouse / touch | Voice |
 |---|---|---|---|
 | pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` (in the flight, `←` and `→` move the sleigh one lane) | the big button, or the bag / hopper / roll / chimney itself | the colour, the seal or the place said aloud |
-| go | Space | the big Go button | "go" word of the pack |
+| go | Space | the big Go button | the magic word of the pack (`go`, its first word: « abracadabra »), or one of its other words |
 | mode | `1`…`7` on the menu | a card of the menu | the name of the game |
 | menu | Escape (on the menu: back to the title screen) | | |
 | settings | Tab on the title screen | the gear | |
@@ -56,7 +56,40 @@ Every game is played with **three picks** and **Go**. The picks are `red`, `gree
 
 Each pick is also a place on screen, as its arrow: `red` left, `green` middle, `yellow` right. By voice a
 child may name the place ("à gauche", "in the middle", "rechts"): it is the place at the moment they
-answer; in `mail` the sack standing there, whichever sack it is.
+answer; in `mail` the sack standing there, whichever sack it is. In `machine` a child may also name
+the part a pick shows ("le nounours", "the bunny", "die Rakete"): see "Voice" below.
+
+### Voice
+
+The robot hears the children through a voice detector that misses very short words: a lone "oui",
+"go", "un", "rouge" is often not heard. Two rules hold for every scene played by voice:
+
+- **No voice-timed mechanic.** A spoken answer is never judged on when it arrives: the game waits
+  (no beat, no swinging target, no window to catch). A scene with a timed mechanic gives voice an
+  untimed path, or is played with the keys and the mouse only. The idle reminders restart when a
+  child starts to speak (the app's `conversation.activity`, `user_speech_started`), so that no
+  reminder cuts in while a child answers.
+- **Spoken answers are phrases.** What the guide asks the children to say is two syllables at least,
+  the launch word three at least (`check-content` counts them): a place for a pick (`say` of each pick
+  in the pack: « à gauche », « au milieu », « à droite »), the name of what the machine shows
+  (`toyWords`, first name: « le nounours »), and for Go a magic word (`go[0]`: « abracadabra »). Short
+  forms and natural phrases are still accepted when they get through ("rouge", "celui de gauche",
+  "le cœur", "nounours", "go").
+
+In voice play the page adds to the [USINE] message of a line that asks something (`detail`, from
+`web/voice-play.js` `voiceDetail`) what the guide must have the children say: `page.voiceGo` for
+`door_ask` and `machine_go`, `page.voicePick` for `mail_find`, `mail_bad`, `mail_hint`, and
+`page.voiceShown` for `machine_head`, `machine_body`, `machine_feet` (the part on each place, by its
+first name in `toyWords`). The Go button shows the magic word instead of "Go" (`setPrompt(kind,
+label)`), its key unchanged.
+
+A toy named by voice: while `machineStage(slot)` shows the parts of a slot, the page knows them
+(`{ red: "bear", … }`, from `content/toys.json`) and their names (`toyWords`); `pickOf` resolves a
+name against the three shown, `withShown`/`shownNames`. A name of a part not shown, or a word that
+names two of them, gives no pick (the page answers `unknown`, the guide asks again with the place).
+The page also sends the names to the app (`game.options { options: { red: [names], … } | null }`)
+so that its `game_pick { name }` resolves them itself; an unresolved name is sent on to the page as
+the pick's `id`.
 
 In `sleigh` only `red` (left) and `yellow` (right) are offered.
 
@@ -125,7 +158,7 @@ its Promise resolves. None rejects.
 | `setPicks(ids \| null)` | which pick buttons are offered now (`["red","green","yellow"]`, a subset, or `null` for none); each shows its colour, seal and key |
 | `flashPick(id, kind)` | `kind`: `"hint"`, `"ok"`, `"bad"`; lights the button and the matching object of the scene |
 | `setObjective(obj \| null)` | `{ steps: [pickId], done: n, hidden: bool }` : the row of seals to do; `hidden` hides them (memory) |
-| `setPrompt(kind \| null)` | big key to press: `"go"`, `"next"`, `"mash"` (tap again and again), `"talk"` |
+| `setPrompt(kind \| null, label?)` | big key to press: `"go"`, `"next"`, `"mash"` (tap again and again), `"talk"`; `label` replaces the text of the button (by voice: the magic word), the key stays |
 | `setCount({ n, total } \| null)` | "3 / 6" for the current game |
 | `setRecord(n \| null)` | record of the wrap game |
 | `setTurn(n \| null)` | which player plays ("Lutin 3", or the name; text from `texts`) |
@@ -369,7 +402,7 @@ Language pack `content/<lang>/` (French first, the source of the others):
 
 | File | Content |
 |---|---|
-| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, words } }`…, `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
+| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, say, words } }`…, `say`: the phrase the guide asks for by voice, its place, two syllables at least; `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice, the first is the magic word asked for, three syllables at least), `toyWords` (`{ [partId]: [names] }`: what a child may say for each part of `toys.json`, the first is the name the guide uses; never one name for two parts of a slot, nor a word of a pick), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
 | `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`) |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |
@@ -406,7 +439,8 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
 - `game.config` must answer `app: "santa_factory"`; personality name `chef_atelier_usine`.
 - `say(text, meta)`: the page passes `{ category, detail }` itself (the engine gives them), so the
   lookup of a category from a text (`createDescriber`) goes away.
-- Voice play: the app's tools become `game_pick { pick }`, `game_go`, `game_menu { game }`;
+- Voice play: the app's tools become `game_pick { pick?, name? }` (`name`: the child's own words for
+  what the machine shows), `game_go`, `game_menu { game }`;
   `game.action` carries `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", id }`. `game_pick`
   takes a colour or a place (`left`, `middle`, `right`) and sends the pick id; the page also takes words
   that name a pick in its language (`pickOf` in `web/voice-play.js`, from the pack's `words`).

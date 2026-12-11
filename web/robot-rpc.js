@@ -187,6 +187,30 @@ export function createRobotRpc({
       }
     },
 
+    /**
+     * What the screen shows on each pick now, by the names a child may say (`{ red: ["le nounours",
+     * "ours", …], … }`, web/voice-play.js shownNames), or null: told to the app (`game.options`), so
+     * that its game_pick finds a toy named by a child. Only while this page has voice play on; an app
+     * without it is not a problem (the page resolves the name too). Never throws.
+     */
+    async setShown(names) {
+      if (!voiceOn) return { ok: false };
+      try {
+        await rpc.call('game.options', { options: names && typeof names === 'object' ? names : null }, 3000);
+        return { ok: true };
+      } catch (err) {
+        log.debug?.(`[voice] game.options failed: ${err.message}`);
+        return { ok: false };
+      }
+    },
+
+    /** `cb()` each time the app hears a child start to speak (its voice detector), whatever is said. */
+    onSpeech(cb) {
+      return rpc.on('conversation.activity', (p) => {
+        if (p?.reason === 'user_speech_started') cb();
+      });
+    },
+
     /** `cb("live" | "mock")` each time the guide becomes ready, or stops being so. */
     onStatus(cb) {
       statusListeners.add(cb);

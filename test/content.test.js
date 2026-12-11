@@ -12,7 +12,7 @@ test("the data and the French pack make the content of the engine", () => {
   for (const key of ["picks", "scenes", "toys", "lines", "settings", "emotions", "numbers", "modes", "toyNames", "screen"]) {
     assert.ok(key in content, key);
   }
-  assert.deepEqual(content.picks[0], { id: "red", color: "#e5343a", seal: "heart", arrow: "ArrowLeft", key: "r", label: "Rouge", spoken: "rouge", words: ["cœur", "gauche"] });
+  assert.deepEqual(content.picks[0], { id: "red", color: "#e5343a", seal: "heart", arrow: "ArrowLeft", key: "r", label: "Rouge", spoken: "rouge", say: "à gauche", words: ["cœur", "gauche"] });
   assert.deepEqual(content.picks.map((p) => p.key), ["r", "v", "j"]);
   assert.equal(content.scenes, data.scenes);
   assert.equal(content.toys, data.toys);
@@ -30,6 +30,8 @@ test("the data and the French pack make the content of the engine", () => {
     for (const pick of content.picks) assert.ok(content.toyNames.parts[slot][pick.id], `${slot}.${pick.id}`);
   }
   assert.equal(content.toyNames.parts.head.red, "un ours");
+  assert.equal(content.go[0], "abracadabra", "the magic word asked by voice for Go");
+  assert.ok(content.toyWords.bear.includes("nounours"));
   assert.equal(content.screen.title, "La Fabrique à jouets du Père Noël");
   assert.equal(content.screen.finale, "Joyeux Noël");
   assert.ok(content.guide.situations.arrival);

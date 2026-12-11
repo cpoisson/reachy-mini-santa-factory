@@ -21,3 +21,4 @@
 - 2026-12-11: story: a deeper thread: the mystery letter crosses every workshop, each host has a worry and a voice trait, Micro Duck earns four badges that unblock the take-off and earn his hat; beat sheet in specs/story.md, `setStory` and `storyBeat` in the contract, sixteen line categories in the five languages, #45.
 - 2026-12-11: contract: the story mode of the menu has a label and no hint; its book shows a capture of the game, #36.
 - 2026-12-11: contract: the music also steps back while the microphone is open; the duck level follows the new music, #39.
+- 2026-12-11: voice play: no voice-timed mechanic and spoken answers are phrases (contract, "Voice"); places, the magic word « abracadabra » for Go, and the machine's parts named by what they are (`say`, `go[0]`, `toyWords` in the five packs, `page.voiceGo`, `voicePick`, `voiceShown`, `game.options`); `check-content` counts the syllables asked for, #57.

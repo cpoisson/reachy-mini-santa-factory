@@ -21,6 +21,7 @@ export function fakeApp({ handlers = {}, reachable = true } = {}) {
       message: "Tools updated.",
     }),
     "game.action_result": () => ({ received: true, in_time: true }),
+    "game.options": (p) => ({ options: p.options ?? null }),
   };
   const answer = { ...defaults, ...handlers };
 
