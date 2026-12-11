@@ -33,7 +33,7 @@ child's fault. Warm colours, smiling faces, every scene ends with a small party.
 | id | Workshop | Host on screen | Game |
 |---|---|---|---|
 | `outside` | Arrival in the snow, the factory door | (Reachy speaks) | Go opens the door |
-| `mail` | Mail sorting | Madame Tampon, a postal robot with six arms | the shell game: the golden letter drops into one of three sacks, she shuffles them faster and faster, find the sack |
+| `mail` | Mail sorting | Madame Stamp, a postal robot with six arms | the shell game: the golden letter drops into one of three sacks, she shuffles them faster and faster, find the sack |
 | `machine` | The present machine | Boulon, the elf engineer | the toy inventor: choose a head, a body and feet (three choices each), Go pulls the lever, one of 27 toys comes out; the order letter wishes one part, the rest is free; no wrong toy; three toys at most |
 | `wrap` | Wrapping | the penguin wrappers | memory in rhythm: the penguins tap a sequence of papers on the beat, repeat it; in time earns stars; it grows |
 | `sleigh` | Loading the sleigh | Comète, the reindeer in charge of loading | the crane: a present swings over the sleigh, Go drops it; pile them straight, as high as possible |
@@ -140,7 +140,7 @@ its Promise resolves. None rejects.
 | Method | Role |
 |---|---|
 | `host(mood)` → | the host of the current scene: `"hello"`, `"happy"`, `"giggle"`, `"think"`, `"cheer"` |
-| `duck(gag)` → | Micro Duck: `"slide_in"` (outside, on the ice), `"waddle"`, `"fall_in_bag"` (mail), `"pull_lever"` (machine), `"wrapped"` (wrap), `"hide_in_sack"` (sleigh), `"ride"` (flight), `"wave"`, `"idle"`; a gag of another scene plays as `"waddle"` |
+| `duck(gag)` → | Micro Duck: `"slide_in"` (outside, on the ice), `"waddle"`, `"fall_in_bag"` (mail), `"pull_lever"` (machine), `"wrapped"` (wrap), `"hide_in_sack"` (sleigh), `"ride"` (flight), `"wave"`, `"idle"`; a gag of another scene plays as `"waddle"`. He never jumps: a gag ends where it left him (the slide by the snowman, then he skates on from there); a gag cut short sends him back to his spot, except on the rink, where he stays where he is; leaving the rink, he stays on the ice until the camera no longer sees him |
 
 ### Per scene
 
@@ -148,7 +148,7 @@ its Promise resolves. None rejects.
 |---|---|---|
 | outside | `openDoor()` → | the big arched door of the factory opens, warm light comes out |
 | mail | `mailLetter(pickId)` → | the three sacks are identical; each stands on a place marked with a seal (left heart, middle tree, right star). The golden letter drops into the sack standing on that place |
-| mail | `mailShuffle(swaps, stepMs)` → | Madame Tampon swaps sacks: `swaps` is a list of `[placeA, placeB]` (pick ids), one swap every `stepMs`; resolves when the sacks stand still |
+| mail | `mailShuffle(swaps, stepMs)` → | Madame Stamp swaps sacks: `swaps` is a list of `[placeA, placeB]` (pick ids), one swap every `stepMs`; resolves when the sacks stand still |
 | mail | `mailOpen(pickId, found)` → | the sack on that place opens: the golden letter flies out to the belt (`found`), or something funny pops out (a sock, a spring, a snowball) and the sack closes |
 | mail | `mailReveal(pickId)` → | hint: the sack on that place wiggles and glows a little |
 | machine | `machineOrder(wish \| null)` → | the order letter shows one wished part: `{ slot, pickId }` drawn as that part's picture; `null` clears it |
@@ -186,8 +186,10 @@ API and no engine (list of keys shown in a corner, only on that page).
 - Snow: white, plentiful, soft; snowy firs, a frozen pond in front of the door.
 - The factory is a cosy Christmas factory-house: snowy roofs, glowing windows, a big arched door
   with a wreath, smoking chimneys, string lights. The building carries no face and no plaque.
-  Inside, shelves of boxes labelled like models, bags of letters labelled "datasets", a big board
-  of deliveries called "Hub".
+  Inside, shelves of boxes labelled like models, bags of letters labelled with plain words, a big
+  board of deliveries called "Hub". The mail belt comes in through a hatch in the front wall (an
+  arch, a dark tunnel, rubber flaps that swing as a letter passes, a lamp) and leaves into a red
+  post box: no letter appears out of nothing.
 - A machine room seen from the machine workshop: one or two GPUs and a small golden DGX Spark,
   each with red ribbons and bows, tinsel on the fans.
 - All decor texts are drawn on canvas textures, so they can come from `texts`.
@@ -283,16 +285,17 @@ changes. The flight is for everyone.
    screen; `setPrompt("go")`; Go: `openDoor()`, `door_open`.
 2. `mail`, the shell game. For each letter: `mailLetter(place)`, `mailShuffle(swaps, stepMs)`, then
    a pick (`mail_watch` before the first letter, `mail_find` after its shuffle, both at every letter
-   when slow). The engine follows the letter's sack through the swaps. Letter `i` has
-   `min(swaps[1], swaps[0] + ⌊i/2⌋)` swaps, one every `stepMs[0] − i·(stepMs[0] − stepMs[1])/9` ms
-   (at least `stepMs[1]`): two slow swaps first; `mail_faster` when the count grows. The first swap
+   when slow). The engine follows the letter's sack through the swaps. Three letters, in the Story
+   and alone (`scenes.json`): letter `i` has `min(swaps[1], swaps[0] + 2·max(0, i − 1))` swaps, one
+   every `stepMs[0] − i·(stepMs[0] − stepMs[1])/2` ms (at least `stepMs[1]`): one easy letter (two
+   slow swaps), one faster, one with more swaps; `mail_faster` when it gets faster or longer. The first swap
    always moves the letter's sack; the same two places are never swapped twice in a row. Right:
    `mailOpen(place, true)`, sometimes `mail_good`. Wrong: `mailOpen(place, false)` (something funny
    pops out), `mail_bad`, then a pick among the places not opened yet; after two wrong sacks
    `mailReveal(place)` and `mail_hint`. Micro Duck's gag, once per mail game (the Story, or the first
    pass alone), once the last letter is found: alone `duck("fall_in_bag")` with `duck_bag`; in the
    Story `duck("letter")` with `duck_bag`, then `story_letter` (he climbs out of a bag once, the letter
-   on his head). End: `mail_done`.
+   in his beak). End: `mail_done`.
 3. `machine`, the toy inventor. Three toys at most per game, in the Story and alone (`MAX_TOYS`,
    whatever `scenes.json` says). For each toy: `machineOrder(wish)`, a `{ slot, pickId }` (always for
    the first toy, then with `wishChance`) with `machine_order` (`{piece}`: the wished part in words),
@@ -428,7 +431,7 @@ interface.
 | Scene | Beat | Lines | Factory |
 |---|---|---|---|
 | outside | It is Christmas Eve, the sleigh leaves at midnight; Micro Duck, the apprentice with no hat yet, slides in. The foreman wants zero incidents tonight | `story_eve` after `arrival`, then `story_goal` | `setClock(19)`, `duckHat(false)`, `setStory({ letter: false, badges: [] })` at the start of the Story |
-| mail | Once every letter is found he climbs out of a bag, a letter stuck on his head, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later. Before the game, Madame Tampon's worry (a letter is missing); after the letter, the first badge | `story_mail_worry` after `goTo`; `story_letter` after `duck_bag`, then `story_mail_badge` | `storyBeat("worry")` →; `duck("letter")` (instead of `fall_in_bag`); `setStory` with `letter: true`; `storyBeat("badge", "stamp")` → |
+| mail | Once every letter is found he climbs out of a bag, a letter in his beak, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later. Before the game, Madame Stamp's worry (a letter is missing); after the letter, the first badge | `story_mail_worry` after `goTo`; `story_letter` after `duck_bag`, then `story_mail_badge` | `storyBeat("worry")` →; `duck("letter")` (instead of `fall_in_bag`); `setStory` with `letter: true`; `storyBeat("badge", "stamp")` → |
 | machine | Boulon's worry (his machine coughed); the game with the lever gag; the machine reads the mystery letter and makes no toy; the second badge | `story_machine_worry` after `goTo`; `story_machine_letter` then `story_machine_badge` before `machine_done` | `setClock(21)` at the start of the scene; `storyBeat("worry")` →, `storyBeat("letter_machine")` →, `storyBeat("badge", "bolt")` → |
 | wrap | The penguins' worry (they bicker about the beat); the game with the wrapped gag; the letter is wrapped by mistake and Micro Duck finds it on the beat; the third badge | `story_wrap_worry`; `story_wrap_letter` then `story_wrap_badge` before `wrap_done` | `setClock(22)`; `storyBeat("worry")` →, `storyBeat("letter_wrap")` →, `storyBeat("badge", "ribbon")` → |
 | sleigh | Comète's worry (being late); the game with the sack gag: he wants to come on the round; Comète weighs the letter, light as a feather then heavy as a big wish; the fourth badge | `story_sleigh_worry`; `story_sleigh_letter` then `story_sleigh_badge` before `sleighReady` | `setClock(23)`; `storyBeat("worry")` →, `storyBeat("letter_sleigh")` →, `storyBeat("badge", "bell")` → |
@@ -448,8 +451,9 @@ The thread of the letter and the badges adds two methods to route F, both option
 - `setStory(state | null)`: `state` is `{ letter: boolean, badges: string[] }`. The HUD shows a tray
   under the clock, an envelope with the duck-foot seal (lit when `letter`) and four places, lit for
   the ids in `badges` (`"stamp"`, `"bolt"`, `"ribbon"`, `"bell"`, in that order). While `letter` is
-  true Micro Duck carries the letter on his head, in every scene. `null` hides the tray and removes
-  the letter. The tray is not cleared by `reset()` or `goTo()`, as the clock.
+  true Micro Duck carries the letter in his beak, in every scene (held by its top edge, its seal
+  turned up to the camera, under his eye; `duck.beak` and `holdInBeak` in `duck.js`). `null` hides
+  the tray and removes the letter. The tray is not cleared by `reset()` or `goTo()`, as the clock.
 - `storyBeat(name, arg?)` →: plays one beat of the Story in the current scene and resolves at its
   end. `"worry"`: a thought bubble over the host of the scene with a picture of the worry. `"badge"`
   (`arg`: the badge id): the same bubble ticked, then the badge appears over the host, goes to Micro

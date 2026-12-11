@@ -117,7 +117,7 @@
     "Frau Stempel lässt den richtigen Sack zappeln. Sie ist einfach zu nett."
   ],
   "mail_done": [
-    "Alle Briefe sind gefunden. Die Datasets sind zum Platzen voll.",
+    "Alle Briefe sind gefunden. Die Postsäcke sind zum Platzen voll.",
     "Bravo, die Post ist erledigt. Frau Stempel tanzt mit allen sechs Armen.",
     "Kein Brief ist mehr versteckt. Das kommt in mein Logbuch, ganz groß.",
     "Post erledigt. Frau Stempel stempelt euch ein großes Dankeschön."
@@ -411,10 +411,10 @@
     "Schaut auf die Uhr: Abflug um Mitternacht. Micro Duck hat noch keine Wichtelmütze."
   ],
   "story_letter": [
-    "Ein Brief auf seinem Kopf, mit einem Entenpfoten-Stempel. Geheimnis, ich behalte ihn.",
+    "Ein Brief in seinem Schnabel, mit Entenpfoten-Stempel. Geheimnis, ich behalte ihn.",
     "Nanu, ein Brief mit Entenpfote. Der kommt in meine Geheimakte.",
     "Niemand kennt diesen Brief mit der Entenpfote. Ich halte ihn schön warm.",
-    "Micro Duck kommt mit einem Brief auf dem Kopf raus. Entenpfoten-Stempel. Später mehr."
+    "Micro Duck kommt raus, einen Brief im Schnabel. Entenpfoten-Stempel. Später mehr."
   ],
   "story_stuck": [
     "Oh, die Anzeige hängt kurz vor dem Ende. Es fehlt ein Funke.",

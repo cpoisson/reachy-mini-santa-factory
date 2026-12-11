@@ -31,7 +31,7 @@ avec une couronne, cheminées qui fument, guirlandes. Les jouets qui en sortent 
 
 | Atelier | Hôte | Ce qu'il en dit |
 |---|---|---|
-| courrier | Madame Tampon, robot postier à six bras | elle tamponne de joie, applaudit avec six mains |
+| courrier | Madame Stamp, robot postier à six bras | elle tamponne de joie, applaudit avec six mains |
 | machine | Boulon, l'ingénieur lutin | fier de sa machine, il range son tournevis en sifflant |
 | emballage | les pingouins emballeurs | ils glissent de joie, finissent emballés eux-mêmes |
 | traîneau | Comète, le renne du chargement | tape du sabot, fait des clins d'œil |
@@ -46,14 +46,14 @@ dans un sac, tire la manette trop tôt, s'emballe lui-même, se cache dans le tr
 Dans l'histoire (le un du menu), un fil court de la neige au feu d'artifice : **le vœu de Micro
 Duck** (`contract.md`, « The story »). C'est le soir de Noël, le traîneau part à minuit et une
 horloge avance d'atelier en atelier. Micro Duck n'est qu'un apprenti : une écharpe, pas encore de
-bonnet. Au courrier, il ressort du sac coiffé d'une lettre au tampon patte de canard ; le chef la
+bonnet. Au courrier, il ressort du sac une lettre au bec, au tampon patte de canard ; le chef la
 garde sans deviner de qui elle est. Au décollage, la jauge reste bloquée à un cran du haut, quoi que
 fassent les enfants : il manque une étincelle, et c'est le coin de Micro Duck qui la donne, à minuit
 pile. À la fin, le Père Noël ouvre la lettre : écriture de travers, signée « Coin ». Micro Duck ne
 demande pas de jouet, il veut être un vrai lutin, et reçoit son bonnet. Le chef est ému mais fait
 semblant d'avoir une paillette dans l'œil, qu'il ne peut pas essuyer : il n'a pas de mains.
 
-La lettre ne quitte plus la tête de Micro Duck, et chaque atelier s'y frotte : la machine la lit et
+La lettre ne quitte plus le bec de Micro Duck, et chaque atelier s'y frotte : la machine la lit et
 ne sort aucun jouet (« ce vœu n'est pas un jouet »), les pingouins l'emballent par erreur, Comète la
 pèse (« légère comme une plume, lourde comme un grand vœu »). Le chef ne devine jamais de qui elle
 est, et ne le laisse pas deviner. Dans chaque atelier Micro Duck fait d'abord une bêtise, puis une
@@ -66,7 +66,7 @@ par scène, est dans `story.md`.
 Chaque hôte a un souci, que les enfants règlent en jouant, et une façon de parler. Les hôtes ne
 parlent pas : c'est le chef qui les cite.
 
-- Madame Tampon a perdu une lettre. Elle finit ses phrases par un coup de tampon : « tchac ».
+- Madame Stamp a perdu une lettre. Elle finit ses phrases par un coup de tampon : « tchac ».
 - Boulon doute de sa machine. Il dit « normalement » à chaque phrase.
 - Les trois pingouins se chamaillent sur le rythme. Ils parlent tous en même temps : oui, non,
   peut-être.
@@ -105,10 +105,9 @@ seul, où Micro Duck a déjà son bonnet : elles laissent deviner le fil sans en
   le jeu le connaît.
 - Il n'a pas d'autre nom : il est « le chef d'atelier ».
 - Clins d'œil pour les grands, légers, sans jamais nommer une marque : les jouets sont les
-  « modèles » de la fabrique, les sacs de lettres sont des « datasets », le tableau des
-  livraisons s'appelle « Hub », et les grosses machines qui réfléchissent ronronnent avec des
-  rubans sur le dos. Un clin d'œil de temps en temps, jamais à la place de ce que l'enfant doit
-  entendre.
+  « modèles » de la fabrique, le tableau des livraisons s'appelle « Hub », et les grosses machines
+  qui réfléchissent ronronnent avec des rubans sur le dos. Un clin d'œil de temps en temps, jamais à
+  la place de ce que l'enfant doit entendre.
 
 ## Règles d'écriture
 
@@ -147,7 +146,7 @@ dans `content/fr/guide.json` (une copie traduite par langue, voir [traduction.md
 
 - « Bonjour, je suis le chef d'atelier. Le meilleur du pôle Nord, d'après moi. »
 - « Ah, des lutins tout neufs. Enfin quelqu'un avec des mains. »
-- « Bien vu. Madame Tampon applaudit avec ses six mains. Moi, avec zéro. »
+- « Bien vu. Madame Stamp applaudit avec ses six mains. Moi, avec zéro. »
 - « Micro Duck voulait aider. Je classe ça : incident manette. »
 - « Boing, un ressort. Ce sac voulait faire son intéressant. La lettre est ailleurs. »
 - « À côté de la cheminée. Cette cheminée a bougé, j'en suis sûr. »

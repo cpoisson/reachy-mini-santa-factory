@@ -73,10 +73,10 @@
     "Et voilà. Une porte qui s'ouvre pile à l'heure. Comme son chef."
   ],
   "mail_intro": [
-    "Madame Tampon cache la lettre dorée dans un sac. Suivez-la des yeux.",
+    "Madame Stamp cache la lettre dorée dans un sac. Suivez-la des yeux.",
     "La lettre dorée tombe dans un sac. Les sacs dansent. Retrouvez-la.",
     "Suivez le sac de la lettre dorée. Six bras pour mélanger, c'est presque tricher.",
-    "Madame Tampon joue à cache-cache avec la lettre dorée. Suivez le bon sac."
+    "Madame Stamp joue à cache-cache avec la lettre dorée. Suivez le bon sac."
   ],
   "mail_watch": [
     "Regardez bien. La lettre dorée tombe dans un sac. Plouf.",
@@ -84,10 +84,10 @@
     "Attention, la lettre plonge dans un sac. Ne le quittez pas des yeux."
   ],
   "mail_faster": [
-    "Madame Tampon accélère. Ses six bras s'amusent.",
+    "Madame Stamp accélère. Ses six bras s'amusent.",
     "Encore un peu plus vite. Gardez l'œil sur le sac.",
-    "Oh, Madame Tampon prend de l'élan. Moi, j'en ai le tournis.",
-    "Un échange de plus. Madame Tampon fait sa maligne."
+    "Oh, Madame Stamp prend de l'élan. Moi, j'en ai le tournis.",
+    "Un échange de plus. Madame Stamp fait sa maligne."
   ],
   "mail_find": [
     "Les sacs s'arrêtent. Montrez le sac de la lettre.",
@@ -96,11 +96,11 @@
   ],
   "mail_good": [
     "Trouvée. La lettre dorée s'envole vers le tapis.",
-    "Bravo, c'était ce sac-là. Madame Tampon n'en revient pas.",
-    "Bien vu. Madame Tampon applaudit avec ses six mains. Moi, avec zéro.",
+    "Bravo, c'était ce sac-là. Madame Stamp n'en revient pas.",
+    "Bien vu. Madame Stamp applaudit avec ses six mains. Moi, avec zéro.",
     "La voilà. Des yeux de lutin, vraiment. Bien meilleurs que les miens.",
     "Pile le bon sac. La lettre fait un petit salut.",
-    "Trouvée. Madame Tampon tamponne de joie. Elle tamponne même le mur."
+    "Trouvée. Madame Stamp tamponne de joie. Elle tamponne même le mur."
   ],
   "mail_bad": [
     "Oh, une chaussette. Rien à faire là. La lettre est dans un autre sac.",
@@ -113,20 +113,20 @@
   "mail_hint": [
     "Regardez, un sac gigote. La lettre est dedans.",
     "Petit coup de main, enfin, d'antenne : le sac qui brille cache la lettre.",
-    "Madame Tampon fait gigoter le bon sac. Elle est trop gentille."
+    "Madame Stamp fait gigoter le bon sac. Elle est trop gentille."
   ],
   "mail_done": [
-    "Toutes les lettres sont retrouvées. Les datasets sont pleins à craquer.",
-    "Bravo, le courrier est rangé. Madame Tampon fait une danse à six bras.",
+    "Toutes les lettres sont retrouvées. Les sacs postaux sont pleins à craquer.",
+    "Bravo, le courrier est rangé. Madame Stamp fait une danse à six bras.",
     "Plus une lettre cachée. Je l'écris dans mon registre, en très gros.",
-    "Courrier terminé. Madame Tampon vous tamponne un grand merci."
+    "Courrier terminé. Madame Stamp vous tamponne un grand merci."
   ],
   "duck_bag": [
     "Oh non, Micro Duck est tombé dans un sac à lettres.",
     "Micro Duck s'est trié tout seul. Je classe ça : incident courrier.",
     "Coin. Le sac a fait coin. Micro Duck est dedans.",
     "Micro Duck voulait poster quelque chose en cachette. Plouf, dans le sac.",
-    "Madame Tampon a failli tamponner Micro Duck. Il ressort tout content."
+    "Madame Stamp a failli tamponner Micro Duck. Il ressort tout content."
   ],
   "machine_intro": [
     "Voici Boulon, mon ingénieur préféré. Une tête, un corps, des pieds, puis Go.",
@@ -404,10 +404,10 @@
     "Regardez l'horloge : départ à minuit. Micro Duck n'a pas encore son bonnet de lutin."
   ],
   "story_letter": [
-    "Une lettre sur sa tête, tamponnée d'une patte de canard. Mystère, je la garde.",
+    "Une lettre dans son bec, tamponnée d'une patte de canard. Mystère, je la garde.",
     "Une lettre à patte de canard. Je la range dans mon dossier mystère.",
     "Personne ne connaît cette lettre à patte de canard. Je la garde au chaud.",
-    "Micro Duck ressort coiffé d'une lettre. Tampon patte de canard. Gardons-la pour plus tard."
+    "Micro Duck ressort, une lettre au bec. Patte de canard. Gardons-la."
   ],
   "story_stuck": [
     "Oh, la jauge est bloquée tout près du haut. Il manque une étincelle.",
@@ -439,14 +439,14 @@
     "Objectif de la soirée : zéro incident. Je note juste cette glissade."
   ],
   "story_mail_worry": [
-    "Madame Tampon a perdu une lettre. Elle dit : cherchez dans les sacs, tchac.",
-    "Il manque une lettre à Madame Tampon. Elle tamponne partout : tchac, tchac.",
-    "Une lettre a disparu. Madame Tampon s'affole : fouillez les sacs, tchac."
+    "Madame Stamp a perdu une lettre. Elle dit : cherchez dans les sacs, tchac.",
+    "Il manque une lettre à Madame Stamp. Elle tamponne partout : tchac, tchac.",
+    "Une lettre a disparu. Madame Stamp s'affole : fouillez les sacs, tchac."
   ],
   "story_mail_badge": [
     "C'était la lettre perdue, tchac. Un timbre pour Micro Duck : il a ouvert l'œil.",
     "Le compte est bon, tchac. Micro Duck gagne un timbre : il a bien cherché.",
-    "Madame Tampon respire. Elle colle un timbre à Micro Duck, pour ses bons yeux."
+    "Madame Stamp respire. Elle colle un timbre à Micro Duck, pour ses bons yeux."
   ],
   "story_machine_worry": [
     "Boulon doute de sa machine ce soir. Il répète : normalement, elle marche.",
