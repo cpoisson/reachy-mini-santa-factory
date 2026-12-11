@@ -714,10 +714,21 @@ function buildWorkshop(g, picks) {
   const PAPERS = ["#c42a33", "#2c6248", "#e3b45a", "#5b7fc4", "#f2e2c8", "#9b6be0", "#3fc1b0", "#ff8fc8",
     "pick:red", "pick:green", "pick:yellow", "stripes:#e5343a:#fffaf0", "stripes:#2fa35a:#fff4e2", "dots:#5ab4e5"];
   const RIBBONS = ["#fff3c4", "#e5343a", "#f2b83a", "#2fa35a"];
+  // the props' bow in fewer triangles: there are dozens of them, all far away
+  function lowBow(color, size, parent, p) {
+    const b = group(parent, { p, s: size });
+    const m = mat(color, { roughness: 0.42 });
+    for (const sd of [-1, 1]) {
+      mesh(G.sphere(8), m, { p: [sd * 0.3, 0.14, 0], s: [0.34, 0.22, 0.17], r: [0, sd * 0.25, sd * 0.42], parent: b });
+      mesh(G.box(), m, { p: [sd * 0.16, -0.18, 0.04], s: [0.14, 0.38, 0.04], r: [0.15, 0, sd * 0.45], parent: b });
+    }
+    mesh(G.sphere(8), m, { p: [0, 0.1, 0.02], s: [0.13, 0.12, 0.12], parent: b });
+    return b;
+  }
   function present(parent, x, y, z, w, h, d, k, yaw = 0) {
     const key = PAPERS[k % PAPERS.length];
     const b = group(parent, { p: [x, y + h / 2, z], r: [0, yaw, 0] });
-    mesh(key.startsWith("#") ? roundedBox(w, h, d, Math.min(0.06, w * 0.08)) : G.box(), key.startsWith("#") ? plain(key) : paper(key), { s: key.startsWith("#") ? 1 : [w, h, d], parent: b });
+    mesh(key.startsWith("#") ? roundedBox(w, h, d, Math.min(0.06, w * 0.08), 1) : G.box(), key.startsWith("#") ? plain(key) : paper(key), { s: key.startsWith("#") ? 1 : [w, h, d], parent: b });
     let rc = RIBBONS[k % RIBBONS.length];
     if (rc === key || (key === "#f2e2c8" && rc === "#fff3c4")) rc = "#e5343a";
     const rm = mat(rc, { roughness: 0.45 });
@@ -725,7 +736,7 @@ function buildWorkshop(g, picks) {
     mesh(G.box(), rm, { s: [w + 0.03, h + 0.03, t], parent: b });
     mesh(G.box(), rm, { s: [t, h + 0.03, d + 0.03], parent: b });
     const bs = Math.min(w, d) * 0.55;
-    bow(rc, bs, b, [0, h / 2 + 0.1 * bs, 0]);
+    lowBow(rc, bs, b, [0, h / 2 + 0.1 * bs, 0]);
     return b;
   }
   // a pile: a few presents side by side, a smaller one or two on top
@@ -769,9 +780,9 @@ function buildWorkshop(g, picks) {
 
   // ---- the high shelf along the hall wall, above the glass: toys and presents ----------------------
   const SH = { y: 7.55, z: -7.95, x0: -10.4, x1: 16.5 };
-  mesh(roundedBox(SH.x1 - SH.x0, 0.16, 0.95, 0.05), wood, { p: [(SH.x0 + SH.x1) / 2, SH.y, SH.z], parent: src });
+  mesh(roundedBox(SH.x1 - SH.x0, 0.16, 0.95, 0.05, 2), wood, { p: [(SH.x0 + SH.x1) / 2, SH.y, SH.z], parent: src });
   mesh(G.box(), goldM, { p: [(SH.x0 + SH.x1) / 2, SH.y - 0.02, SH.z + 0.48], s: [SH.x1 - SH.x0, 0.06, 0.03], parent: src });
-  for (let x = SH.x0 + 0.8; x < SH.x1; x += 3.3) mesh(roundedBox(0.14, 0.5, 0.7, 0.04), darkWood, { p: [x, SH.y - 0.32, SH.z - 0.1], parent: src });
+  for (let x = SH.x0 + 0.8; x < SH.x1; x += 3.3) mesh(roundedBox(0.14, 0.5, 0.7, 0.04, 2), darkWood, { p: [x, SH.y - 0.32, SH.z - 0.1], parent: src });
   {
     let x = SH.x0 + 0.9, k = 0;
     while (x < SH.x1 - 0.8) {
@@ -814,10 +825,10 @@ function buildWorkshop(g, picks) {
     const s = group(src, { p: [x, 6.55, -4.0], r: [0, 0, (rnd() - 0.5) * 0.12] });
     const f = i % 2 ? 1 : -1; // which way the toe points
     mesh(G.torus(0.3, Math.PI * 2, 10), goldM, { p: [0, -0.03, 0], s: 0.07, parent: s });
-    mesh(roundedBox(0.4, 0.62, 0.2, 0.08), c, { p: [0, -0.55, 0], parent: s });
-    mesh(roundedBox(0.62, 0.3, 0.2, 0.1), c, { p: [f * 0.1, -0.84, 0], parent: s });
+    mesh(roundedBox(0.4, 0.62, 0.2, 0.08, 2), c, { p: [0, -0.55, 0], parent: s });
+    mesh(roundedBox(0.62, 0.3, 0.2, 0.1, 2), c, { p: [f * 0.1, -0.84, 0], parent: s });
     for (const y of [-0.45, -0.64]) mesh(G.box(), band, { p: [0, y, 0], s: [0.405, 0.06, 0.205], parent: s });
-    mesh(roundedBox(0.5, 0.2, 0.26, 0.08), fur, { p: [0, -0.18, 0], parent: s });
+    mesh(roundedBox(0.5, 0.2, 0.26, 0.08, 2), fur, { p: [0, -0.18, 0], parent: s });
     mesh(G.sphere(10), goldM, { p: [f * 0.38, -0.84, 0.06], s: 0.06, parent: s });
   }
   [-7.1, -6.0, -4.9, 4.0, 5.1, 6.2].forEach((x, i) => stocking(x, i));
@@ -862,7 +873,7 @@ function buildWorkshop(g, picks) {
 
   // ---- the workbench under the window on the right ---------------------------------------------------
   const WB = group(src, { p: [12.7, 0, -7.75] });
-  mesh(roundedBox(4.4, 0.22, 1.3, 0.05), wood, { p: [0, 1.75, 0], parent: WB });
+  mesh(roundedBox(4.4, 0.22, 1.3, 0.05, 2), wood, { p: [0, 1.75, 0], parent: WB });
   for (const x of [-2.0, 2.0]) for (const z of [-0.5, 0.5]) mesh(G.box(), darkWood, { p: [x, 0.83, z], s: [0.18, 1.66, 0.18], parent: WB });
   mesh(G.box(), darkWood, { p: [0, 0.45, 0], s: [4.0, 0.1, 1.1], parent: WB });
   // a vice on the left corner, a jar of screwdrivers, a hammer, a spool of ribbon, a lamp
@@ -890,12 +901,12 @@ function buildWorkshop(g, picks) {
   mesh(G.sphere(10), mat("#fff0c8", { emissive: "#ffc46e", emissiveIntensity: 3 }), { p: [-0.45, 0.8, 0.1], s: 0.09, parent: lamp });
   // the pegboard behind it: tools and ribbon rolls
   const peg = group(src, { p: [12.7, 3.15, -8.5] });
-  mesh(roundedBox(4.2, 1.75, 0.08, 0.03), mat("#c9a878", { roughness: 0.9 }), { parent: peg });
+  mesh(roundedBox(4.2, 1.75, 0.08, 0.03, 2), mat("#c9a878", { roughness: 0.9 }), { parent: peg });
   for (let i = 0; i < 4; i++) mesh(G.cyl(16), mat(["#e5343a", "#2fa35a", "#ffc21e", "#5ab4e5"][i], { roughness: 0.5 }), { p: [-1.45 + i * 0.38, 0.35, 0.2], s: [0.16, 0.3, 0.16], parent: peg });
   mesh(G.cyl(6), iron, { p: [-0.9, 0.35, 0.2], s: [0.025, 1.7, 0.025], r: [0, 0, Math.PI / 2], parent: peg });
   // a saw, a wrench, a pair of scissors (big rings) and a hammer, hanging
   mesh(G.box(), mat("#d8dde4", { metalness: 0.7, roughness: 0.3 }), { p: [0.55, -0.35, 0.08], s: [1.0, 0.28, 0.02], r: [0, 0, -0.05], parent: peg });
-  mesh(roundedBox(0.3, 0.32, 0.08, 0.04), wood, { p: [-0.05, -0.32, 0.1], parent: peg });
+  mesh(roundedBox(0.3, 0.32, 0.08, 0.04, 2), wood, { p: [-0.05, -0.32, 0.1], parent: peg });
   mesh(G.box(), iron, { p: [1.4, 0.1, 0.08], s: [0.1, 0.9, 0.03], r: [0, 0, 0.2], parent: peg });
   mesh(G.torus(0.35, Math.PI * 2, 12), iron, { p: [1.32, 0.55, 0.08], s: 0.12, parent: peg });
   for (const s of [-1, 1]) mesh(G.torus(0.3, Math.PI * 2, 12), mat("#e5343a", { roughness: 0.4 }), { p: [1.75 + s * 0.1, -0.45, 0.08], s: 0.1, parent: peg });
@@ -915,8 +926,8 @@ function buildWorkshop(g, picks) {
 
   // ---- the room's left bay, behind the toy: one calm shelf up high, nothing low down -------------------
   const RS = { y: 3.45, z: -8.4, x0: -7.75, x1: -2.95 };
-  mesh(roundedBox(RS.x1 - RS.x0, 0.14, 0.75, 0.04), darkWood, { p: [(RS.x0 + RS.x1) / 2, RS.y, RS.z], parent: src });
-  for (const x of [RS.x0 + 0.5, RS.x1 - 0.5]) mesh(roundedBox(0.12, 0.45, 0.6, 0.03), darkWood, { p: [x, RS.y - 0.3, RS.z - 0.05], parent: src });
+  mesh(roundedBox(RS.x1 - RS.x0, 0.14, 0.75, 0.04, 2), darkWood, { p: [(RS.x0 + RS.x1) / 2, RS.y, RS.z], parent: src });
+  for (const x of [RS.x0 + 0.5, RS.x1 - 0.5]) mesh(roundedBox(0.12, 0.45, 0.6, 0.03, 2), darkWood, { p: [x, RS.y - 0.3, RS.z - 0.05], parent: src });
   toy(src, { head: "bear", body: "spots", feet: "wheels" }, -7.0, RS.y + 0.07, RS.z, 0.42, 0.3);
   pile(src, -5.75, RS.z, 2, 0.55, 4, 0.1, RS.y + 0.07);
   toy(src, { head: "dragon", body: "spring", feet: "flippers" }, -4.4, RS.y + 0.07, RS.z, 0.42, -0.3);
@@ -925,9 +936,13 @@ function buildWorkshop(g, picks) {
   // ---- bake: one mesh per material ---------------------------------------------------------------------
   src.updateMatrixWorld(true);
   const B = batch();
+  const same = new Map(); // materials that look alike far away share one draw call
   src.traverse((o) => {
     if (!o.isMesh || Array.isArray(o.material)) return;
-    B.add(o.geometry, o.material, {}, o.matrixWorld);
+    const m = o.material;
+    const key = [m.type, m.color?.getHexString(), m.map?.uuid, m.emissive?.getHexString(), m.emissiveIntensity, m.metalness > 0.3].join(":");
+    if (!same.has(key)) same.set(key, m);
+    B.add(o.geometry, same.get(key), {}, o.matrixWorld);
   });
   B.flush(g, { shadow: false, receive: true });
   src.traverse((o) => {
