@@ -47,7 +47,7 @@ Every game is played with **three picks** and **Go**. The picks are `red`, `gree
 
 | Input | Keys | Mouse / touch | Voice |
 |---|---|---|---|
-| pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` | the big button, or the bag / hopper / roll / chimney itself | the colour, the seal or the place said aloud |
+| pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` (in the flight, `←` and `→` move the sleigh one lane) | the big button, or the bag / hopper / roll / chimney itself | the colour, the seal or the place said aloud |
 | go | Space | the big Go button | "go" word of the pack |
 | mode | `1`…`7` on the menu | a card of the menu | the name of the game |
 | menu | Escape (on the menu: back to the title screen) | | |
@@ -203,8 +203,8 @@ export function createSfx()   // → { play(name), setVolume(0..1), setEnabled(o
 
 WebAudio only, no file. Tunes (public-domain melodies, arranged as a music box / glockenspiel with
 soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, `silent_night`,
-`il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 25 % in 300 ms
-while Reachy speaks. `unlock()` is called on the first key or click (autoplay rules).
+`il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 12 % in 250 ms
+while Reachy speaks or the microphone is open; it comes back over two seconds, half a second after. `unlock()` is called on the first key or click (autoplay rules).
 Sound effects (`sfx.play`): `stamp`, `whoosh`, `pop`, `ding`, `bells`, `clunk`, `machine`, `puff`,
 `paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`.
 `web/sound-demo.html` plays every tune and effect from buttons.
@@ -369,7 +369,7 @@ Language pack `content/<lang>/` (French first, the source of the others):
 
 | File | Content |
 |---|---|
-| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, words } }`…, `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
+| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, words } }`…, `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
 | `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`) |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |

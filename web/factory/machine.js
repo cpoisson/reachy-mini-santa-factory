@@ -6,9 +6,10 @@
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
-import { mat, mesh, group, G, gold, addFace, roundedBox, contactShadow } from "./mats.js";
-import { badge, buildGpu, buildSpark, buildGarland, buildBaubles, glowSprite, hangingSign } from "./props.js";
-import { canvasTexture, stripesTexture } from "./textures.js";
+import { mat, mesh, group, G, gold, addFace, roundedBox, contactShadow, batch } from "./mats.js";
+import { badge, buildGpu, buildSpark, buildGarland, buildBaubles, glowSprite, hangingSign, bow, candyCane, firGeometry } from "./props.js";
+import { canvasTexture, stripesTexture, paperTexture, dotsTexture } from "./textures.js";
+import { sealGeometry } from "./seals.js";
 import { createBoulon } from "./hosts.js";
 import { ease } from "./tasks.js";
 import { arc, walk, pulser, drop } from "./kit.js";
@@ -79,6 +80,7 @@ export function buildMachine(env) {
   mesh(G.box(), frame, { p: [0, 6.7, -4.3], s: [16.3, 0.3, 0.3], parent: g });
   mesh(G.box(), frame, { p: [0, 0.2, -4.3], s: [16.3, 0.4, 0.3], parent: g });
   buildBaubles(g, [[-6, 10, -1, 1, 0.55], [-2, 10.8, 1, 2, 0.6], [3.5, 10.2, -1.5, 0, 0.55], [7, 11, 1.5, 1, 0.5]]);
+  const workshop = buildWorkshop(g, picks);
 
   // ---- the machine -------------------------------------------------------------------------------
   const machine = group(g, { p: [MX, 0, -1.4] });
@@ -653,6 +655,7 @@ export function buildMachine(env) {
       }
       for (const gpu of gpus) for (const b of gpu.blades) b.rotation.z += dt * 9;
       spark.led.material.emissiveIntensity = 1.2 + Math.sin(t * 3) * 0.8;
+      workshop.update(t);
       sparkGlow.material.opacity = 0.35 + Math.sin(t * 1.5) * 0.12;
       const mt = blueprint.children[0];
       if (mt && !leverDown) mt.rotation.y = Math.sin(t * 1.1) * 0.5;
@@ -667,5 +670,309 @@ export function buildMachine(env) {
     },
     methods: { machineOrder, machineStage, machineFeed, machineRun },
     gags: { pull_lever: duckLever },
+  };
+}
+
+// ---- the workshop around the machine (#41) ---------------------------------------------------------
+// A real toy workshop all around: a high shelf of toys and presents along the hall wall under
+// swags of garland with fairy lights, stockings hanging from the glass, a decorated tree on the
+// left, a workbench with its tools under the window on the right, piles of presents in the
+// corners. The room's left bay, right behind the finished toy, only gets a calm shelf up high:
+// low down it stays dark and empty. Everything is static and merged into a few meshes; the only
+// thing that moves is the fairy lights' slow twinkle.
+function buildWorkshop(g, picks) {
+  const src = new THREE.Group(); // built here as plain meshes, then baked into `g`
+  let seed = 41;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const wood = mat("#6b4129", { roughness: 0.75 });
+  const darkWood = mat("#4a2e20", { roughness: 0.8 });
+  const iron = mat("#2b2522", { metalness: 0.45, roughness: 0.5 });
+  const cream = mat("#fbf7f0", { roughness: 0.8 });
+  const goldM = gold();
+
+  // fairy lights: bulbs in two sets that twinkle in turn, each colour glowing (basic, HDR)
+  const BULBS = ["#ff4a4a", "#ffc21e", "#52e07f", "#6ab0ff", "#ff9ad5"];
+  const bulbs = [[], []];
+  let nb = 0;
+  const bulb = (x, y, z) => {
+    bulbs[nb % 2].push([x, y, z, BULBS[(nb * 3) % BULBS.length]]);
+    nb++;
+  };
+
+  // papers: plain colours, the picks' papers (as in the wrap scene), stripes and dots
+  const plain = (c) => mat(c, { roughness: 0.55 });
+  const papers = new Map();
+  const paper = (key) => {
+    if (!papers.has(key)) {
+      const [kind, a, b] = key.split(":");
+      const pick = picks.find((p) => p.id === a);
+      const tex = kind === "pick" && pick ? paperTexture(pick) : kind === "stripes" ? stripesTexture(a, b, 6) : dotsTexture(1, a);
+      papers.set(key, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+    }
+    return papers.get(key);
+  };
+  const PAPERS = ["#c42a33", "#2c6248", "#e3b45a", "#5b7fc4", "#f2e2c8", "#9b6be0", "#3fc1b0", "#ff8fc8",
+    "pick:red", "pick:green", "pick:yellow", "stripes:#e5343a:#fffaf0", "stripes:#2fa35a:#fff4e2", "dots:#5ab4e5"];
+  const RIBBONS = ["#fff3c4", "#e5343a", "#f2b83a", "#2fa35a"];
+  // the props' bow in fewer triangles: there are dozens of them, all far away
+  function lowBow(color, size, parent, p) {
+    const b = group(parent, { p, s: size });
+    const m = mat(color, { roughness: 0.42 });
+    for (const sd of [-1, 1]) {
+      mesh(G.sphere(8), m, { p: [sd * 0.3, 0.14, 0], s: [0.34, 0.22, 0.17], r: [0, sd * 0.25, sd * 0.42], parent: b });
+      mesh(G.box(), m, { p: [sd * 0.16, -0.18, 0.04], s: [0.14, 0.38, 0.04], r: [0.15, 0, sd * 0.45], parent: b });
+    }
+    mesh(G.sphere(8), m, { p: [0, 0.1, 0.02], s: [0.13, 0.12, 0.12], parent: b });
+    return b;
+  }
+  function present(parent, x, y, z, w, h, d, k, yaw = 0) {
+    const key = PAPERS[k % PAPERS.length];
+    const b = group(parent, { p: [x, y + h / 2, z], r: [0, yaw, 0] });
+    mesh(key.startsWith("#") ? roundedBox(w, h, d, Math.min(0.06, w * 0.08), 1) : G.box(), key.startsWith("#") ? plain(key) : paper(key), { s: key.startsWith("#") ? 1 : [w, h, d], parent: b });
+    let rc = RIBBONS[k % RIBBONS.length];
+    if (rc === key || (key === "#f2e2c8" && rc === "#fff3c4")) rc = "#e5343a";
+    const rm = mat(rc, { roughness: 0.45 });
+    const t = 0.1 * Math.min(w, d);
+    mesh(G.box(), rm, { s: [w + 0.03, h + 0.03, t], parent: b });
+    mesh(G.box(), rm, { s: [t, h + 0.03, d + 0.03], parent: b });
+    const bs = Math.min(w, d) * 0.55;
+    lowBow(rc, bs, b, [0, h / 2 + 0.1 * bs, 0]);
+    return b;
+  }
+  // a pile: a few presents side by side, a smaller one or two on top
+  function pile(parent, x, z, n, size = 1, k0 = 0, yaw = 0, y = 0) {
+    const p = group(parent, { p: [x, y, z], r: [0, yaw, 0] });
+    const base = [];
+    let cx = -((n - 1) * 0.9 * size) / 2;
+    for (let i = 0; i < n; i++) {
+      const w = (0.7 + rnd() * 0.5) * size, h = (0.55 + rnd() * 0.55) * size, d = (0.7 + rnd() * 0.4) * size;
+      const zz = (rnd() - 0.5) * 0.5 * size;
+      present(p, cx, 0, zz, w, h, d, k0 + i * 5, (rnd() - 0.5) * 0.6);
+      base.push([cx, h, zz, w]);
+      cx += 0.9 * size + rnd() * 0.15 * size;
+    }
+    for (let i = 0; i + 1 < base.length; i += 2) {
+      const [ax, ah, az] = base[i], [bx, bh] = base[i + 1];
+      const s = (0.45 + rnd() * 0.25) * size;
+      present(p, (ax + bx) / 2, Math.max(ah, bh), az * 0.5, s, s * 0.9, s, k0 + 17 + i * 3, rnd());
+    }
+    return p;
+  }
+  // a toy of the game, built from its parts
+  const toy = (parent, ids, x, y, z, s, yaw = 0) => {
+    const t = buildToy3(ids);
+    t.position.set(x, y, z);
+    t.rotation.y = yaw;
+    t.scale.setScalar(s);
+    parent.add(t);
+    return t;
+  };
+  const part = (parent, slot, id, x, y, z, s, r = [0, 0, 0]) => {
+    const p = buildPart(slot, id).group;
+    p.position.set(x, y, z);
+    p.rotation.set(...r);
+    p.scale.setScalar(s);
+    parent.add(p);
+    return p;
+  };
+  const rid = (slot) => PART_IDS[slot][Math.floor(rnd() * 3)];
+  const anyToy = () => ({ head: rid("head"), body: rid("body"), feet: rid("feet") });
+
+  // ---- the high shelf along the hall wall, above the glass: toys and presents ----------------------
+  const SH = { y: 7.55, z: -7.95, x0: -10.4, x1: 16.5 };
+  mesh(roundedBox(SH.x1 - SH.x0, 0.16, 0.95, 0.05, 2), wood, { p: [(SH.x0 + SH.x1) / 2, SH.y, SH.z], parent: src });
+  mesh(G.box(), goldM, { p: [(SH.x0 + SH.x1) / 2, SH.y - 0.02, SH.z + 0.48], s: [SH.x1 - SH.x0, 0.06, 0.03], parent: src });
+  for (let x = SH.x0 + 0.8; x < SH.x1; x += 3.3) mesh(roundedBox(0.14, 0.5, 0.7, 0.04, 2), darkWood, { p: [x, SH.y - 0.32, SH.z - 0.1], parent: src });
+  {
+    let x = SH.x0 + 0.9, k = 0;
+    while (x < SH.x1 - 0.8) {
+      if (k % 3 === 1) {
+        // two or three presents
+        const n = 2 + (k % 2);
+        pile(src, x + 0.35 + (n - 1) * 0.36, SH.z - 0.05, n, 0.8, k * 3, (rnd() - 0.5) * 0.3, SH.y + 0.08);
+        x += n * 0.75 + 0.8;
+      } else {
+        toy(src, anyToy(), x + 0.3, SH.y + 0.08, SH.z, 0.48, (rnd() - 0.5) * 0.8);
+        x += 1.35;
+      }
+      k++;
+    }
+  }
+
+  // ---- swags of garland on the beam of the hall wall, post to post, with fairy lights and bows -------
+  const garlandM = mat("#1f7a43", { roughness: 0.9, flatShading: true });
+  const POSTS = [-17, -7.55, 1.1, 9.75, 17];
+  for (let i = 0; i + 1 < POSTS.length; i++) {
+    const a = new THREE.Vector3(POSTS[i], 9.75, -8.2), b = new THREE.Vector3(POSTS[i + 1], 9.75, -8.2);
+    const mid = a.clone().lerp(b, 0.5);
+    mid.y -= 1.3;
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    mesh(new THREE.TubeGeometry(curve, 28, 0.2, 7), garlandM, { parent: src });
+    const n = Math.round(a.distanceTo(b) * 1.3);
+    for (let j = 0; j < n; j++) {
+      const p = curve.getPoint((j + 0.5) / n);
+      bulb(p.x, p.y - 0.22, p.z + 0.1);
+    }
+    if (i > 0) bow("#e5343a", 0.7, src, [POSTS[i], 9.75, -7.95]);
+  }
+
+  // ---- stockings hanging from the top of the glass frame -------------------------------------------
+  const STOCK = ["#c42a33", "#2c6248", "#fbf7f0", "#c42a33", "#2c6248", "#e3b45a"];
+  const fur = mat("#ffffff", { roughness: 0.95 });
+  function stocking(x, i) {
+    const c = mat(STOCK[i % STOCK.length], { roughness: 0.75 });
+    const band = mat(STOCK[i % STOCK.length] === "#fbf7f0" ? "#c42a33" : "#fbf7f0", { roughness: 0.75 });
+    const s = group(src, { p: [x, 6.55, -4.0], r: [0, 0, (rnd() - 0.5) * 0.12] });
+    const f = i % 2 ? 1 : -1; // which way the toe points
+    mesh(G.torus(0.3, Math.PI * 2, 10), goldM, { p: [0, -0.03, 0], s: 0.07, parent: s });
+    mesh(roundedBox(0.4, 0.62, 0.2, 0.08, 2), c, { p: [0, -0.55, 0], parent: s });
+    mesh(roundedBox(0.62, 0.3, 0.2, 0.1, 2), c, { p: [f * 0.1, -0.84, 0], parent: s });
+    for (const y of [-0.45, -0.64]) mesh(G.box(), band, { p: [0, y, 0], s: [0.405, 0.06, 0.205], parent: s });
+    mesh(roundedBox(0.5, 0.2, 0.26, 0.08, 2), fur, { p: [0, -0.18, 0], parent: s });
+    mesh(G.sphere(10), goldM, { p: [f * 0.38, -0.84, 0.06], s: 0.06, parent: s });
+  }
+  [-7.1, -6.0, -4.9, 4.0, 5.1, 6.2].forEach((x, i) => stocking(x, i));
+
+  // ---- the tree on the left: baubles, fairy lights in a spiral, a golden star, presents under it -----
+  const TREE = { x: -13.0, z: -7.0, s: 1.0 };
+  // the outdoor fir of the game, its snow turned to a lighter green indoors
+  const firGeo = firGeometry();
+  const col = firGeo.attributes.color, light = new THREE.Color("#2f8a5c");
+  for (let i = 0; i < col.count; i++) if (col.getX(i) > 0.8) col.setXYZ(i, light.r, light.g, light.b);
+  const tree = new THREE.Mesh(firGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }));
+  tree.position.set(TREE.x, 0, TREE.z);
+  tree.scale.setScalar(TREE.s);
+  tree.receiveShadow = true;
+  g.add(tree);
+  const TIERS = [[2.3, 2.6, 1.9], [1.85, 2.3, 3.3], [1.35, 2.0, 4.6], [0.85, 1.7, 5.8]];
+  const treeR = (y) => Math.max(0, ...TIERS.map(([r, h, y0]) => (y >= y0 && y <= y0 + h ? r * (1 - (y - y0) / h) : 0)));
+  const at = (y, a, out = 1.0) => {
+    const r = treeR(y) * out * TREE.s;
+    return [TREE.x + Math.sin(a) * r, y * TREE.s, TREE.z + Math.cos(a) * r];
+  };
+  const BAUB = ["#e5343a", "#ffc21e", "#2f8fd8", "#e5343a", "#f2f2f2", "#9b6be0"];
+  TIERS.forEach(([, , y0], ti) => {
+    const n = 5 - ti;
+    for (let j = 0; j < n; j++) {
+      const a = (j / (n - 1 || 1) - 0.5) * 2.2 + (ti % 2) * 0.25;
+      const p = at(y0 + 0.35, a, 0.86);
+      mesh(G.sphere(14), mat(BAUB[(ti * 2 + j) % BAUB.length], { metalness: 0.3, roughness: 0.25 }), { p, s: 0.17 - ti * 0.015, parent: src });
+    }
+  });
+  for (let j = 0; j < 34; j++) {
+    const f = j / 33, y = 1.9 + f * 5.4, a = -1.6 + f * Math.PI * 2 * 3.2;
+    if (Math.cos(a) < -0.15) continue; // the side we cannot see
+    const p = at(y, a, 0.8);
+    bulb(p[0], p[1], p[2]);
+  }
+  const star = mesh(sealGeometry("star", 1, 0.18), mat("#ffd84a", { emissive: "#ffb21e", emissiveIntensity: 1.6, metalness: 0.4, roughness: 0.3 }), { p: [TREE.x, 7.55 * TREE.s + 0.35, TREE.z], s: 0.9, parent: src });
+  void star;
+  pile(src, TREE.x + 0.4, TREE.z + 2.0, 3, 0.85, 2, 0.15);
+  present(src, TREE.x - 1.7, 0, TREE.z + 1.3, 0.8, 0.6, 0.7, 11, 0.4);
+  present(src, TREE.x + 2.2, 0, TREE.z + 1.4, 0.6, 0.9, 0.6, 9, -0.3);
+
+  // ---- the workbench under the window on the right ---------------------------------------------------
+  const WB = group(src, { p: [12.7, 0, -7.75] });
+  mesh(roundedBox(4.4, 0.22, 1.3, 0.05, 2), wood, { p: [0, 1.75, 0], parent: WB });
+  for (const x of [-2.0, 2.0]) for (const z of [-0.5, 0.5]) mesh(G.box(), darkWood, { p: [x, 0.83, z], s: [0.18, 1.66, 0.18], parent: WB });
+  mesh(G.box(), darkWood, { p: [0, 0.45, 0], s: [4.0, 0.1, 1.1], parent: WB });
+  // a vice on the left corner, a jar of screwdrivers, a hammer, a spool of ribbon, a lamp
+  mesh(G.box(), mat("#3e6b52", { metalness: 0.3, roughness: 0.5 }), { p: [-1.75, 2.02, 0.35], s: [0.5, 0.32, 0.4], parent: WB });
+  mesh(G.box(), mat("#3e6b52", { metalness: 0.3, roughness: 0.5 }), { p: [-1.75, 2.12, 0.6], s: [0.5, 0.36, 0.12], parent: WB });
+  mesh(G.cyl(8), iron, { p: [-1.75, 2.06, 0.8], s: [0.04, 0.6, 0.04], r: [0, 0, Math.PI / 2], parent: WB });
+  mesh(G.cyl(14), mat("#cfe6f0", { roughness: 0.2, metalness: 0.1 }), { p: [-0.9, 2.1, 0.1], s: [0.2, 0.5, 0.2], parent: WB });
+  ["#e5343a", "#ffc21e", "#2fa35a"].forEach((c, i) => {
+    const sd = group(WB, { p: [-0.9 + (i - 1) * 0.08, 2.3, 0.1], r: [(i - 1) * 0.1, 0, (i - 1) * 0.25] });
+    mesh(G.cyl(8), mat(c, { roughness: 0.4 }), { p: [0, 0.25, 0], s: [0.05, 0.24, 0.05], parent: sd });
+    mesh(G.cyl(6), iron, { p: [0, 0, 0], s: [0.015, 0.3, 0.015], parent: sd });
+  });
+  const hammer = group(WB, { p: [0.0, 1.9, 0.45], r: [0, 0.4, 0] });
+  mesh(G.cyl(8), wood, { s: [0.045, 0.8, 0.045], r: [0, 0, Math.PI / 2], parent: hammer });
+  mesh(G.box(), iron, { p: [0.4, 0.04, 0], s: [0.12, 0.14, 0.34], parent: hammer });
+  mesh(G.cyl(18), mat("#e5343a", { roughness: 0.5 }), { p: [0.75, 2.02, -0.1], s: [0.26, 0.32, 0.26], r: [Math.PI / 2, 0, 0], parent: WB });
+  mesh(G.cyl(18), goldM, { p: [0.75, 2.02, -0.1], s: [0.1, 0.34, 0.1], r: [Math.PI / 2, 0, 0], parent: WB });
+  // toys in the making: a head, a body and a pair of wheels waiting to be put together
+  part(WB, "head", "rabbit", 1.45, 1.86, 0.15, 0.55, [0, -0.5, 0]);
+  part(WB, "feet", "wheels", 0.5, 1.86, 0.35, 0.5, [0, 0.4, 0]);
+  const lamp = group(WB, { p: [1.85, 1.86, -0.3] });
+  mesh(G.cyl(12), iron, { s: [0.22, 0.06, 0.22], parent: lamp });
+  mesh(G.cyl(6), iron, { p: [-0.1, 0.45, 0], s: [0.03, 0.9, 0.03], r: [0, 0, 0.3], parent: lamp });
+  mesh(G.cone(14), mat("#2f5a45", { roughness: 0.5, metalness: 0.2 }), { p: [-0.35, 0.92, 0.05], s: [0.22, 0.28, 0.22], r: [0.2, 0, -0.5], parent: lamp });
+  mesh(G.sphere(10), mat("#fff0c8", { emissive: "#ffc46e", emissiveIntensity: 3 }), { p: [-0.45, 0.8, 0.1], s: 0.09, parent: lamp });
+  // the pegboard behind it: tools and ribbon rolls
+  const peg = group(src, { p: [12.7, 3.15, -8.5] });
+  mesh(roundedBox(4.2, 1.75, 0.08, 0.03, 2), mat("#c9a878", { roughness: 0.9 }), { parent: peg });
+  for (let i = 0; i < 4; i++) mesh(G.cyl(16), mat(["#e5343a", "#2fa35a", "#ffc21e", "#5ab4e5"][i], { roughness: 0.5 }), { p: [-1.45 + i * 0.38, 0.35, 0.2], s: [0.16, 0.3, 0.16], parent: peg });
+  mesh(G.cyl(6), iron, { p: [-0.9, 0.35, 0.2], s: [0.025, 1.7, 0.025], r: [0, 0, Math.PI / 2], parent: peg });
+  // a saw, a wrench, a pair of scissors (big rings) and a hammer, hanging
+  mesh(G.box(), mat("#d8dde4", { metalness: 0.7, roughness: 0.3 }), { p: [0.55, -0.35, 0.08], s: [1.0, 0.28, 0.02], r: [0, 0, -0.05], parent: peg });
+  mesh(roundedBox(0.3, 0.32, 0.08, 0.04, 2), wood, { p: [-0.05, -0.32, 0.1], parent: peg });
+  mesh(G.box(), iron, { p: [1.4, 0.1, 0.08], s: [0.1, 0.9, 0.03], r: [0, 0, 0.2], parent: peg });
+  mesh(G.torus(0.35, Math.PI * 2, 12), iron, { p: [1.32, 0.55, 0.08], s: 0.12, parent: peg });
+  for (const s of [-1, 1]) mesh(G.torus(0.3, Math.PI * 2, 12), mat("#e5343a", { roughness: 0.4 }), { p: [1.75 + s * 0.1, -0.45, 0.08], s: 0.1, parent: peg });
+  mesh(G.box(), mat("#d8dde4", { metalness: 0.7, roughness: 0.3 }), { p: [1.75, -0.12, 0.08], s: [0.05, 0.5, 0.02], parent: peg });
+  pile(src, 10.9, -5.9, 2, 0.75, 6, -0.2);
+
+  // ---- presents waiting by the walls and in the front corners ------------------------------------------
+  pile(src, 11.2, -3.2, 3, 1.0, 3, -0.35);
+  pile(src, -7.6, 3.0, 2, 0.95, 8, 0.35);
+  pile(src, 7.3, 3.6, 2, 0.85, 12, -0.4);
+  for (const [x, z, h, r] of [[15.4, -7.1, 2.4, Math.PI * 0.9], [-10.6, -5.6, 2.2, 0.3]]) {
+    const cane = candyCane(h);
+    cane.position.set(x, 0, z);
+    cane.rotation.y = r;
+    src.add(cane);
+  }
+
+  // ---- the room's left bay, behind the toy: one calm shelf up high, nothing low down -------------------
+  const RS = { y: 3.45, z: -8.4, x0: -7.75, x1: -2.95 };
+  mesh(roundedBox(RS.x1 - RS.x0, 0.14, 0.75, 0.04, 2), darkWood, { p: [(RS.x0 + RS.x1) / 2, RS.y, RS.z], parent: src });
+  for (const x of [RS.x0 + 0.5, RS.x1 - 0.5]) mesh(roundedBox(0.12, 0.45, 0.6, 0.03, 2), darkWood, { p: [x, RS.y - 0.3, RS.z - 0.05], parent: src });
+  toy(src, { head: "bear", body: "spots", feet: "wheels" }, -7.0, RS.y + 0.07, RS.z, 0.42, 0.3);
+  pile(src, -5.75, RS.z, 2, 0.55, 4, 0.1, RS.y + 0.07);
+  toy(src, { head: "dragon", body: "spring", feet: "flippers" }, -4.4, RS.y + 0.07, RS.z, 0.42, -0.3);
+  present(src, -3.45, RS.y + 0.07, RS.z, 0.5, 0.5, 0.5, 10, 0.3);
+
+  // ---- bake: one mesh per material ---------------------------------------------------------------------
+  src.updateMatrixWorld(true);
+  const B = batch();
+  const same = new Map(); // materials that look alike far away share one draw call
+  src.traverse((o) => {
+    if (!o.isMesh || Array.isArray(o.material)) return;
+    const m = o.material;
+    const key = [m.type, m.color?.getHexString(), m.map?.uuid, m.emissive?.getHexString(), m.emissiveIntensity, m.metalness > 0.3].join(":");
+    if (!same.has(key)) same.set(key, m);
+    B.add(o.geometry, same.get(key), {}, o.matrixWorld);
+  });
+  B.flush(g, { shadow: false, receive: true });
+  src.traverse((o) => {
+    if (o.isMesh && o.geometry.type === "TubeGeometry") o.geometry.dispose();
+  });
+
+  const sets = bulbs.map((list) => {
+    const m = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+    const im = new THREE.InstancedMesh(G.sphere(8), m, list.length);
+    const d = new THREE.Object3D(), c = new THREE.Color();
+    list.forEach(([x, y, z, col], i) => {
+      d.position.set(x, y, z);
+      d.scale.setScalar(0.11);
+      d.updateMatrix();
+      im.setMatrixAt(i, d.matrix);
+      im.setColorAt(i, c.set(col).multiplyScalar(2.2));
+    });
+    g.add(im);
+    return m;
+  });
+  const starGlow = glowSprite("#ffd56a", 2.2, 0.55);
+  starGlow.position.set(TREE.x, 7.55 * TREE.s + 0.4, TREE.z + 0.2);
+  g.add(starGlow);
+
+  return {
+    // the fairy lights breathe slowly, the two sets in turn
+    update(t) {
+      const k = 0.5 + 0.5 * Math.sin(t * 1.6);
+      sets[0].color.setScalar(0.55 + 0.45 * k);
+      sets[1].color.setScalar(1.0 - 0.45 * k);
+    },
   };
 }

@@ -8,7 +8,7 @@
   },
   "go": ["go", "los", "los geht's", "auf geht's", "na dann los"],
   "modes": {
-    "story": { "label": "Die Geschichte", "hint": "Die ganze Fabrik, von Anfang bis Ende" },
+    "story": { "label": "Geschichten-Modus" },
     "mail": { "label": "Die Post", "hint": "Finde den Brief in den Säcken" },
     "machine": { "label": "Die Maschine", "hint": "Erfinde dein Spielzeug" },
     "wrap": { "label": "Das Einpacken", "hint": "Merke dir die Papiere im Takt" },

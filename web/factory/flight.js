@@ -44,69 +44,81 @@ export function buildFlight(env) {
   };
   const laneX = (i) => (i - (picks.length - 1) / 2) * LANE_W;
 
-  // the air: everything comes along local z, towards the sleigh at z = 0; the ground scrolls
+  // the air: everything comes along local z, towards the sleigh at z = 0. The land under it scrolls
+  // as one: the snow's texture, and three identical tiles that carry the road, the river, the
+  // cottages, the church and the firs. While the sleigh flies, the outside scene's own ground and
+  // forest, which stand still, are hidden: the flight brings its own, out to the sides and into the
+  // fog, so nothing on the ground rides along with the sleigh.
   const air = group(g, { p: [CRUISE.x, 0, CRUISE.z] });
+  const land = group(air);
+  const SNOW = { w: 440, near: 52.2, far: -340, tile: 190 / 20 }; // near: the doorway of the sleigh hall
   const groundTex = snowTexture().clone();
   groundTex.needsUpdate = true;
-  groundTex.repeat.set(8, 20);
-  mesh(G.plane(), new THREE.MeshStandardMaterial({ map: groundTex, color: "#eef4ff", roughness: 0.95 }), { s: [90, 190, 1], r: [-Math.PI / 2, 0, 0], p: [0, 0.08, -45], parent: air, shadow: false, receive: true });
-  // the land scrolls in two identical tiles; everything else is placed in phase with them
-  const TILE0 = 45;
-  const tiles = [buildLandTile(), buildLandTile()];
-  tiles.forEach((t, i) => {
-    t.position.z = TILE0 - i * LOOP;
-    air.add(t);
-  });
-  const roadX = (z) => 18 + Math.sin(((z - TILE0) / LOOP) * Math.PI * 4) * 3.5;
-  const riverX = (z) => -21 + Math.sin(((z - TILE0) / LOOP) * Math.PI * 6 + 1) * 4;
+  groundTex.repeat.set(SNOW.w / 11.25, (SNOW.near - SNOW.far) / SNOW.tile);
+  mesh(G.plane(), new THREE.MeshStandardMaterial({ map: groundTex, color: "#eef4ff", roughness: 0.95 }), { s: [SNOW.w, SNOW.near - SNOW.far, 1], r: [-Math.PI / 2, 0, 0], p: [0, 0.08, (SNOW.near + SNOW.far) / 2], parent: land, shadow: false, receive: true });
+  // a tile spans its z down to z - LOOP; it goes round to the far end once it is behind the camera
+  const TILE0 = 45, NTILE = 3;
+  const roadX = (z) => 18 + Math.sin((z / LOOP) * Math.PI * 4) * 3.5; // in the tile's own z, as in village.js
+  const riverX = (z) => -21 + Math.sin((z / LOOP) * Math.PI * 6 + 1) * 4;
+  const LANES_HW = LANE_W + 4; // no fir under the lanes, where the cottages come
+  const NF = 96, NF_OUT = 120; // firs near the lanes, and further out on both sides
+  const firGeo = firGeometry();
+  const firMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
   const deco = [];
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 18; i++) {
-    const z = -140 + i * (LOOP / 18);
-    const side = i % 3;
-    const h = buildDecoHouse({ w: 3.2 + rnd() * 1.2 });
-    // along the road on both sides, or across the river
-    const x = side === 0 ? roadX(z) - 4.6 : side === 1 ? roadX(z) + 4.8 : riverX(z) - 7 - rnd() * 3;
-    h.position.set(x, 0, z);
-    h.rotation.y = (side === 1 ? -Math.PI / 2 : side === 0 ? Math.PI / 2 : 0) + (rnd() - 0.5) * 0.3;
-    air.add(h);
-    deco.push(h);
-  }
-  const tower = buildTower();
-  tower.position.set(29, 0, -60);
-  tower.rotation.y = -0.4;
-  air.add(tower);
-  deco.push(tower);
-  const hills = buildHills(air);
-  const sky = buildFlightSky();
-  world.scene.add(sky.group);
-  const NF = 96;
-  const firMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
-  const firs = new THREE.InstancedMesh(firGeometry(), firMat, NF);
-  const firPos = [];
-  const LANES_HW = LANE_W + 4; // no fir under the lanes, where the cottages come
-  const free = (x, z) => Math.abs(x - roadX(z)) > 4 && Math.abs(x - riverX(z)) > 5.2 && Math.abs(x) > LANES_HW && deco.every((h) => Math.hypot(h.position.x - x, h.position.z - z) > 4.5);
-  for (let tries = 0; firPos.length < NF && tries < 3000; tries++) {
-    const x = (rnd() - 0.5) * 90, z = TILE0 - rnd() * LOOP;
-    if (free(x, z)) firPos.push(new THREE.Vector3(x, 0, z));
-  }
-  const tint = new THREE.Color();
-  firPos.forEach((p, i) => firs.setColorAt(i, tint.setHSL(0, 0, 0.82 + (i % 5) * 0.05)));
-  air.add(firs);
   const dummy = new THREE.Object3D();
-  function layoutFirs() {
-    firPos.forEach((p, i) => {
-      dummy.position.copy(p);
+  const tint = new THREE.Color();
+  const tiles = [];
+  for (let t = 0; t < NTILE; t++) {
+    const tile = buildLandTile();
+    tile.position.z = TILE0 - t * LOOP;
+    land.add(tile);
+    tiles.push(tile);
+    const houses = [];
+    for (let i = 0; i < 18; i++) {
+      const z = -185 + i * (LOOP / 18);
+      const side = i % 3;
+      const h = buildDecoHouse({ w: 3.2 + rnd() * 1.2 });
+      // along the road on both sides, or across the river
+      const x = side === 0 ? roadX(z) - 4.6 : side === 1 ? roadX(z) + 4.8 : riverX(z) - 7 - rnd() * 3;
+      h.position.set(x, 0, z);
+      h.rotation.y = (side === 1 ? -Math.PI / 2 : side === 0 ? Math.PI / 2 : 0) + (rnd() - 0.5) * 0.3;
+      tile.add(h);
+      houses.push(h);
+    }
+    const tower = buildTower();
+    tower.position.set(29, 0, -105);
+    tower.rotation.y = -0.4;
+    tile.add(tower);
+    houses.push(tower);
+    deco.push(...houses);
+    const free = (x, z) => Math.abs(x - roadX(z)) > 4 && Math.abs(x - riverX(z)) > 5.2 && Math.abs(x) > LANES_HW && houses.every((h) => Math.hypot(h.position.x - x, h.position.z - z) > 4.5);
+    const firPos = [];
+    for (let tries = 0; firPos.length < NF && tries < 3000; tries++) {
+      const x = (rnd() - 0.5) * 90, z = -rnd() * LOOP;
+      if (free(x, z)) firPos.push([x, z]);
+    }
+    for (let i = 0; i < NF_OUT; i++) firPos.push([(i % 2 ? 1 : -1) * (46 + rnd() * 84), -rnd() * LOOP]);
+    const firs = new THREE.InstancedMesh(firGeo, firMat, firPos.length);
+    firPos.forEach(([x, z], i) => {
+      dummy.position.set(x, 0, z);
       dummy.scale.setScalar(0.7 + (i % 7) * 0.12);
       dummy.rotation.y = i * 1.3;
       dummy.updateMatrix();
       firs.setMatrixAt(i, dummy.matrix);
+      firs.setColorAt(i, tint.setHSL(0, 0, 0.82 + (i % 5) * 0.05));
     });
-    firs.count = firPos.length;
-    firs.instanceMatrix.needsUpdate = true;
+    tile.add(firs);
   }
-  layoutFirs();
+  const hills = buildHills(air);
+  const sky = buildFlightSky();
+  world.scene.add(sky.group);
+  // the outside scene's own ground and forest, which reach under the flight
+  const box = new THREE.Box3();
+  const airZ = S.stage.world(0, 0, CRUISE.z).z;
+  const outsideLand = world.scene.children.filter((o) => o.isMesh && !box.setFromObject(o).isEmpty() && box.min.z < airZ && box.max.y < 20);
+  let pace = 0; // 0..1 of SPEED: the ground starts scrolling once the sleigh is out of the hall
 
   // ---- the three lanes: rows of soft lights in the sky, the sleigh's lane glows warmer ------------
   const NDOT = 16, DOT_GAP = 6;
@@ -258,7 +270,9 @@ export function buildFlight(env) {
       S.deer.forEach((d, i) => teamPos(d, i, 1, 0));
       S.aimReins();
       setCruiseCamera();
+      pace = 1;
     });
+    pace = 0;
     env.sfx("bells");
     board();
     // the reindeer paw the ground, the sleigh trembles
@@ -278,7 +292,13 @@ export function buildFlight(env) {
     // low and close behind through the arch, then up and back to the cruise view
     const chaseNear = new THREE.Vector3(0, 2.4, 8.5), lookNear = new THREE.Vector3(0, 1.2, -10);
     const w = new THREE.Vector3(), off = new THREE.Vector3(), lo = new THREE.Vector3(), desired = new THREE.Vector3(), lookD = new THREE.Vector3();
-    await task.tween(4200, (k, raw) => {
+    // the ground stands still while the sleigh rushes out of the hall; once it is out, the ground
+    // takes over as the sleigh slows down to its cruise: the land always passes at least at SPEED
+    const RISE_MS = 4200;
+    const zOf = (r) => path.getPoint(ease.inOutCubic(clamp(r))).z;
+    await task.tween(RISE_MS, (k, raw) => {
+      const v = ((zOf(raw - 0.005) - zOf(raw + 0.005)) / 0.01) * (1000 / RISE_MS);
+      pace = raw < 0.5 ? 0 : clamp(1 - v / SPEED);
       sl.group.position.copy(path.getPoint(k));
       sl.group.rotation.x = Math.sin(clamp((raw - 0.35) / 0.65) * Math.PI) * 0.22;
       // the team stays narrow under the arch, then spreads out in the air
@@ -558,10 +578,14 @@ export function buildFlight(env) {
       await task.wait(300);
       return;
     }
-    // nothing under it: it lands softly in the snow and goes away with the ground
+    // nothing under it: it lands softly in the snow and goes away with the ground; thrown from the
+    // sleigh it keeps going forward a little, and lands a few steps behind it
     air.attach(present);
+    const pz = present.position.z;
+    const under = tiles.find((tl) => pz <= tl.position.z && pz > tl.position.z - LOOP);
+    under?.attach(present);
     const land = present.position.clone().setY(0.45);
-    land.z += 5;
+    land.z += 5 - (under ? SPEED * pace : 0); // the ground moves on during the 1 s fall
     await arc(task, present, land, 0.5, 1000, ease.in, [1, 0.5, 0]);
     env.sfx("puff");
     env.fx.puff(present.getWorldPosition(new THREE.Vector3()), { count: 8, size: 0.5, rise: 0.8 });
@@ -643,23 +667,19 @@ export function buildFlight(env) {
       sky.group.visible = hills.visible = flying;
       for (const l of laneDots) l.m.visible = airborne;
       if (flying) sky.update(t, world.camera);
+      // the sleigh's own land while it flies, the outside scene's otherwise
+      const over = flying && g.visible;
+      land.visible = over;
+      for (const o of outsideLand) o.visible = !over;
       if (flying) {
-        const step = SPEED * dt;
-        groundTex.offset.y += (step / 190) * 20;
-        for (const h of deco) {
-          h.position.z += step;
-          if (h.position.z > 45) h.position.z -= LOOP;
-          if (h.userData.smoke) smokeStep(h.userData.smoke, dt);
-        }
+        const step = SPEED * pace * dt;
+        groundTex.offset.y += step / SNOW.tile;
         for (const tl of tiles) {
           tl.position.z += step;
-          if (tl.position.z > TILE0 + LOOP) tl.position.z -= 2 * LOOP;
+          if (tl.position.z > TILE0 + LOOP) tl.position.z -= NTILE * LOOP;
+          tl.visible = tl.position.z > -240; // further, all in the fog
         }
-        for (const p of firPos) {
-          p.z += step;
-          if (p.z > 45) p.z -= LOOP;
-        }
-        layoutFirs();
+        for (const h of deco) if (h.userData.smoke) smokeStep(h.userData.smoke, dt);
       }
       if (airborne) {
         dotPhase = (dotPhase + SPEED * dt) % DOT_GAP;

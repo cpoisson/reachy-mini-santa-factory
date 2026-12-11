@@ -310,9 +310,18 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     }
   }
 
+  // The music steps back while Reachy speaks and while the microphone is open.
+  let speaking = false, listening = false;
+  const duckMusic = () => music((m) => m?.duck?.(speaking || listening));
   function setSpeaking(on) {
-    rootEl.classList.toggle("f-speaking", Boolean(on));
-    music((m) => m?.duck?.(Boolean(on)));
+    speaking = Boolean(on);
+    rootEl.classList.toggle("f-speaking", speaking);
+    duckMusic();
+  }
+  function setListening(on, kind) {
+    listening = Boolean(on);
+    hud.setListening(on, kind);
+    duckMusic();
   }
 
   function celebrate() {
@@ -497,7 +506,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     setRecord: safe((n) => hud.setRecord(n)),
     setTurn: safe((n, name) => hud.setTurn(n, name)),
     setSubtitle: safe((t) => hud.setSubtitle(t)),
-    setListening: safe((on, kind) => hud.setListening(on, kind)),
+    setListening: safe(setListening),
     setSpeaking: safe(setSpeaking),
     setRobotStatus: safe((s) => hud.setRobotStatus(s)),
     celebrate: safeP(celebrate),

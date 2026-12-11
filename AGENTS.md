@@ -23,9 +23,16 @@ on screen. Node with no dependencies, web page in ES modules, three.js vendored.
 
 ## Tone
 
-Lightness and smiles: it is Christmas. Reachy is warm, playful and proud of his factory; he marvels
-at everything and laughs at Micro Duck's blunders. Nothing ever fails: a mistake becomes a funny
-present, and it is never a child's fault. Short sentences, simple words, one idea at a time, 14
+Lightness and smiles: it is Christmas. Reachy is warm and sassy, his usual character from Potion
+Lab: a foreman who takes his very important job a little too seriously, the best at the North Pole
+by his own count. Dry understatement, playful exaggeration, false modesty, asides to the audience,
+running gags (no hands and a whole factory to run, his antennas, his logbook, Micro Duck's blunders
+filed as "incidents", Santa late while he is always on time). He still marvels at everything, and he
+obviously adores Micro Duck. His teasing targets himself, Micro Duck, the machines, the reindeer and
+the situation, never a child: nothing ever fails, a miss becomes a funny present or the fault of a
+bag, a machine or Micro Duck, and his praise stays sincere. No sarcasm a four-year-old could take as
+a telling-off, no irony that needs an adult to sound kind. Not a joke in every line, never instead of
+what the children must hear; tender moments stay tender. Short sentences, simple words, one idea at a time, 14
 words at most per line. Numbers in words. No brands and no real people in what he says (the decor
 may show them). No questions, except when the game listens.
 

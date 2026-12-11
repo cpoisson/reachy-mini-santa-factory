@@ -14,5 +14,10 @@
 - 2026-12-11: engine: the five games rebuilt on the new mechanics, the scheduler of the flight, the pace for voice play; toy names composed from parts; French lines, the other packs to review, #27.
 - 2026-12-11: content: English, German, Spanish and European Portuguese packs of the five new games reviewed and polished, toy names checked, #27.
 - 2026-12-11: video: the promo remade on the game as it is now (the house, the rink gag, the storybook menu, the five new games, the hat payoff), #13.
+- 2026-12-11: factory: the machine room becomes a full toy workshop (shelf of toys, garlands and fairy lights, stockings, a tree, a workbench, piles of presents), and Micro Duck gets an idle brain of small behaviours drawn from the real robot's policies, #41.
+- 2026-12-11: contract: in the flight, the arrows Left and Right move the sleigh one lane (the middle lane is on the way), #43.
+- 2026-12-11: content: the foreman gets his sass back, in the five languages: lines, greeting, persona and its situations rewritten; tone rule of `AGENTS.md`, personality and translators' guide updated, #42.
 - 2026-12-11: voice play: a pick may be named by its place (left, middle, right) in the five languages, `words` in each pack, the guide's voice rules and the mail situations say so; Micro Duck's bag gag once per mail game, after the last letter; the machine makes three toys at most, #40.
 - 2026-12-11: story: a deeper thread: the mystery letter crosses every workshop, each host has a worry and a voice trait, Micro Duck earns four badges that unblock the take-off and earn his hat; beat sheet in specs/story.md, `setStory` and `storyBeat` in the contract, sixteen line categories in the five languages, #45.
+- 2026-12-11: contract: the story mode of the menu has a label and no hint; its book shows a capture of the game, #36.
+- 2026-12-11: contract: the music also steps back while the microphone is open; the duck level follows the new music, #39.
