@@ -15,3 +15,4 @@
 - 2026-12-11: content: English, German, Spanish and European Portuguese packs of the five new games reviewed and polished, toy names checked, #27.
 - 2026-12-11: video: the promo remade on the game as it is now (the house, the rink gag, the storybook menu, the five new games, the hat payoff), #13.
 - 2026-12-11: voice play: a pick may be named by its place (left, middle, right) in the five languages, `words` in each pack, the guide's voice rules and the mail situations say so; Micro Duck's bag gag once per mail game, after the last letter; the machine makes three toys at most, #40.
+- 2026-12-11: story: a deeper thread: the mystery letter crosses every workshop, each host has a worry and a voice trait, Micro Duck earns four badges that unblock the take-off and earn his hat; beat sheet in specs/story.md, `setStory` and `storyBeat` in the contract, sixteen line categories in the five languages, #45.

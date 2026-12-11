@@ -422,16 +422,18 @@ audio (a WAV file read by the test) instead of the speaker and the microphone.
 The Story has one thread from the first scene to the last: **Micro Duck's wish**. It is Christmas
 Eve and the sleigh leaves at midnight. Micro Duck is only an apprentice: he has a scarf but no elf
 hat yet. Everything he does to help goes a little wrong, and every time it turns into something good.
+The beat sheet, the hosts' worries and the badges are in [story.md](story.md); this section is the
+interface.
 
 | Scene | Beat | Lines | Factory |
 |---|---|---|---|
-| outside | It is Christmas Eve, the sleigh leaves at midnight; Micro Duck, the apprentice with no hat yet, slides in | `story_eve` after `arrival` | `setClock(19)`, `duckHat(false)` at the start of the Story |
-| mail | Once every letter is found he climbs out of a bag, a letter stuck on his head, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later | `story_letter` after `duck_bag` | `duck("letter")` (instead of `fall_in_bag`) |
-| machine | (the lever gag) | | `setClock(21)` at the start of the scene |
-| wrap | (the wrapped gag) | | `setClock(22)` |
-| sleigh | (the sack gag): he wants to come on the round | | `setClock(23)` |
-| flight | The gauge stops one tap short of full, whatever the children do: the magic lacks a spark. Micro Duck quacks, the gauge fills, the sleigh takes off at midnight | `story_stuck`, then `story_spark` | `setClock(24)`, `duck("spark")`, `flightCharge(1)` |
-| finale | Santa opens the mystery letter: it is Micro Duck's own, he wishes to be a real elf. Santa gives him his hat. Then Merry Christmas | `story_reveal`, `story_hat` before `merry_christmas` | `showLetter(text)` → (text: `screen.duckLetter`), `showLetter(null)`, `duckHat(true)` →, `duck("wave")` |
+| outside | It is Christmas Eve, the sleigh leaves at midnight; Micro Duck, the apprentice with no hat yet, slides in. The foreman wants zero incidents tonight | `story_eve` after `arrival`, then `story_goal` | `setClock(19)`, `duckHat(false)`, `setStory({ letter: false, badges: [] })` at the start of the Story |
+| mail | Once every letter is found he climbs out of a bag, a letter stuck on his head, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later. Before the game, Madame Tampon's worry (a letter is missing); after the letter, the first badge | `story_mail_worry` after `goTo`; `story_letter` after `duck_bag`, then `story_mail_badge` | `storyBeat("worry")` →; `duck("letter")` (instead of `fall_in_bag`); `setStory` with `letter: true`; `storyBeat("badge", "stamp")` → |
+| machine | Boulon's worry (his machine coughed); the game with the lever gag; the machine reads the mystery letter and makes no toy; the second badge | `story_machine_worry` after `goTo`; `story_machine_letter` then `story_machine_badge` before `machine_done` | `setClock(21)` at the start of the scene; `storyBeat("worry")` →, `storyBeat("letter_machine")` →, `storyBeat("badge", "bolt")` → |
+| wrap | The penguins' worry (they bicker about the beat); the game with the wrapped gag; the letter is wrapped by mistake and Micro Duck finds it on the beat; the third badge | `story_wrap_worry`; `story_wrap_letter` then `story_wrap_badge` before `wrap_done` | `setClock(22)`; `storyBeat("worry")` →, `storyBeat("letter_wrap")` →, `storyBeat("badge", "ribbon")` → |
+| sleigh | Comète's worry (being late); the game with the sack gag: he wants to come on the round; Comète weighs the letter, light as a feather then heavy as a big wish; the fourth badge | `story_sleigh_worry`; `story_sleigh_letter` then `story_sleigh_badge` before `sleighReady` | `setClock(23)`; `storyBeat("worry")` →, `storyBeat("letter_sleigh")` →, `storyBeat("badge", "bell")` → |
+| flight | The gauge stops one tap short of full, whatever the children do: the magic lacks a spark. The four badges light up, one lesson each; then Micro Duck quacks, the gauge fills, the sleigh takes off at midnight | `story_stuck`, `story_recall_a`, `story_recall_b`, then `story_spark` | `setClock(24)`, `storyBeat("recall", id)` → four times, `duck("spark")`, `flightCharge(1)` |
+| finale | Santa opens the mystery letter: it is Micro Duck's own, he wishes to be a real elf. Santa counts the four badges: the hat is earned. The foreman's report. Then Merry Christmas | `story_reveal`, `story_earned`, `story_hat`, `story_report` before `merry_christmas` | `setStory` with `letter: false`, `showLetter(text)` → (text: `screen.duckLetter`), `showLetter(null)`, `storyBeat("honor")` →, `duckHat(true)` →, `duck("wave")`; `setStory(null)` when the Story ends or is left |
 
 Additions to route F: `setClock(hour | null)` (a round clock in the HUD, 19 to 24; 24 shows
 midnight and rings), `duckHat(on)` → (Micro Duck with or without his elf hat; `true` is a small
@@ -439,3 +441,24 @@ ceremony: the hat comes down on his head, stars), `showLetter(text | null)` → 
 the scene, child's handwriting, a duck-foot seal as signature), and the gags `duck("letter")` and
 `duck("spark")`. Outside the Story (a workshop alone) Micro Duck wears his hat and none of these
 beats is played; the clock is hidden.
+
+The thread of the letter and the badges adds two methods to route F, both optional for a factory
+(the engine calls them through `act` and `fx`, a missing one is skipped):
+
+- `setStory(state | null)`: `state` is `{ letter: boolean, badges: string[] }`. The HUD shows a tray
+  under the clock, an envelope with the duck-foot seal (lit when `letter`) and four places, lit for
+  the ids in `badges` (`"stamp"`, `"bolt"`, `"ribbon"`, `"bell"`, in that order). While `letter` is
+  true Micro Duck carries the letter on his head, in every scene. `null` hides the tray and removes
+  the letter. The tray is not cleared by `reset()` or `goTo()`, as the clock.
+- `storyBeat(name, arg?)` →: plays one beat of the Story in the current scene and resolves at its
+  end. `"worry"`: a thought bubble over the host of the scene with a picture of the worry. `"badge"`
+  (`arg`: the badge id): the same bubble ticked, then the badge appears over the host, goes to Micro
+  Duck, then to its place on the tray. `"letter_machine"`, `"letter_wrap"`, `"letter_sleigh"`: what
+  happens to the letter in that scene; Micro Duck moves and comes back to his spot. `"recall"`
+  (`arg`: a badge id): that badge lights on the tray and sends a spark into the magic gauge.
+  `"honor"`: the four badges light in turn and send a spark to Micro Duck. An unknown name, or a
+  beat of another scene, resolves at once. A beat is cancelled by `reset()` and `goTo()` as any
+  animation, and leaves nothing behind.
+
+Engine: `web/engine/thread.js` holds the thread (`ctx.story = { letter, badges }`) and the helpers
+the scenes call; each does nothing unless `cfg.mode === "story"`. No beat listens.
