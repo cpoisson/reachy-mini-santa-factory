@@ -126,6 +126,16 @@ const store = {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// The splash of web/index.html stays until the title screen has been drawn, then fades away.
+function hideSplash() {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    splash.classList.add('is-leaving');
+    setTimeout(() => splash.remove(), 700);
+  }));
+}
+
 // Title screen, outside in the snow in front of the factory: Reachy says a short line now and then,
 // Micro Duck waddles or slides by, until Go. The settings open from the gear button or
 // SETTINGS_KEY; on the very first visit, by themselves, before he says anything.
@@ -137,6 +147,7 @@ async function titleScreen({ factory, lines, guideVoice, look, screen, languages
   factory.setTurn(null);
   factory.goTo('outside');
   factory.showTitle(true);
+  hideSplash();
   const gear = document.createElement('button');
   gear.type = 'button';
   gear.className = 'title-settings';
