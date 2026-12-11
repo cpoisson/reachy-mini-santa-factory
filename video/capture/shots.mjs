@@ -2,134 +2,186 @@
 // filmed for `ms`. A step is [ms, js]: js runs in the page at that virtual time, with SHOT.F the
 // factory (docs/specs/contract.md, route F) and SHOT.cam(p0, look0, p1, look1, ms, ease) a camera
 // move. Shot times are written on the music's grid (src/lib.rs): one bar of Jingle Bells is
-// 1818 ms, the Silent Night intro 5455 ms. The edit picks its part of each shot in src/lib.rs.
+// 1818 ms, one beat 455 ms. The edit picks its part of each shot in src/lib.rs.
 const F = "SHOT.F";
 const BAR = 240000 / 132; // 1818.18 ms
-const SN = 6 * (60000 / 66); // 5454.5 ms
-const story = (scene, clock) => [[0, `${F}.goTo("${scene}")`], [0, `${F}.duckHat(false)`], [0, `${F}.setClock(${clock})`]];
+const BEAT = BAR / 4; // 454.5 ms
 const ms = (t) => Math.round(t);
+const go = (scene) => [[0, `${F}.goTo("${scene}")`], [0, `${F}.duckHat(false)`]];
+const MODES = `[
+  { key: "1", id: "story", label: "L'histoire", hint: "Toute la fabrique, du début à la fin" },
+  { key: "2", id: "mail", label: "Le courrier" }, { key: "3", id: "machine", label: "La machine" },
+  { key: "4", id: "wrap", label: "L'emballage" }, { key: "5", id: "sleigh", label: "Le traîneau" },
+  { key: "6", id: "flight", label: "La tournée" }]`;
 
 export const SHOTS = [
-  // One take from the snow into the mail room: the box at night, Micro Duck slides in (no hat
-  // yet), the door opens on the first bar of Jingle Bells, the camera rides in, a letter is
-  // sorted into the red bag and the next one lands on Micro Duck's head.
+  // the house at night, from high over the firs down to the rink
   {
-    name: "intro",
+    name: "house",
     setupMs: 600,
-    setup: [[0, `${F}.duckHat(false)`], [0, `${F}.setClock(19)`]],
-    ms: ms(SN + 4 * BAR + 800),
+    setup: [[0, `${F}.duckHat(false)`]],
+    ms: 4500,
+    actions: [[0, `SHOT.cam([0, 17, 98], [0, 17.5, 0], [0, 8, 66], [0, 15, 0], 4500, "out")`]],
+  },
+  // Micro Duck skates in, one pirouette too many, a belly slide into the snowman: the hat flies
+  // (the game's own camera follows him)
+  {
+    name: "rink",
+    setupMs: 600,
+    setup: [[0, `${F}.duckHat(false)`]],
+    ms: 7500,
+    actions: [[0, `${F}.duck("slide_in")`]],
+  },
+  // the storybook menu over the snowy night
+  {
+    name: "menu",
+    setupMs: 1500,
+    setup: [[0, `${F}.duckHat(false)`]],
+    ms: 2500,
+    actions: [[0, `${F}.showMenu(${MODES})`]],
+  },
+  // the door opens and the camera rides in, past Micro Duck (the edit cuts before the mail room:
+  // the duck stays outside, so he never jumps from one stage to another in the frame)
+  {
+    name: "door",
+    setupMs: 600,
+    setup: [[0, `${F}.duckHat(false)`]],
+    ms: 5000,
     actions: [
-      [0, `SHOT.cam([0, 17, 98], [0, 15, 0], [0, 6, 56], [0, 12.5, 0], ${ms(SN)}, "out")`],
-      [1300, `${F}.duck("slide_in")`],
-      [ms(SN), `SHOT.free()`],
-      [ms(SN), `${F}.openDoor()`],
-      [ms(SN + 0.75 * BAR), `${F}.goTo("mail")`],
-      [ms(SN + 1.6 * BAR), `${F}.setClock(20)`],
-      [ms(SN + 2.1 * BAR), `${F}.mailLetter("red")`],
-      [ms(SN + 2.7 * BAR), `${F}.mailOpen("red", true)`],
-      [ms(SN + 3.1 * BAR), `${F}.duck("letter")`],
+      [0, `SHOT.cam([0, 4.4, 42.5], [0, 5.6, 0], [0, 4.4, 4], [0, 4, -10], 3500, "smooth")`],
+      [300, `${F}.openDoor()`],
     ],
   },
+  // the shell game: the golden letter drops into the middle sack, three swaps, the right sack
+  {
+    name: "mail",
+    setupMs: 7000,
+    setup: go("mail"),
+    ms: 5200,
+    actions: [
+      [0, `SHOT.camL("mail", [0, 5.6, 10.2], [0, 1.5, -0.8], [0, 4.9, 8.8], [0, 1.6, -0.6], 5200, "linear")`],
+      [0, `${F}.mailLetter("green")`],
+      [2000, `${F}.mailShuffle([["green","red"],["red","yellow"],["green","red"]], 380)`],
+      [3300, `${F}.mailOpen("yellow", true)`],
+    ],
+  },
+  // the toy inventor: head, body, feet into the hoppers, the lever, the toy pops out
   {
     name: "machine",
     setupMs: 7000,
-    setup: story("machine", 21),
-    ms: 4200,
+    setup: [...go("machine"), [6500, `${F}.machineOrder({ slot: "feet", pickId: "green" })`], [6600, `${F}.machineStage("head")`]],
+    ms: 7500,
     actions: [
-      [0, `SHOT.cam([-1, 4.9, -7], [10.6, 2.7, -7], [1.2, 4.5, -7], [10.6, 2.6, -7], 4200, "linear")`],
-      [0, `${F}.machineOrder({ slot: "feet", pickId: "green" })`],
-      [150, `${F}.machineFeed("head", "red")`],
-      [450, `${F}.machineFeed("body", "yellow")`],
-      [750, `${F}.machineFeed("feet", "green")`],
-      [1050, `${F}.machineRun({ head: "red", body: "yellow", feet: "green" })`],
+      [0, `SHOT.camL("machine", [-0.6, 5.4, 10.4], [-1.2, 3.2, -1], [-1.6, 4.4, 9.4], [-1.8, 2.4, -0.6], 7500, "linear")`],
+      [0, `${F}.machineFeed("head", "yellow")`],
+      [450, `${F}.machineStage("body")`],
+      [500, `${F}.machineFeed("body", "red")`],
+      [950, `${F}.machineStage("feet")`],
+      [1000, `${F}.machineFeed("feet", "green")`],
+      [1450, `${F}.machineRun({ head: "yellow", body: "red", feet: "green" })`],
     ],
   },
+  // memory in rhythm, on the music's beat: the penguins show three papers, the same three go on
+  // the present, the bow
   {
     name: "wrap",
     setupMs: 7000,
-    setup: story("wrap", 22),
-    ms: 4200,
+    setup: [...go("wrap"), [ms(7000 + 400 - 2 * BEAT), `${F}.wrapBeat(${BEAT})`]],
+    ms: 4600,
     actions: [
-      [0, `SHOT.cam([2.5, 5.4, -18], [-10, 2.2, -18], [0.6, 4.9, -18], [-10, 2.1, -18], 4200, "linear")`],
-      [0, `${F}.wrapBeat(450)`],
-      [100, `${F}.wrapAdd("red", true)`],
-      [550, `${F}.wrapAdd("green", true)`],
-      [1000, `${F}.wrapAdd("yellow", true)`],
-      [1450, `${F}.wrapFinish(true)`],
+      [0, `SHOT.camL("wrap", [0, 5.8, 9.8], [0, 1.6, -0.9], [0, 5.1, 8.6], [0, 1.5, -0.7], 4600, "linear")`],
+      [400, `${F}.wrapShow("red")`],
+      [ms(400 + BEAT), `${F}.wrapShow("yellow")`],
+      [ms(400 + 2 * BEAT), `${F}.wrapShow("green")`],
+      [ms(400 + 3 * BEAT), `${F}.wrapAdd("red", true)`],
+      [ms(400 + 4 * BEAT), `${F}.wrapAdd("yellow", true)`],
+      [ms(400 + 5 * BEAT), `${F}.wrapAdd("green", true)`],
+      [ms(400 + 6 * BEAT), `${F}.wrapFinish(true)`],
     ],
   },
+  // the crane: three presents already on the pile, one more swings, drops, the pile wobbles
   {
     name: "sleigh",
-    setupMs: 7000,
-    setup: story("sleigh", 23),
-    ms: 4200,
+    setupMs: 15000,
+    setup: [
+      ...go("sleigh"),
+      ...[0, 1, 2].flatMap((i) => [
+        [6500 + i * 2600, `${F}.sleighSwing(${[2, 3, 1][i]}, 2000)`],
+        [6500 + i * 2600 + 1700, `${F}.sleighDrop()`],
+        [6500 + i * 2600 + 1700, `${F}.sleighLand("${["perfect", "ok", "perfect"][i]}", ${[0, 0.25, 0.3][i]})`],
+      ]),
+    ],
+    ms: 5000,
     actions: [
-      [0, `SHOT.cam([0, 6, -20.8], [0, 2.2, -33.2], [0, 5.2, -23.2], [0, 2.2, -33.2], 4200, "linear")`],
+      [0, `SHOT.camL("sleigh", [1.0, 5.6, 10.4], [0.4, 3.6, -0.5], [0.8, 5.2, 9.2], [0.3, 3.6, -0.5], 5000, "linear")`],
       [0, `${F}.sleighSwing(2, 1600)`],
       [1500, `${F}.sleighDrop()`],
-      [1500, `${F}.sleighLand("perfect", 0)`],
-      [2000, `${F}.sleighSwing(1, 1600)`],
-      [3300, `${F}.sleighDrop()`],
-      [3300, `${F}.sleighLand("ok", 0.3)`],
+      [1500, `${F}.sleighLand("ok", 0.6)`],
     ],
   },
-  // Micro Duck's mystery letter over the sleigh, then midnight: the clock rings, his quack is the
-  // spark the magic lacked, the gauge fills and the sleigh takes off through the big arch.
+  // everyone taps Go: the magic gauge fills, the sleigh leaves through the big arch
   {
-    name: "midnight",
+    name: "takeoff",
     setupMs: 7000,
-    setup: [...story("flight", 23), [6500, `${F}.flightCharge(0.85)`]],
-    ms: ms(4 * BAR + 800),
+    setup: [...go("flight"), [6500, `${F}.flightCharge(0.3)`]],
+    ms: 5500,
     actions: [
-      [0, `SHOT.cam([0, 10.4, -12.5], [0, 3.2, -35], [0, 8.8, -17.5], [0, 3.2, -35], ${ms(2 * BAR)}, "out")`],
-      [ms(2 * BAR), `SHOT.free()`],
-      [150, `${F}.showLetter(SHOT.screen.duckLetter)`],
-      [ms(1.75 * BAR), `${F}.showLetter(null)`],
-      [ms(2 * BAR), `${F}.setClock(24)`],
-      [ms(2 * BAR + 50), `${F}.duck("spark")`],
-      [ms(2 * BAR + 100), `${F}.flightCharge(1)`],
-      [ms(2 * BAR + 200), `${F}.takeoff()`],
+      [700, `${F}.flightCharge(0.5)`],
+      [900, `${F}.flightCharge(0.7)`],
+      [1100, `${F}.flightCharge(0.9)`],
+      [1300, `${F}.flightCharge(1)`],
+      [1400, `${F}.takeoff()`],
     ],
   },
+  // three lanes over the village: a star caught, a cloud dodged, a present into a chimney
   {
-    name: "round",
+    name: "lanes",
     setupMs: 14000,
-    setup: [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [7000, `${F}.takeoff()`]],
-    ms: 4200,
+    setup: [...go("flight"), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]],
+    ms: 5000,
     actions: [
-      [0, `${F}.flightSpawn("house", "green", 1500)`],
-      [1250, `${F}.flightDrop(true)`],
+      [0, `${F}.flightSpawn("star", "green", 1000)`],
+      [1000, `${F}.flightHit("star", "green")`],
+      [200, `${F}.flightSpawn("cloud", "green", 2200)`],
+      [1300, `${F}.flightLane("red")`],
+      [2200, `${F}.flightHit("miss", "green")`],
+      [400, `${F}.flightSpawn("star", "red", 2000)`],
+      [2400, `${F}.flightHit("star", "red")`],
+      [600, `${F}.flightSpawn("house", "red", 2900)`],
+      [3450, `${F}.flightDrop(true)`],
     ],
   },
-  // The finale: Santa gives Micro Duck his hat (close on him), then everyone says Merry Christmas
-  // (the game's own words are left out: the edit writes them, bigger).
+  // the finale: the hat comes down on Micro Duck (close on him)
   {
     name: "hat",
     setupMs: 8000,
-    setup: story("finale", 24),
-    ms: 4200,
+    setup: go("finale"),
+    ms: 4000,
     actions: [
-      [0, `SHOT.cam([0, 3.4, 30], [0, 2.5, 21.7], [0, 2.35, 27.6], [0, 1.75, 21.7], 3600, "smooth")`],
-      [250, `${F}.duckHat(true)`],
+      [0, `SHOT.cam([0, 3.3, 29.5], [0, 2.5, 21.7], [0, 2.6, 26.7], [0, 2.15, 21.7], 3600, "smooth")`],
+      [0, `${F}.duckHat(true)`],
     ],
   },
+  // everyone says Merry Christmas, the camera rises to the fireworks (the game's own words are
+  // left out: the edit writes them, bigger)
   {
     name: "noel",
     setupMs: 8000,
-    setup: [...story("finale", 24), [500, `${F}.duckHat(true)`]],
-    ms: 7500,
+    setup: [...go("finale"), [500, `${F}.duckHat(true)`]],
+    ms: 5000,
     actions: [
-      [0, `SHOT.cam([0, 3.4, 31], [0, 4.6, 8], [0, 6.4, 44], [0, 9.6, 8], 7500, "out")`],
+      [0, `SHOT.cam([0, 3.4, 31], [0, 4.6, 8], [0, 6.4, 42], [0, 9.6, 8], 5000, "out")`],
       [0, `${F}.finale(" ")`],
     ],
   },
+  // Reachy Mini in the crowd, with his Santa hat, under the end card
   {
     name: "reachy",
     setupMs: 8000,
-    setup: [...story("finale", 24), [500, `${F}.duckHat(true)`]],
-    ms: 4500,
+    setup: [...go("finale"), [500, `${F}.duckHat(true)`]],
+    ms: 4000,
     actions: [
-      [0, `SHOT.cam([5.0, 1.8, 25.6], [5.15, 1.25, 20.1], [5.3, 1.6, 24.2], [5.35, 1.2, 20.1], 4500, "linear")`],
+      [0, `SHOT.cam([4.5, 1.75, 23.8], [5.5, 1.3, 20.1], [4.8, 1.6, 23.1], [5.75, 1.25, 20.1], 4000, "linear")`],
       [0, `${F}.finale(" ")`],
     ],
   },

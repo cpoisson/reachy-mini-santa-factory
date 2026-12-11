@@ -1,12 +1,13 @@
 //! Santa's Toy Factory (La Fabrique à jouets du Père Noël): a 45 s promo, 1920x1080 at 30 fps.
 //!
 //! The cut sits on the music (music/render.mjs, the game's own tunes):
-//! - 0 to `SN` (5.45 s), "Silent Night" on the music box: the giant toy box in the snow at
-//!   night, the title, Micro Duck slides in, with no elf hat yet.
-//! - `SN` to `JB_END` (41.8 s), "Jingle Bells", one bar = `BAR` (1.82 s): the door opens on the
-//!   first note and the same take rides into the mail room; then the workshops, two bars each
-//!   (machine, wrapping, sleigh); Micro Duck's letter; midnight and the take-off; the round
-//!   over the village; Santa gives him his hat; "Joyeux Noël".
+//! - 0 to `SN` (5.45 s), "Silent Night" on the music box: the half-timbered house in the snow at
+//!   night with the title, then Micro Duck skates in on the rink.
+//! - `SN` to `JB_END` (41.8 s), "Jingle Bells", one bar = `BAR` (1.82 s): his pirouette goes on
+//!   into the belly slide and the snowman's hat; the storybook menu; the door opens and the camera
+//!   rides in for the chorus; one shot per game, each on its own mechanic (the sacks, the toy
+//!   machine, the wrapping in rhythm, the crane, the take-off and the three lanes); Micro Duck gets
+//!   his elf hat; "Joyeux Noël".
 //! - `JB_END` to `END`: the last chord rings over the end card.
 //!
 //! Every picture of the game is real footage (footage/*.mp4, filmed from the running game by
@@ -28,6 +29,8 @@ pub const HEIGHT: usize = 1080;
 
 /// Two bars of Silent Night at 66 BPM (3 beats a bar).
 const SN: f32 = 6. * 60. / 66.;
+/// One Silent Night beat.
+const SN_BEAT: f32 = 60. / 66.;
 /// One bar of Jingle Bells at 132 BPM (4 beats): one Silent Night beat is two of these beats.
 const BAR: f32 = 4. * 60. / 132.;
 const BEAT: f32 = BAR / 4.;
@@ -38,15 +41,27 @@ const END: f32 = 45.0;
 
 // ---------------------------------------------------------------- the cut (global seconds)
 
-const MACHINE_AT: f32 = jb(4.); // the chorus starts
-const WRAP_AT: f32 = jb(6.);
-const SLEIGH_AT: f32 = jb(8.);
-const LETTER_AT: f32 = jb(10.);
-/// The clock strikes midnight: two bars into the letter shot.
-const MIDNIGHT_AT: f32 = jb(12.);
-const ROUND_AT: f32 = jb(14.);
-const HAT_AT: f32 = jb(16.);
-const NOEL_AT: f32 = jb(18.);
+/// From the house to the rink on the fourth beat of Silent Night.
+const RINK_AT: f32 = 4. * SN_BEAT;
+/// Micro Duck's belly slide meets the snowman: 5.19 s after the gag starts in rink.mp4
+/// (outside.js: 1300 + 380 + 900 + 700 + 150 + 300 + 160 + 1300 ms), put on the third beat of bar 1.
+const BUMP_AT: f32 = jb(1.5);
+const BUMP_IN_FILE: f32 = 5.19;
+/// When the door shot's camera leaves the doorway glow, in seconds from the Door cue (strip).
+const DOOR_GLOW: f32 = 2.3;
+/// "Oups !": over the house on the left, clear of Micro Duck, the snowman and the flying hat.
+const OUPS: (f32, f32) = (560., 380.);
+const MENU_AT: f32 = jb(2.);
+/// The door opens on the last bar of the verse; the camera is in the hall for the chorus.
+const DOOR_AT: f32 = jb(3.);
+const MAIL_AT: f32 = jb(5.);
+const MACHINE_AT: f32 = jb(7.);
+const WRAP_AT: f32 = jb(9.5);
+const SLEIGH_AT: f32 = jb(11.5);
+const TAKEOFF_AT: f32 = jb(13.5);
+const LANES_AT: f32 = jb(15.);
+const HAT_AT: f32 = jb(17.);
+const NOEL_AT: f32 = jb(18.5);
 const CARD_AT: f32 = JB_END;
 
 /// How a shot comes in over the one before.
@@ -62,13 +77,28 @@ enum Enter {
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Kind {
-    Intro,
-    Workshop,
-    Midnight,
-    Round,
+    House,
+    Rink,
+    Plain,
+    /// The three lanes: a slow push in on the sleigh, drawn here.
+    Lanes,
     Hat,
     Noel,
     Card,
+}
+
+/// The tag of a shot: its text and colours, and when it shows (seconds from the cue; `until`
+/// below zero counts from the end of the shot).
+#[derive(Debug, Clone, Copy)]
+struct Tag {
+    text: &'static str,
+    fill: &'static str,
+    ink: &'static str,
+    at: f32,
+    until: f32,
+    /// Where it stands: bottom centre unless the action is there.
+    x: f32,
+    y: f32,
 }
 
 #[derive(Debug)]
@@ -82,8 +112,7 @@ pub struct Shot {
     len: f32,
     ov: f32,
     enter: Enter,
-    /// The tag of the workshop, its text and colours.
-    tag: Option<(&'static str, &'static str, &'static str)>,
+    tag: Option<Tag>,
     /// How the next shot comes in, and how long before its cue (filled in by `PromoVideo::new`).
     next: (Enter, f32),
 }
@@ -98,7 +127,23 @@ impl Shot {
         Self { name, kind, clip, cue, len, ov, enter, tag: None, next: (Enter::Cut, 0.) }
     }
     fn tag(mut self, text: &'static str, fill: &'static str, ink: &'static str) -> Self {
-        self.tag = Some((text, fill, ink));
+        self.tag = Some(Tag { text, fill, ink, at: 0.1, until: -0.45, x: W / 2., y: 920. });
+        self
+    }
+    /// The tag elsewhere than at the bottom centre.
+    fn tag_at(mut self, x: f32, y: f32) -> Self {
+        if let Some(t) = self.tag.as_mut() {
+            t.x = x;
+            t.y = y;
+        }
+        self
+    }
+    /// The tag only from `at` to `until` (seconds from the cue).
+    fn tag_during(mut self, at: f32, until: f32) -> Self {
+        if let Some(t) = self.tag.as_mut() {
+            t.at = at;
+            t.until = until;
+        }
         self
     }
 }
@@ -112,16 +157,31 @@ impl PromoVideo {
         use Enter::*;
         use Kind::*;
         let mut shots = vec![
-            // the take from the snow to the mail room, from its first frame
-            Shot::new("Intro", Intro, "intro.mp4", 0., MACHINE_AT, 0., Cut, 0.).tag("Le courrier", RED, CREAM),
-            // the toy pops out at about 3.6 s of the file: 3.0 s into the shot
-            Shot::new("Machine", Workshop, "machine.mp4", MACHINE_AT, WRAP_AT, 0.6, FromRight, 0.35).tag("La machine à cadeaux", GREEN, CREAM),
-            Shot::new("Wrap", Workshop, "wrap.mp4", WRAP_AT, SLEIGH_AT, 0.45, FromRight, 0.35).tag("L'emballage", YELLOW, INK),
-            Shot::new("Sleigh", Workshop, "sleigh.mp4", SLEIGH_AT, LETTER_AT, 0.4, FromRight, 0.35).tag("Le traîneau", RED, CREAM),
-            // the letter shows from 0.15 s of the file; midnight is two bars in, as in the file
-            Shot::new("Midnight", Midnight, "midnight.mp4", LETTER_AT, ROUND_AT, 0.35, FromRight, 0.35).tag("La lettre de Micro Duck", YELLOW, INK),
-            Shot::new("Round", Round, "round.mp4", ROUND_AT, HAT_AT, 0.4, FromTop, 0.4).tag("La grande tournée", GREEN, CREAM),
-            Shot::new("Hat", Hat, "hat.mp4", HAT_AT, NOEL_AT, 0.4, Dissolve, 0.4),
+            // the house at night, from high over the firs down towards the rink
+            Shot::new("House", House, "house.mp4", 0., RINK_AT, 0., Cut, 0.),
+            // the gag from his glide in; the bump lands on BUMP_AT, the cut comes while he still
+            // wears the snowman's hat (it flies home at 6.27 s of the file)
+            Shot::new("Rink", Rink, "rink.mp4", RINK_AT, MENU_AT, BUMP_IN_FILE - (BUMP_AT - RINK_AT), Dissolve, 0.4),
+            Shot::new("Menu", Plain, "menu.mp4", MENU_AT, DOOR_AT, 0.45, Dissolve, 0.3).tag("Cinq jeux et une histoire", GREEN, CREAM).tag_during(0.0, 1.55),
+            // the door opens 0.2 s into the shot; the camera is through it at about 2.5 s
+            Shot::new("Door", Plain, "door.mp4", DOOR_AT, MAIL_AT, 0.1, Cut, 0.),
+            // the letter is in the air at the cue and drops into the middle sack; three swaps from
+            // 2.0 s of the file; the right sack opens at 3.3 s
+            Shot::new("Mail", Plain, "mail.mp4", MAIL_AT, MACHINE_AT, 0.85, FromRight, 0.35).tag("Retrouve la lettre", RED, CREAM).tag_during(0.1, 1.2),
+            // head, body and feet drop in (0 to 1.5 s of the file), the lever, the toy pops out
+            // at about 3.4 s and takes off on its rocket feet
+            Shot::new("Machine", Plain, "machine.mp4", MACHINE_AT, WRAP_AT, 0.55, FromRight, 0.35).tag("Invente ton jouet", GREEN, CREAM).tag_during(0.1, 1.6),
+            // the penguins show the three papers from 0.4 s of the file, one per beat of the
+            // music (the shot starts on a beat), the three strips follow, then the bow
+            Shot::new("Wrap", Plain, "wrap.mp4", WRAP_AT, SLEIGH_AT, 0.4, FromRight, 0.35).tag("Emballe en rythme", YELLOW, INK).tag_at(W / 2., 125.),
+            // the present swings, drops at 1.5 s of the file and lands off-centre: the pile wobbles
+            Shot::new("Sleigh", Plain, "sleigh.mp4", SLEIGH_AT, TAKEOFF_AT, 0.35, FromRight, 0.35).tag("Empile les cadeaux", RED, CREAM).tag_at(W / 2., 975.),
+            // the gauge fills (0.7 to 1.3 s of the file), Micro Duck hops in, the sleigh goes
+            Shot::new("Takeoff", Plain, "takeoff.mp4", TAKEOFF_AT, LANES_AT, 1.2, FromRight, 0.35).tag("Tous ensemble !", YELLOW, INK).tag_during(0.1, 1.3),
+            // a star caught, a lane change past a cloud, a present into a chimney (3.45 s of the file)
+            Shot::new("Lanes", Lanes, "lanes.mp4", LANES_AT, HAT_AT, 0.7, FromTop, 0.4).tag("Livre les cadeaux", GREEN, CREAM).tag_during(0.1, 1.9),
+            // the elf hat comes down from the sky and lands on his head at about 2.0 s of the file
+            Shot::new("Hat", Hat, "hat.mp4", HAT_AT, NOEL_AT, 0.9, Dissolve, 0.4),
             Shot::new("Noel", Noel, "noel.mp4", NOEL_AT, CARD_AT, 0.3, Cut, 0.),
             Shot::new("Card", Card, "reachy.mp4", CARD_AT, END, 0.6, Dissolve, 0.5),
         ];
@@ -138,14 +198,20 @@ impl Default for PromoVideo {
 
 impl Scene for Shot {
     fn name(&self) -> &'static str { self.name }
-    fn duration(&self) -> Duration<'_> { Duration::Seconds(self.len) }
-    fn overlap(&self) -> Overlap { if self.ov > 0. { Overlap::Previous(self.ov) } else { Overlap::None } }
+    // a hair over the whole frames, so that rounding down never loses a frame and the cuts stay
+    // on the music's grid
+    fn duration(&self) -> Duration<'_> { Duration::Seconds(self.len + 0.001) }
+    fn overlap(&self) -> Overlap { if self.ov > 0. { Overlap::Previous(self.ov + 0.001) } else { Overlap::None } }
 
     fn render_frame<'a>(&'a self, mut frame: Frame, ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {
         // u: seconds from the cue (negative during the transition in); g: global seconds
         let u = frame.seconds() - self.ov;
         let g = self.cue + u;
-        let picture = self.clip.image(&frame, ctx).map(|img| fframes::svgr!(<image href={img.href()} x="0" y="0" width="1920" height="1080" />));
+        // the lanes: a slow push in towards the sleigh and the chimneys under it
+        let zoom = if self.kind == Kind::Lanes { lerp(1.0, 1.14, in_out(u, 0., self.len)) } else { 1. };
+        let (zx, zy) = (W * 0.42, H * 0.42);
+        let lens = format!("translate({:.1} {:.1}) scale({zoom:.4}) translate({:.1} {:.1})", zx, zy, -zx, -zy);
+        let picture = self.clip.image(&frame, ctx).map(|img| fframes::svgr!(<image href={img.href()} x="0" y="0" width="1920" height="1080" transform={lens} />));
 
         // the way in: this shot over the one before
         let p = if self.ov > 0. { out(u, -self.ov, self.ov) } else { 1. };
@@ -172,15 +238,9 @@ impl Scene for Shot {
         }
 
         let overlay = self.overlay(&mut frame, ctx, u, g);
-        let tag = self.tag.map(|(text, fill, ink)| {
-            let (at, until) = match self.kind {
-                // the mail room comes into view at the end of the ride in
-                Kind::Intro => (jb(2.) + 0.15, MACHINE_AT - 0.45),
-                // under the letter card, gone before midnight
-                Kind::Midnight => (0.35, MIDNIGHT_AT - LETTER_AT - 0.4),
-                _ => (0.1, self.len - 0.45),
-            };
-            tag(&mut frame, ctx, u, at, until, text, fill, ink)
+        let tag = self.tag.map(|t| {
+            let until = if t.until < 0. { self.len + t.until } else { t.until };
+            tag(&mut frame, ctx, u, t.at, until, t.text, t.fill, t.ink, t.x, t.y)
         });
 
         fframes::svgr!(
@@ -199,44 +259,53 @@ impl Shot {
     /// What is drawn over the footage, for each kind of shot (`u`: seconds from the cue).
     fn overlay<'a>(&'a self, frame: &mut Frame, ctx: &FFramesContext<'a, '_>, u: f32, g: f32) -> Svgr<'a> {
         match self.kind {
-            Kind::Intro => {
-                // the title over the night sky while the camera comes down to the box; the
-                // snow thins out as the take goes indoors
-                let gone = inn(u, SN - 1.5, 0.45);
+            Kind::House => {
+                // the title over the night sky while the camera comes down to the house
+                let gone = inn(u, self.len - 0.55, 0.4);
                 let lift = gone * -60.;
-                let l1 = line(frame, ctx, u, 0.55, 0.22, &["La", "Fabrique", "à", "jouets"], W / 2., 135., 100., CREAM);
-                let l2 = line(frame, ctx, u, 1.45, 0.2, &["du", "Père", "Noël"], W / 2., 300., 136., GOLD);
+                let l1 = line(frame, ctx, u, 0.3, 0.16, &["La", "Fabrique", "à", "jouets"], W / 2., 125., 96., CREAM);
+                let l2 = line(frame, ctx, u, 0.95, 0.16, &["du", "Père", "Noël"], W / 2., 275., 128., GOLD);
                 let title = fframes::svgr!(
                     <g opacity={1. - gone} transform={tr(0., lift)}>
                         <rect x="0" y="0" width="1920" height="420" fill="url(#sky)" />
                         {l1}
                         {l2}
-                        {sparkles(u, 1.9, W / 2., 240., 560., 120., 16, 3)}
+                        {sparkles(u, 1.4, W / 2., 240., 560., 120., 16, 3)}
                     </g>
                 );
-                fframes::svgr!(<g>{snow(g, 1. - ramp(u, SN + 0.6, SN + 1.6))}{title}</g>)
+                fframes::svgr!(<g>{snow(g, 1.)}{title}</g>)
             }
-            Kind::Midnight => {
-                // "Minuit !" on the clock's bells, high in the frame over the sleigh
-                let at = MIDNIGHT_AT - self.cue;
-                if u < at {
-                    return Svgr::empty();
-                }
-                let s = bouncy(u, at);
-                let ring = out(u, at, 0.8);
-                let leave = inn(u, self.len - 0.55, 0.3);
+            Kind::Rink => {
+                // "Oups !" when his belly slide meets the snowman
+                let at = BUMP_AT - self.cue;
+                let s = word(u, at, "Oups !", OUPS.0, OUPS.1, 150., GOLD);
+                let leave = inn(u, self.len - 0.35, 0.25);
                 fframes::svgr!(
-                    <g opacity={1. - leave}>
-                        <circle cx={W / 2.} cy="230" r={60. + 420. * ring} fill="none" stroke={GOLD} stroke-width={(14. * (1. - ring)).max(0.5)} opacity={1. - ring} />
-                        <g transform={trs(W / 2., 290., s, (1. - s) * -10.)}>{sticker("Minuit !".to_string(), 190., GOLD, 900)}</g>
-                        {sparkles(u, at + 0.05, W / 2., 230., 520., 170., 18, 11)}
+                    <g>
+                        {snow(g, 0.7)}
+                        <g opacity={1. - leave}>{s}</g>
+                        {sparkles(u, at + 0.05, OUPS.0, OUPS.1 - 50., 330., 120., 14, 7)}
                     </g>
                 )
             }
-            Kind::Round => snow(g, 0.7),
+            Kind::Lanes => snow(g, 0.5),
+            Kind::Plain => match self.name {
+                "Door" => {
+                    // the camera passes through the warm glow of the doorway, which clears in one
+                    // frame (2.3 s here, measured in the strip): a soft light swell hides the snap
+                    let glow = 0.75 * if u < DOOR_GLOW { ramp(u, DOOR_GLOW - 0.35, DOOR_GLOW) } else { 1. - ramp(u, DOOR_GLOW, DOOR_GLOW + 0.4) };
+                    fframes::svgr!(
+                        <g>
+                            {snow(g, 1. - ramp(u, 1.2, 2.2))}
+                            <rect x="0" y="0" width="1920" height="1080" fill="#fff3d6" opacity={glow} />
+                        </g>
+                    )
+                }
+                _ => Svgr::empty(),
+            },
             Kind::Hat => {
-                // the hat lands on his head about 2.25 s into the file (src 0.4): 1.85 s here
-                let at = 1.85;
+                // the hat lands on his head about 2.0 s into the file (src 0.9): 1.1 s here
+                let at = 1.1;
                 fframes::svgr!(
                     <g>
                         {snow(g, 0.6)}
@@ -264,7 +333,8 @@ impl Shot {
                 )
             }
             Kind::Card => {
-                // the end card over Reachy Mini in the crowd: the title, "avec Reachy Mini"
+                // the end card over Reachy Mini in the crowd: the title, "avec Reachy Mini", and
+                // what he is in the game: a real robot next to the screen, the foreman
                 let t0 = 0.05;
                 let sub = soft(u, t0 + 0.75);
                 let sw = text_w(frame, ctx, "avec Reachy Mini", 74., 800) + 100.;
@@ -279,12 +349,14 @@ impl Shot {
                             <rect x={-sw / 2.} y="-62" width={sw} height="112" rx="56" fill={RED} stroke={CREAM} stroke-width="6" />
                             <text x="0" y="20" font-family={FONT} font-weight="800" font-size="74" text-anchor="middle" fill={CREAM}>"avec Reachy Mini"</text>
                         </g>
+                        <g opacity={ramp(u, t0 + 1.1, t0 + 1.4)} transform={tr(0., (1. - out(u, t0 + 1.1, 0.4)) * 20.)}>
+                            <text x="560" y="930" font-family={FONT} font-weight="800" font-size="50" text-anchor="middle" fill={CREAM}>"un vrai petit robot, chef d'atelier"</text>
+                        </g>
                         {sparkles(u, t0 + 0.3, 560., 480., 520., 260., 18, 41)}
                         <rect x="0" y="0" width="1920" height="1080" fill="#000" opacity={ramp(u, self.len - 0.5, self.len)} />
                     </g>
                 )
             }
-            Kind::Workshop => Svgr::empty(),
         }
     }
 }
