@@ -4,8 +4,8 @@
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
-import { mat, mesh, group, G, clamp } from "./mats.js";
-import { buildSleigh, buildReindeer, buildPresent, buildGarland, buildBaubles, glowSprite } from "./props.js";
+import { mat, mesh, group, G, clamp, lathe, contactShadow } from "./mats.js";
+import { buildSleigh, buildReindeer, buildPresent, buildBaubles, buildGarland, glowSprite, hangingSign } from "./props.js";
 import { dotsTexture, labelTexture, stripesTexture } from "./textures.js";
 import { createComete, createSanta } from "./hosts.js";
 import { ease } from "./tasks.js";
@@ -19,24 +19,38 @@ export function buildSleighScene(env) {
   const stage = makeStage(world.scene, "sleigh", [0, 0, -31], 0, [0, 6.0, 10.2], [0, 2.2, -2.2]);
   const g = stage.group;
 
-  // decor: snow drifted in under the lid, lights, a sign
-  const snowM = mat("#f6faff", { roughness: 0.95 });
+  // decor: snow blown in through the roof hatch, in two soft drifts, lights, a sign
+  const snowM = mat("#c4d4ff", { roughness: 0.75, emissive: "#9fb4ea", emissiveIntensity: 0.34, rim: 0.6 });
+  const glintM = mat("#ffffff", { emissive: "#ffffff", emissiveIntensity: 3 });
+  // a drift: a few soft lumps of different heights, so it reads as snow and not as a disc
+  const drift = (x, z, w, h, d, r = 0) => {
+    const geo = G.sphere(28);
+    const lumps = [[0, 0, 1, 1], [0.45, 0.3, 0.6, 1.25], [-0.4, -0.25, 0.65, 1.15], [0.1, -0.45, 0.5, 0.9], [-0.2, 0.45, 0.45, 0.8]];
+    for (const [dx, dz, k, kh] of lumps)
+      mesh(geo, snowM, { p: [x + dx * w, 0, z + dz * d], s: [w * k, h * kh * 1.3, d * k], r: [0, r, 0], parent: g, receive: true });
+    contactShadow(g, w * 2.6, d * 2.6, 0.25).position.set(x, 0.01, z);
+    // a few glints, so that it sparkles like snow
+    for (let i = 0; i < 6; i++) {
+      const a = i * 2.4 + x, rr = 0.3 + (i % 3) * 0.2;
+      mesh(G.sphere(4), glintM, { p: [x + Math.cos(a) * rr * w, h * 1.2 * (1 - rr * rr) + 0.02, z + Math.sin(a) * rr * d], s: 0.035, parent: g, shadow: false });
+    }
+  };
   const piles = { left: new THREE.Vector3(-4.6, 0, 0.2), right: new THREE.Vector3(4.6, 0, 0.2) };
-  for (const p of Object.values(piles)) {
-    mesh(G.sphere(16), snowM, { p: [p.x, -0.2, p.z], s: [2.2, 1.0, 2.4], parent: g, receive: true });
-    mesh(G.sphere(14), snowM, { p: [p.x * 1.2, -0.1, p.z - 1.6], s: [1.4, 0.8, 1.4], parent: g, receive: true });
+  for (const [k, p] of Object.entries(piles)) {
+    const s = k === "left" ? -1 : 1;
+    drift(p.x, p.z, 1.6, 0.55, 1.4, 0.3 * s);
+    drift(p.x + s * 1.2, p.z - 1.3, 1.1, 0.4, 1.0);
   }
-  mesh(G.sphere(14), snowM, { p: [-7, -0.3, -5], s: [3, 1.4, 2.5], parent: g });
-  mesh(G.sphere(14), snowM, { p: [7.5, -0.3, -6], s: [3, 1.6, 2.5], parent: g });
-  buildGarland(g, [-9, 11, -8.6], [9, 11, -8.6], 1.5, 18);
-  buildBaubles(g, [[-5, 10, -4, 0, 0.6], [-1, 11, -6, 2, 0.6], [3.5, 10, -3, 1, 0.55], [6.5, 11, -5, 0, 0.6]]);
-  const sign = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(T("decorSleigh", "Traîneau"), { bg: "#e5343a", fg: "#fff8e6", border: "#ffd21e" }), roughness: 0.6 }));
-  sign.scale.set(4, 1, 1);
-  sign.position.set(0, 8.2, -8.7);
-  g.add(sign);
+  drift(-7.2, -5, 3, 1.0, 2.2);
+  drift(7.6, -6, 3, 1.2, 2.4);
+  buildBaubles(g, [[-5, 10, -4, 0, 0.6], [-1, 11, -6, 2, 0.6], [3.5, 10, -3, 1, 0.55], [6.5, 11, -5, 0, 0.6]], 14.3);
+  hangingSign(g, T("decorSleigh", "Traîneau"), { p: [0, 7.0, -8.6], w: 3.6 });
+  buildGarland(g, [-9.5, 7.6, -8.7], [-2.2, 7.4, -8.7], 0.9, 10);
+  buildGarland(g, [2.2, 7.4, -8.7], [9.5, 7.6, -8.7], 0.9, 10);
   // the pedestal where presents arrive, and its little belt from the right
-  mesh(G.cyl(24), mat("#2fa35a"), { p: [PED.x, PED.y / 2, PED.z], s: [0.9, PED.y, 0.9], parent: g, receive: true });
-  mesh(G.torus(0.1, Math.PI * 2, 24), mat("#ffd21e"), { p: [PED.x, PED.y, PED.z], s: 0.9, r: [Math.PI / 2, 0, 0], parent: g });
+  const wood = mat("#6b4129", { roughness: 0.7 });
+  mesh(lathe([[0, 0], [1.0, 0], [1.0, 0.12], [0.75, 0.22], [0.7, PED.y - 0.12], [0.95, PED.y - 0.08], [0.95, PED.y], [0, PED.y]], 32), wood, { p: [PED.x, 0, PED.z], parent: g, receive: true });
+  mesh(G.torus(0.06, Math.PI * 2, 32), mat("#e3b45a", { metalness: 0.7, roughness: 0.3 }), { p: [PED.x, PED.y, PED.z], s: 0.95, r: [Math.PI / 2, 0, 0], parent: g });
   // a short candy-striped belt with golden rails (no long dark plank across the screen)
   const beltTex = stripesTexture("#e5343a", "#fff6e4", 8).clone();
   beltTex.wrapS = THREE.RepeatWrapping;
@@ -44,8 +58,8 @@ export function buildSleighScene(env) {
   beltTex.needsUpdate = true;
   const belt = group(g, { p: [4.2, PED.y - 0.1, PED.z] });
   mesh(G.box(), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.6 }), { s: [6, 0.2, 1.1], parent: belt, receive: true });
-  for (const z of [-0.6, 0.6]) mesh(G.box(), mat("#ffd21e", { metalness: 0.4, roughness: 0.35 }), { p: [0, 0.08, z], s: [6.1, 0.18, 0.12], parent: belt });
-  for (const x of [-2.6, 2.6]) mesh(G.cyl(10), mat("#2fa35a"), { p: [x, -(PED.y - 0.1) / 2, 0], s: [0.14, PED.y - 0.1, 0.14], parent: belt });
+  for (const z of [-0.6, 0.6]) mesh(G.box(), mat("#e3b45a", { metalness: 0.6, roughness: 0.3 }), { p: [0, 0.08, z], s: [6.1, 0.18, 0.12], parent: belt });
+  for (const x of [-2.6, 2.6]) mesh(G.cyl(10), mat("#2b2522", { metalness: 0.4, roughness: 0.5 }), { p: [x, -(PED.y - 0.1) / 2, 0], s: [0.14, PED.y - 0.1, 0.14], parent: belt });
 
   // the sleigh
   const sl = buildSleigh(picks);
@@ -61,9 +75,8 @@ export function buildSleighScene(env) {
   // the sack (where the duck hides) and Santa (seen in the flight)
   const sack = group(sl.tilt, { p: [0, 1.6, -1.0] });
   const sackIn = group(sack);
-  mesh(G.sphere(16), mat("#8a5a2b", { roughness: 0.95 }), { p: [0, 0.6, 0], s: [0.75, 0.75, 0.65], parent: sackIn });
-  mesh(G.cyl(12, 1.3), mat("#8a5a2b", { roughness: 0.95 }), { p: [0, 1.35, 0], s: [0.35, 0.35, 0.35], parent: sackIn });
-  mesh(G.torus(0.25, Math.PI * 2, 14), mat("#ffd21e"), { p: [0, 1.25, 0], s: 0.38, r: [Math.PI / 2, 0, 0], parent: sackIn });
+  mesh(lathe([[0.05, 0], [0.62, 0.08], [0.8, 0.5], [0.74, 0.95], [0.4, 1.2], [0.26, 1.28], [0.34, 1.5], [0.24, 1.58]], 24), mat("#a8452f", { roughness: 0.95, rim: 0.5 }), { parent: sackIn });
+  mesh(G.torus(0.25, Math.PI * 2, 14), mat("#e3b45a", { metalness: 0.5, roughness: 0.4 }), { p: [0, 1.27, 0], s: 0.36, r: [Math.PI / 2, 0, 0], parent: sackIn });
   const santa = createSanta();
   santa.group.position.set(0, 1.35, -1.75);
   santa.group.rotation.y = Math.PI;

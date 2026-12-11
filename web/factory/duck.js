@@ -16,10 +16,10 @@
 // next play() and resolve after one cycle; the others resolve when they end, back to idle.
 
 import * as THREE from "three";
-import { mat, mesh, group, G, white, addFace, blinker } from "./mats.js";
+import { mat, mesh, group, G, white, addFace, blinker, addRim, contactShadow } from "./mats.js";
 import { loadDuck, setJoint } from "./models.js";
 
-const REAL_SCALE = 9.2; // the real duck is 0.264 m tall: about 2.4 units, to read well on a big screen
+const REAL_SCALE = 10.2; // the real duck is 0.264 m tall: about 2.7 units, to read well on a big screen
 
 const ALIAS = {
   waddle: "walk",
@@ -35,6 +35,7 @@ const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride
 export function createDuck() {
   const root = new THREE.Group();
   root.name = "micro-duck";
+  const shadow = contactShadow(root, 1.5, 1.3, 0.6);
   const hop = group(root);
   const body = group(hop, { p: [0, 0.62, 0] });
   const yellow = mat("#ffd21e", { roughness: 0.45 });
@@ -63,7 +64,7 @@ export function createDuck() {
   mesh(G.torus(0.4, Math.PI * 2, 16), mat("#e5343a"), { p: [0, 0.02, 0], s: [0.27, 0.27, 0.26], r: [Math.PI / 2, 0, 0], parent: hat });
   const pom = mesh(G.sphere(10), mat("#ffd21e", { metalness: 0.6, roughness: 0.3 }), { p: [0, 0.34, 0], s: 0.07, parent: tip });
   // scarf, red with a white stripe on its tail
-  const scarf = mat("#e5343a", { roughness: 0.7 });
+  const scarf = mat("#e5343a", { roughness: 0.75, rim: true });
   mesh(G.torus(0.35, Math.PI * 2, 16), scarf, { p: [0, 0.68, 0], s: [0.27, 0.27, 0.3], r: [Math.PI / 2, 0, 0], parent: body });
   const tail = mesh(G.rbox(0.2), scarf, { p: [0.14, 0.5, 0.24], s: [0.1, 0.3, 0.05], r: [0.2, 0, 0.3], parent: body });
   mesh(G.box(), white(), { p: [0, -0.3, 0.1], s: [1.02, 0.18, 1.1], parent: tail, shadow: false });
@@ -231,6 +232,10 @@ export function createDuck() {
   function update(dt) {
     e += dt;
     clock += dt;
+    // the shadow stays on the ground under him, smaller when he is up in the air
+    shadow.visible = Math.abs(root.rotation.x) < 0.5;
+    const up = real ? real.lift() : 0;
+    shadow.scale.set(1.5 - up * 0.6, 1.3 - up * 0.5, 1);
     if (real) real.pose(mode, e, clock);
     else {
       blink.update(dt);
@@ -306,8 +311,26 @@ function realDuck(model, crown, scarfMat) {
   root.add(hop);
   const body = new THREE.Group();
   hop.add(body);
+  // warmer colours than the plain printed parts: greys become cream and warm charcoal, with a rim
+  // light, so that he reads as the star against the decor
+  const warm = new Map();
+  const hsl = {};
   model.group.traverse((o) => {
-    if (o.isMesh) o.castShadow = true;
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    const m0 = o.material;
+    if (!warm.has(m0)) {
+      const m = m0.clone();
+      m.color.getHSL(hsl);
+      if (hsl.s < 0.18) {
+        const l = hsl.l;
+        m.color.set(l > 0.6 ? "#f4e6cf" : l > 0.4 ? "#c9b69c" : l > 0.22 ? "#6e5f55" : "#3a302c");
+      } else m.color.offsetHSL(0, 0.08, 0.02);
+      m.roughness = 0.5;
+      addRim(m, 0.9);
+      warm.set(m0, m);
+    }
+    o.material = warm.get(m0);
   });
 
   // anchors in model space (metres), measured before the model is scaled
@@ -483,6 +506,6 @@ function realDuck(model, crown, scarfMat) {
     }
   }
 
-  return { group: root, pose, height, model };
+  return { group: root, pose, height, model, lift: () => Math.max(0, Math.min(1, hop.position.y / 0.6)) };
 }
 

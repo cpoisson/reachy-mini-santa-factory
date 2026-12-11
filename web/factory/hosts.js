@@ -4,7 +4,8 @@
 // think, cheer. Simple, round, smiling, with a small idle animation.
 
 import * as THREE from "three";
-import { mat, mesh, group, G, gold, white, black, addFace, blinker } from "./mats.js";
+import { mat, mesh, group, G, addFace, blinker, lathe, roundedBox, contactShadow } from "./mats.js";
+import { sealGeometry } from "./seals.js";
 import { buildReindeer, bow } from "./props.js";
 import { ease } from "./tasks.js";
 
@@ -91,48 +92,65 @@ function makeRig(rig) {
   return { group: rig.root, play, update, rig };
 }
 
-function arm(parent, side, p, len, color, rest = 0.25, hand = null) {
+const toon = (c, o = {}) => mat(c, { rim: true, roughness: 0.6, ...o });
+
+function arm(parent, side, p, len, color, rest = 0.25, hand = null, thick = 0.17) {
   const pivot = group(parent, { p });
-  mesh(G.capsule(1), mat(color), { p: [0, -len / 2, 0], s: [len * 0.16, len * 0.35, len * 0.16], parent: pivot });
-  const h = mesh(G.sphere(10), mat(hand ?? color), { p: [0, -len, 0], s: len * 0.2, parent: pivot });
+  mesh(G.sphere(12), toon(color), { s: len * thick * 1.15, parent: pivot });
+  mesh(G.capsule(1), toon(color), { p: [0, -len / 2, 0], s: [len * thick, len * 0.36, len * thick], parent: pivot });
+  const h = mesh(G.sphere(14), toon(hand ?? color), { p: [0, -len, 0], s: [len * 0.22, len * 0.24, len * 0.2], parent: pivot });
   return { pivot, side, rest, hand: h };
 }
 
 // ---- Madame Tampon ---------------------------------------------------------------------------
+// A round postal robot: a blue bell of a body on little wheels, a cream belly with a letter slot,
+// a big friendly head under a postal cap, a little antenna, and six arms, each with a stamp.
 export function createTampon() {
   const root = new THREE.Group();
   root.name = "tampon";
+  contactShadow(root, 2.6, 2.2, 0.6);
   const hop = group(root);
   const body = group(hop);
-  const blue = "#4f8fe8", light = "#d9e8ff";
-  mesh(G.capsule(1.0), mat(blue, { roughness: 0.4, metalness: 0.15 }), { p: [0, 1.6, 0], s: [0.85, 0.75, 0.75], parent: body });
-  mesh(G.box(), mat("#1d2a44"), { p: [0, 1.85, 0.74], s: [0.8, 0.1, 0.05], parent: body });
-  mesh(G.sphere(12), mat("#e5343a"), { p: [0, 1.3, 0.72], s: [0.28, 0.28, 0.1], parent: body });
-  mesh(G.cyl(16), mat("#2c3e66"), { p: [0, 0.35, 0], s: [0.6, 0.35, 0.6], parent: body });
-  for (const x of [-0.35, 0.35]) mesh(G.sphere(10), black(), { p: [x, 0.12, 0.2], s: [0.2, 0.14, 0.26], parent: body });
-  const head = group(body, { p: [0, 3.05, 0] });
-  mesh(G.sphere(20), mat(light, { roughness: 0.35 }), { s: [0.62, 0.55, 0.58], parent: head });
-  const face = addFace(head, 0.58, { eyeY: 0.12, smileY: -0.25 });
-  // postal cap
-  mesh(G.cyl(18), mat("#2c3e66"), { p: [0, 0.48, 0], s: [0.55, 0.3, 0.55], parent: head });
-  mesh(G.cyl(18), mat("#e5343a"), { p: [0, 0.4, 0], s: [0.57, 0.08, 0.57], parent: head });
-  mesh(G.box(), mat("#2c3e66"), { p: [0, 0.36, 0.5], s: [0.6, 0.05, 0.35], parent: head });
-  seal(head);
-  // six arms with stamps
+  const blue = "#3f6fd0", navy = "#22325e", cream = "#f6ecd8";
+  // base and wheels
+  mesh(lathe([[0.0, 0.12], [0.78, 0.14], [0.86, 0.32], [0.7, 0.48], [0.0, 0.5]]), toon(navy), { parent: body });
+  for (const x of [-0.5, 0.5]) mesh(G.torus(0.45, Math.PI * 2, 16), toon("#2a2a33", { roughness: 0.5 }), { p: [x, 0.18, 0.42], s: 0.17, r: [0, Math.PI / 2, 0], parent: body });
+  // the bell body
+  mesh(lathe([[0.6, 0.4], [0.92, 0.7], [1.02, 1.25], [0.96, 1.85], [0.74, 2.3], [0.42, 2.52], [0.0, 2.58]], 28), toon(blue, { roughness: 0.45 }), { parent: body });
+  const belly = group(body, { p: [0, 1.32, 0.86], r: [-0.08, 0, 0] });
+  mesh(roundedBox(1.0, 0.9, 0.24, 0.1), toon(cream), { parent: belly });
+  mesh(roundedBox(0.62, 0.1, 0.1, 0.04), toon("#2a2030"), { p: [0, 0.22, 0.11], parent: belly, shadow: false });
+  mesh(sealGeometry("heart", 1, 0.05), toon("#e5343a"), { p: [0, -0.12, 0.11], s: 0.32, parent: belly, shadow: false });
+  mesh(G.torus(0.25, Math.PI * 2, 24), toon("#e0b04a", { metalness: 0.5, roughness: 0.35 }), { p: [0, 2.48, 0], s: [0.46, 0.46, 0.4], r: [Math.PI / 2, 0, 0], parent: body });
+  // head
+  const head = group(body, { p: [0, 3.08, 0] });
+  mesh(G.sphere(24), toon(cream, { roughness: 0.4 }), { s: [0.72, 0.64, 0.66], parent: head });
+  const face = addFace(head, 0.66, { eyeY: 0.06, eyeSize: 0.17, spread: 0.36, smileY: -0.34, smile: 0.22, open: true });
+  // postal cap: crown, red band, visor, golden envelope badge
+  const cap = group(head, { p: [0, 0.5, -0.02], r: [-0.12, 0, 0] });
+  mesh(lathe([[0.56, 0.0], [0.6, 0.18], [0.66, 0.34], [0.5, 0.42], [0.0, 0.44]]), toon(navy), { parent: cap });
+  mesh(G.cyl(24), toon("#d0303a"), { p: [0, 0.1, 0], s: [0.585, 0.12, 0.585], parent: cap });
+  mesh(new THREE.CylinderGeometry(1, 1, 1, 20, 1, false, -Math.PI / 2, Math.PI), toon("#141c36", { roughness: 0.35 }), { p: [0, 0.02, 0.35], s: [0.5, 0.05, 0.42], parent: cap });
+  mesh(roundedBox(0.24, 0.17, 0.06, 0.02), toon("#f2c14e", { metalness: 0.5, roughness: 0.3 }), { p: [0, 0.24, 0.6], r: [-0.2, 0, 0], parent: cap });
+  // antenna
+  mesh(G.cyl(6), toon("#8a93a3"), { p: [0.32, 0.56, -0.2], s: [0.025, 0.36, 0.025], r: [0, 0, -0.3], parent: head });
+  const bulb = mesh(G.sphere(10), mat("#ffe27a", { emissive: "#ffb000", emissiveIntensity: 2.2 }), { p: [0.38, 0.75, -0.2], s: 0.08, parent: head, shadow: false });
+  // six arms with stamps, fanned out
   const arms = [];
+  const padCols = ["#e5343a", "#2fa35a", "#ffd21e"];
   for (const side of [-1, 1])
     for (let i = 0; i < 3; i++) {
-      const a = arm(body, side, [side * 0.78, 2.35 - i * 0.42, 0.05 + i * 0.05], 0.85, blue, 0.35 + i * 0.25, "#c9d8f0");
-      const stamp = group(a.hand, { p: [0, -0.9, 0] });
-      mesh(G.cyl(10), mat("#a8693a"), { p: [0, 0.6, 0], s: [0.25, 1.4, 0.25], parent: stamp, shadow: false });
-      mesh(G.cyl(12), mat(["#e5343a", "#2fa35a", "#ffd21e"][i]), { p: [0, -0.2, 0], s: [0.7, 0.4, 0.7], parent: stamp, shadow: false });
+      const y = 2.12 - i * 0.36;
+      const x = side * (0.96 - Math.abs(1.6 - y) * 0.05);
+      const a = arm(body, side, [x, y, 0.05 + i * 0.08], 0.85, "#5e8ee6", 0.3 + i * 0.28, "#f6ecd8", 0.15);
+      const stamp = group(a.hand, { p: [0, -0.02, 0] });
+      stamp.scale.setScalar(1 / (0.85 * 0.22));
+      mesh(G.cyl(10), toon("#a8693a"), { p: [0, -0.18, 0], s: [0.05, 0.34, 0.05], parent: stamp, shadow: false });
+      mesh(G.sphere(10), toon("#a8693a"), { p: [0, -0.02, 0], s: 0.08, parent: stamp, shadow: false });
+      mesh(roundedBox(0.3, 0.12, 0.3, 0.04), toon(padCols[i]), { p: [0, -0.38, 0], parent: stamp, shadow: false });
       arms.push(a);
     }
-  function seal(h) {
-    mesh(G.sphere(8), mat("#ffd21e", { emissive: "#ffb000", emissiveIntensity: 0.6 }), { p: [0, 0.75, 0], s: 0.1, parent: h });
-    mesh(G.cyl(6), mat("#888"), { p: [0, 0.65, 0], s: [0.02, 0.15, 0.02], parent: h });
-  }
-  const r = makeRig({ root, hop, body, head, arms, eyes: face.eyes, wave: 3 });
+  const r = makeRig({ root, hop, body, head, arms, eyes: face.eyes, wave: 3, idle: (dt, t) => (bulb.material.emissiveIntensity = 1.6 + Math.sin(t * 4) * 0.8) });
   // stamp(i): one arm comes down on the letter
   r.stamp = (task, i = 0) => {
     const a = arms[3 + (i % 3)];
@@ -145,60 +163,88 @@ export function createTampon() {
 }
 
 // ---- Boulon, the elf engineer ------------------------------------------------------------------
+// A chibi elf: a big head with pointed ears and ginger tufts, a bent red hat with goggles, a green
+// tunic with a golden belt, striped legs, curly shoes, a wrench.
 export function createBoulon() {
   const root = new THREE.Group();
   root.name = "boulon";
+  contactShadow(root, 1.7, 1.4, 0.6);
   const hop = group(root);
   const body = group(hop);
-  const green = "#2fa35a", skin = "#f6d3b0";
-  mesh(G.cone(16), mat(green), { p: [0, 0.95, 0], s: [0.62, 1.4, 0.55], parent: body });
-  mesh(G.cyl(16), mat("#5c3a20"), { p: [0, 0.6, 0], s: [0.52, 0.14, 0.47], parent: body });
-  mesh(G.box(), gold(), { p: [0, 0.6, 0.47], s: [0.18, 0.14, 0.04], parent: body });
-  for (const x of [-0.2, 0.2]) {
-    mesh(G.cyl(8), mat("#e5343a"), { p: [x, 0.15, 0], s: [0.1, 0.3, 0.1], parent: body });
-    mesh(G.sphere(10), mat("#5c3a20"), { p: [x, 0.05, 0.12], s: [0.14, 0.1, 0.24], parent: body });
+  const green = "#2f8f57", skin = "#f6cfa6";
+  // legs and shoes
+  for (const x of [-0.17, 0.17]) {
+    const leg = group(body, { p: [x, 0, 0] });
+    mesh(G.cyl(10), toon("#f4ece0"), { p: [0, 0.3, 0], s: [0.09, 0.42, 0.09], parent: leg });
+    for (const y of [0.18, 0.34]) mesh(G.cyl(10), toon("#d33a3f"), { p: [0, y, 0], s: [0.095, 0.07, 0.095], parent: leg });
+    mesh(G.sphere(12), toon("#6b3a22"), { p: [0, 0.07, 0.08], s: [0.14, 0.1, 0.22], parent: leg });
+    mesh(G.cone(8), toon("#6b3a22"), { p: [0, 0.15, 0.3], s: [0.05, 0.16, 0.05], r: [-0.9, 0, 0], parent: leg });
+    mesh(G.sphere(8), toon("#ffd21e", { metalness: 0.5, roughness: 0.3 }), { p: [0, 0.23, 0.36], s: 0.04, parent: leg, shadow: false });
   }
-  mesh(G.torus(0.4, Math.PI * 2, 16), mat("#fbf7f0"), { p: [0, 1.62, 0], s: [0.3, 0.3, 0.35], r: [Math.PI / 2, 0, 0], parent: body });
-  const head = group(body, { p: [0, 2.05, 0] });
-  mesh(G.sphere(20), mat(skin), { s: 0.48, parent: head });
-  const face = addFace(head, 0.48, { eyeY: 0.1, smileY: -0.3 });
-  mesh(G.sphere(10), mat("#f3a98a"), { p: [0, -0.05, 0.47], s: 0.09, parent: head });
-  for (const s of [-1, 1]) mesh(G.cone(10), mat(skin), { p: [s * 0.5, 0.05, 0], s: [0.1, 0.35, 0.12], r: [0, 0, -s * 1.2], parent: head });
-  const hat = group(head, { p: [0, 0.3, 0], r: [-0.15, 0, 0.12] });
-  mesh(G.cone(16), mat("#e5343a"), { p: [0, 0.45, 0], s: [0.46, 1.0, 0.46], parent: hat });
-  mesh(G.torus(0.4, Math.PI * 2, 16), white(), { p: [0, 0, 0], s: [0.45, 0.45, 0.4], r: [Math.PI / 2, 0, 0], parent: hat });
-  mesh(G.sphere(10), white(), { p: [0, 0.98, 0], s: 0.13, parent: hat });
-  // goggles on the hat
+  // tunic, belt, collar
+  mesh(lathe([[0.1, 0.46], [0.6, 0.48], [0.56, 0.7], [0.46, 1.0], [0.36, 1.3], [0.22, 1.48], [0.0, 1.5]], 24), toon(green), { parent: body });
+  mesh(G.torus(0.3, Math.PI * 2, 24), toon("#5c3a20"), { p: [0, 0.86, 0], s: [0.45, 0.45, 0.44], r: [Math.PI / 2, 0, 0], parent: body });
+  mesh(roundedBox(0.22, 0.17, 0.08, 0.03), toon("#f2c14e", { metalness: 0.6, roughness: 0.3 }), { p: [0, 0.86, 0.48], parent: body });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    mesh(G.sphere(8), toon("#f6efe2"), { p: [Math.cos(a) * 0.28, 1.47, Math.sin(a) * 0.28], s: [0.12, 0.09, 0.12], parent: body });
+  }
+  // the head
+  const head = group(body, { p: [0, 2.0, 0.02] });
+  mesh(G.sphere(24), toon(skin, { roughness: 0.55 }), { s: [0.6, 0.56, 0.56], parent: head });
+  const face = addFace(head, 0.56, { eyeY: 0.02, eyeSize: 0.17, spread: 0.37, smileY: -0.38, smile: 0.2, open: true });
+  mesh(G.sphere(12), toon("#f2a184"), { p: [0, -0.12, 0.56], s: [0.1, 0.085, 0.08], parent: head });
   for (const s of [-1, 1]) {
-    mesh(G.torus(0.25, Math.PI * 2, 16), mat("#8a5a2b"), { p: [s * 0.17, 0.2, 0.37], s: 0.12, r: [0.3, 0, 0], parent: hat });
-    mesh(G.cyl(12), mat("#9fe0ff", { roughness: 0.1, metalness: 0.3 }), { p: [s * 0.17, 0.2, 0.37], s: [0.11, 0.02, 0.11], r: [Math.PI / 2 + 0.3, 0, 0], parent: hat });
+    mesh(G.cone(12), toon(skin), { p: [s * 0.6, 0.06, -0.02], s: [0.11, 0.42, 0.13], r: [0, 0, -s * 1.15], parent: head });
+    for (const [y, z] of [[0.18, 0.12], [0.05, 0.2]]) mesh(G.sphere(8), toon("#c8642a"), { p: [s * 0.52, y, z - 0.25], s: [0.12, 0.14, 0.12], parent: head });
   }
-  const arms = [arm(body, 1, [0.35, 1.5, 0], 0.7, green, 0.35, skin), arm(body, -1, [-0.35, 1.5, 0], 0.7, green, 0.35, skin)];
+  // the hat, bent, with goggles on the brim
+  const hat = group(head, { p: [0, 0.34, -0.02], r: [-0.15, 0, 0.1] });
+  mesh(G.cyl(20, 0.62), toon("#d22f38"), { p: [0, 0.3, 0], s: [0.56, 0.6, 0.56], parent: hat });
+  const tip = group(hat, { p: [0, 0.58, 0], r: [0.1, 0, -0.75] });
+  mesh(G.cone(16), toon("#d22f38"), { p: [0, 0.28, 0], s: [0.34, 0.58, 0.34], parent: tip });
+  mesh(G.sphere(12), toon("#f6efe2"), { p: [0, 0.6, 0], s: 0.13, parent: tip });
+  mesh(G.torus(0.4, Math.PI * 2, 24), toon("#f6efe2"), { p: [0, 0.02, 0], s: [0.6, 0.6, 0.6], r: [Math.PI / 2, 0, 0], parent: hat });
+  for (const s of [-1, 1]) {
+    mesh(G.torus(0.28, Math.PI * 2, 18), toon("#b98a3e", { metalness: 0.6, roughness: 0.3 }), { p: [s * 0.2, 0.2, 0.5], s: 0.14, r: [0.35, 0, 0], parent: hat });
+    mesh(G.cyl(16), mat("#8fd8ff", { roughness: 0.05, metalness: 0.2, emissive: "#2a6a90", emissiveIntensity: 0.5 }), { p: [s * 0.2, 0.2, 0.5], s: [0.12, 0.03, 0.12], r: [Math.PI / 2 + 0.35, 0, 0], parent: hat });
+  }
+  mesh(G.torus(0.2, Math.PI, 12), toon("#5c3a20"), { p: [0, 0.2, 0.5], s: [0.08, 0.06, 0.06], r: [0.35, 0, 0], parent: hat });
+  const arms = [arm(body, 1, [0.36, 1.32, 0], 0.62, green, 0.35, skin), arm(body, -1, [-0.36, 1.32, 0], 0.62, green, 0.35, skin)];
   // a wrench in the left hand
-  const wrench = group(arms[1].hand, { p: [0, -0.4, 0.1] });
-  mesh(G.box(), mat("#9aa3ad", { metalness: 0.6, roughness: 0.3 }), { s: [0.08, 0.6, 0.05], parent: wrench, p: [0, -0.2, 0] });
-  mesh(G.torus(0.3, Math.PI * 1.5, 12), mat("#9aa3ad", { metalness: 0.6, roughness: 0.3 }), { s: 0.12, p: [0, -0.55, 0], parent: wrench });
+  const wrench = group(arms[1].hand, { p: [0, -0.05, 0.08] });
+  const steel = toon("#aab3bd", { metalness: 0.7, roughness: 0.3 });
+  mesh(roundedBox(0.08, 0.6, 0.05, 0.02), steel, { p: [0, -0.28, 0], parent: wrench });
+  mesh(G.torus(0.35, Math.PI * 1.4, 12), steel, { s: 0.11, p: [0, -0.62, 0], r: [0, 0, -Math.PI * 0.2], parent: wrench });
   return makeRig({ root, hop, body, head, arms, eyes: face.eyes });
 }
 
 // ---- the penguins -------------------------------------------------------------------------------
+// One egg each: a navy back, a white belly and face, big eyes, an orange beak, a knitted scarf.
 export function createPenguin(scarf = "#e5343a") {
   const root = new THREE.Group();
+  contactShadow(root, 1.4, 1.2, 0.6);
   const hop = group(root);
   const body = group(hop);
-  mesh(G.sphere(18), mat("#22283a"), { p: [0, 0.85, 0], s: [0.6, 0.8, 0.55], parent: body });
-  mesh(G.sphere(16), white(), { p: [0, 0.78, 0.2], s: [0.45, 0.62, 0.4], parent: body });
-  const head = group(body, { p: [0, 1.75, 0] });
-  mesh(G.sphere(16), mat("#22283a"), { s: 0.42, parent: head });
-  mesh(G.sphere(14), white(), { p: [0, -0.05, 0.2], s: [0.32, 0.28, 0.25], parent: head });
-  const face = addFace(head, 0.42, { eyeY: 0.12, spread: 0.3, smileY: -0.42, smile: 0.0001, cheeks: true });
+  const navy = "#1e2945", white = "#f7f4ee";
+  mesh(lathe([[0.05, 0.1], [0.5, 0.18], [0.64, 0.55], [0.6, 1.05], [0.5, 1.42], [0.3, 1.7], [0.0, 1.78]], 28), toon(navy, { roughness: 0.45 }), { parent: body });
+  mesh(G.sphere(20), toon(white, { roughness: 0.55 }), { p: [0, 0.66, 0.24], s: [0.5, 0.56, 0.42], parent: body });
+  const head = group(body, { p: [0, 1.36, 0.02] });
+  for (const s of [-1, 1]) mesh(G.sphere(16), toon(white, { roughness: 0.55 }), { p: [s * 0.14, 0.02, 0.27], s: [0.24, 0.27, 0.22], parent: head });
+  const faceAt = group(head, { p: [0, 0, 0.06] });
+  const face = addFace(faceAt, 0.44, { eyeY: 0.08, spread: 0.32, eyeSize: 0.19, smile: 0.0001, cheeks: true });
   face.smile.visible = false;
-  mesh(G.cone(10), mat("#ff9a1e"), { p: [0, -0.05, 0.47], s: [0.09, 0.22, 0.07], r: [Math.PI / 2, 0, 0], parent: head });
-  mesh(G.torus(0.35, Math.PI * 2, 14), mat(scarf), { p: [0, 1.45, 0], s: [0.4, 0.4, 0.42], r: [Math.PI / 2, 0, 0], parent: body });
-  for (const x of [-0.2, 0.2]) mesh(G.sphere(10), mat("#ff9a1e"), { p: [x, 0.05, 0.2], s: [0.16, 0.06, 0.24], parent: body });
+  const beak = group(head, { p: [0, -0.12, 0.47] });
+  mesh(G.cone(12), toon("#ff9a1e"), { p: [0, 0.02, 0.08], s: [0.1, 0.2, 0.07], r: [Math.PI / 2, 0, 0], parent: beak });
+  mesh(G.sphere(10), toon("#ff9a1e"), { p: [0, -0.03, 0], s: [0.1, 0.05, 0.08], parent: beak });
+  // the scarf, with a tail
+  const sc = toon(scarf, { roughness: 0.85 });
+  mesh(G.torus(0.42, Math.PI * 2, 24), sc, { p: [0, 1.08, 0.0], s: [0.56, 0.56, 0.5], r: [Math.PI / 2 + 0.08, 0, 0], parent: body });
+  mesh(roundedBox(0.18, 0.46, 0.08, 0.04), sc, { p: [0.26, 0.86, 0.5], r: [0.2, 0, 0.25], parent: body });
+  for (const x of [-0.22, 0.22]) mesh(G.sphere(12), toon("#ff9a1e"), { p: [x, 0.06, 0.26], s: [0.17, 0.06, 0.24], parent: body });
   const arms = [-1, 1].map((side) => {
-    const pivot = group(body, { p: [side * 0.55, 1.2, 0] });
-    mesh(G.sphere(12), mat("#22283a"), { p: [0, -0.35, 0], s: [0.1, 0.42, 0.22], parent: pivot });
+    const pivot = group(body, { p: [side * 0.58, 1.02, 0] });
+    mesh(G.sphere(14), toon(navy, { roughness: 0.45 }), { p: [0, -0.34, 0], s: [0.09, 0.42, 0.22], r: [0, 0, side * 0.1], parent: pivot });
     return { pivot, side, rest: 0.25 };
   });
   return makeRig({ root, hop, body, head, arms, eyes: face.eyes });
@@ -227,16 +273,18 @@ export function createPenguins(colors) {
 
 // ---- Comète, the reindeer in charge of loading ---------------------------------------------------
 export function createComete() {
-  const deer = buildReindeer({ color: "#b07040", scarf: "#2fa35a", nose: mat("#e5343a", { emissive: "#b01020", emissiveIntensity: 0.4 }) });
+  const deer = buildReindeer({ color: "#a8693d", scarf: "#2fa35a", nose: mat("#e5343a", { emissive: "#c01828", emissiveIntensity: 0.8, roughness: 0.3 }) });
   const root = new THREE.Group();
   root.name = "comete";
+  contactShadow(root, 2.0, 2.4, 0.55);
   const hop = group(root);
   hop.add(deer.group);
-  // a golden badge and a little cap
-  mesh(G.cyl(12), gold(), { p: [0, 0.1, 0.36], s: [0.08, 0.02, 0.08], r: [Math.PI / 2, 0, 0], parent: deer.neck });
-  const cap = group(deer.head, { p: [0, 0.3, 0.05] });
-  mesh(G.cyl(14), mat("#e5343a"), { s: [0.26, 0.18, 0.26], parent: cap });
-  mesh(G.box(), mat("#e5343a"), { p: [0, -0.06, 0.24], s: [0.3, 0.03, 0.18], parent: cap });
+  // a golden bell on the scarf and a little red cap
+  mesh(G.sphere(12), toon("#f2c14e", { metalness: 0.6, roughness: 0.3 }), { p: [0, -0.05, 0.36], s: 0.1, parent: deer.neck });
+  const cap = group(deer.head, { p: [0, 0.32, 0.0], r: [-0.15, 0, 0.12] });
+  mesh(lathe([[0.26, 0], [0.25, 0.16], [0.18, 0.24], [0, 0.26]]), toon("#d22f38"), { parent: cap });
+  mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, false, -Math.PI / 2, Math.PI), toon("#d22f38"), { p: [0, 0.02, 0.15], s: [0.24, 0.03, 0.22], parent: cap });
+  mesh(G.sphere(8), toon("#f6efe2"), { p: [0, 0.27, 0], s: 0.06, parent: cap });
   const rig = makeRig({ root, hop, body: deer.group, head: deer.head, arms: [], eyes: deer.eyes });
   const basePlay = rig.play;
   rig.play = async (mood, task) => {
@@ -254,29 +302,54 @@ export function createComete() {
   return rig;
 }
 
-// ---- Santa, seated, seen from behind --------------------------------------------------------------
+// ---- Santa -------------------------------------------------------------------------------------------
+// Round and warm: a red coat with white fur, a black belt, a big soft beard, rosy cheeks, a hat
+// with a pompom. Seated in the sleigh (seen from behind) or standing in the finale.
 export function createSanta() {
   const root = new THREE.Group();
   root.name = "santa";
+  contactShadow(root, 2.4, 2.0, 0.6);
   const hop = group(root);
   const body = group(hop);
-  const red = mat("#c8202c", { roughness: 0.6 });
-  mesh(G.sphere(20), red, { p: [0, 1.0, 0], s: [0.95, 1.0, 0.85], parent: body });
-  mesh(G.torus(0.3, Math.PI * 2, 20), white(), { p: [0, 0.55, 0], s: [0.85, 0.85, 0.8], r: [Math.PI / 2, 0, 0], parent: body });
-  mesh(G.torus(0.25, Math.PI * 2, 20), mat("#2a1a14"), { p: [0, 0.85, 0], s: [0.93, 0.93, 0.85], r: [Math.PI / 2, 0, 0], parent: body });
-  const head = group(body, { p: [0, 2.05, 0] });
-  mesh(G.sphere(16), mat("#f6d3b0"), { s: 0.5, parent: head });
-  mesh(G.sphere(16), white(), { p: [0, -0.18, 0.12], s: [0.55, 0.5, 0.45], parent: head });
-  const hat = group(head, { p: [0, 0.32, 0], r: [0.4, 0, 0] });
-  mesh(G.cone(16), red, { p: [0, 0.4, 0], s: [0.45, 0.9, 0.45], parent: hat });
-  mesh(G.torus(0.4, Math.PI * 2, 16), white(), { s: [0.45, 0.45, 0.4], r: [Math.PI / 2, 0, 0], parent: hat });
-  mesh(G.sphere(10), white(), { p: [0, 0.88, 0], s: 0.15, parent: hat });
+  const red = "#c42a33", fur = "#fbf7f0", skin = "#f6cfa6";
+  for (const x of [-0.36, 0.36]) {
+    mesh(G.cyl(12), toon(red), { p: [x, 0.32, 0], s: [0.22, 0.4, 0.22], parent: body });
+    mesh(G.sphere(14), toon("#231a18", { roughness: 0.4 }), { p: [x, 0.12, 0.1], s: [0.27, 0.16, 0.36], parent: body });
+  }
+  mesh(lathe([[0.3, 0.42], [0.92, 0.5], [1.06, 0.95], [1.02, 1.45], [0.84, 1.88], [0.5, 2.08], [0.0, 2.12]], 32), toon(red), { parent: body });
+  mesh(G.torus(0.2, Math.PI * 2, 32), toon(fur, { roughness: 0.9 }), { p: [0, 0.52, 0], s: [0.94, 0.94, 0.9], r: [Math.PI / 2, 0, 0], parent: body });
+  mesh(roundedBox(0.3, 1.3, 0.16, 0.08), toon(fur, { roughness: 0.9 }), { p: [0, 1.12, 0.98], r: [-0.12, 0, 0], parent: body });
+  mesh(G.torus(0.14, Math.PI * 2, 32), toon("#231a18", { roughness: 0.4 }), { p: [0, 1.0, 0], s: [1.06, 1.06, 1.3], r: [Math.PI / 2, 0, 0], parent: body });
+  const buckle = group(body, { p: [0, 1.0, 1.05], r: [-0.05, 0, 0] });
+  mesh(roundedBox(0.36, 0.3, 0.06, 0.03), toon("#f2c14e", { metalness: 0.6, roughness: 0.3 }), { parent: buckle });
+  mesh(roundedBox(0.22, 0.16, 0.08, 0.02), toon("#231a18"), { parent: buckle });
+  const head = group(body, { p: [0, 2.45, 0.05] });
+  mesh(G.sphere(24), toon(skin, { roughness: 0.55 }), { s: [0.52, 0.5, 0.5], parent: head });
+  const face = addFace(head, 0.5, { eyeY: 0.18, eyeSize: 0.15, spread: 0.34, smile: 0.0001, cheeks: true });
+  face.smile.visible = false;
+  // the beard and the moustache
+  const beardM = toon(fur, { roughness: 0.95 });
+  mesh(G.sphere(20), beardM, { p: [0, -0.32, 0.18], s: [0.52, 0.5, 0.38], parent: head });
+  mesh(G.sphere(16), beardM, { p: [0, -0.62, 0.22], s: [0.36, 0.3, 0.26], parent: head });
+  for (const s of [-1, 1]) {
+    mesh(G.sphere(14), beardM, { p: [s * 0.36, -0.2, 0.12], s: [0.24, 0.3, 0.26], parent: head });
+    mesh(G.sphere(12), beardM, { p: [s * 0.15, -0.08, 0.46], s: [0.19, 0.1, 0.1], r: [0, 0, s * -0.3], parent: head });
+    mesh(roundedBox(0.2, 0.06, 0.05, 0.02), beardM, { p: [s * 0.17, 0.33, 0.44], r: [0, 0, s * -0.15], parent: head });
+  }
+  mesh(G.sphere(12), toon("#f2a184"), { p: [0, 0.02, 0.5], s: [0.1, 0.09, 0.08], parent: head });
+  // the hat
+  const hat = group(head, { p: [0, 0.32, -0.02], r: [-0.1, 0, 0] });
+  mesh(G.cyl(20, 0.6), toon(red), { p: [0, 0.22, 0], s: [0.5, 0.44, 0.5], parent: hat });
+  const tip = group(hat, { p: [0, 0.42, 0], r: [-0.5, 0, -0.35] });
+  mesh(G.cone(16), toon(red), { p: [0, 0.26, 0], s: [0.3, 0.55, 0.3], parent: tip });
+  mesh(G.sphere(12), toon(fur, { roughness: 0.95 }), { p: [0, 0.56, 0], s: 0.15, parent: tip });
+  mesh(G.torus(0.42, Math.PI * 2, 24), toon(fur, { roughness: 0.95 }), { s: [0.54, 0.54, 0.54], r: [Math.PI / 2, 0, 0], parent: hat });
   const arms = [-1, 1].map((side) => {
-    const a = arm(body, side, [side * 0.85, 1.5, 0], 0.9, "#c8202c", 0.5, "#2a1a14");
-    mesh(G.torus(0.35, Math.PI * 2, 12), white(), { p: [0, -0.75, 0], s: 0.17, r: [Math.PI / 2, 0, 0], parent: a.pivot });
+    const a = arm(body, side, [side * 0.92, 1.72, 0], 0.95, red, 0.45, "#2a5a40", 0.2);
+    mesh(G.torus(0.4, Math.PI * 2, 16), toon(fur, { roughness: 0.95 }), { p: [0, -0.8, 0], s: 0.19, r: [Math.PI / 2, 0, 0], parent: a.pivot });
     return a;
   });
-  return makeRig({ root, hop, body, head, arms });
+  return makeRig({ root, hop, body, head, arms, eyes: face.eyes });
 }
 
 export { bow };

@@ -1,12 +1,12 @@
-// The decor: the toy box, the snowy outside, shelves, bags, the Hub, the machine room, baubles,
+// The decor: the snowy outside, shelves, bags, the Hub, the machine room, baubles,
 // the toys, the presents, the sleigh and the houses. Low-poly, rounded, smiling.
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { mat, mesh, group, G, gold, white, black, addFace, rand } from "./mats.js";
+import { mat, mesh, group, G, gold, white, black, addFace, rand, roundedBox, contactShadow, batch, lathe } from "./mats.js";
 import {
-  toyBoxFaceTexture, wallpaperTexture, woodTexture, snowTexture, labelTexture, hubTexture, grilleTexture,
-  baubleTexture, badgeTexture, glowTexture, stripesTexture, paperTexture,
+  woodTexture, snowTexture, labelTexture, hubTexture, grilleTexture,
+  baubleTexture, badgeTexture, glowTexture, stripesTexture, paperTexture, signTexture, planksTexture,
 } from "./textures.js";
 import { sealGeometry } from "./seals.js";
 import { BOX } from "./world.js";
@@ -31,6 +31,27 @@ function frontWallShape() {
   s.lineTo(-BOX.hw, BOX.h);
   s.closePath();
   return s;
+}
+
+// A painted wooden sign hanging on two chains (or standing on a wall when `top` is null): the
+// scene's name, readable from far. w is its width in units; the height follows the text board.
+export function hangingSign(parent, text, { p = [0, 0, 0], w = 4.2, h = w / 4, top = null, r = [0, 0, 0], bg, fg } = {}) {
+  const g = group(parent, { p, r });
+  const wood = mat("#5a3826", { roughness: 0.75 });
+  mesh(roundedBox(w + 0.24, h + 0.24, 0.18, 0.08), wood, { p: [0, 0, -0.1], parent: g });
+  const face = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: signTexture(text, { w: 768, h: Math.round((768 * h) / w), bg, fg }), roughness: 0.65, emissive: "#ffffff", emissiveMap: signTexture(text, { w: 768, h: Math.round((768 * h) / w), bg, fg }), emissiveIntensity: 0.12 }));
+  face.scale.set(w, h, 1);
+  face.position.z = 0.0;
+  g.add(face);
+  if (top != null) {
+    const iron = mat("#2b2522", { metalness: 0.4, roughness: 0.5 });
+    for (const s of [-1, 1]) {
+      const len = top - p[1] - h / 2;
+      mesh(G.cyl(4), iron, { p: [s * w * 0.36, h / 2 + len / 2, -0.1], s: [0.03, len, 0.03], parent: g, shadow: false });
+      mesh(G.torus(0.3, Math.PI * 2, 8), iron, { p: [s * w * 0.36, h / 2 + 0.05, -0.1], s: 0.09, parent: g, shadow: false });
+    }
+  }
+  return g;
 }
 
 export function glowSprite(color, size, opacity = 0.8) {
@@ -59,12 +80,15 @@ export function seal3d(pick, size, parent, p = [0, 0, 0], depth = 0.12) {
 
 export function bow(color, size = 1, parent, p = [0, 0, 0]) {
   const b = group(parent, { p, s: size });
-  const m = mat(color, { roughness: 0.45 });
-  mesh(G.torus(0.32, Math.PI * 2, 18), m, { p: [-0.32, 0.18, 0], s: [0.34, 0.24, 0.3], r: [0, 0.5, 0.35], parent: b });
-  mesh(G.torus(0.32, Math.PI * 2, 18), m, { p: [0.32, 0.18, 0], s: [0.34, 0.24, 0.3], r: [0, -0.5, -0.35], parent: b });
-  mesh(G.sphere(10), m, { p: [0, 0.14, 0], s: 0.14, parent: b });
-  mesh(G.box(), m, { p: [-0.18, -0.08, 0.02], s: [0.08, 0.36, 0.05], r: [0, 0, 0.4], parent: b });
-  mesh(G.box(), m, { p: [0.18, -0.08, 0.02], s: [0.08, 0.36, 0.05], r: [0, 0, -0.4], parent: b });
+  const m = mat(color, { roughness: 0.42, rim: 0.6 });
+  // two puffy loops, a knot, two tails with a notch
+  for (const s of [-1, 1]) {
+    mesh(G.sphere(16), m, { p: [s * 0.3, 0.14, 0], s: [0.34, 0.22, 0.17], r: [0, s * 0.25, s * 0.42], parent: b });
+    mesh(G.sphere(10), mat(new THREE.Color(color).multiplyScalar(0.6).getStyle(), { roughness: 0.6 }), { p: [s * 0.42, 0.2, 0.1], s: [0.12, 0.08, 0.06], r: [0, 0, s * 0.42], parent: b, shadow: false });
+    const tail = group(b, { p: [s * 0.1, -0.02, 0.04], r: [0.15, 0, s * 0.45] });
+    mesh(roundedBox(0.16, 0.42, 0.05, 0.02), m, { p: [0, -0.21, 0], parent: tail });
+  }
+  mesh(G.sphere(12), m, { p: [0, 0.1, 0.02], s: [0.13, 0.12, 0.12], parent: b });
   return b;
 }
 
@@ -75,181 +99,6 @@ export function ribbonBox(parent, w, h, d, color = "#e5343a", bowSize = 1) {
   mesh(G.box(), m, { s: [w + 0.04, h + 0.04, t], parent });
   mesh(G.box(), m, { s: [t, h + 0.04, d + 0.04], parent });
   return bow(color, bowSize, parent, [0, h / 2 + 0.12 * bowSize, 0]);
-}
-
-// ---- the toy box -------------------------------------------------------------------
-export function buildToyBox(scene) {
-  const root = group(scene, { name: "toybox" });
-  const yellow = mat("#ffcb2b", { roughness: 0.55 });
-  const red = mat("#e5343a", { roughness: 0.5 });
-  const green = mat("#2fa35a", { roughness: 0.55 });
-  const wall = new THREE.MeshStandardMaterial({ map: wallpaperTexture(), roughness: 0.8 });
-  const snowM = mat("#f6faff", { roughness: 0.9 });
-
-  // front wall with the arched door opening
-  const depth = 0.8;
-  const fg = new THREE.ExtrudeGeometry(frontWallShape(), { depth, bevelEnabled: false, curveSegments: 24 });
-  normalizeUV(fg, -BOX.hw, BOX.hw, 0, BOX.h);
-  const faceMat = new THREE.MeshStandardMaterial({ map: toyBoxFaceTexture(), roughness: 0.55 });
-  const front = mesh(fg, [faceMat, yellow], { p: [0, 0, BOX.front - depth], shadow: false, receive: true, parent: root });
-  front.name = "front";
-  const inner = new THREE.ShapeGeometry(frontWallShape(), 24);
-  normalizeUV(inner, -BOX.hw, BOX.hw, 0, BOX.h);
-  mesh(inner, wall, { p: [0, 0, BOX.front - depth - 0.02], r: [0, Math.PI, 0], s: [-1, 1, 1], shadow: false, receive: true, parent: root });
-
-  // side and back walls: yellow outside, wallpaper inside
-  const L = BOX.front - BOX.back;
-  const mid = (BOX.front + BOX.back) / 2;
-  const sideMats = (insideSign) => {
-    const m = [yellow, yellow, yellow, yellow, yellow, yellow];
-    m[insideSign > 0 ? 0 : 1] = wall;
-    return m;
-  };
-  mesh(new THREE.BoxGeometry(depth, BOX.h, L), sideMats(1), { p: [-BOX.hw - depth / 2, BOX.h / 2, mid], shadow: false, receive: true, parent: root });
-  mesh(new THREE.BoxGeometry(depth, BOX.h, L), sideMats(-1), { p: [BOX.hw + depth / 2, BOX.h / 2, mid], shadow: false, receive: true, parent: root });
-  const backMats = [yellow, yellow, yellow, yellow, wall, yellow];
-  mesh(new THREE.BoxGeometry(BOX.hw * 2 + depth * 2, BOX.h, depth), backMats, { p: [0, BOX.h / 2, BOX.back - depth / 2], shadow: false, receive: true, parent: root });
-
-  // floor
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(BOX.hw * 2, L), new THREE.MeshStandardMaterial({ map: woodTexture([8, 12]), roughness: 0.75 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, 0.02, mid);
-  floor.receiveShadow = true;
-  root.add(floor);
-  // a red carpet down the aisle
-  const carpet = mesh(G.box(), mat("#c42a33", { roughness: 0.95 }), { p: [0, 0.04, mid + 2], s: [4.2, 0.04, L - 6], shadow: false, receive: true, parent: root });
-  carpet.name = "carpet";
-
-  // corner posts and edge bands
-  for (const x of [-1, 1])
-    for (const z of [BOX.front, BOX.back]) {
-      mesh(G.cyl(16), red, { p: [x * (BOX.hw + 0.2), BOX.h / 2, z + (z === BOX.front ? 0.2 : -0.6)], s: [1.1, BOX.h + 0.6, 1.1], parent: root, shadow: false });
-      mesh(G.sphere(14), gold(), { p: [x * (BOX.hw + 0.2), BOX.h + 0.6, z + (z === BOX.front ? 0.2 : -0.6)], s: 1.3, parent: root, shadow: false });
-    }
-  mesh(G.cyl(12), green, { p: [0, BOX.h, BOX.front + 0.1], s: [0.6, BOX.hw * 2, 0.6], r: [0, 0, Math.PI / 2], parent: root, shadow: false });
-  mesh(G.cyl(12), green, { p: [0, 0.4, BOX.front + 0.1], s: [0.5, BOX.hw * 2, 0.5], r: [0, 0, Math.PI / 2], parent: root, shadow: false });
-  for (const x of [-1, 1]) mesh(G.cyl(12), green, { p: [x * (BOX.hw + 0.4), BOX.h, mid], s: [0.6, L, 0.6], r: [Math.PI / 2, 0, 0], parent: root, shadow: false });
-  // snow on the top edges
-  for (const x of [-1, 1]) mesh(G.rbox(0.3), snowM, { p: [x * (BOX.hw + 0.4), BOX.h + 0.55, mid], s: [1.6, 0.6, L], parent: root, shadow: false });
-  mesh(G.rbox(0.3), snowM, { p: [0, BOX.h + 0.55, BOX.front], s: [BOX.hw * 2 + 1.6, 0.6, 1.4], parent: root, shadow: false });
-
-  // 3D eyes on the front (blink)
-  const eyes = [-1, 1].map((s) => {
-    const e = group(root, { p: [s * 7.5, 15.4, BOX.front + 0.05] });
-    mesh(G.sphere(20), mat("#ffffff", { roughness: 0.3 }), { s: [2.1, 2.3, 0.9], parent: e, shadow: false });
-    const pupil = mesh(G.sphere(16), black(), { p: [s * -0.25, -0.2, 0.75], s: [1.15, 1.3, 0.5], parent: e, shadow: false });
-    mesh(G.sphere(10), mat("#ffffff", { basic: true }), { p: [s * -0.25 + 0.42, 0.35, 1.15], s: 0.36, parent: e, shadow: false });
-    return { group: e, pupil };
-  });
-
-  // the wreath between the smile and the door
-  const wreath = group(root, { p: [0, 10.6, BOX.front + 0.35] });
-  mesh(G.torus(0.42, Math.PI * 2, 20), mat("#1f7a43", { roughness: 0.8 }), { s: 1.05, parent: wreath, shadow: false });
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
-    mesh(G.sphere(8), red, { p: [Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0.38], s: 0.17, parent: wreath, shadow: false });
-  }
-  bow("#e5343a", 1.1, wreath, [0, -1.0, 0.4]);
-
-  // the door: two arched leaves hinged on the sides
-  const leafMat = mat("#c8252f", { roughness: 0.5 });
-  const leaves = [-1, 1].map((side) => {
-    const s = new THREE.Shape();
-    const w = DOOR.hw;
-    if (side < 0) {
-      s.moveTo(0, 0);
-      s.lineTo(w, 0);
-      s.lineTo(w, DOOR.rise + w);
-      s.absarc(w, DOOR.rise, w, Math.PI / 2, Math.PI, false);
-      s.closePath();
-    } else {
-      s.moveTo(0, 0);
-      s.lineTo(0, DOOR.rise);
-      s.absarc(-w, DOOR.rise, w, 0, Math.PI / 2, false);
-      s.lineTo(-w, 0);
-      s.closePath();
-    }
-    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2, curveSegments: 16 });
-    const pivot = group(root, { p: [side * DOOR.hw, 0, BOX.front - 0.45] });
-    mesh(geo, leafMat, { p: [0, 0, 0], parent: pivot });
-    const cx = -side * w * 0.5;
-    // round window with warm light, gold knob, green panel
-    mesh(G.cyl(24), mat("#ffe2a0", { emissive: "#ffb347", emissiveIntensity: 0.9 }), { p: [cx, 6.2, 0.36], s: [0.85, 0.1, 0.85], r: [Math.PI / 2, 0, 0], parent: pivot, shadow: false });
-    mesh(G.torus(0.14, Math.PI * 2, 24), gold(), { p: [cx, 6.2, 0.4], s: 0.9, parent: pivot, shadow: false });
-    mesh(G.rbox(0.2), mat("#1f7a43"), { p: [cx, 2.4, 0.36], s: [w * 0.66, 2.8, 0.14], parent: pivot, shadow: false });
-    mesh(G.sphere(10), gold(), { p: [-side * (w - 0.5), 4, 0.5], s: 0.26, parent: pivot, shadow: false });
-    return pivot;
-  });
-
-  // warm light that pours out of the door
-  const doorLight = new THREE.PointLight("#ffb860", 0, 40, 1.6);
-  doorLight.position.set(0, 4, BOX.front - 2);
-  root.add(doorLight);
-  const carpetGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(9, 16),
-    new THREE.MeshBasicMaterial({ map: glowTexture(), color: "#ffb04a", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
-  );
-  carpetGlow.rotation.x = -Math.PI / 2;
-  carpetGlow.position.set(0, 0.06, BOX.front + 6);
-  root.add(carpetGlow);
-  const doorGlow = glowSprite("#ffc070", 9, 0);
-  doorGlow.position.set(0, 4.6, BOX.front + 0.6);
-  root.add(doorGlow);
-
-  // the lid: hinged at the back, half open, snow on top
-  const lid = group(root, { p: [0, BOX.h, BOX.back - depth] });
-  const LL = L + depth * 2 + 0.6;
-  const lidTop = mat("#ffcb2b", { roughness: 0.55 });
-  const lidUnder = new THREE.MeshStandardMaterial({ map: woodTexture([4, 6]), roughness: 0.8 });
-  mesh(new THREE.BoxGeometry(BOX.hw * 2 + 2.4, 1, LL), [lidTop, lidTop, lidTop, lidUnder, lidTop, lidTop], {
-    p: [0, 0.5, LL / 2],
-    parent: lid,
-    shadow: false,
-  });
-  mesh(G.cyl(12), red, { p: [0, 0.5, LL + 0.1], s: [0.75, BOX.hw * 2 + 2.6, 0.75], r: [0, 0, Math.PI / 2], parent: lid, shadow: false });
-  for (const x of [-1, 1]) mesh(G.cyl(12), red, { p: [x * (BOX.hw + 1.25), 0.5, LL / 2], s: [0.6, LL, 0.6], r: [Math.PI / 2, 0, 0], parent: lid, shadow: false });
-  mesh(G.rbox(0.4), snowM, { p: [0, 1.25, LL / 2 + 1], s: [BOX.hw * 2 - 1, 0.7, LL - 4], parent: lid, shadow: false });
-  for (let i = 0; i < 14; i++)
-    mesh(G.sphere(10), snowM, { p: [rand(-15, 15), 1.4, rand(4, LL - 4)], s: [rand(1.2, 2.6), rand(0.4, 0.8), rand(1.2, 2.6)], parent: lid, shadow: false });
-  const LID_REST = 0.2;
-  lid.rotation.x = -LID_REST;
-
-  // toys peeking out of the gap under the lid
-  const peek = group(root, { p: [0, BOX.h - 1, BOX.front - 3.2] });
-  const teddy = buildToy("teddy");
-  teddy.scale.setScalar(3.6);
-  teddy.position.set(-8, 0.4, 0);
-  teddy.rotation.set(0.1, 0.25, 0.08);
-  peek.add(teddy);
-  const rocket = buildToy("rocket");
-  rocket.scale.setScalar(4);
-  rocket.position.set(7.5, 0.6, -0.4);
-  rocket.rotation.set(0, 0, -0.35);
-  peek.add(rocket);
-  const ball = mesh(G.sphere(20), new THREE.MeshStandardMaterial({ map: stripesTexture("#e5343a", "#fff3dc", 8), roughness: 0.4 }), { p: [1.5, 1.2, 0.5], s: 2.2, parent: peek });
-  ball.rotation.set(0.3, 0.2, 0.6);
-  const cane = candyCane(3.2);
-  cane.position.set(-2.6, 0, 0.6);
-  cane.rotation.set(0, 0, 0.25);
-  peek.add(cane);
-  const duckToy = buildToy("giant_rubber_duck");
-  duckToy.scale.setScalar(1.9);
-  duckToy.position.set(12.4, 0.8, 0.3);
-  duckToy.rotation.y = -0.4;
-  peek.add(duckToy);
-
-  // warm interior lights
-  const hallLights = [
-    [0, 13, 0],
-    [0, 13, -24],
-  ].map((p) => {
-    const l = new THREE.PointLight("#ffc890", 90, 46, 1.4);
-    l.position.set(...p);
-    root.add(l);
-    return l;
-  });
-
-  return { group: root, leaves, lid, LID_REST, doorLight, doorGlow, carpetGlow, eyes, peek, hallLights };
 }
 
 export function candyCane(h = 2) {
@@ -284,25 +133,50 @@ export function firGeometry() {
     geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
     parts.push(geo.index ? geo.toNonIndexed() : geo);
   };
-  add(new THREE.CylinderGeometry(0.25, 0.32, 1.2, 7), "#6b4226", 0.6);
+  // a tier: a soft cone with a scalloped, drooping hem
+  const tier = (r, h, wave, phase) => {
+    const pts = [[0.001, h], [r * 0.3, h * 0.7], [r * 0.68, h * 0.3], [r, 0.02], [r * 0.9, -0.08], [r * 0.4, 0.12], [0.001, 0.2]].map(([x, y]) => new THREE.Vector2(x, y));
+    const geo = new THREE.LatheGeometry(pts, 14);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), y = p.getY(i);
+      const a = Math.atan2(z, x);
+      const rr = Math.hypot(x, z) / r;
+      if (rr > 0.5) p.setY(i, y - Math.max(0, Math.sin(a * 7 + phase)) * wave * rr);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+  const snowCap = (r, h, phase) => {
+    const pts = [[0.001, h + 0.06], [r * 0.32, h * 0.7 + 0.06], [r * 0.5, h * 0.48], [r * 0.46, h * 0.42], [0.001, h * 0.5]].map(([x, y]) => new THREE.Vector2(x, y));
+    const geo = new THREE.LatheGeometry(pts, 14);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), y = p.getY(i);
+      const a = Math.atan2(z, x);
+      if (y < h * 0.55) p.setY(i, y - Math.max(0, Math.sin(a * 5 + phase)) * h * 0.12);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+  add(new THREE.CylinderGeometry(0.22, 0.32, 1.3, 8), "#5a3a24", 0.65);
   const layers = [
-    [2.2, 2.6, 2.2],
-    [1.75, 2.3, 3.6],
-    [1.25, 2.0, 4.9],
-    [0.75, 1.6, 6.0],
+    [2.3, 2.6, 1.9, "#1d5a3e"],
+    [1.85, 2.3, 3.3, "#20634a"],
+    [1.35, 2.0, 4.6, "#236c4e"],
+    [0.85, 1.7, 5.8, "#277553"],
   ];
-  for (const [r, h, y] of layers) {
-    add(new THREE.ConeGeometry(r, h, 8), "#1e6b46", y);
-    add(new THREE.ConeGeometry(r * 0.82, h * 0.42, 8), "#f4f8ff", y + h * 0.33);
-  }
+  layers.forEach(([r, h, y, c], i) => {
+    add(tier(r, h, 0.28, i * 1.7), c, y);
+    add(snowCap(r, h, i * 2.3), "#f2f6ff", y);
+  });
   const g = mergeGeometries(parts);
-  g.computeVertexNormals();
   return g;
 }
 
 export function buildForest(scene, spots) {
   const geo = firGeometry();
-  const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, flatShading: true }), spots.length);
+  const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), spots.length);
   const d = new THREE.Object3D();
   spots.forEach(([x, z, s], i) => {
     d.position.set(x, 0, z);
@@ -350,113 +224,154 @@ export function buildMounds(scene, spots) {
   return m;
 }
 
+// A street lantern: an iron post on a stepped base, a four-sided lantern with warm glass and a
+// snowy cap, a red bow and a sprig of holly on the post.
 export function buildLampPost(parent, p) {
   const g = group(parent, { p });
-  mesh(G.cyl(10), mat("#24563c"), { p: [0, 2, 0], s: [0.14, 4, 0.14], parent: g });
-  mesh(G.cyl(10), mat("#24563c"), { p: [0, 0.2, 0], s: [0.35, 0.4, 0.35], parent: g });
-  mesh(G.sphere(14), mat("#fff1c4", { emissive: "#ffc060", emissiveIntensity: 1.6 }), { p: [0, 4.3, 0], s: 0.42, parent: g, shadow: false });
-  mesh(G.cone(12), mat("#e5343a"), { p: [0, 4.85, 0], s: [0.55, 0.5, 0.55], parent: g });
-  mesh(G.cone(12), mat("#f6faff"), { p: [0, 5.05, 0], s: [0.4, 0.25, 0.4], parent: g, shadow: false });
-  const glow = glowSprite("#ffb050", 3.2, 0.7);
-  glow.position.set(0, 4.3, 0);
+  const iron = mat("#22302a", { metalness: 0.5, roughness: 0.45 });
+  const B = batch();
+  B.add(lathe([[0, 0], [0.42, 0], [0.42, 0.18], [0.3, 0.3], [0.26, 0.7], [0.16, 0.85], [0.11, 1.0], [0, 1.0]], 16), iron, {});
+  B.add(G.cyl(10), iron, { p: [0, 2.4, 0], s: [0.11, 3.0, 0.11] });
+  B.add(lathe([[0, 0], [0.2, 0], [0.24, 0.1], [0.14, 0.22], [0, 0.22]], 12), iron, { p: [0, 3.85, 0] });
+  // the lantern: a frame of four posts, a base and a pyramid roof
+  B.add(roundedBox(0.72, 0.1, 0.72, 0.03), iron, { p: [0, 4.1, 0] });
+  for (const x of [-0.32, 0.32]) for (const z of [-0.32, 0.32]) B.add(G.box(), iron, { p: [x, 4.55, z], s: [0.06, 0.9, 0.06] });
+  B.add(G.cone(4), iron, { p: [0, 5.22, 0], s: [0.62, 0.45, 0.62], r: [0, Math.PI / 4, 0] });
+  B.add(G.sphere(8), iron, { p: [0, 5.5, 0], s: 0.07 });
+  B.flush(g, { shadow: true });
+  const glass = mat("#ffe7b0", { emissive: "#ffb24a", emissiveIntensity: 2.4, roughness: 0.3 });
+  mesh(G.box(), glass, { p: [0, 4.55, 0], s: [0.58, 0.8, 0.58], parent: g, shadow: false });
+  mesh(G.cone(4), mat("#f4f8ff", { roughness: 0.9 }), { p: [0, 5.28, 0], s: [0.56, 0.3, 0.56], r: [0, Math.PI / 4, 0], parent: g, shadow: false });
+  const glow = glowSprite("#ffb050", 2.8, 0.55);
+  glow.position.set(0, 4.55, 0);
   g.add(glow);
-  // a candy-cane stripe on the post
-  mesh(G.torus(0.25, Math.PI * 2, 12), mat("#e5343a"), { p: [0, 3.3, 0], s: [0.16, 0.16, 0.16], r: [Math.PI / 2, 0, 0], parent: g, shadow: false });
+  bow("#c42a33", 0.5, g, [0, 3.3, 0.14]);
+  for (const s of [-1, 1]) mesh(G.sphere(8), mat("#2a6a42", { roughness: 0.7 }), { p: [s * 0.16, 3.18, 0.12], s: [0.16, 0.06, 0.08], r: [0, 0, s * 0.5], parent: g, shadow: false });
   return g;
 }
 
 export function buildSnowman(parent, p, scarfColor = "#e5343a") {
   const g = group(parent, { p });
-  const snow = mat("#fbfdff", { roughness: 0.9 });
-  mesh(G.sphere(18), snow, { p: [0, 1.1, 0], s: 1.25, parent: g });
-  mesh(G.sphere(18), snow, { p: [0, 2.75, 0], s: 0.9, parent: g });
-  const head = group(g, { p: [0, 4.05, 0] });
-  mesh(G.sphere(18), snow, { s: 0.68, parent: head });
-  addFace(head, 0.68, { cheeks: true, eyeSize: 0.12 });
-  mesh(G.cone(10), mat("#ff8a1e"), { p: [0, -0.02, 0.82], s: [0.1, 0.5, 0.1], r: [Math.PI / 2, 0, 0], parent: head });
-  mesh(G.cyl(16), mat("#2a2a35"), { p: [0, 0.62, 0], s: [0.5, 0.65, 0.5], parent: head });
-  mesh(G.cyl(16), mat("#2a2a35"), { p: [0, 0.32, 0], s: [0.75, 0.06, 0.75], parent: head });
-  mesh(G.cyl(16), mat("#e5343a"), { p: [0, 0.42, 0], s: [0.52, 0.14, 0.52], parent: head });
-  mesh(G.torus(0.35, Math.PI * 2, 20), mat(scarfColor), { p: [0, 3.5, 0], s: [0.72, 0.72, 0.8], r: [Math.PI / 2, 0, 0], parent: g });
-  mesh(G.box(), mat(scarfColor), { p: [0.35, 3.0, 0.62], s: [0.3, 0.9, 0.12], r: [0.1, 0, 0.2], parent: g });
-  for (const y of [2.5, 2.9, 3.3]) mesh(G.sphere(8), black(), { p: [0, y - 0.1, 0.86], s: 0.09, parent: g });
+  contactShadow(g, 3.4, 3.2, 0.35);
+  const snow = mat("#f4f7ff", { roughness: 0.85, rim: 0.5 });
+  mesh(G.sphere(24), snow, { p: [0, 1.0, 0], s: [1.3, 1.15, 1.25], parent: g, receive: true });
+  mesh(G.sphere(24), snow, { p: [0, 2.55, 0], s: [0.92, 0.85, 0.9], parent: g, receive: true });
+  const head = group(g, { p: [0, 3.75, 0] });
+  mesh(G.sphere(24), snow, { s: 0.66, parent: head });
+  const coal = mat("#1d1a22", { roughness: 0.4 });
+  for (const s of [-1, 1]) {
+    mesh(G.sphere(10), coal, { p: [s * 0.22, 0.14, 0.6], s: [0.085, 0.1, 0.06], parent: head });
+    mesh(G.sphere(6), mat("#ffffff", { basic: true }), { p: [s * 0.22 + 0.03, 0.18, 0.66], s: 0.025, parent: head, shadow: false });
+    mesh(G.sphere(8), mat("#ff9fb0", { roughness: 0.9, transparent: true, opacity: 0.7 }), { p: [s * 0.4, -0.06, 0.5], s: [0.1, 0.06, 0.04], parent: head, shadow: false });
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = -0.5 + (i / 4) * 1.0;
+    mesh(G.sphere(6), coal, { p: [Math.sin(a) * 0.28, -0.24 - Math.cos(a * 1.3) * 0.08 + 0.08, 0.6], s: 0.04, parent: head });
+  }
+  mesh(G.cone(10), mat("#ff8a1e", { roughness: 0.5 }), { p: [0, 0.0, 0.84], s: [0.09, 0.5, 0.09], r: [Math.PI / 2 - 0.1, 0, 0], parent: head });
+  const hat = group(head, { p: [0, 0.5, 0], r: [-0.1, 0, 0.15] });
+  mesh(G.cyl(20), mat("#2a2834", { roughness: 0.5 }), { p: [0, 0.32, 0], s: [0.44, 0.6, 0.44], parent: hat });
+  mesh(G.cyl(20), mat("#2a2834", { roughness: 0.5 }), { s: [0.7, 0.06, 0.7], parent: hat });
+  mesh(G.cyl(20), mat(scarfColor, { roughness: 0.6 }), { p: [0, 0.12, 0], s: [0.45, 0.14, 0.45], parent: hat });
+  const scarf = mat(scarfColor, { roughness: 0.85, rim: 0.6 });
+  mesh(G.torus(0.34, Math.PI * 2, 24), scarf, { p: [0, 3.2, 0], s: [0.72, 0.72, 0.78], r: [Math.PI / 2, 0, 0], parent: g });
+  mesh(roundedBox(0.32, 0.9, 0.12, 0.05), scarf, { p: [0.36, 2.78, 0.66], r: [0.15, 0, 0.2], parent: g });
+  for (const y of [2.3, 2.65, 3.0 - 0.05]) mesh(G.sphere(8), coal, { p: [0, y - 0.05, 0.86 + (y - 2.6) * -0.1], s: 0.08, parent: g });
+  // twig arms
+  const twig = mat("#5a3a22", { roughness: 0.9 });
+  for (const s of [-1, 1]) {
+    const c = new THREE.CatmullRomCurve3([[s * 0.8, 2.6, 0], [s * 1.4, 3.0, 0.1], [s * 1.8, 3.5, 0.15]].map((v) => new THREE.Vector3(...v)));
+    mesh(new THREE.TubeGeometry(c, 8, 0.05, 5), twig, { parent: g });
+    const b = new THREE.CatmullRomCurve3([c.getPoint(0.6), c.getPoint(0.6).add(new THREE.Vector3(s * 0.1, 0.35, 0.05))]);
+    mesh(new THREE.TubeGeometry(b, 3, 0.035, 5), twig, { parent: g });
+  }
   return g;
 }
 
 // ---- inside decor ----------------------------------------------------------------------------
-// Shelves of boxes labelled like models.
+// Shelves of boxes labelled like models: dark wood, kraft boxes with cream labels, a few muted
+// presents. The background of a workshop, so it stays calm next to the coloured picks.
 export function buildShelves(parent, labels, o = {}) {
   const g = group(parent, { p: o.p ?? [0, 0, 0], r: o.r });
-  const wood = mat("#a8693a", { roughness: 0.8 });
-  const W = o.w ?? 7, rows = o.rows ?? 3, H = 2.2;
-  for (const x of [-W / 2, W / 2]) mesh(G.box(), wood, { p: [x, (rows * H) / 2, 0], s: [0.25, rows * H + 0.3, 1.4], parent: g, receive: true });
-  const colors = ["#e5343a", "#2fa35a", "#ffd21e", "#5ab4e5", "#ff8fc8", "#f39a3c"];
+  const wood = mat("#5e3a24", { roughness: 0.8 });
+  const W = o.w ?? 7, rows = o.rows ?? 3, H = 2.1, D = 1.3;
+  const B = batch();
+  for (const x of [-W / 2, W / 2]) B.add(roundedBox(0.28, rows * H + 0.4, D, 0.06), wood, { p: [x, (rows * H + 0.4) / 2, 0] });
+  B.add(G.box(), mat("#3b2418", { roughness: 0.9 }), { p: [0, (rows * H) / 2, -D / 2 + 0.05], s: [W, rows * H + 0.3, 0.1] });
+  const kraft = ["#b98a5a", "#a87a4c", "#c49a6a"].map((c) => mat(c, { roughness: 0.85 }));
+  const presents = ["#9e3a3a", "#3e6b52", "#b8913e", "#4a5f8a"].map((c) => mat(c, { roughness: 0.6 }));
+  const ribbon = mat("#e9d6a8", { roughness: 0.5 });
   let k = o.offset ?? 0;
-  for (let r = 0; r < rows; r++) {
-    mesh(G.box(), wood, { p: [0, r * H + 0.1, 0], s: [W, 0.2, 1.4], parent: g, receive: true });
-    let x = -W / 2 + 0.3;
-    while (x < W / 2 - 1.2) {
-      const bw = rand(1.1, 1.7);
-      const bh = rand(1.2, 1.8);
+  let seed = 3 + k;
+  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let row = 0; row < rows; row++) {
+    B.add(roundedBox(W, 0.18, D, 0.06), wood, { p: [0, row * H + 0.1, 0] });
+    let x = -W / 2 + 0.32;
+    while (x < W / 2 - 1.1) {
+      const bw = 1.05 + r() * 0.55, bh = 1.05 + r() * 0.6;
       if (x + bw > W / 2 - 0.2) break;
-      const c = colors[k % colors.length];
-      const b = group(g, { p: [x + bw / 2, r * H + 0.2 + bh / 2, 0] });
-      mesh(G.rbox(0.08), mat(c, { roughness: 0.6 }), { s: [bw, bh, 1.1], parent: b, receive: true });
-      if (k % 2 === 0) ribbonBox(b, bw, bh, 1.1, c === "#ffd21e" ? "#e5343a" : "#ffd21e", 0.5);
-      else {
+      const y = row * H + 0.2 + bh / 2;
+      if (k % 3 === 2) {
+        const m = presents[k % presents.length];
+        B.add(roundedBox(bw, bh, 1.0, 0.05), m, { p: [x + bw / 2, y, 0] });
+        B.add(G.box(), ribbon, { p: [x + bw / 2, y, 0], s: [0.12, bh + 0.02, 1.02] });
+        B.add(G.box(), ribbon, { p: [x + bw / 2, y, 0], s: [bw + 0.02, 0.12, 1.02] });
+      } else {
+        B.add(roundedBox(bw, bh, 1.0, 0.04), kraft[k % 3], { p: [x + bw / 2, y, 0] });
         const text = labels[k % labels.length];
-        const lab = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(text, { w: 256, h: 96, size: 0.5 }), roughness: 0.7 }));
-        lab.scale.set(bw * 0.9, bw * 0.34, 1);
-        lab.position.set(0, 0, 0.56);
-        b.add(lab);
+        const lab = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(text, { w: 256, h: 96, size: 0.46, bg: "#f6ecd6", border: "#8a5a2b", fg: "#4a2a14" }), roughness: 0.8 }));
+        lab.scale.set(bw * 0.82, bw * 0.3, 1);
+        lab.position.set(x + bw / 2, y + bh * 0.12, 0.51);
+        g.add(lab);
       }
       k++;
-      x += bw + 0.15;
+      x += bw + 0.14;
     }
   }
-  mesh(G.box(), wood, { p: [0, rows * H + 0.1, 0], s: [W, 0.2, 1.4], parent: g });
-  if (o.title) {
-    const t = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(o.title, { w: 512, h: 128, bg: "#2fa35a", fg: "#fffaf0", border: "#ffd21e" }), roughness: 0.7 }));
-    t.scale.set(W * 0.7, W * 0.175, 1);
-    t.position.set(0, rows * H + 1.1, 0.1);
-    g.add(t);
-  }
+  B.add(roundedBox(W + 0.3, 0.22, D + 0.1, 0.06), wood, { p: [0, rows * H + 0.2, 0] });
+  B.flush(g, { shadow: true, receive: true });
+  if (o.title) hangingSign(g, o.title, { p: [0, rows * H + 0.95, 0.05], w: Math.min(3.6, W * 0.55), h: 0.8 });
   return g;
 }
 
 // A pile of letter sacks labelled "datasets".
 export function buildDatasetPile(parent, label, p, r = 0) {
   const g = group(parent, { p, r: [0, r, 0] });
-  const burlap = mat("#c9a26b", { roughness: 0.95 });
+  const burlap = mat("#b8915e", { roughness: 0.95 });
+  const rope = mat("#7a5532", { roughness: 0.9 });
   const spots = [[-1.3, 0, 0, 1], [1.2, 0, 0.2, 1.05], [0, 0, -0.9, 0.95], [0, 1.55, -0.2, 0.85]];
+  const sackGeo = lathe([[0.05, 0], [0.8, 0.12], [1.02, 0.7], [0.92, 1.35], [0.5, 1.8], [0.32, 1.95], [0.42, 2.2], [0.3, 2.3]], 18);
   for (const [x, y, z, s] of spots) {
-    const sack = group(g, { p: [x, y, z], s });
-    mesh(G.sphere(14), burlap, { p: [0, 0.95, 0], s: [1.05, 1.0, 0.95], parent: sack });
-    mesh(G.cyl(10), burlap, { p: [0, 1.95, 0], s: [0.35, 0.4, 0.35], parent: sack });
-    mesh(G.torus(0.3, Math.PI * 2, 14), mat("#e5343a"), { p: [0, 1.85, 0], s: [0.38, 0.38, 0.38], r: [Math.PI / 2, 0, 0], parent: sack });
+    const sack = group(g, { p: [x, y, z], s, r: [0, x, (x % 2) * 0.1] });
+    mesh(sackGeo, burlap, { parent: sack, receive: true });
+    mesh(G.torus(0.3, Math.PI * 2, 14), rope, { p: [0, 1.92, 0], s: [0.36, 0.36, 0.36], r: [Math.PI / 2, 0, 0], parent: sack });
     for (let i = 0; i < 3; i++) {
-      const env = mesh(G.box(), mat("#fff6e4"), { p: [rand(-0.2, 0.2), 2.2 + i * 0.05, rand(-0.1, 0.1)], s: [0.5, 0.36, 0.03], r: [rand(-0.5, 0.5), rand(-1, 1), rand(-0.4, 0.4)], parent: sack });
+      const env = mesh(G.box(), mat("#f6ecd6"), { p: [(i - 1) * 0.12, 2.25 + i * 0.04, (i % 2) * 0.06], s: [0.5, 0.36, 0.03], r: [0.2 * (i - 1), (i - 1) * 0.6, 0.3 * (i - 1)], parent: sack });
       env.castShadow = false;
     }
   }
-  const lab = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(label, { w: 512, h: 128, bg: "#fff4dc", border: "#8a5a2b" }), roughness: 0.8 }));
-  lab.scale.set(2.4, 0.6, 1);
-  lab.position.set(0, 1.0, 1.05);
-  lab.rotation.x = -0.1;
+  contactShadow(g, 5.5, 3.5, 0.45);
+  const lab = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(label, { w: 512, h: 128, bg: "#f6ecd6", border: "#8a5a2b", fg: "#4a2a14" }), roughness: 0.8 }));
+  lab.scale.set(2.2, 0.55, 1);
+  lab.position.set(-1.25, 0.85, 1.05);
+  lab.rotation.set(-0.1, 0.1, 0.04);
   g.add(lab);
   return g;
 }
 
 export function buildHubBoard(parent, title, subtitle, picks, p, r = 0) {
   const g = group(parent, { p, r: [0, r, 0] });
-  const board = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: hubTexture(title, subtitle, picks), roughness: 0.75, emissive: "#ffffff", emissiveIntensity: 0.08 }));
+  const frame = mat("#5e3a24", { roughness: 0.75 });
+  mesh(roundedBox(6.8, 4.4, 0.25, 0.1), frame, { p: [0, 0, -0.14], parent: g });
+  const board = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: hubTexture(title, subtitle, picks), roughness: 0.85 }));
   board.scale.set(6.4, 4, 1);
   g.add(board);
   // fairy lights along the top
-  for (let i = 0; i < 9; i++) {
-    const x = -3 + i * 0.75;
-    const c = ["#ff5a5a", "#ffd21e", "#5ae08a"][i % 3];
-    mesh(G.sphere(8), mat(c, { emissive: c, emissiveIntensity: 1.4 }), { p: [x, 2.1 - Math.sin((i / 8) * Math.PI) * 0.25, 0.1], s: 0.11, parent: g, shadow: false });
+  const cols = ["#ff5a5a", "#ffc93a", "#4ade80"];
+  for (let i = 0; i < 11; i++) {
+    const x = -3.2 + i * 0.64;
+    const c = cols[i % 3];
+    mesh(G.sphere(8), mat(c, { emissive: c, emissiveIntensity: 2.4 }), { p: [x, 2.3 - Math.sin((i / 10) * Math.PI) * 0.3, 0.1], s: [0.1, 0.13, 0.1], parent: g, shadow: false });
   }
   return g;
 }
@@ -493,14 +408,14 @@ export function flatFace(parent, p, size = 1) {
 
 export function buildGpu(parent, p, r = 0) {
   const g = group(parent, { p, r: [0, r, 0] });
-  mesh(G.rbox(0.06), mat("#3a3f48", { metalness: 0.3, roughness: 0.4 }), { s: [3.2, 1.1, 0.6], parent: g });
-  mesh(G.box(), mat("#6cd18a", { emissive: "#2fa35a", emissiveIntensity: 0.9 }), { p: [0, 0.57, 0.15], s: [2.8, 0.05, 0.05], parent: g, shadow: false });
+  mesh(roundedBox(3.2, 1.1, 0.6, 0.1), mat("#2e3238", { metalness: 0.45, roughness: 0.35 }), { parent: g });
+  mesh(roundedBox(3.0, 0.08, 0.08, 0.03), mat("#8af0a8", { emissive: "#3fe080", emissiveIntensity: 2.2 }), { p: [0, 0.56, 0.2], parent: g, shadow: false });
   const blades = [-0.8, 0.8].map((x) => fan(g, [x, 0, 0.31], 0.45));
   // red ribbons and a bow
-  const red = mat("#e5343a", { roughness: 0.45 });
-  mesh(G.box(), red, { p: [0, 0, 0], s: [0.18, 1.16, 0.66], parent: g });
-  mesh(G.box(), red, { p: [0, 0, 0], s: [3.26, 0.16, 0.66], parent: g });
-  bow("#e5343a", 0.9, g, [0, 0.72, 0.05]);
+  const red = mat("#d42a35", { roughness: 0.45 });
+  mesh(G.box(), red, { p: [-1.32, 0, 0], s: [0.18, 1.16, 0.66], parent: g });
+  mesh(G.box(), red, { p: [0, -0.42, 0], s: [3.26, 0.16, 0.66], parent: g });
+  bow("#d42a35", 0.85, g, [-1.32, 0.62, 0.1]);
   // a friendly face between the fans, and green tinsel along the top
   const plate = mesh(G.rbox(0.2), mat("#fff3d6", { roughness: 0.6 }), { p: [0, 0.18, 0.34], s: [0.62, 0.5, 0.05], parent: g, shadow: false });
   void plate;
@@ -511,8 +426,8 @@ export function buildGpu(parent, p, r = 0) {
 
 export function buildSpark(parent, p, r = 0) {
   const g = group(parent, { p, r: [0, r, 0] });
-  const goldBody = new THREE.MeshStandardMaterial({ color: "#f3c54e", metalness: 0.75, roughness: 0.28 });
-  mesh(G.rbox(0.12), goldBody, { s: [1.5, 0.55, 1.5], parent: g });
+  const goldBody = new THREE.MeshStandardMaterial({ color: "#f0c04a", metalness: 0.85, roughness: 0.25, emissive: "#6a4a10", emissiveIntensity: 0.35 });
+  mesh(roundedBox(1.5, 0.55, 1.5, 0.12), goldBody, { parent: g });
   const front = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: grilleTexture(), metalness: 0.6, roughness: 0.35 }));
   front.scale.set(1.36, 0.42, 1);
   front.position.set(0, 0, 0.76);
@@ -527,7 +442,7 @@ export function buildSpark(parent, p, r = 0) {
 }
 
 // ---- baubles and garlands ----------------------------------------------------------------------
-export function buildBaubles(parent, spots) {
+export function buildBaubles(parent, spots, top = 20) {
   // spots: [x, y, z, colorIndex, size]
   const colors = ["#e5343a", "#2fa35a", "#ffc21e"];
   const out = [];
@@ -548,7 +463,7 @@ export function buildBaubles(parent, spots) {
       d.scale.set(s * 0.3, s * 0.25, s * 0.3);
       d.updateMatrix();
       caps.setMatrixAt(i, d.matrix);
-      const len = 20 - (y + s);
+      const len = Math.max(0.2, top - (y + s));
       d.position.set(x, y + s + len / 2, z);
       d.scale.set(0.03, len, 0.03);
       d.updateMatrix();
@@ -799,75 +714,121 @@ export function buildSleigh(picks) {
   return { group: root, tilt, flags, slots, bubble, level };
 }
 
-// A reindeer: brown, round, antlers, scarf.
+// A reindeer: a round brown body with a cream chest, slim legs with dark hooves, a big head with
+// big eyes and a soft muzzle, velvet ears, branching antlers, a scarf.
 export function buildReindeer(o = {}) {
   const g = new THREE.Group();
-  const brown = mat(o.color ?? "#a0643a"), light = mat("#e8cfa8"), dark = mat("#5c3a20");
-  const body = group(g, { p: [0, 1.25, 0], name: "body" });
-  mesh(G.capsule(1.1), brown, { s: [0.5, 0.5, 0.5], r: [Math.PI / 2, 0, 0], parent: body });
-  mesh(G.sphere(12), light, { p: [0, -0.15, 0.2], s: [0.38, 0.3, 0.6], parent: body });
+  const T = (c, x = {}) => mat(c, { rim: true, roughness: 0.62, ...x });
+  const brown = T(o.color ?? "#9a5f37"), light = T("#efdcbc"), dark = T("#4a2c1a", { roughness: 0.4 });
+  const body = group(g, { p: [0, 1.3, 0], name: "body" });
+  mesh(G.capsule(0.9), brown, { s: [0.56, 0.6, 0.56], r: [Math.PI / 2, 0, 0], parent: body });
+  mesh(G.sphere(16), light, { p: [0, -0.06, 0.5], s: [0.42, 0.44, 0.36], parent: body });
+  mesh(G.sphere(12), light, { p: [0, 0.22, -0.78], s: [0.16, 0.2, 0.12], parent: body });
   const legs = [];
-  for (const x of [-0.25, 0.25])
-    for (const z of [-0.45, 0.45]) {
-      const leg = group(g, { p: [x, 1.0, z] });
-      mesh(G.cyl(8), brown, { p: [0, -0.45, 0], s: [0.1, 0.9, 0.1], parent: leg });
-      mesh(G.cyl(8), dark, { p: [0, -0.92, 0], s: [0.12, 0.12, 0.12], parent: leg });
+  for (const x of [-0.27, 0.27])
+    for (const z of [-0.5, 0.5]) {
+      const leg = group(g, { p: [x, 1.08, z] });
+      mesh(G.sphere(12), brown, { p: [0, -0.05, 0], s: [0.17, 0.24, 0.2], parent: leg });
+      mesh(G.cyl(10, 0.75), brown, { p: [0, -0.5, 0], s: [0.11, 0.84, 0.11], parent: leg });
+      mesh(G.cyl(10, 0.85), dark, { p: [0, -0.98, 0], s: [0.1, 0.16, 0.1], parent: leg });
       legs.push(leg);
     }
-  const neck = group(g, { p: [0, 1.5, 0.6] });
-  mesh(G.cyl(10), brown, { p: [0, 0.3, 0.05], s: [0.2, 0.6, 0.2], r: [0.35, 0, 0], parent: neck });
-  const head = group(neck, { p: [0, 0.72, 0.2], name: "head" });
-  mesh(G.sphere(16), brown, { s: [0.34, 0.32, 0.36], parent: head });
-  mesh(G.sphere(12), light, { p: [0, -0.1, 0.3], s: [0.22, 0.17, 0.2], parent: head });
-  mesh(G.sphere(10), o.nose ?? dark, { p: [0, -0.04, 0.48], s: 0.08, parent: head });
-  const face = addFace(head, 0.34, { eyeY: 0.25, spread: 0.42, smileY: -0.45, smile: 0.18, cheeks: true });
+  const neck = group(g, { p: [0, 1.62, 0.62] });
+  mesh(G.cyl(12, 0.8), brown, { p: [0, 0.28, 0.06], s: [0.24, 0.62, 0.24], r: [0.3, 0, 0], parent: neck });
+  const head = group(neck, { p: [0, 0.74, 0.2], name: "head" });
+  mesh(G.sphere(20), brown, { s: [0.4, 0.38, 0.4], parent: head });
+  mesh(G.sphere(16), light, { p: [0, -0.15, 0.3], s: [0.25, 0.19, 0.22], parent: head });
+  mesh(G.sphere(12), o.nose ?? dark, { p: [0, -0.06, 0.52], s: [0.1, 0.085, 0.08], parent: head });
+  const face = addFace(head, 0.4, { eyeY: 0.22, spread: 0.4, eyeSize: 0.18, smileY: -0.5, smile: 0.15, cheeks: true });
+  face.group.position.z = 0.02;
+  const antlerM = T("#e2c08a", { roughness: 0.7 });
   for (const s of [-1, 1]) {
-    mesh(G.sphere(8), brown, { p: [s * 0.32, 0.18, -0.05], s: [0.16, 0.07, 0.08], r: [0, 0, s * 0.5], parent: head });
-    const antler = group(head, { p: [s * 0.15, 0.3, -0.05], r: [0, 0, -s * 0.35] });
-    const am = mat("#d9b27c");
-    mesh(G.cyl(6), am, { p: [0, 0.3, 0], s: [0.04, 0.6, 0.04], parent: antler });
-    mesh(G.cyl(6), am, { p: [s * 0.12, 0.42, 0], s: [0.035, 0.3, 0.035], r: [0, 0, -s * 0.9], parent: antler });
-    mesh(G.cyl(6), am, { p: [-s * 0.08, 0.5, 0], s: [0.03, 0.25, 0.03], r: [0, 0, s * 0.8], parent: antler });
+    mesh(G.sphere(10), brown, { p: [s * 0.4, 0.14, -0.08], s: [0.2, 0.08, 0.1], r: [0, s * 0.3, s * 0.55], parent: head });
+    mesh(G.sphere(8), T("#f2b8a8"), { p: [s * 0.43, 0.15, -0.04], s: [0.13, 0.05, 0.05], r: [0, s * 0.3, s * 0.55], parent: head });
+    const antler = group(head, { p: [s * 0.18, 0.3, -0.08], r: [-0.1, 0, -s * 0.3] });
+    const main = new THREE.CatmullRomCurve3([[0, 0, 0], [s * 0.05, 0.3, -0.02], [s * 0.16, 0.56, -0.06], [s * 0.32, 0.7, -0.05]].map((v) => new THREE.Vector3(...v)));
+    mesh(new THREE.TubeGeometry(main, 10, 0.045, 6), antlerM, { parent: antler });
+    for (const [t, dx, dy] of [[0.4, -0.16, 0.22], [0.7, 0.04, 0.26]]) {
+      const p = main.getPoint(t);
+      const b = new THREE.CatmullRomCurve3([p, p.clone().add(new THREE.Vector3(s * dx * 0.5, dy * 0.6, 0)), p.clone().add(new THREE.Vector3(s * dx, dy, 0.02))]);
+      mesh(new THREE.TubeGeometry(b, 6, 0.035, 6), antlerM, { parent: antler });
+      mesh(G.sphere(6), antlerM, { p: b.getPoint(1).toArray(), s: 0.04, parent: antler });
+    }
+    mesh(G.sphere(6), antlerM, { p: main.getPoint(1).toArray(), s: 0.05, parent: antler });
   }
-  mesh(G.torus(0.35, Math.PI * 2, 16), mat(o.scarf ?? "#e5343a"), { p: [0, 0.1, 0.05], s: [0.24, 0.24, 0.3], r: [Math.PI / 2 - 0.35, 0, 0], parent: neck });
-  mesh(G.sphere(8), light, { p: [0, 1.45, -0.62], s: 0.12, parent: g });
+  const scarf = T(o.scarf ?? "#e5343a", { roughness: 0.85 });
+  mesh(G.torus(0.42, Math.PI * 2, 20), scarf, { p: [0, 0.12, 0.08], s: [0.28, 0.28, 0.3], r: [Math.PI / 2 - 0.3, 0, 0], parent: neck });
+  mesh(roundedBox(0.12, 0.36, 0.06, 0.03), scarf, { p: [0.16, -0.08, 0.3], r: [0.3, 0, 0.3], parent: neck });
   g.traverse((m) => {
     if (m.isMesh) m.castShadow = true;
   });
   return { group: g, head, neck, legs, body, eyes: face.eyes };
 }
 
-// A house for the flight: walls, a snowy roof, lit windows, a big chimney in the pick colour.
+// A cottage: rounded plaster walls on a stone base, a pitched roof with eaves, a thick rounded
+// layer of snow on each slope and on the ridge, warm windows with snowy sills, a door and a wreath.
+const COTTAGE_WALLS = ["#efd6ad", "#e4c194", "#f2e2c8", "#d7b48c"];
+const COTTAGE_ROOFS = ["#8c3a32", "#5a4038", "#3f5a4a"];
+let cottageSeed = 1;
+function cottage(g, w, h, d, { windows = [], shadow = true } = {}) {
+  const k = cottageSeed++;
+  const wall = mat(COTTAGE_WALLS[k % COTTAGE_WALLS.length], { roughness: 0.85 });
+  const B = batch();
+  B.add(roundedBox(w, h, d, 0.12), wall, { p: [0, h / 2, 0] });
+  B.add(roundedBox(w + 0.2, 0.7, d + 0.2, 0.08), mat("#8d8a92", { roughness: 0.9 }), { p: [0, 0.35, 0] });
+  // gable ends
+  const rise = w * 0.42;
+  const shape = new THREE.Shape();
+  shape.moveTo(-w / 2, 0);
+  shape.lineTo(0, rise);
+  shape.lineTo(w / 2, 0);
+  shape.closePath();
+  const gable = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
+  gable.translate(0, 0, -d / 2);
+  B.add(gable, wall, { p: [0, h, 0] });
+  // roof slopes and their snow
+  const a = Math.atan2(rise, w / 2);
+  const L = Math.hypot(w / 2, rise) + 0.7;
+  const roofM = mat(COTTAGE_ROOFS[k % COTTAGE_ROOFS.length], { roughness: 0.7 });
+  const snowM = mat("#f4f8ff", { roughness: 0.9 });
+  for (const s of [-1, 1]) {
+    const cx = s * (w / 4 + 0.3 * Math.cos(a) * 0.5), cy = h + rise / 2 - 0.05;
+    B.add(roundedBox(L, 0.22, d + 0.9, 0.06), roofM, { p: [cx, cy, 0], r: [0, 0, -s * a] });
+    B.add(roundedBox(L - 0.15, 0.32, d + 0.7, 0.15), snowM, { p: [cx - s * Math.sin(a) * 0.22, cy + Math.cos(a) * 0.24, 0], r: [0, 0, -s * a] });
+    // a rounded snow lip along the eave
+    B.add(G.cyl(10), snowM, { p: [s * (w / 2 + 0.55), h - 0.18, 0], s: [0.2, d + 0.7, 0.2], r: [Math.PI / 2, 0, 0] });
+  }
+  B.add(G.cyl(12), snowM, { p: [0, h + rise + 0.15, 0], s: [0.3, d + 0.85, 0.3], r: [Math.PI / 2, 0, 0] });
+  // door
+  const doorW = Math.min(1.1, w * 0.24);
+  B.add(roundedBox(doorW, 1.9, 0.14, 0.05), mat("#7a2a26", { roughness: 0.6 }), { p: [0, 0.95 + 0.6, d / 2 + 0.02] });
+  B.add(roundedBox(doorW + 0.3, 0.12, 0.3, 0.04), mat("#5a3826"), { p: [0, 2.6, d / 2 + 0.1] });
+  B.flush(g, { shadow, receive: true });
+  mesh(G.torus(0.3, Math.PI * 2, 18), mat("#2a6a42", { roughness: 0.8 }), { p: [0, 2.05, d / 2 + 0.12], s: 0.32, parent: g, shadow: false });
+  const lit = [];
+  const frame = mat("#5a3826", { roughness: 0.8 });
+  for (const [x, y] of windows) {
+    const win = mesh(G.box(), mat("#ffd890", { emissive: "#ffa840", emissiveIntensity: 1.3 }), { p: [x, y, d / 2 + 0.03], s: [0.9, 1.0, 0.05], parent: g, shadow: false });
+    mesh(G.box(), frame, { p: [x, y, d / 2 + 0.07], s: [0.08, 1.0, 0.04], parent: g, shadow: false });
+    mesh(G.box(), frame, { p: [x, y, d / 2 + 0.07], s: [0.9, 0.08, 0.04], parent: g, shadow: false });
+    mesh(roundedBox(1.15, 0.14, 0.35, 0.05), snowM, { p: [x, y - 0.58, d / 2 + 0.12], parent: g, shadow: false });
+    lit.push(win);
+  }
+  return { lit, roofTop: h + rise };
+}
+
+// A house for the flight, with a big chimney in the pick colour.
 export function buildHouse(pick) {
   const g = new THREE.Group();
-  const walls = mat(["#f1d8b0", "#d9a77a", "#e9c9a0"][Math.floor(Math.random() * 3)]);
-  mesh(G.box(), walls, { p: [0, 2, 0], s: [5, 4, 4], parent: g, receive: true });
-  const roofShape = new THREE.Shape();
-  roofShape.moveTo(-3, 0);
-  roofShape.lineTo(0, 2.6);
-  roofShape.lineTo(3, 0);
-  roofShape.closePath();
-  const roof = new THREE.ExtrudeGeometry(roofShape, { depth: 4.6, bevelEnabled: false });
-  roof.translate(0, 0, -2.3);
-  mesh(roof, mat("#b0453a"), { p: [0, 4, 0], parent: g });
-  const snowRoof = new THREE.ExtrudeGeometry(roofShape, { depth: 4.8, bevelEnabled: false });
-  snowRoof.translate(0, 0, -2.4);
-  mesh(snowRoof, mat("#f6faff", { roughness: 0.95 }), { p: [0, 4.25, 0], s: [1.02, 1.0, 1], parent: g, shadow: false });
-  const winOn = mat("#ffd27a", { emissive: "#ffae3a", emissiveIntensity: 0 });
-  const windows = [];
-  for (const x of [-1.4, 1.4]) {
-    const w = mesh(G.box(), winOn.clone(), { p: [x, 2.2, 2.02], s: [1.0, 1.1, 0.06], parent: g, shadow: false });
-    windows.push(w);
-    mesh(G.box(), mat("#6b3d1e"), { p: [x, 2.2, 2.06], s: [1.08, 0.08, 0.05], parent: g, shadow: false });
-  }
-  mesh(G.box(), mat("#7a3e22"), { p: [0, 1.0, 2.03], s: [1.0, 2.0, 0.06], parent: g, shadow: false });
-  const wreath = mesh(G.torus(0.35, Math.PI * 2, 14), mat("#1f7a43"), { p: [0, 1.6, 2.1], s: 0.3, parent: g, shadow: false });
-  void wreath;
-  // the chimney
+  const { lit } = cottage(g, 5, 4, 4, { windows: [[-1.6, 2.4], [1.6, 2.4]] });
+  for (const w of lit) w.material.emissiveIntensity = 0;
+  const windows = lit;
+  // the chimney: bricks in the pick colour, a snowy cap, the seal
   const chimney = group(g, { p: [1.3, 5.6, 0], name: "chimney" });
-  mesh(G.box(), mat(pick.color, { roughness: 0.5 }), { p: [0, 0.6, 0], s: [1.7, 3.0, 1.7], parent: chimney });
-  mesh(G.box(), mat("#f6faff"), { p: [0, 2.2, 0], s: [2.0, 0.35, 2.0], parent: chimney, shadow: false });
-  mesh(G.box(), mat("#2a1a14", { roughness: 1 }), { p: [0, 2.38, 0], s: [1.3, 0.05, 1.3], parent: chimney, shadow: false });
+  mesh(roundedBox(1.7, 3.0, 1.7, 0.1), mat(pick.color, { roughness: 0.55 }), { p: [0, 0.6, 0], parent: chimney });
+  mesh(roundedBox(2.0, 0.3, 2.0, 0.08), mat("#5a3826"), { p: [0, 2.0, 0], parent: chimney, shadow: false });
+  mesh(roundedBox(2.1, 0.3, 2.1, 0.14), mat("#f4f8ff", { roughness: 0.9 }), { p: [0, 2.24, 0], parent: chimney, shadow: false });
+  mesh(G.box(), mat("#2a1a14", { roughness: 1 }), { p: [0, 2.4, 0], s: [1.2, 0.05, 1.2], parent: chimney, shadow: false });
   badge(pick, 1.35, chimney, [0, 0.6, 0.87]);
   // the same seal, big, floating over the chimney and tilted up to the sleigh: easy to read from the sky
   const sky = badge(pick, 2.4, chimney, [0, 4.3, 0.4], [-0.75, 0, 0]);
@@ -883,15 +844,6 @@ export function buildHouse(pick) {
 
 export function buildDecoHouse() {
   const g = new THREE.Group();
-  mesh(G.box(), mat(["#f1d8b0", "#d9a77a", "#c9d6e6"][Math.floor(Math.random() * 3)]), { p: [0, 1.5, 0], s: [3.4, 3, 3], parent: g, shadow: false });
-  const roofShape = new THREE.Shape();
-  roofShape.moveTo(-2.1, 0);
-  roofShape.lineTo(0, 1.8);
-  roofShape.lineTo(2.1, 0);
-  roofShape.closePath();
-  const roof = new THREE.ExtrudeGeometry(roofShape, { depth: 3.4, bevelEnabled: false });
-  roof.translate(0, 0, -1.7);
-  mesh(roof, mat("#f6faff", { roughness: 0.95 }), { p: [0, 3, 0], parent: g, shadow: false });
-  for (const x of [-0.8, 0.8]) mesh(G.box(), mat("#ffd27a", { emissive: "#ffae3a", emissiveIntensity: 1.2 }), { p: [x, 1.6, 1.52], s: [0.7, 0.8, 0.05], parent: g, shadow: false });
+  cottage(g, 3.4, 3, 3, { windows: [[-0.95, 1.8], [0.95, 1.8]], shadow: false });
   return g;
 }

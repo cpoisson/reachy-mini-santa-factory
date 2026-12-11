@@ -3,8 +3,8 @@
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
-import { mat, mesh, group, G } from "./mats.js";
-import { badge, bow, buildShelves, buildGarland, buildBaubles, buildWrappedBox } from "./props.js";
+import { mat, mesh, group, G, roundedBox, lathe, contactShadow } from "./mats.js";
+import { badge, bow, buildShelves, buildBaubles, buildWrappedBox, hangingSign } from "./props.js";
 import { labelTexture, paperTexture } from "./textures.js";
 import { createPenguins } from "./hosts.js";
 import { ease } from "./tasks.js";
@@ -16,24 +16,23 @@ const ROLL_Y = 2.15;
 
 export function buildWrap(env) {
   const { world, picks, T } = env;
-  const stage = makeStage(world.scene, "wrap", [-9, 0, -18], 90);
+  const stage = makeStage(world.scene, "wrap", [-9, 0, -18], 90, [0, 6.6, 12.4], [0, 2.2, -1.6]);
   const g = stage.group;
 
   // decor
   buildShelves(g, [1, 2, 3, 4, 5, 6].map((i) => T(`shelf${i}`, "Modèle")), { p: [-4.8, 0, -8.2], w: 6.5, rows: 3, offset: 1 });
   buildShelves(g, [6, 5, 4, 3, 2, 1].map((i) => T(`shelf${i}`, "Modèle")), { p: [4.8, 0, -8.2], w: 6.5, rows: 3, offset: 4 });
-  buildGarland(g, [-8, 10, -8.6], [8, 10, -8.6], 1.2, 16);
-  buildBaubles(g, [[-4, 9.5, -2, 2, 0.6], [0.5, 10.5, -4, 0, 0.65], [4.5, 9.2, -1.5, 1, 0.55], [-7, 10, 2, 0, 0.5]]);
-  const sign = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(T("decorWrap", "Emballage"), { bg: "#ffd21e", fg: "#7a2d12", border: "#e5343a" }), roughness: 0.6 }));
-  sign.scale.set(4, 1, 1);
-  sign.position.set(0, 7.4, -5.5);
-  g.add(sign);
+  buildBaubles(g, [[-4, 9.5, -2, 2, 0.6], [0.5, 10.5, -4, 0, 0.65], [4.5, 9.2, -1.5, 1, 0.55], [-7, 10, 2, 0, 0.5]], 14.3);
+  hangingSign(g, T("decorWrap", "Emballage"), { p: [0, 7.6, -7.4], w: 3.8, top: 14.3 });
 
   // the table and the turntable
-  const table = group(g, { p: [0, 0, 1.0] });
-  mesh(G.cyl(28), mat("#a8693a"), { p: [0, TABLE_Y - 0.12, 0], s: [2.4, 0.24, 2.0], parent: table, receive: true });
-  mesh(G.cyl(12), mat("#7a4a26"), { p: [0, TABLE_Y / 2, 0], s: [0.35, TABLE_Y, 0.35], parent: table });
-  mesh(G.cyl(28), mat("#e5343a"), { p: [0, TABLE_Y + 0.05, 0], s: [1.7, 0.1, 1.5], parent: table });
+  const table = group(g, { p: [0, 0, 2.2] });
+  contactShadow(table, 4.6, 4.0, 0.5);
+  const tWood = mat("#6b4129", { roughness: 0.7 });
+  mesh(lathe([[0, 0], [2.3, 0], [2.4, 0.06], [2.4, 0.2], [2.3, 0.26], [0, 0.26]], 40), tWood, { p: [0, TABLE_Y - 0.26, 0], parent: table, receive: true });
+  mesh(lathe([[0, 0], [0.9, 0], [0.9, 0.12], [0.3, 0.3], [0.22, 0.6], [0.26, TABLE_Y - 0.26], [0, TABLE_Y - 0.26]], 24), tWood, { parent: table });
+  mesh(G.cyl(40), mat("#b02a33", { roughness: 0.6 }), { p: [0, TABLE_Y + 0.05, 0], s: [1.7, 0.1, 1.7], parent: table, receive: true });
+  mesh(G.torus(0.05, Math.PI * 2, 40), mat("#e3b45a", { metalness: 0.7, roughness: 0.3 }), { p: [0, TABLE_Y + 0.1, 0], s: 1.7, r: [Math.PI / 2, 0, 0], parent: table, shadow: false });
   const present = group(table, { p: [0, TABLE_Y + 0.1 + BOX.h / 2, 0] });
   let card = null;
   function newBox() {
@@ -55,8 +54,12 @@ export function buildWrap(env) {
   picks.forEach((p, i) => {
     const x = (i - (picks.length - 1) / 2) * 3.8;
     const stand = group(g, { p: [x, 0, -2.6], name: `roll:${p.id}` });
-    for (const s of [-1, 1]) mesh(G.box(), mat("#a8693a"), { p: [s * 1.25, 1.05, 0], s: [0.18, 2.1, 0.45], parent: stand });
-        badge(p, 1.1, stand, [0, 0.62, 0.3]);
+    const sWood = mat("#6b4129", { roughness: 0.7 });
+    for (const s of [-1, 1]) {
+      mesh(roundedBox(0.2, 2.3, 0.5, 0.06), sWood, { p: [s * 1.3, 1.15, 0], parent: stand });
+      mesh(roundedBox(0.5, 0.14, 0.9, 0.05), sWood, { p: [s * 1.3, 0.07, 0], parent: stand });
+    }
+    badge(p, 1.0, stand, [0, 0.66, 0.3]);
     const roll = group(stand, { p: [0, ROLL_Y, 0] });
     const tex = paperTexture(p).clone();
     tex.needsUpdate = true;
@@ -65,8 +68,12 @@ export function buildWrap(env) {
     for (const s of [-1, 1]) mesh(G.cyl(16), mat("#e9d2a8"), { p: [s * 1.17, 0, 0], s: [0.25, 0.06, 0.25], r: [0, 0, Math.PI / 2], parent: roll });
     stand.userData.pick = p.id;
     const peng = host.list[i];
-    peng.group.position.set(x, 0, -3.6);
-    peng.group.scale.setScalar(1.2);
+    // the penguin stands on a crate behind its roll and peeks over it
+    const crate = group(g, { p: [x, 0, -3.7] });
+    mesh(roundedBox(1.5, 1.45, 1.3, 0.08), mat("#9a6a40", { roughness: 0.85 }), { p: [0, 0.725, 0], parent: crate, receive: true });
+    for (const y of [0.35, 1.1]) mesh(G.box(), mat("#7a5030", { roughness: 0.85 }), { p: [0, y, 0.66], s: [1.42, 0.08, 0.02], parent: crate, shadow: false });
+    peng.group.position.set(x, 1.45, -3.7);
+    peng.group.scale.setScalar(1.25);
     host.group.add(peng.group);
     rolls.set(p.id, { stand, roll, x, pulse: pulser(stand, "#fff2a8", 3, 1.4), penguin: peng, pick: p });
     pickables.push(stand);

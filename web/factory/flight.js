@@ -41,7 +41,7 @@ export function buildFlight(env) {
     deco.push(h);
   }
   const NF = 46;
-  const firs = new THREE.InstancedMesh(firGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, flatShading: true }), NF);
+  const firs = new THREE.InstancedMesh(firGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), NF);
   const firPos = [];
   for (let i = 0; i < NF; i++) {
     const side = i % 2 ? 1 : -1;
@@ -71,7 +71,7 @@ export function buildFlight(env) {
     airborne = false;
     sl.group.position.copy(SLEIGH_HOME);
     sl.group.rotation.set(0, 0, 0);
-    box.lid.rotation.x = -box.LID_REST;
+    box.setRoof(0);
   }
 
   function sleighWorld(v = new THREE.Vector3()) {
@@ -86,7 +86,7 @@ export function buildFlight(env) {
     const c0 = cam.position.clone(), l0 = world.look.clone();
     task.finally(() => {
       airborne = true;
-      box.lid.rotation.x = -1.75;
+      box.setRoof(1);
       sl.group.position.copy(CRUISE);
       sl.group.rotation.set(0, 0, 0);
       const w = sleighWorld();
@@ -95,12 +95,14 @@ export function buildFlight(env) {
     });
     env.sfx("bells");
     env.sfx("whoosh");
-    await task.tween(1200, (k) => (box.lid.rotation.x = -box.LID_REST - (1.75 - box.LID_REST) * k), ease.outBack);
+    await task.tween(1400, (k) => box.setRoof(k), ease.outBack);
+    // up through the open roof, over the back gable, then down to the cruise
     const path = new THREE.CatmullRomCurve3([
       SLEIGH_HOME.clone(),
-      new THREE.Vector3(0, 6, -3),
-      new THREE.Vector3(0, 22, -8),
-      new THREE.Vector3(0, 24, -30),
+      new THREE.Vector3(0, 7, -2.5),
+      new THREE.Vector3(0, 25, -5),
+      new THREE.Vector3(0, 35, -14),
+      new THREE.Vector3(0, 30, -34),
       CRUISE.clone(),
     ]);
     const lookStart = new THREE.Vector3(0, -2, -14);
