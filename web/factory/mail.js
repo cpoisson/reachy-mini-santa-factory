@@ -19,12 +19,12 @@ export function buildMail(env) {
 
   // ---- decor -------------------------------------------------------------------------------
   const shelfLabels = [1, 2, 3, 4, 5, 6].map((i) => T(`shelf${i}`, ["Modèle ourson", "Modèle fusée", "Modèle petit train", "Modèle canard géant", "Petits modèles", "Très grands modèles"][i - 1]));
-  buildShelves(g, shelfLabels, { p: [-4.4, 0, -8.15], w: 7, rows: 3, title: T("decorModels", "Modèles") });
+  buildShelves(g, shelfLabels, { p: [-4.4, 0, -8.15], w: 7, rows: 3 });
   buildHubBoard(g, T("decorHub", "Hub"), T("decorHubBoard", "Livraisons de la nuit"), picks, [4.6, 5.2, -8.7]);
   buildDatasetPile(g, T("decorDatasets", "Datasets"), [-8.2, 0, -4.2], 0.5);
   buildDatasetPile(g, T("decorDatasets", "Datasets"), [9.0, 0, -6.0], -0.4);
   buildBaubles(g, [[-2.5, 9.2, -6, 0, 0.5], [1.0, 9.8, -7, 1, 0.55], [8, 9.4, -4, 2, 0.5]], 14.3);
-  hangingSign(g, T("decorMail", "Courrier"), { p: [-7.6, 6.3, -2.6], w: 3.8, top: 14.3, r: [0, 0.25, 0] });
+  hangingSign(g, T("decorMail", "Courrier"), { p: [-4.4, 7.3, -7.95], w: 3.6, h: 0.85 });
 
   // the sorting belt: a dark rubber belt on rollers, a red frame with brass trims, iron legs
   const beltTex = canvasTexture(64, 64, (c, w, h) => {
