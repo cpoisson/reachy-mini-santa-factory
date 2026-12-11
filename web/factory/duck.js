@@ -10,13 +10,14 @@
 // units for both ducks: the hat and anything stuck on his head (the letter) live there.
 //
 // play() animates the body only (the factory moves `group` around the scene). Motions:
-// idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack; the gag names of the
+// idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack, and on the ice
+// skate, spin, windmill, teeter, belly, bow (setSkates(on) puts his ice skates on); the gag names of the
 // contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever, wrapped,
 // hide_in_sack). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
 // next play() and resolve after one cycle; the others resolve when they end, back to idle.
 
 import * as THREE from "three";
-import { mat, mesh, group, G, white, addFace, blinker, addRim, contactShadow } from "./mats.js";
+import { mat, mesh, group, G, white, addFace, blinker, addRim, contactShadow, roundedBox } from "./mats.js";
 import { loadDuck, setJoint } from "./models.js";
 
 const REAL_SCALE = 10.2; // the real duck is 0.264 m tall: about 2.7 units, to read well on a big screen
@@ -29,8 +30,10 @@ const ALIAS = {
   wrapped: "wiggle",
   hide_in_sack: "hide",
 };
-const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride", "climb"]);
-const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride: 1000, climb: 600, wave: 1500, fall: 900, wiggle: 1400, jump: 650, cheer: 1300, quack: 900 };
+const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride", "climb", "skate", "spin", "windmill", "teeter", "belly"]);
+const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride: 1000, climb: 600, wave: 1500, fall: 900, wiggle: 1400, jump: 650, cheer: 1300, quack: 900, skate: 1100, spin: 500, windmill: 900, teeter: 400, belly: 400, bow: 1300 };
+// the primitive duck has no skating motions: the nearest of its own
+const PRIMITIVE = { skate: "slide", spin: "wiggle", windmill: "hang", teeter: "hang", belly: "fall", bow: "wave" };
 
 export function createDuck() {
   const root = new THREE.Group();
@@ -239,7 +242,7 @@ export function createDuck() {
     if (real) real.pose(mode, e, clock);
     else {
       blink.update(dt);
-      pose(mode, e);
+      pose(PRIMITIVE[mode] ?? mode, e);
       light.material.emissiveIntensity = 0.8 + Math.sin(e * 4) * 0.4;
     }
     tip.rotation.z = -0.7 + Math.sin(clock * 3) * 0.08;
@@ -272,11 +275,18 @@ export function createDuck() {
     .then((model) => {
       if (!model) return;
       real = realDuck(model, crown, scarf);
+      real.setSkates(skatesOn);
       root.add(real.group);
       hop.visible = false;
       real.pose(mode, e, clock);
     })
     .catch((err) => console.warn("[factory] Micro Duck model:", err)); // the primitive duck stays
+
+  let skatesOn = false;
+  function setSkates(on) {
+    skatesOn = !!on;
+    real?.setSkates(skatesOn);
+  }
 
   function setHat(on) {
     hat.visible = !!on;
@@ -286,7 +296,10 @@ export function createDuck() {
   }
 
   return {
-    group: root, play, update, hat, hatRest: HAT_REST, setHat,
+    group: root, play, update, hat, hatRest: HAT_REST, setHat, setSkates,
+    get mode() {
+      return mode;
+    },
     head: crown,
     get height() {
       return real ? real.height : 1.75;
@@ -365,8 +378,37 @@ function realDuck(model, crown, scarfMat) {
   mesh(G.rbox(0.2), scarfMat, { p: [0, -0.02, 0], s: [0.016, 0.045, 0.006], parent: tail });
   mesh(G.box(), white(), { p: [0, -0.034, 0], s: [0.0165, 0.007, 0.0065], parent: tail, shadow: false });
 
+  // ice skates: a white boot round each foot, a sole, a shiny blade with a curled toe (metres)
+  const bootM = new THREE.MeshPhysicalMaterial({ color: "#fbfaf6", roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  addRim(bootM, 0.6);
+  const bladeM = mat("#f2f6ff", { metalness: 1, roughness: 0.1, emissive: "#8fa8d0", emissiveIntensity: 0.35 });
+  const cuffM = mat("#d8343a", { roughness: 0.55 });
+  const laceM = mat("#e5343a", { roughness: 0.6 });
+  const soleM = mat("#3a302c", { roughness: 0.6 });
+  const BLADE = 0.022;
+  const skates = ["left_ankle", "right_ankle"].map((name) => {
+    const b = ownBox(J[name]);
+    const c = b.getCenter(new THREE.Vector3());
+    const w = b.max.x - b.min.x, h = b.max.y - b.min.y, d = b.max.z - b.min.z;
+    const g = anchor(J[name], new THREE.Vector3(c.x, b.min.y, c.z), 1);
+    const bh = h * 0.95 + 0.008;
+    mesh(roundedBox(w * 1.16, bh, d * 1.1, Math.min(w, d) * 0.22), bootM, { p: [0, bh / 2 - 0.002, 0], parent: g });
+    mesh(roundedBox(w * 1.2, 0.012, d * 0.62, 0.005), cuffM, { p: [0, bh + 0.001, -d * 0.16], parent: g });
+    for (let i = 0; i < 3; i++) mesh(G.box(), laceM, { p: [0, bh * (0.45 + i * 0.2), d * 0.56 - i * 0.01], s: [w * 0.75, 0.0035, 0.004], r: [-0.5, 0, 0], parent: g, shadow: false });
+    mesh(G.box(), soleM, { p: [0, -0.003, 0], s: [w * 1.12, 0.004, d * 1.08], parent: g });
+    mesh(G.box(), bladeM, { p: [0, -BLADE + 0.004, -d * 0.04], s: [0.005, 0.008, d * 1.3], parent: g });
+    for (const z of [-0.34, 0.3]) mesh(G.box(), bladeM, { p: [0, -BLADE / 2 - 0.001, z * d], s: [0.007, BLADE - 0.008, 0.012], parent: g });
+    mesh(G.torus(0.14, Math.PI * 0.8, 12), bladeM, { p: [0, -BLADE + 0.014, d * 0.6], s: 0.012, r: [0, Math.PI / 2, -Math.PI * 0.45], parent: g });
+    g.visible = false;
+    return g;
+  });
+
   body.add(model.group);
   body.scale.setScalar(S);
+  function setSkates(on) {
+    for (const g of skates) g.visible = on;
+    model.group.position.y = on ? BLADE : 0;
+  }
   const height = model.height * S;
 
   const sj = (name, v) => setJoint(model, name, v);
@@ -495,6 +537,72 @@ function realDuck(model, crown, scarfMat) {
         look(-0.22, Math.sin(t * 3.5) * 0.3, Math.sin(t * 7) * 0.3, 0.05);
         break;
       }
+      // ---- on the ice -------------------------------------------------------------------------
+      case "skate": {
+        // long strides: one foot pushes out to the side, the other glides; leaning in, chin up
+        const ph = t * 5.7, s = Math.sin(ph);
+        const pushL = Math.max(0, s), pushR = Math.max(0, -s);
+        leg(1, 0.25 * pushL, 0.2 + 0.25 * pushR, 0.32 * pushL);
+        leg(-1, 0.25 * pushR, 0.2 + 0.25 * pushL, 0.32 * pushR);
+        hop.position.y = -0.06;
+        hop.rotation.x = 0.1;
+        hop.rotation.z = -s * 0.13;
+        look(-0.22, s * 0.2, s * 0.14, -0.05);
+        break;
+      }
+      case "spin": {
+        // the pirouette: a crouch, then up on one blade, the other leg out behind, chin high
+        const up = Math.min(1, t / 0.3);
+        const crouch = t < 0.3 ? Math.sin((t / 0.3) * Math.PI) : 0;
+        leg(1, -0.05 * up + 0.3 * crouch, 0.05 + 0.6 * crouch, 0.05);
+        leg(-1, 0.95 * up, 0.25 * up + 0.6 * crouch, 0.35 * up);
+        hop.position.y = -0.2 * crouch + 0.04 * up;
+        hop.rotation.x = 0.28 * up;
+        hop.rotation.z = Math.sin(t * 9) * 0.05 * up;
+        look(-0.35 * up, 0, 0.15 * up, -0.1 * up);
+        break;
+      }
+      case "windmill": {
+        // off balance: the legs pedal in the air, the body rocks, the head shakes
+        const a = t * 15, rock = Math.sin(t * 7);
+        leg(1, 0.75 * Math.sin(a), 0.5 + 0.4 * Math.cos(a), 0.4);
+        leg(-1, -0.75 * Math.sin(a), 0.5 - 0.4 * Math.cos(a), 0.4);
+        hop.position.y = 0.08 + Math.abs(Math.sin(a)) * 0.08;
+        hop.rotation.x = rock * 0.35;
+        hop.rotation.z = Math.sin(t * 9.5) * 0.28;
+        look(-0.2 + rock * 0.2, Math.sin(t * 17) * 0.55, Math.sin(t * 13) * 0.35, rock * 0.2);
+        break;
+      }
+      case "teeter": {
+        // the held beat before the fall: leaning far back on one blade, frozen, a tiny tremble
+        const k = Math.min(1, t / 0.12), tr = Math.sin(t * 60) * 0.015;
+        leg(1, -0.9 * k, 0.35 * k, 0.2);
+        leg(-1, 0.1, 0.15, 0.1);
+        hop.rotation.x = -0.42 * k + tr;
+        hop.rotation.z = 0.12 * k;
+        look(-0.1, 0.55 * k, 0.25 * k + tr, -0.1);
+        break;
+      }
+      case "belly": {
+        // flat on his belly: the fall forward, a squash on the ice, then the slide, feet up
+        const k = Math.min(1, t / 0.22), sq = t > 0.22 && t < 0.5 ? Math.sin(((t - 0.22) / 0.28) * Math.PI) : 0;
+        hop.rotation.x = 1.5 * k * k;
+        hop.position.y = 0.3 * k + Math.sin(k * Math.PI) * 0.35;
+        hop.scale.set(1 + sq * 0.14, 1 - sq * 0.2, 1 + sq * 0.08);
+        leg(1, 0.7 * k + Math.sin(t * 6) * 0.12 * k, 0.7 * k, 0.25);
+        leg(-1, 0.7 * k - Math.sin(t * 6) * 0.12 * k, 0.7 * k, 0.25);
+        look(-0.25 * k, Math.sin(t * 3) * 0.15, Math.sin(t * 4) * 0.1, 0.75 * k);
+        break;
+      }
+      case "bow": {
+        // a deep bow, one blade behind, very proud of himself
+        const up = Math.min(1, t * 3.5, (1.3 - t) * 3.5);
+        hop.rotation.x = 0.5 * up;
+        leg(1, -0.2 * up, 0.35 * up, 0.05);
+        leg(-1, 0.75 * up, 0.3 * up, 0.15 * up);
+        look(0.55 * up, 0, -0.12 * up, 0.1 * up);
+        break;
+      }
       case "quack": {
         const env = Math.sin(Math.min(1, t / 0.9) * Math.PI);
         const shake = Math.sin(t * 40) * env;
@@ -508,6 +616,6 @@ function realDuck(model, crown, scarfMat) {
     }
   }
 
-  return { group: root, pose, height, model, lift: () => Math.max(0, Math.min(1, hop.position.y / 0.6)) };
+  return { group: root, pose, height, model, setSkates, lift: () => Math.max(0, Math.min(1, hop.position.y / 0.6)) };
 }
 

@@ -1,11 +1,13 @@
-// Outside: the snowy night, the firs, the frozen pond, the snowman, and the big door.
+// Outside: the snowy night, the firs, the skating rink, the snowmen, and the big door. Micro Duck
+// arrives on ice skates (the slide_in gag) and skates loops on the rink while nobody plays.
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
-import { mat, mesh, G } from "./mats.js";
-import { buildForest, buildGround, buildMounds, buildLampPost, buildSnowman } from "./props.js";
+import { mat, mesh, group, G } from "./mats.js";
+import { buildForest, buildGround, buildMounds, buildLampPost, buildSnowman, glowSprite } from "./props.js";
+import { canvasTexture } from "./textures.js";
 import { ease } from "./tasks.js";
-import { arc, walk, turnTo } from "./kit.js";
+import { turnTo } from "./kit.js";
 import { BOX } from "./world.js";
 
 function forestSpots() {
@@ -26,10 +28,16 @@ function forestSpots() {
   return out;
 }
 
+// the rink, in the stage frame: an ellipse in front of the house, under the camera of the scene
+const RINK = { rx: 11.5, rz: 5.4, z: -0.6 };
+const SNOWMAN = { x: 13.7, z: 0.6 };
+
 export function buildOutside(env) {
   const { world, box } = env;
   const stage = makeStage(world.scene, "outside", [0, 0, 30], 0);
-  stage.cam = { pos: new THREE.Vector3(0, 6, 56), look: new THREE.Vector3(0, 12.5, 0) };
+  // low and close to the rink, so that Micro Duck and his skates read at title distance; the
+  // house stands behind him, its gable under the title
+  stage.cam = { pos: new THREE.Vector3(0, 4.4, 42.5), look: new THREE.Vector3(0, 5.6, 0) };
   const g = stage.group;
   buildGround(world.scene);
   buildForest(world.scene, forestSpots());
@@ -39,27 +47,129 @@ export function buildOutside(env) {
     const x = Math.cos(a) * d, z = 30 + Math.sin(a) * d;
     if (Math.abs(x) < 8 && z < 60) continue;
     if (Math.abs(x) < BOX.hw + 3 && z < BOX.front + 3 && z > BOX.back - 3) continue; // never inside the house
+    if ((x / (RINK.rx + 2)) ** 2 + ((z - 30 - RINK.z) / (RINK.rz + 2)) ** 2 < 1) continue; // nor on the rink
     mounds.push([x, z, 0.6 + Math.random() * 1.4]);
   }
   mounds.push([-8, 16, 1.6], [9, 15, 1.4], [-6, 44, 1.0], [7, 46, 1.2]);
   buildMounds(world.scene, mounds);
 
-  // the frozen pond
-  const pond = mesh(G.cyl(40), new THREE.MeshStandardMaterial({ color: "#bfe6ff", roughness: 0.08, metalness: 0.2 }), {
-    p: [0, 0.02, 4],
-    s: [6.5, 0.08, 3.6],
-    parent: g,
-    shadow: false,
-    receive: true,
+  // ---- the skating rink: a frozen pond with a snow rim, lanterns, and the traces of his blades ----
+  const { rx: RX, rz: RZ, z: RZC } = RINK;
+  const iceTex = canvasTexture(512, 256, (c, w, h) => {
+    const r = c.createRadialGradient(w * 0.45, h * 0.4, 0, w / 2, h / 2, w * 0.55);
+    r.addColorStop(0, "#eaf7ff");
+    r.addColorStop(0.6, "#bfe0f6");
+    r.addColorStop(1, "#8fbfe0");
+    c.fillStyle = r;
+    c.fillRect(0, 0, w, h);
+    // a few fine cracks and frosty patches
+    let seed = 3;
+    const rr = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    c.strokeStyle = "rgba(255,255,255,0.55)";
+    c.lineWidth = 1.2;
+    for (let i = 0; i < 9; i++) {
+      let x = rr() * w, y = rr() * h;
+      c.beginPath();
+      c.moveTo(x, y);
+      for (let k = 0; k < 4; k++) c.lineTo((x += (rr() - 0.5) * 60), (y += (rr() - 0.5) * 30));
+      c.stroke();
+    }
+    for (let i = 0; i < 14; i++) {
+      const g2 = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g2.addColorStop(0, "rgba(255,255,255,0.35)");
+      g2.addColorStop(1, "rgba(255,255,255,0)");
+      c.save();
+      c.translate(rr() * w, rr() * h);
+      c.scale(20 + rr() * 40, 8 + rr() * 14);
+      c.fillStyle = g2;
+      c.fillRect(-1, -1, 2, 2);
+      c.restore();
+    }
   });
-  pond.name = "pond";
-  mesh(G.torus(0.35, Math.PI * 2, 40), mat("#f4f8ff", { roughness: 0.95 }), { p: [0, 0.05, 4], s: [6.6, 3.7, 0.6], r: [Math.PI / 2, 0, 0], parent: g, shadow: false });
-  for (let i = 0; i < 5; i++)
-    mesh(G.box(), mat("#e6f6ff", { roughness: 0.1 }), { p: [-3 + i * 1.6, 0.075, 4 + Math.sin(i) * 1.2], s: [1.2, 0.01, 0.05], r: [0, i, 0], parent: g, shadow: false });
+  const ice = mesh(G.circle(64), new THREE.MeshPhysicalMaterial({ map: iceTex, roughness: 0.04, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 2.2 }), {
+    p: [0, 0.03, RZC], s: [RX * 2, RZ * 2, 1], r: [-Math.PI / 2, 0, 0], parent: g, shadow: false, receive: true,
+  });
+  ice.name = "pond";
+  // the traces of the blades, drawn as he skates and slowly fading
+  const traceCanvas = document.createElement("canvas");
+  traceCanvas.width = 1024;
+  traceCanvas.height = 512;
+  const tc = traceCanvas.getContext("2d");
+  const traceTex = new THREE.CanvasTexture(traceCanvas);
+  traceTex.colorSpace = THREE.SRGBColorSpace;
+  mesh(G.circle(64), new THREE.MeshStandardMaterial({ map: traceTex, transparent: true, depthWrite: false, roughness: 0.6, emissive: "#9fc4e8", emissiveMap: traceTex, emissiveIntensity: 0.25 }), {
+    p: [0, 0.045, RZC], s: [RX * 2, RZ * 2, 1], r: [-Math.PI / 2, 0, 0], parent: g, shadow: false, receive: true,
+  });
+  const toCanvas = (x, z) => [((x / (2 * RX)) + 0.5) * 1024, (0.5 + (z - RZC) / (2 * RZ)) * 512];
+  const onIce = (x, z) => (x / RX) ** 2 + ((z - RZC) / RZ) ** 2 < 0.92;
+  let traceDirty = false, fadeAcc = 0;
+  function trace(a, b, wide) {
+    if (!onIce(a.x, a.z) || !onIce(b.x, b.z)) return;
+    const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
+    if (len < 1e-4) return;
+    const nx = -dz / len, nz = dx / len;
+    tc.lineCap = "round";
+    if (wide) {
+      tc.strokeStyle = "rgba(255,255,255,0.35)";
+      tc.lineWidth = 34;
+      tc.beginPath();
+      tc.moveTo(...toCanvas(a.x, a.z));
+      tc.lineTo(...toCanvas(b.x, b.z));
+      tc.stroke();
+    } else {
+      tc.strokeStyle = "rgba(255,255,255,0.75)";
+      tc.lineWidth = 5;
+      for (const s of [-0.22, 0.22]) {
+        tc.beginPath();
+        tc.moveTo(...toCanvas(a.x + nx * s, a.z + nz * s));
+        tc.lineTo(...toCanvas(b.x + nx * s, b.z + nz * s));
+        tc.stroke();
+      }
+    }
+    traceDirty = true;
+  }
+  function clearTraces() {
+    tc.clearRect(0, 0, 1024, 512);
+    traceDirty = true;
+  }
+  // the snow rim: a soft ring and lumps of snow all round
+  const snowM = mat("#f4f8ff", { roughness: 0.95 });
+  mesh(G.torus(0.05, Math.PI * 2, 64), snowM, { p: [0, 0.05, RZC], s: [RX + 0.15, RZ + 0.15, 7], r: [Math.PI / 2, 0, 0], parent: g, shadow: false, receive: true });
+  for (let i = 0; i < 34; i++) {
+    const a = (i / 34) * Math.PI * 2 + Math.sin(i * 7.1) * 0.05;
+    const k = 1.06 + Math.abs(Math.sin(i * 3.3)) * 0.05;
+    mesh(G.sphere(14), snowM, { p: [Math.cos(a) * RX * k, -0.05, RZC - Math.sin(a) * RZ * k], s: [0.7 + Math.abs(Math.sin(i * 1.7)) * 0.9, 0.18 + Math.abs(Math.sin(i * 2.3)) * 0.16, 0.5 + Math.abs(Math.cos(i * 2.9)) * 0.3], r: [0, -a, 0], parent: g, shadow: false, receive: true });
+  }
+  // little lanterns on posts round the rink
+  const iron = mat("#22302a", { metalness: 0.5, roughness: 0.45 });
+  const glass = mat("#ffe2a0", { emissive: "#ffb648", emissiveIntensity: 3, roughness: 0.3 });
+  for (const a of [0.42, 1.12, 2.02, 2.72, -0.42, -2.72]) {
+    const x = Math.cos(a) * RX * 1.16, z = RZC - Math.sin(a) * RZ * 1.2;
+    const l = group(g, { p: [x, 0, z] });
+    mesh(G.cyl(8), iron, { p: [0, 0.75, 0], s: [0.07, 1.5, 0.07], parent: l });
+    mesh(G.box(), glass, { p: [0, 1.75, 0], s: [0.38, 0.46, 0.38], parent: l, shadow: false });
+    mesh(G.cone(4), iron, { p: [0, 2.1, 0], s: [0.34, 0.26, 0.34], r: [0, Math.PI / 4, 0], parent: l });
+    const glow = glowSprite("#ffc46e", 2.4, 0.55);
+    glow.position.set(0, 1.75, 0);
+    l.add(glow);
+  }
 
-  for (const [x, z] of [[-14.5, -4], [14.5, -4], [-9, 10], [9, 10]]) buildLampPost(g, [x, 0, z]);
-  buildSnowman(g, [-11, 0, 3], "#2fa35a").rotation.y = 0.5;
-  buildSnowman(g, [12, 0, 6], "#e5343a").rotation.y = -0.6;
+  for (const [x, z] of [[-15.5, -6], [15.5, -6], [-10, 8.5], [10, 8.5]]) buildLampPost(g, [x, 0, z]);
+  buildSnowman(g, [-14.2, 0, -2.2], "#2fa35a").rotation.y = 0.6;
+  // the snowman at the end of the rink, the one Micro Duck slides into
+  const snowman = buildSnowman(g, [SNOWMAN.x, 0, SNOWMAN.z], "#e5343a");
+  snowman.rotation.y = -0.85;
+  const smHat = snowman.userData.hat, smHead = snowman.userData.head;
+  const hatHome = { p: smHat.position.clone(), q: smHat.quaternion.clone() };
+  let hatOnDuck = null;
+  function hatBack() {
+    hatOnDuck = null;
+    smHead.add(smHat);
+    smHat.position.copy(hatHome.p);
+    smHat.quaternion.copy(hatHome.q);
+    snowman.rotation.z = 0;
+    smHead.rotation.set(0, 0, 0);
+  }
 
   let doorOpen = false;
   function setDoor(k) {
@@ -91,27 +201,214 @@ export function buildOutside(env) {
     setDoor(0);
   }
 
-  const duckSpot = { x: 2.6, z: 7.5, yaw: -0.3 };
+  const duckSpot = { x: 2.6, z: 3.4, yaw: -0.3 };
+  // ---- the skating entrance (slide_in): a proud glide, a too-ambitious pirouette, a windmill, a
+  // held beat, then a belly slide across the whole rink into the snowman, whose hat lands on him
+  let busy = false;
+  const v = new THREE.Vector3(), w = new THREE.Vector3();
+  const glide = (task, duck, x, z, ms, easing = ease.linear, spin = 0) => {
+    const d = duck.group, from = d.position.clone(), to = new THREE.Vector3(x, 0, z), y0 = d.rotation.y;
+    return task.tween(ms, (k) => {
+      d.position.lerpVectors(from, to, k);
+      if (spin) d.rotation.y = y0 + spin * k;
+    }, easing);
+  };
   async function slideIn(task, duck) {
     const d = duck.group;
-    d.position.set(-15, 0, 5);
+    busy = true;
+    camWant = 1;
+    followX = FOLLOW[0];
+    task.finally(() => {
+      busy = false;
+      camWant = 0;
+      hatBack();
+    });
+    hatBack();
+    clearTraces();
+    duck.setSkates(true);
+    d.position.set(-17, 0, RZC + 1.4);
     d.rotation.y = Math.PI / 2;
-    await walk(task, duck, -7.2, 4.6, null, 3.4);
+    // 1. glides in, chin up
+    duck.play("skate");
+    env.sfx("whoosh");
+    await glide(task, duck, -4.6, RZC + 1.2, 1300, ease.out);
+    // 2. the crouch before the pirouette
+    duck.play("spin");
+    await glide(task, duck, -2.2, RZC + 0.4, 380, ease.inOut, -0.4);
+    // 3. the pirouette, two and a half turns, a bit too many
+    env.sfx("whoosh");
+    await glide(task, duck, -0.8, RZC, 900, ease.inOut, Math.PI * 5);
+    // 4. off balance: the windmill
+    env.sfx("boing");
+    duck.play("windmill");
+    await glide(task, duck, 0.4, RZC - 0.2, 700, ease.linear, -0.6);
+    // 5. the held beat: frozen, leaning back, a look at the children
+    duck.play("teeter");
+    await turnTo(task, d, 0.25, 150);
+    await task.wait(300);
+    // 6. down on his belly, and across the whole rink
+    duck.play("belly");
     env.sfx("slide");
-    duck.play("slide");
-    const from = d.position.clone();
-    const to = new THREE.Vector3(2.4, 0.02, 4.2);
-    await task.tween(1800, (k, raw) => {
-      d.position.lerpVectors(from, to, k);
-      d.rotation.y = Math.PI / 2 + raw * Math.PI * 2;
-    }, ease.out);
-    env.sfx("quack");
-    duck.play("fall");
-    await task.wait(700);
+    await turnTo(task, d, Math.PI / 2, 160);
+    const stop = SNOWMAN.x - 5.1;
+    await glide(task, duck, stop, SNOWMAN.z - 0.3, 1300, (k) => 1 - (1 - k) ** 1.6);
+    // 7. bump: the snowman wobbles, his hat falls on Micro Duck
+    env.sfx("puff");
+    env.fx.puff(stage.world(SNOWMAN.x - 1.2, 1.6, SNOWMAN.z - 0.6), { count: 10, size: 0.35, rise: 1.6, spread: 1.4, life: 0.9 });
+    // he bounces back a little, flat on the ice, squashed
+    glide(task, duck, stop - 0.8, SNOWMAN.z - 0.3, 300, ease.out).catch(() => {});
+    g.attach(smHat);
+    const p0 = smHat.position.clone(), q0 = smHat.quaternion.clone();
+    const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.35, 0.4, -0.3));
+    await task.tween(480, (k, raw) => {
+      snowman.rotation.z = Math.sin(raw * Math.PI * 5) * 0.08 * (1 - raw);
+      smHead.rotation.z = Math.sin(raw * Math.PI * 4) * 0.18 * (1 - raw);
+      duck.head.getWorldPosition(v);
+      g.worldToLocal(v);
+      v.y += 0.8;
+      w.lerpVectors(p0, v, k);
+      w.y += Math.sin(k * Math.PI) * 1.6;
+      smHat.position.copy(w);
+      smHat.quaternion.slerpQuaternions(q0, tilt, k);
+      smHat.rotation.y += raw * 6;
+    }, ease.in);
+    hatOnDuck = tilt;
+    env.sfx("boing");
+    await task.wait(600);
+    // 8. he pops out, the hat flies back home, he shakes the snow off and bows
+    env.sfx("pop");
+    env.fx.puff(stage.world(d.position.x + 1, 0.6, d.position.z), { count: 14, size: 0.5, rise: 1.2, spread: 1.4, life: 0.9 });
+    hatOnDuck = null;
+    const h0 = smHat.position.clone(), hq = smHat.quaternion.clone();
+    const homeAt = new THREE.Vector3(), homeQ = new THREE.Quaternion();
+    smHead.add(smHat);
+    smHat.position.copy(hatHome.p);
+    smHat.quaternion.copy(hatHome.q);
+    smHat.getWorldPosition(homeAt);
+    smHat.getWorldQuaternion(homeQ);
+    g.attach(smHat);
+    g.worldToLocal(homeAt);
+    homeQ.premultiply(g.getWorldQuaternion(new THREE.Quaternion()).invert());
     duck.play("jump");
-    await task.wait(650);
-    await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw);
-    await duck.play("wave");
+    d.rotation.y = 0;
+    await task.tween(600, (k) => {
+      smHat.position.lerpVectors(h0, homeAt, k);
+      smHat.position.y += Math.sin(k * Math.PI) * 2.2;
+      smHat.quaternion.slerpQuaternions(hq, homeQ, k);
+    }, ease.inOut);
+    hatBack();
+    env.sfx("quack");
+    await duck.play("quack");
+    env.sfx("ding");
+    await duck.play("bow");
+    camWant = 0;
+    duck.play("idle");
+  }
+
+  // ---- during the entrance the camera comes down onto the ice and follows him, close enough to see
+  // his skates; as he slides towards the snowman it turns to take the snowman in too -----------------
+  const FOLLOW = [-9, 11];
+  let camWant = 0, camK = 0, followX = FOLLOW[0];
+  const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+  function shot(dt) {
+    if ([...env.tasks.live].some((t) => t.tag === "ride")) {
+      camK = 0; // the rail has the camera
+      return;
+    }
+    if (camWant === 0 && camK === 0) return;
+    camK += (camWant - camK) * Math.min(1, dt * 2.2);
+    if (camWant === 0 && camK < 0.004) camK = 0;
+    const d = duck.group;
+    const x = d.parent === g ? d.position.x : 0;
+    const near = THREE.MathUtils.smoothstep(x, 0, SNOWMAN.x - 5.1);
+    const want = THREE.MathUtils.clamp(x + (SNOWMAN.x - 1.5 - x) * 0.5 * near, FOLLOW[0], FOLLOW[1]);
+    followX += (want - followX) * Math.min(1, dt * 4);
+    camPos.copy(stage.world(followX * 0.8, 2.6 + near * 0.3, RZC + 8.5 + near * 0.6));
+    camLook.copy(stage.world(followX, 1.7 - near * 0.3, RZC - 0.4));
+    world.camera.position.lerpVectors(stage.cam.pos, camPos, camK);
+    world.look.lerpVectors(stage.cam.look, camLook, camK);
+  }
+
+  // ---- while nobody plays: small loops on the rink, a wobble now and then; the loop stays in the
+  // middle of the title shot, clear of the Go button on the right ---------------------------------------
+  const duck = env.duck;
+  const lastPos = new THREE.Vector3();
+  let theta = 0, wobbleIn = 6, wobbleLeft = 0, wasLooping = false, hadLast = false;
+  const loopAt = (th, out) => out.set(-1 + Math.sin(th) * 6.4, 0, RZC - 0.6 + Math.sin(th) * Math.cos(th) * 2.2);
+  const target = new THREE.Vector3(), vel = new THREE.Vector3();
+  const duckBusy = () => [...env.tasks.live].some((t) => t.tag === "duck" || t.tag === "hat");
+  function idleSkate(dt) {
+    const d = duck.group;
+    const here = d.parent === g && d.visible;
+    const loop = here && !busy && !doorOpen && !duckBusy();
+    if (!loop) {
+      if (wasLooping && here && !busy && !duckBusy()) duck.play("idle");
+      wasLooping = false;
+      return;
+    }
+    if (!wasLooping) {
+      // start the loop where he stands
+      let best = 0, bd = Infinity;
+      for (let i = 0; i < 64; i++) {
+        const th = (i / 64) * Math.PI * 2, dd = loopAt(th, target).distanceTo(d.position);
+        if (dd < bd) (bd = dd), (best = th);
+      }
+      theta = best;
+      wasLooping = true;
+      vel.set(0, 0, 0);
+    }
+    wobbleIn -= dt;
+    if (wobbleLeft > 0) {
+      wobbleLeft -= dt;
+      if (wobbleLeft <= 0) duck.play("skate");
+    } else if (wobbleIn <= 0) {
+      wobbleIn = 7 + Math.random() * 5;
+      wobbleLeft = 0.9;
+      duck.play("windmill");
+    } else if (duck.mode !== "skate") duck.play("skate");
+    const speed = wobbleLeft > 0 ? 1.4 : 2.8;
+    theta += (dt * speed) / 8.5;
+    loopAt(theta + 0.35, target);
+    vel.copy(target).sub(d.position).setY(0);
+    const dist = vel.length();
+    if (dist > 1e-3) {
+      vel.multiplyScalar(Math.min(dist, speed * dt) / dist);
+      d.position.add(vel);
+      const yaw = Math.atan2(vel.x, vel.z);
+      let dy = yaw - d.rotation.y;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      d.rotation.y += dy * Math.min(1, dt * 6);
+    }
+  }
+
+  function update(dt) {
+    idleSkate(dt);
+    shot(dt);
+    const d = duck.group;
+    if (d.parent === g && d.visible) {
+      if (hatOnDuck) {
+        duck.head.getWorldPosition(v);
+        g.worldToLocal(v);
+        smHat.position.set(v.x, v.y + 0.8, v.z);
+        smHat.quaternion.copy(hatOnDuck);
+      }
+      if (hadLast && d.position.distanceTo(lastPos) < 1.5) trace(lastPos, d.position, duck.mode === "belly");
+      lastPos.copy(d.position);
+      hadLast = true;
+    } else hadLast = false;
+    fadeAcc += dt;
+    if (fadeAcc > 0.4) {
+      fadeAcc = 0;
+      tc.globalCompositeOperation = "destination-out";
+      tc.fillStyle = "rgba(0,0,0,0.035)";
+      tc.fillRect(0, 0, 1024, 512);
+      tc.globalCompositeOperation = "source-over";
+      traceDirty = true;
+    }
+    if (traceDirty) {
+      traceTex.needsUpdate = true;
+      traceDirty = false;
+    }
   }
 
   return {
@@ -122,7 +419,7 @@ export function buildOutside(env) {
     pickables: [],
     highlight() {},
     clear() {},
-    update() {},
+    update,
     isDoorOpen: () => doorOpen,
     openDoorQuick: (task) => openDoor(task, true),
     closeDoor,

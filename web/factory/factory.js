@@ -161,6 +161,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     duck.group.rotation.set(0, sp.yaw ?? 0, 0);
     duck.group.scale.setScalar(s.duckScale ?? 1);
     duck.group.visible = true;
+    duck.setSkates(id === "outside"); // on the ice only
     duck.play("idle");
   }
   placeDuck("outside");

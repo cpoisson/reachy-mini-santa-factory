@@ -285,6 +285,8 @@ export function buildSnowman(parent, p, scarfColor = "#e5343a") {
     const b = new THREE.CatmullRomCurve3([c.getPoint(0.6), c.getPoint(0.6).add(new THREE.Vector3(s * 0.1, 0.35, 0.05))]);
     mesh(new THREE.TubeGeometry(b, 3, 0.035, 5), twig, { parent: g });
   }
+  g.userData.head = head;
+  g.userData.hat = hat;
   return g;
 }
 
