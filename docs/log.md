@@ -21,3 +21,4 @@
 - 2026-12-11: story: a deeper thread: the mystery letter crosses every workshop, each host has a worry and a voice trait, Micro Duck earns four badges that unblock the take-off and earn his hat; beat sheet in specs/story.md, `setStory` and `storyBeat` in the contract, sixteen line categories in the five languages, #45.
 - 2026-12-11: contract: the story mode of the menu has a label and no hint; its book shows a capture of the game, #36.
 - 2026-12-11: contract: the music also steps back while the microphone is open; the duck level follows the new music, #39.
+- 2026-12-11: story: Micro Duck's letter asks for friends, and they come: ten ducks of ten colours in the finale (`web/factory/flock.js`), his quack answered, a hug, a line dance, a group picture in a frame; the hat and the wish are one thread; no Reachy drawn on screen any more; `flock(step)` and six line categories in the contract, beat sheet in specs/story.md, #59.

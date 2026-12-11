@@ -170,13 +170,15 @@ its Promise resolves. None rejects.
 | flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
 | flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or onto a roof or a snowman (`!ok`, a puff of snow) |
-| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone waves; resolves after about 12 s |
+| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
+| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 Timing games (sleigh, flight): the factory owns the motion, the engine owns the rules. The engine never
 guesses a position: it asks (`sleighDrop`) or decides lanes itself (`flightLane`, `flightSpawn`).
 Toy parts: `content/toys.json` is `{ slots: ["head","body","feet"], parts: { head: { red: "bear", green: "rabbit", yellow: "dragon" }, body: { red: "spots", green: "stripes", yellow: "spring" }, feet: { red: "wheels", green: "rocket", yellow: "flippers" } } }`;
 the factory draws the nine parts by those ids, the packs name them.
-| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone waves; resolves after about 12 s |
+| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
+| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 `web/demo.html` mounts the factory alone and triggers everything from the keyboard, with no server
 API and no engine (list of keys shown in a corner, only on that page).
@@ -206,7 +208,8 @@ soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, 
 `il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 12 % in 250 ms
 while Reachy speaks or the microphone is open; it comes back over two seconds, half a second after. `unlock()` is called on the first key or click (autoplay rules).
 Sound effects (`sfx.play`): `stamp`, `whoosh`, `pop`, `ding`, `bells`, `clunk`, `machine`, `puff`,
-`paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`.
+`paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`. `play(name, opts)`: `quack` takes
+`{ rate }`, its pitch (one voice per duck of the finale).
 `web/sound-demo.html` plays every tune and effect from buttons.
 
 ## Route M: 3D models
@@ -344,8 +347,9 @@ changes. The flight is for everyone.
    `rowMs[0]` to `rowMs[1]`. `setCount` counts the houses passed. End: `flight_done` with
    `{nombre}` presents delivered, `flight_stars` with `{nombre}` stars when there are any. No failure.
    In the Story the take-off follows "The story" below.
-7. `finale` (Story only): `goTo("finale")`, `merry_christmas`, dance (`emote`), `finale(text)`,
-   `duck("wave")`; then `bye` and back to the menu. With `io.listen`, before the finale: `wish_ask`
+7. `finale` (Story only): `goTo("finale")`, the end of the Story ("The story" below), `photo` with
+   `flock("photo")`, `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
+   menu. With `io.listen`, before the finale: `wish_ask`
    (the child says the present they dream of), `io.listen`, Reachy answers by himself.
 
 **Gestures and looks.** The emotion of a line comes from `content/lines.json`. `io.look("screen")`
@@ -433,7 +437,7 @@ interface.
 | wrap | The penguins' worry (they bicker about the beat); the game with the wrapped gag; the letter is wrapped by mistake and Micro Duck finds it on the beat; the third badge | `story_wrap_worry`; `story_wrap_letter` then `story_wrap_badge` before `wrap_done` | `setClock(22)`; `storyBeat("worry")` →, `storyBeat("letter_wrap")` →, `storyBeat("badge", "ribbon")` → |
 | sleigh | Comète's worry (being late); the game with the sack gag: he wants to come on the round; Comète weighs the letter, light as a feather then heavy as a big wish; the fourth badge | `story_sleigh_worry`; `story_sleigh_letter` then `story_sleigh_badge` before `sleighReady` | `setClock(23)`; `storyBeat("worry")` →, `storyBeat("letter_sleigh")` →, `storyBeat("badge", "bell")` → |
 | flight | The gauge stops one tap short of full, whatever the children do: the magic lacks a spark. The four badges light up, one lesson each; then Micro Duck quacks, the gauge fills, the sleigh takes off at midnight | `story_stuck`, `story_recall_a`, `story_recall_b`, then `story_spark` | `setClock(24)`, `storyBeat("recall", id)` → four times, `duck("spark")`, `flightCharge(1)` |
-| finale | Santa opens the mystery letter: it is Micro Duck's own, he wishes to be a real elf. Santa counts the four badges: the hat is earned. The foreman's report. Then Merry Christmas | `story_reveal`, `story_earned`, `story_hat`, `story_report` before `merry_christmas` | `setStory` with `letter: false`, `showLetter(text)` → (text: `screen.duckLetter`), `showLetter(null)`, `storyBeat("honor")` →, `duckHat(true)` →, `duck("wave")`; `setStory(null)` when the Story ends or is left |
+| finale | Santa opens the mystery letter: it is Micro Duck's own, he wishes for friends, he is the only duck at the factory. Santa counts the four badges: a duck who helped everyone deserves the hat and his wish. Ten ducks of every colour come out of Santa's sack; his quack is answered; a hug, a line dance under the foreman's report, the group picture. Then Merry Christmas | `story_reveal`, `story_wish` (both with the letter on screen), `story_alone`, `story_earned`, `story_hat`, `story_sack`, `story_friends`, `story_quack`, `story_report`, `photo` before `merry_christmas` | `setStory` with `letter: false`, `showLetter(text)` → (text: `screen.duckLetter`), `showLetter(null)`, `flock("alone")` →, `storyBeat("honor")` →, `duckHat(true)` →, `duck("wave")`, `flock("sack")` →, `flock("arrive")` →, `flock("meet")` →, `flock("dance")` →, `flock("photo")` →; `setStory(null)` when the Story ends or is left |
 
 Additions to route F: `setClock(hour | null)` (a round clock in the HUD, 19 to 24; 24 shows
 midnight and rings), `duckHat(on)` → (Micro Duck with or without his elf hat; `true` is a small

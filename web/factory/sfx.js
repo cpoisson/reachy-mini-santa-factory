@@ -163,21 +163,22 @@ export function createSfx() {
       lfo.start();
       lfo.stop(a.currentTime + 0.5);
     },
-    quack(a) {
+    quack(a, { rate = 1 } = {}) {
+      // `rate`: the pitch of the voice (the other ducks of the finale: smaller is deeper)
       // a soft nasal "quack-quack": falling saw through two formant filters, mellowed
       [0, 0.2].forEach((at, k) => {
         const t0 = a.currentTime + at;
         const dur = k ? 0.13 : 0.17;
         const o = a.createOscillator();
         o.type = "sawtooth";
-        o.frequency.setValueAtTime(k ? 360 : 330, t0);
-        o.frequency.exponentialRampToValueAtTime(k ? 230 : 210, t0 + dur);
+        o.frequency.setValueAtTime((k ? 360 : 330) * rate, t0);
+        o.frequency.exponentialRampToValueAtTime((k ? 230 : 210) * rate, t0 + dur);
         const mix = a.createGain();
         env(mix, t0, dur, 0.5, 0.012);
         for (const [fq, q, gn] of [[800, 5, 1], [1900, 7, 0.45]]) {
           const f = a.createBiquadFilter();
           f.type = "bandpass";
-          f.frequency.value = fq * (k ? 1.1 : 1);
+          f.frequency.value = fq * (k ? 1.1 : 1) * rate ** 0.5;
           f.Q.value = q;
           const g = a.createGain();
           g.gain.value = gn;
@@ -246,8 +247,9 @@ export function createSfx() {
 
   return {
     names: SFX_NAMES.slice(),
-    play(name) {
-      const fx = effects[name];
+    play(name, opts) {
+      const play = effects[name];
+      const fx = play && ((a) => play(a, opts ?? undefined));
       if (!fx || !enabled) return;
       const a = audio();
       if (!a) return;

@@ -38,7 +38,7 @@
       shelf1: "Modèle ourson", shelf2: "Modèle fusée", shelf3: "Modèle petit train", shelf4: "Modèle canard géant",
       shelf5: "Petits modèles", shelf6: "Très grands modèles", midnight: "Minuit",
     };
-    const WISH = "Cher Père Noël,\nje voudrais un vrai bonnet de lutin\npour aider à la fabrique.\nJe ferai très attention.\nMicro Canard";
+    const WISH = "Cher Père Noël,\npas de jouet pour moi.\nJe voudrais des copains.\nCoin";
     const STORY_GAGS = { mail: "letter", flight: "spark" };
     const BADGES = ["stamp", "bolt", "ribbon", "bell"];
     const BADGE_OF = { mail: "stamp", machine: "bolt", wrap: "ribbon", sleigh: "bell" };
@@ -75,7 +75,8 @@
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const log = [];
     let scene = "outside", mood = 0, gauge = 0, objDone = 0;
-    let clock = 18, hat = true, wish = false;
+    let clock = 18, hat = true, wish = false, flock = 0;
+    const FLOCK = ["alone", "sack", "arrive", "meet", "dance", "photo"];
     let sub = -1, prompt = 0, mode = -1, turn = 0, count = 0, record = 0, listen = 0, robot = 0, title = false, menu = false, speaking = false;
     // the little game loops, one per workshop
     const SPEEDS = [900, 600, 380, 240];
@@ -285,6 +286,7 @@
         () => factory.duckHat(Math.random() < 0.5), () => factory.duck("letter"), () => factory.duck("spark"),
         () => factory.setStory(Math.random() < 0.3 ? null : { letter: Math.random() < 0.7, badges: BADGES.slice(0, Math.floor(Math.random() * 5)) }),
         () => factory.storyBeat(random(["worry", "badge", "letter_machine", "letter_wrap", "letter_sleigh", "recall", "honor"]), random(BADGES)),
+        () => factory.flock(random(FLOCK)),
         () => factory.showLetter(Math.random() < 0.5 ? WISH : null), () => factory.setClock(19 + ((Math.random() * 6) | 0)),
         () => factory.flashPick("nope", "ok"), () => factory.goTo("nope"), () => factory.duck("nope"), () => factory.setObjective({}),
         () => factory.machineFeed("nope", "nope"), () => factory.flightSpawn("nope", "nope", 100), () => factory.mailOpen("nope", true),
@@ -309,7 +311,12 @@
         gauge = 0;
         stopLoops();
         track(`goTo ${scene}`, factory.goTo(scene));
-      } else if (k === " ") action();
+      } else if (k === "n" && scene === "finale") {
+        // the answer to Micro Duck's wish, beat after beat
+        const step = FLOCK[flock++ % FLOCK.length];
+        track(`flock ${step}`, factory.flock(step));
+      } else if (k === "." && scene === "finale") track("flock photo", factory.flock("photo"));
+      else if (k === " ") action();
       else if (k === "n") second();
       else if (k === ".") third();
       else if (k === "s" && scene === "wrap") track("wrapFinish false", factory.wrapFinish(false));
@@ -392,7 +399,7 @@
       wrap: "<b>.</b> battement marche / arrêt\n<b>n</b> montrer une suite de trois\n<b>r v j</b> bande de papier (étoile si en rythme)\n<b>Maj+choix</b> montrer ce rouleau\n<b>Espace</b> nœud  <b>s</b> raté",
       sleigh: "<b>Espace</b> balancer / lâcher le cadeau\n<b>.</b> balancier plus rapide  <b>s</b> renverser\n<b>n</b> prêt : corde, rennes, grelots",
       flight: "<b>Espace</b> jauge → envol, puis lâcher\n<b>r v j</b> changer de couloir\n<b>n</b> flot de nuages, étoiles, maisons\n<b>.</b> une maison dans mon couloir",
-      finale: "<b>Espace</b> finale",
+      finale: "<b>n</b> le vœu : seul, sac, arrivée, câlin,\n  danse, photo  <b>.</b> photo\n<b>Espace</b> finale",
     };
     function render() {
       legend.innerHTML =

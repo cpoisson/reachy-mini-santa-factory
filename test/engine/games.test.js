@@ -594,14 +594,16 @@ test("flight: the same random gives the same sky", T, async () => {
 
 // ---- finale ---------------------------------------------------------------------------------
 
-test("finale: the duck's letter and hat, Merry Christmas, the fireworks and the big text, the duck waves, bye", T, async () => {
+test("finale: the letter, the hat, the friends, the picture, Merry Christmas, the fireworks and the big text, bye", T, async () => {
   const f = await story();
   const t = f.trace();
   const i = idx(t, "factory.goTo:finale");
   assert.deepEqual(
-    t.slice(i).filter((x) => /^(say|factory\.(finale|duck:|goTo))/.test(x)),
-    ["factory.goTo:finale", "say:story_reveal", "say:story_earned", "say:story_hat", "factory.duck:wave", "say:story_report",
-      "say:merry_christmas", "factory.finale:merry_christmas A", "factory.duck:wave", "say:story_done", "say:bye", "say:menu"]
+    t.slice(i).filter((x) => /^(say|factory\.(finale|flock|duck:|goTo))/.test(x)),
+    ["factory.goTo:finale", "say:story_reveal", "say:story_wish", "say:story_alone", "factory.flock:alone", "say:story_earned",
+      "say:story_hat", "factory.duck:wave", "say:story_sack", "factory.flock:sack", "say:story_friends", "factory.flock:arrive",
+      "say:story_quack", "factory.flock:meet", "say:story_report", "factory.flock:dance", "say:photo", "factory.flock:photo",
+      "say:merry_christmas", "factory.finale:merry_christmas A", "say:story_done", "say:bye", "say:menu"]
       .map((x) => (x.startsWith("factory.finale:") ? t.find((y) => y.startsWith("factory.finale:")) : x)),
   );
   assert.ok(f.calls("finale")[0][0].startsWith("merry_christmas"));

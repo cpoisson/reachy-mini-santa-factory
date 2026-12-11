@@ -60,9 +60,9 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     const v = texts?.[key];
     return typeof v === "string" && v ? v : fallback;
   };
-  const sfx = (name) => {
+  const sfx = (name, opts) => {
     try {
-      sound?.sfx?.play?.(name);
+      sound?.sfx?.play?.(name, opts);
     } catch (e) {
       console.warn("[factory] sfx", e);
     }
@@ -550,6 +550,8 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     flightSpawn: method("flight", "flightSpawn"),
     flightHit: method("flight", "flightHit"),
     flightDrop: method("flight", "flightDrop"),
+    // the answer to Micro Duck's wish, one beat at a time: "alone", "sack", "arrive", "meet", "dance", "photo"
+    flock: safeP((step) => (current === "finale" ? tasks.run("scene:finale:flock", (task) => S.finale.methods.flock(task, String(step))) : Promise.resolve())),
     finale: safeP((text) => tasks.run("scene:finale:finale", (task) => S.finale.methods.finale(task, text || T("finale", "Joyeux Noël")))),
     onInput(cb) {
       if (typeof cb !== "function") return () => {};

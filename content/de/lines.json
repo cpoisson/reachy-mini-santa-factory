@@ -72,7 +72,6 @@
     "Kommt rein, kommt rein. Mollig warm hier. Die Heizung habe ich selbst eingestellt.",
     "Und tadaa. Eine Tür, die pünktlich aufgeht. Wie ihr Chef."
   ],
-
   "mail_intro": [
     "Frau Stempel versteckt den goldenen Brief in einem Sack. Folgt ihm mit den Augen.",
     "Der goldene Brief fällt in einen Sack. Die Säcke tanzen. Findet ihn wieder.",
@@ -129,7 +128,6 @@
     "Micro Duck wollte heimlich etwas verschicken. Plumps, rein in den Sack.",
     "Frau Stempel hätte Micro Duck fast gestempelt. Er kommt ganz glücklich raus."
   ],
-
   "machine_intro": [
     "Das ist Bolzen, mein Lieblingsingenieur. Kopf, Körper, Füße, dann Go.",
     "Bolzens Maschine erfindet Spielzeug. Ein Kopf, ein Körper, Füße.",
@@ -214,7 +212,6 @@
     "Das war Arbeit. Die Regale sind voll. Ich brauche eine größere Fabrik.",
     "Die Maschine pustet ein Wölkchen in Herzform. Sie ist zufrieden."
   ],
-
   "wrap_intro": [
     "Die Pinguine zeigen die Papiere im Takt. Macht dieselbe Reihe nach.",
     "Hört auf den Takt der Pinguine. Merkt euch die Papiere, dann macht sie nach.",
@@ -267,7 +264,6 @@
     "Bravo, ihr Wichtel. Die Pinguine verbeugen sich ganz tief vor euch.",
     "Fertig eingepackt. Man sieht kein Stückchen Spielzeug mehr."
   ],
-
   "sleigh_intro": [
     "Das ist Komet, Chef der Verladung. Go lässt das Geschenk auf den Schlitten fallen.",
     "Das Geschenk schaukelt. Drückt Go, wenn es in der Mitte ist.",
@@ -316,7 +312,6 @@
     "Alles ist geladen. Die Rentiere sind eingespannt. Sie haben sich schon gedehnt.",
     "Bravo, ihr Wichtel. So ein schön gepackter Schlitten ist selten. Sogar bei mir."
   ],
-
   "flight_intro": [
     "Der Weihnachtsmann ist bereit, ausnahmsweise pünktlich. Tippt alle auf Go für den Zauber.",
     "Zum Abheben braucht es Zauber. Tippt auf Go, immer wieder.",
@@ -380,7 +375,6 @@
     "Die Girlande des Schlittens zählt ihre Sterne: {nombre}.",
     "Und die gefangenen Sterne: {nombre}. Der Himmel ist neidisch."
   ],
-
   "wish_ask": [
     "Vor dem Fest sag mir eins. Welches Geschenk wünschst du dir am meisten?",
     "Kleines Wichtel-Geheimnis. Welches Spielzeug möchtest du unterm Baum finden?",
@@ -390,6 +384,11 @@
     "Dein Wunsch bleibt ein Geheimnis. Der Weihnachtsmann hat ihn bestimmt gehört.",
     "Ich habe nicht gut gehört. Meine Antennen haben geträumt. Behalte ihn in deinem Herzen.",
     "Pst, ein stiller Wunsch. Das sind die zauberhaftesten."
+  ],
+  "photo": [
+    "Familienfoto. Rückt schön zusammen. Ja, die Enten auch.",
+    "Alle aufs Foto. Zusammenrücken, und lächeln.",
+    "Los, das Weihnachtsfoto. Keiner bewegt sich. Vor allem du, Micro Duck."
   ],
   "merry_christmas": [
     "Frohe Weihnachten, ihr Wichtel, und dem Kleinsten, Micro Duck!",
@@ -401,9 +400,8 @@
     "Dank euch ist der Schlitten pünktlich los, und Micro Duck ist Wichtel.",
     "Briefe, Spielzeug, Pakete, Schlitten, Tour. Und ein neuer Wichtel. Ihr habt alles geschafft.",
     "Dank euch ist Weihnachten bereit, und pünktlich. Mein Logbuch ist begeistert.",
-    "Was für ein Abend. Sogar Micro Duck hat geholfen, und er hat seine Mütze."
+    "Was für ein Abend. Micro Duck hat seine Mütze, und zehn Freunde fürs Leben."
   ],
-
   "story_eve": [
     "Der Schlitten startet um Mitternacht. Micro Duck, mein Lehrling, hat noch keine Mütze.",
     "Um Mitternacht hebt der Schlitten ab. Micro Duck hat einen Schal, aber keine Mütze.",
@@ -430,15 +428,40 @@
   ],
   "story_reveal": [
     "Der Weihnachtsmann öffnet den geheimen Brief. Unterschrift: Quak. Das ist Micro Duck.",
-    "Der Weihnachtsmann öffnet den geheimen Brief: Micro Duck wäre so gern ein echter Wichtel.",
     "Krakelschrift, genauer gesagt Entenschrift. Das ist der Brief von Micro Duck.",
-    "Der geheime Brief ist von Micro Duck. Kein Spielzeug, er will ein Wichtel sein."
+    "Der geheime Brief ist von Micro Duck. Der Weihnachtsmann liest ihn ganz leise.",
+    "Der Weihnachtsmann öffnet den geheimen Brief. Das ist die Schrift von Micro Duck."
+  ],
+  "story_wish": [
+    "Da steht: Lieber Weihnachtsmann, ich wünsche mir Freunde.",
+    "Er schreibt: Lieber Weihnachtsmann, ich wünsche mir Freunde. Unterschrift: Quak.",
+    "Kein Spielzeug. Er schreibt: Ich wünsche mir Freunde."
+  ],
+  "story_alone": [
+    "Stimmt. Micro Duck ist die einzige Ente in der ganzen Fabrik.",
+    "Die einzige Ente der Fabrik. Er macht Quak, und niemand antwortet.",
+    "Keine andere Ente weit und breit. Meine Antennen haben das nie bemerkt."
   ],
   "story_hat": [
-    "Der Weihnachtsmann gibt ihm die Mütze. Micro Duck ist ein echter Wichtel!",
+    "Wer so hilft, verdient seine Mütze. Micro Duck ist ein echter Wichtel!",
     "Jetzt ist er Wichtel. Schnief, ein Glitzer im Auge, und keine Hand zum Wischen.",
     "Die Mütze steht ihm prima. Ich habe nur eine Schneeflocke im Auge.",
     "Micro Duck hat seine Wichtelmütze. Ich weine nicht, das ist der Schnee."
+  ],
+  "story_sack": [
+    "Und sein Wunsch, sagt der Weihnachtsmann. Er öffnet seinen großen Sack.",
+    "Der Weihnachtsmann sagt: die Mütze, und den Wunsch dazu. Sein Sack zappelt.",
+    "Wer so viel hilft, verdient auch seinen Wunsch. Schaut, der große Sack wackelt."
+  ],
+  "story_friends": [
+    "Enten. Ganz viele Enten, in allen Farben. Ich habe keine bestellt.",
+    "Eine Ente, zwei Enten, zehn Enten. In allen Farben. Mein Logbuch läuft über.",
+    "Oh, Enten in allen Farben. Sie purzeln aus dem Sack."
+  ],
+  "story_quack": [
+    "Micro Duck macht Quak. Zehn Freunde antworten Quak. Er kann es kaum glauben.",
+    "Er sagt ganz leise Quak. Zehn Quaks antworten ihm. Das sind seine Freunde.",
+    "Ein Quak, und zehn Quaks zurück. Eine große, tapsige Entenumarmung."
   ],
   "story_goal": [
     "Mein Ziel für heute Abend: null Zwischenfälle. Also, ab jetzt.",
@@ -511,13 +534,13 @@
     "Eins, zwei, drei, im Takt. Und ganz behutsam, ohne etwas anzustoßen."
   ],
   "story_earned": [
-    "Der Weihnachtsmann zählt vier Abzeichen. Micro Duck macht längst die Arbeit eines Wichtels.",
-    "Briefmarke, Bolzen, Schleife, Glöckchen. Der Weihnachtsmann sagt: Du bist längst ein Wichtel.",
-    "Der Weihnachtsmann sieht die vier Abzeichen. Diese Mütze hat sich Micro Duck verdient."
+    "Der Weihnachtsmann zählt vier Abzeichen. Micro Duck hat heute allen geholfen.",
+    "Briefmarke, Bolzen, Schleife, Glöckchen. Heute Abend hat Micro Duck der ganzen Fabrik geholfen.",
+    "Der Weihnachtsmann sieht die vier Abzeichen. Micro Duck hat heute jedem geholfen."
   ],
   "story_report": [
-    "Mein Bericht für heute Abend: vier Zwischenfälle, ein neuer Wichtel. Perfektes Ergebnis.",
-    "Null Zwischenfälle: nicht geschafft. Ein Wichtel mehr: geschafft. Ich unterschreibe mit der Antenne.",
-    "Ich hefte meine Zwischenfälle ab. Am Ende war jeder eine sehr gute Idee."
+    "Bericht: vier Zwischenfälle, ein Wichtel, zehn Enten mehr. Mir gehen die Seiten aus.",
+    "Null Zwischenfälle: nicht geschafft. Ein Wichtel und zehn Enten mehr: geschafft. Unterschrieben.",
+    "Ich notiere: zehn Enten mehr. Ich brauche ein größeres Logbuch."
   ]
 }

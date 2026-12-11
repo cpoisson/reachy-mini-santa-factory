@@ -385,6 +385,11 @@
     "Je n'ai pas bien entendu. Mes antennes rêvassaient. Garde-le dans ton cœur.",
     "Chut, un vœu silencieux. Ce sont les plus magiques."
   ],
+  "photo": [
+    "Photo de famille. Serrez-vous bien. Même les canards, oui.",
+    "Tout le monde sur la photo. On se serre, et on sourit.",
+    "Allez, la photo de Noël. Personne ne bouge. Micro Duck, surtout toi."
+  ],
   "merry_christmas": [
     "Joyeux Noël à tous les lutins, et au plus petit, Micro Duck !",
     "Joyeux Noël. La fabrique fait la fête. Même moi, je danse.",
@@ -395,7 +400,7 @@
     "Grâce à vous, le traîneau est parti à l'heure, et Micro Duck est lutin.",
     "Lettres, jouets, paquets, traîneau, tournée. Et un nouveau lutin. Vous avez tout fait.",
     "Grâce à vous, Noël est prêt, et à l'heure. Mon registre est ravi.",
-    "Quelle soirée. Même Micro Duck a fini par aider, et il a son bonnet."
+    "Quelle soirée. Micro Duck a son bonnet, et dix copains pour la vie."
   ],
   "story_eve": [
     "Le traîneau part à minuit. Micro Duck, mon apprenti, n'a pas encore son bonnet.",
@@ -423,15 +428,40 @@
   ],
   "story_reveal": [
     "Le Père Noël ouvre la lettre mystère. Elle est signée Coin. C'est Micro Duck.",
-    "Le Père Noël ouvre la lettre mystère : Micro Duck rêve d'être un vrai lutin.",
     "Des pattes de mouche, ou plutôt de canard. C'est la lettre de Micro Duck.",
-    "La lettre mystère est de Micro Duck. Pas de jouet, il veut être lutin."
+    "La lettre mystère est de Micro Duck. Le Père Noël la lit tout doucement.",
+    "Le Père Noël ouvre la lettre mystère. C'est l'écriture de Micro Duck."
+  ],
+  "story_wish": [
+    "Il a écrit : Cher Père Noël, je voudrais des copains.",
+    "Elle dit : Cher Père Noël, je voudrais des copains. Signé Coin.",
+    "Pas de jouet. Il a écrit : je voudrais des copains."
+  ],
+  "story_alone": [
+    "C'est vrai. Micro Duck est le seul canard de toute la fabrique.",
+    "Le seul canard de la fabrique. Il fait coin, et personne ne répond.",
+    "Pas un autre canard ici. Mes antennes ne l'avaient jamais remarqué."
   ],
   "story_hat": [
-    "Le Père Noël lui donne son bonnet. Micro Duck est un vrai lutin !",
+    "Un canard qui aide comme ça mérite son bonnet. Micro Duck est lutin !",
     "Le voilà lutin. Snif, une paillette dans l'œil, et pas de main pour l'essuyer.",
     "Le bonnet lui va à merveille. Moi, j'ai juste un flocon dans l'œil.",
     "Micro Duck a son bonnet de lutin. Je ne pleure pas, c'est la neige."
+  ],
+  "story_sack": [
+    "Et son vœu, dit le Père Noël. Il ouvre son grand sac.",
+    "Le Père Noël dit : le bonnet, et le vœu aussi. Son sac gigote.",
+    "Qui aide autant mérite aussi son vœu. Regardez, le grand sac remue."
+  ],
+  "story_friends": [
+    "Des canards. Plein de canards, de toutes les couleurs. Je n'ai rien commandé.",
+    "Un canard, deux canards, dix canards. De toutes les couleurs. Mon registre déborde.",
+    "Oh, des canards de toutes les couleurs. Ils sortent du sac en dégringolant."
+  ],
+  "story_quack": [
+    "Micro Duck fait coin. Dix copains répondent coin. Il n'en revient pas.",
+    "Il dit coin tout bas. Dix coins lui répondent. Voilà ses copains.",
+    "Un coin, et dix coins en retour. Gros câlin de canards, tout maladroit."
   ],
   "story_goal": [
     "Mon objectif ce soir : zéro incident. Enfin, à partir de maintenant.",
@@ -504,13 +534,13 @@
     "Un, deux, trois, en rythme. Et tout doucement, sans rien bousculer."
   ],
   "story_earned": [
-    "Le Père Noël compte quatre insignes. Micro Duck fait déjà un travail de lutin.",
-    "Timbre, boulon, ruban, grelot. Le Père Noël dit : tu es déjà un lutin.",
-    "Le Père Noël voit les quatre insignes. Ce bonnet, Micro Duck l'a gagné."
+    "Le Père Noël compte quatre insignes. Micro Duck a aidé tout le monde.",
+    "Timbre, boulon, ruban, grelot. Ce soir, Micro Duck a aidé toute la fabrique.",
+    "Le Père Noël voit les quatre insignes. Micro Duck a aidé chacun, ce soir."
   ],
   "story_report": [
-    "Mon rapport de la soirée : quatre incidents, un nouveau lutin. Bilan parfait.",
-    "Zéro incident, raté. Un lutin de plus, réussi. Je signe avec une antenne.",
-    "Je classe mes incidents. Finalement, chacun était une très bonne idée."
+    "Rapport : quatre incidents, un lutin, dix canards de plus. Je vais manquer de pages.",
+    "Zéro incident, raté. Un lutin et dix canards de plus, réussi. Je signe.",
+    "Je note : dix canards de plus. Il me faut un plus grand registre."
   ]
 }

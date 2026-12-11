@@ -72,7 +72,6 @@
     "Come in, come in. It is nice and warm. I set the heating myself.",
     "There we go. A door that opens right on time. Just like its foreman."
   ],
-
   "mail_intro": [
     "Madame Stamp hides the golden letter in a bag. Follow it with your eyes.",
     "The golden letter drops into a bag. The bags dance. Find it again.",
@@ -129,7 +128,6 @@
     "Micro Duck wanted to mail something in secret. Splash, into the bag.",
     "Madame Stamp nearly stamped Micro Duck. He climbs out, all happy."
   ],
-
   "machine_intro": [
     "This is Bolt, my favourite engineer. A head, a body, some feet, then Go.",
     "Bolt's machine invents toys. A head, a body, some feet.",
@@ -214,7 +212,6 @@
     "What a job. The shelves are overflowing. I will need a bigger factory.",
     "The machine puffs a little heart shaped cloud. It is happy."
   ],
-
   "wrap_intro": [
     "The penguins show the papers on a beat. Repeat the same row.",
     "Listen to the penguins' beat. Remember the papers, then do the same.",
@@ -267,7 +264,6 @@
     "Hooray, elves. The penguins give you their best bow.",
     "Wrapping finished. Not one bit of toy is showing."
   ],
-
   "sleigh_intro": [
     "Here is Comet, head of loading. Go drops the present on the sleigh.",
     "The present swings. Press Go when it is in the middle.",
@@ -316,7 +312,6 @@
     "Everything is loaded. The reindeer are hitched. They did their stretches.",
     "Hooray, elves. A sleigh packed this well is rare. Even for me."
   ],
-
   "flight_intro": [
     "Santa is ready, on time for once. Everyone tap Go to fill the magic.",
     "To take off, we need magic. Tap Go, again and again.",
@@ -380,7 +375,6 @@
     "The sleigh's garland counts its stars: {nombre}.",
     "And the stars caught: {nombre}. The sky is jealous."
   ],
-
   "wish_ask": [
     "Before the party, tell me. Which present do you dream of?",
     "Little elf secret. Which toy would you love under the tree?",
@@ -390,6 +384,11 @@
     "Your wish is a secret. Santa surely heard it.",
     "I did not quite hear. My antennas were daydreaming. Keep it in your heart.",
     "Shh, a silent wish. Those are the most magical."
+  ],
+  "photo": [
+    "Family picture. Squeeze in close. Yes, the ducks too.",
+    "Everybody in the picture. Squeeze in, and smile.",
+    "Come on, the Christmas picture. Nobody move. Especially you, Micro Duck."
   ],
   "merry_christmas": [
     "Merry Christmas to all the elves, and the smallest one, Micro Duck!",
@@ -401,9 +400,8 @@
     "Thanks to you, the sleigh left on time, and Micro Duck is an elf.",
     "Letters, toys, parcels, sleigh, round. And a new elf. You did it all.",
     "Thanks to you, Christmas is ready, and on time. My logbook is thrilled.",
-    "What a night. Even Micro Duck ended up helping, and he has his hat."
+    "What a night. Micro Duck has his hat, and ten friends for life."
   ],
-
   "story_eve": [
     "The sleigh leaves at midnight. Micro Duck, my apprentice, has no hat yet.",
     "The sleigh flies at midnight. Micro Duck has a scarf, but no hat yet.",
@@ -430,15 +428,40 @@
   ],
   "story_reveal": [
     "Santa opens the mystery letter. It is signed Quack. It is Micro Duck.",
-    "Santa opens the mystery letter: Micro Duck dreams of being a real elf.",
     "Wobbly writing, or rather wobbly duck writing. It is Micro Duck's letter.",
-    "The mystery letter is Micro Duck's. No toy, he wants to be an elf."
+    "The mystery letter is from Micro Duck. Santa reads it very softly.",
+    "Santa opens the mystery letter. That is Micro Duck's handwriting."
+  ],
+  "story_wish": [
+    "He wrote: Dear Santa, I would like some friends.",
+    "It says: Dear Santa, I would like some friends. Signed, Quack.",
+    "No toy. He wrote: I would like some friends."
+  ],
+  "story_alone": [
+    "It is true. Micro Duck is the only duck in the whole factory.",
+    "The only duck in the factory. He says quack, and nobody answers.",
+    "Not one other duck here. My antennas never noticed."
   ],
   "story_hat": [
-    "Santa gives him a hat. Micro Duck is a real elf!",
+    "A duck who helps like that deserves his hat. Micro Duck is an elf!",
     "He is an elf now. Sniff, a sparkle, and no hand to wipe it.",
     "The hat suits him perfectly. Me, I just have a snowflake in my eye.",
     "Micro Duck has his elf hat. I am not crying, it is the snow."
+  ],
+  "story_sack": [
+    "And his wish, says Santa. He opens his big sack.",
+    "Santa says: the hat, and the wish too. His sack is wriggling.",
+    "A duck who helps that much deserves his wish too. Look, the sack moves."
+  ],
+  "story_friends": [
+    "Ducks. Lots of ducks, in every colour. I did not order any.",
+    "One duck, two ducks, ten ducks. In every colour. My logbook is overflowing.",
+    "Oh, ducks in every colour. They come tumbling out of the sack."
+  ],
+  "story_quack": [
+    "Micro Duck says quack. Ten friends answer quack. He cannot believe it.",
+    "He says quack very softly. Ten quacks answer him. Here are his friends.",
+    "One quack, and ten quacks back. A big duck hug, all clumsy."
   ],
   "story_goal": [
     "My goal tonight: zero incidents. Starting now, that is.",
@@ -511,13 +534,13 @@
     "One, two, three, on the beat. And very gently, without bumping anything."
   ],
   "story_earned": [
-    "Santa counts four badges. Micro Duck is already doing an elf's job.",
-    "Stamp, bolt, ribbon, bell. Santa says: you are an elf already.",
-    "Santa sees the four badges. This hat, Micro Duck has earned it."
+    "Santa counts four badges. Micro Duck helped everyone tonight.",
+    "Stamp, bolt, ribbon, bell. Tonight, Micro Duck helped the whole factory.",
+    "Santa sees the four badges. Micro Duck helped each of us tonight."
   ],
   "story_report": [
-    "My report for tonight: four incidents, one new elf. A perfect result.",
-    "Zero incidents: failed. One more elf: done. I sign with an antenna.",
-    "I am filing my incidents. In the end, each was a very good idea."
+    "Report: four incidents, one elf, ten more ducks. I will run out of pages.",
+    "Zero incidents: failed. One elf and ten more ducks: done. I sign.",
+    "I note: ten more ducks. I need a bigger logbook."
   ]
 }
