@@ -369,13 +369,13 @@ export function createHud(root, { picks, T, onInput }) {
   function setClock(h) {
     clearTimeout(clock._ring);
     if (h == null || !Number.isFinite(Number(h))) {
-      clock.hidden = true;
+      fadeOut(clock);
       clockAt = null;
       return;
     }
     const hour = Math.max(0, Math.min(24, Math.round(Number(h))));
     const first = clock.hidden || clockAt == null;
-    clock.hidden = false;
+    fadeIn(clock);
     // the hands only go forwards: the hour hand to its number, the minute hand one full turn per hour
     if (first) {
       clockHour.style.transition = clockMin.style.transition = "none";
@@ -418,16 +418,34 @@ export function createHud(root, { picks, T, onInput }) {
     wish.hidden = false;
   }
 
+  // The clock and the tray fade out instead of going at once
+  function fadeOut(node, then = null) {
+    clearTimeout(node._fade);
+    if (node.hidden) return then?.();
+    node.classList.add("is-leaving");
+    node._fade = setTimeout(() => {
+      node.hidden = true;
+      node.classList.remove("is-leaving");
+      then?.();
+    }, 450);
+  }
+  function fadeIn(node) {
+    clearTimeout(node._fade);
+    node.classList.remove("is-leaving");
+    node.hidden = false;
+  }
+
   // The Story's tray: `{ letter, badges: [ids] }`, or null to hide it. It stays through reset(), as the clock.
   function setStory(state) {
     if (!state || typeof state !== "object") {
-      tray.hidden = true;
-      trayLetter.classList.remove("is-on");
-      for (const b of slots.values()) b.classList.remove("is-on", "is-lit");
+      fadeOut(tray, () => {
+        trayLetter.classList.remove("is-on");
+        for (const b of slots.values()) b.classList.remove("is-on", "is-lit");
+      });
       return;
     }
     const earned = new Set(Array.isArray(state.badges) ? state.badges.map(String) : []);
-    tray.hidden = false;
+    fadeIn(tray);
     if (trayLetter.classList.toggle("is-on", Boolean(state.letter)) && state.letter) pop(trayLetter);
     for (const [id, b] of slots) {
       const was = b.classList.contains("is-on");
@@ -458,7 +476,7 @@ export function createHud(root, { picks, T, onInput }) {
     const key = String(id);
     const slot = slots.get(key);
     if (!slot) return Promise.resolve();
-    tray.hidden = false;
+    fadeIn(tray);
     const to = badgeAt(key);
     const rootBox = root.getBoundingClientRect();
     const u = Math.min(rootBox.height / 100, (rootBox.width * 0.5625) / 100);

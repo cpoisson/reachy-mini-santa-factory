@@ -181,8 +181,9 @@ export function buildOutside(env) {
     smHead.rotation.set(0, 0, 0);
   }
 
-  let doorOpen = false;
+  let doorOpen = false, doorK = 0;
   function setDoor(k) {
+    doorK = k;
     box.leaves[0].rotation.y = -1.75 * k;
     box.leaves[1].rotation.y = 1.75 * k;
     box.doorLight.intensity = 140 * k;
@@ -191,27 +192,33 @@ export function buildOutside(env) {
   }
 
   let watchDoor = false; // the door opened in front of him: he skates over to look at it
+  // the door opens from where it is (a closing door opens again), never with a jump
   async function openDoor(task, quick = false) {
-    if (doorOpen) return;
+    if (doorOpen && doorK >= 1) return;
+    const k0 = doorK;
     doorOpen = true;
     watchDoor = !quick;
     env.sfx("clunk");
-    if (!quick) {
+    if (!quick && k0 <= 0) {
       // the door wobbles before it opens
       await task.tween(350, (k, raw) => {
         box.leaves[0].rotation.y = -Math.sin(raw * Math.PI * 4) * 0.04;
         box.leaves[1].rotation.y = Math.sin(raw * Math.PI * 4) * 0.04;
       }, ease.linear);
     }
-    task.finally(() => setDoor(1));
     env.sfx("bells");
-    await task.tween(quick ? 600 : 1700, (k) => setDoor(k), quick ? ease.inOut : ease.outBack);
+    await task.tween(quick ? 600 * (1 - k0) + 100 : 1700, (k) => setDoor(k0 + (1 - k0) * k), quick ? ease.inOut : ease.outBack);
     if (!quick) env.fx.sparkle(new THREE.Vector3(0, 4.5, BOX.front + 1.5), { count: 70, colors: ["#ffd27a", "#fff3c4"], speed: 5, radius: 2.5, life: 1.6 });
   }
-  function closeDoor() {
+  // with a task, the door swings shut; without, it is shut at once
+  async function closeDoor(task) {
     doorOpen = false;
     watchDoor = false;
-    setDoor(0);
+    if (!task) return setDoor(0);
+    const k0 = doorK;
+    if (k0 <= 0) return;
+    await task.tween(1100 * k0 + 100, (k) => setDoor(k0 * (1 - k)), ease.inOut);
+    env.sfx("clunk");
   }
 
   const duckSpot = { x: 2.6, z: 3.4, yaw: -0.3 };
@@ -482,7 +489,8 @@ export function buildOutside(env) {
     highlight() {},
     clear() {},
     update,
-    isDoorOpen: () => doorOpen,
+    isDoorOpen: () => doorOpen && doorK >= 1,
+    isDoorAjar: () => doorK > 0.02,
     openDoorQuick: (task) => openDoor(task, true),
     closeDoor,
     methods: { openDoor: (task) => openDoor(task) },

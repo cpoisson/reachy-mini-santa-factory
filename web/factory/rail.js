@@ -38,8 +38,9 @@ export function createRail(nodes) {
     return out;
   }
 
-  // Rides the camera to node `id`. `extra` points (pos/look pairs) are inserted first.
-  async function ride(task, world, id, extra = []) {
+  // Rides the camera to node `id`. `extra` points (pos/look pairs) are inserted first; `minMs`: the
+  // shortest ride.
+  async function ride(task, world, id, extra = [], minMs = 2000) {
     const to = indexOf(id);
     if (to < 0) return;
     const cam = world.camera;
@@ -57,7 +58,7 @@ export function createRail(nodes) {
     }
     const posC = new THREE.CatmullRomCurve3(pts.map((p) => p.pos), false, "centripetal");
     const lookC = new THREE.CatmullRomCurve3(pts.map((p) => p.look), false, "centripetal");
-    const ms = Math.min(4000, Math.max(2000, dist * 70 + 900));
+    const ms = Math.min(Math.max(4000, minMs), Math.max(minMs, dist * 70 + 900));
     const nodeAt = [null, ...extra.map(() => null), ...idx];
     const tmp = new THREE.Vector3();
     await task.tween(
