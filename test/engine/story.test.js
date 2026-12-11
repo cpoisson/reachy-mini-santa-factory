@@ -120,8 +120,9 @@ test("nobody plays in a game: three reminders, the scene is cleared, the title s
     const cats = f.cats();
     const at = cats.indexOf("back_to_title");
     assert.ok(at > 0, id);
-    assert.equal(cats.slice(0, at).filter((c) => c === "idle").length, IDLE, id);
-    assert.equal(cats[at - 1], "idle", id);
+    const reminder = id === "wrap" ? "wrap_hint" : "idle"; // in wrap the reminder is the odd parcel's hint
+    assert.equal(cats.slice(0, at).filter((c) => c === reminder).length, IDLE, id);
+    assert.equal(cats[at - 1], reminder, id);
     const t = f.trace();
     const titleAt = t.indexOf("title");
     assert.ok(t.slice(t.indexOf("say:back_to_title"), titleAt).includes("factory.reset"), id); // cleared before the title
@@ -251,7 +252,7 @@ test("a failing animation does not block the Story", T, async () => {
     script: [bot({ menu: "1", stopAfter: "bye" })],
     factoryOptions: {
       fail: ["duck", "celebrate", "setPicks", "flightSpawn", "flightLane"],
-      reject: ["mailOpen", "mailShuffle", "machineFeed", "machineRun", "wrapAdd", "sleighDrop", "sleighLand", "flightDrop"],
+      reject: ["mailOpen", "mailShuffle", "machineFeed", "machineRun", "wrapRun", "wrapPerfect", "wrapReveal", "sleighDrop", "sleighLand", "flightDrop"],
     },
   });
   assert.ok(f.cats().includes("bye"));

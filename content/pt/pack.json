@@ -44,7 +44,7 @@
     },
     "wrap": {
       "label": "O embrulho",
-      "hint": "Lembra-te dos papéis ao ritmo"
+      "hint": "Encontra o embrulho esquisito"
     },
     "sleigh": {
       "label": "O trenó",
@@ -101,7 +101,6 @@
     "mash": "Carrega depressa",
     "talk": "Fala",
     "player": "Duende",
-    "record": "Recorde",
     "finale": "Feliz Natal",
     "midnight": "Meia-noite",
     "duckLetter": "Querido Pai Natal,\nnão quero nenhum brinquedo.\nQueria ser um verdadeiro duende.\nQuá",

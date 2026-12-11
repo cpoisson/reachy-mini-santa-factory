@@ -70,7 +70,7 @@ for (const id of WANTED) {
   });
 }
 
-test("the wrap programme has no pulse to fight the rhythm game's metronome", () => {
+test("the wrap programme stays light: no pulse under the wheel and the search", () => {
   const { events } = buildProgramme("o_tannenbaum");
   assert.ok(!events.some((e) => ["bass", "harp", "sleigh", "box", "celesta"].includes(e.voice)));
 });

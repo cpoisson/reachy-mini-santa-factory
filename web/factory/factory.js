@@ -26,7 +26,7 @@ import { createStoryBeats } from "./story-beats.js";
 const CSS_URL = new URL("../styles/factory.css", import.meta.url).href;
 const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
 const INDOOR = new Set(["mail", "machine", "wrap", "sleigh", "flight"]);
-const GAG_SCENE = { slide_in: "outside", fall_in_bag: "mail", letter: "mail", pull_lever: "machine", wrapped: "wrap", hide_in_sack: "sleigh", ride: "flight", spark: "flight" };
+const GAG_SCENE = { slide_in: "outside", fall_in_bag: "mail", letter: "mail", pull_lever: "machine", wheel_loop: "wrap", wheel_mummy: "wrap", wheel_away: "wrap", hide_in_sack: "sleigh", ride: "flight", spark: "flight" };
 const DEFAULT_PICKS = [
   { id: "red", color: "#e5343a", seal: "heart", arrow: "ArrowLeft" },
   { id: "green", color: "#2fa35a", seal: "tree", arrow: "ArrowDown" },
@@ -668,7 +668,6 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     setObjective: safe((o) => hud.setObjective(o)),
     setPrompt: safe((k, text) => hud.setPrompt(k, text)),
     setCount: safe((c) => hud.setCount(c)),
-    setRecord: safe((n) => hud.setRecord(n)),
     setTurn: safe((n, name) => hud.setTurn(n, name)),
     setSubtitle: safe((t) => hud.setSubtitle(t)),
     setListening: safe(setListening),
@@ -691,10 +690,20 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     machineStage: method("machine", "machineStage"),
     machineFeed: method("machine", "machineFeed"),
     machineRun: method("machine", "machineRun"),
-    wrapBeat: safe((beatMs) => S.wrap.sync.wrapBeat(beatMs)),
-    wrapShow: method("wrap", "wrapShow"),
-    wrapAdd: method("wrap", "wrapAdd"),
-    wrapFinish: method("wrap", "wrapFinish"),
+    // Micro Duck runs in the wheel: like a gag, the run waits for him to be in the workshop
+    wrapRun: safeP((...args) => tasks.run("scene:wrap:wrapRun", async (task) => {
+      const s = S.wrap;
+      while (current === "wrap" && (pendingDuck === current || arriving)) await task.wait(60);
+      if (current === "wrap") {
+        tasks.abort("duck:home");
+        if (!onStage(s)) placeDuck("wrap", true);
+        await getUp(task, s);
+      }
+      await s.methods.wrapRun(task, ...args);
+    })),
+    wrapHint: safe((level) => S.wrap.sync.wrapHint(level)),
+    wrapPerfect: method("wrap", "wrapPerfect"),
+    wrapReveal: method("wrap", "wrapReveal"),
     sleighSwing: method("sleigh", "sleighSwing"),
     sleighDrop: safeP(() => S.sleigh.sync.sleighDrop()),
     sleighLand: method("sleigh", "sleighLand"),

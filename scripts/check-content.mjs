@@ -19,7 +19,7 @@ export const CONTENT_DIR = join(root, 'content');
 export const PACK_FILES = ['pack.json', 'lines.json', 'guide.json', 'instructions.txt', 'greeting.txt'];
 
 // Lines said often: they need more variants, so that they do not sound repeated.
-export const FREQUENT = ['mail_good', 'mail_bad', 'machine_good', 'sleigh_perfect', 'sleigh_ok', 'flight_star', 'idle', 'turn'];
+export const FREQUENT = ['mail_good', 'mail_bad', 'machine_good', 'sleigh_perfect', 'sleigh_ok', 'flight_star', 'wrap_perfect', 'idle', 'turn'];
 const MIN_VARIANTS = 3;
 const MIN_FREQUENT = 5;
 // The placeholders every variant of a category must keep, and every placeholder the engine fills.
@@ -30,11 +30,10 @@ export const PLACEHOLDERS = {
   machine_wish_yes: ['{jouet}'],
   machine_wish_surprise: ['{jouet}'],
   machine_funny: ['{jouet}'],
-  wrap_record: ['{record}'],
   flight_done: ['{nombre}'],
   flight_stars: ['{nombre}'],
 };
-const KNOWN_PLACEHOLDERS = ['{numero}', '{prenom}', '{jouet}', '{piece}', '{nombre}', '{record}'];
+const KNOWN_PLACEHOLDERS = ['{numero}', '{prenom}', '{jouet}', '{piece}', '{nombre}'];
 // Only one line asks a question: the microphone opens for the child's answer.
 const QUESTIONS = ['wish_ask'];
 const MAX_WORDS = 14;
@@ -72,7 +71,7 @@ const RESERVED_KEYS = ['p'];
 // Texts of the screen required in every pack: the game, the decor, the settings screen
 // (web/settings-screen.js). The other keys of the French screen are required by the reference.
 export const SCREEN_TEXTS = [
-  'title', 'go', 'space', 'player', 'record', 'finale', 'music',
+  'title', 'go', 'space', 'player', 'finale', 'music',
   'decorHub', 'decorSacks', 'decorModels', 'decorMail',
   'settings', 'language', 'players', 'playersNames', 'playersNote', 'playersForget', 'play', 'playAuto',
   'playAutoHint', 'playVoice', 'playVoiceHint', 'playKeys', 'playKeysHint', 'playNoVoice', 'screenSide',

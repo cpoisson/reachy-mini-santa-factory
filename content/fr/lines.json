@@ -213,56 +213,102 @@
     "La machine souffle un petit nuage en forme de cœur. Elle est contente."
   ],
   "wrap_intro": [
-    "Les pingouins montrent les papiers en rythme. Refaites la même suite.",
-    "Écoutez le rythme des pingouins. Retenez les papiers, puis refaites pareil.",
-    "Chez les pingouins, on regarde, on retient, on emballe. En rythme, s'il vous plaît."
+    "Micro Duck court dans la roue, et trois paquets sortent. Trouvez le paquet bizarre.",
+    "Ici, on cherche l'intrus. Un paquet sur trois est emballé de travers.",
+    "Les pingouins emballent très vite. Trop vite : un paquet cache toujours une surprise."
   ],
-  "wrap_watch": [
-    "Regardez bien les pingouins.",
-    "Ouvrez grand les yeux. Les papiers arrivent.",
-    "Les pingouins montrent les papiers. Ils répètent depuis l'été."
+  "wrap_run": [
+    "Cours, Micro Duck. La roue déroule le papier.",
+    "En piste, Micro Duck. Les pingouins attendent leur papier.",
+    "Micro Duck fait tourner la roue. Les pingouins emballent à toute vitesse.",
+    "Et ça tourne. Micro Duck court, le papier file."
   ],
-  "wrap_your_turn": [
-    "À vous. Mêmes papiers, en rythme.",
-    "Votre tour. Refaites la suite, sur le rythme.",
-    "À vous d'emballer, dans le même ordre."
+  "wrap_which": [
+    "Un paquet est bizarre. Dites où il est : à gauche, au milieu, à droite.",
+    "Regardez bien les trois paquets. Dites-moi la place du paquet bizarre.",
+    "Cherchez l'intrus. Il est à gauche, au milieu, ou à droite.",
+    "Un des trois cache quelqu'un. Dites : le paquet de gauche, du milieu, de droite."
   ],
-  "wrap_good": [
-    "Un beau nœud tout rond. Les pingouins applaudissent avec leurs ailes.",
-    "Bravo. Ce cadeau est emballé comme un bonbon.",
-    "Parfait. Les pingouins font une glissade de joie. Ils ne savent pas freiner.",
-    "Quelle mémoire. Meilleure que la mienne, et pourtant je suis un robot.",
-    "Joli paquet. La suite va être un peu plus longue."
+  "wrap_perfect": [
+    "Celui-là est parfait. Les pingouins l'applaudissent. Regardez les autres.",
+    "Un paquet sans défaut. Bravo les pingouins. L'intrus se cache encore.",
+    "Ce paquet-là est impeccable, hop, dans le chariot. Cherchons encore.",
+    "Très beau paquet, rien à dire. Le bizarre gigote un peu plus.",
+    "Parfait, celui-là. Les pingouins sont très fiers. Le coquin est ailleurs."
   ],
-  "wrap_rhythm": [
-    "Pile en rythme. Les pingouins dansent de joie.",
-    "Quel rythme. Une étoile sur chaque papier.",
-    "Tout en musique. Moi, je danse aussi. Avec la tête, c'est déjà bien.",
-    "En rythme parfait. Les pingouins tapent des ailes."
+  "wrap_hint": [
+    "Regardez bien. Un paquet bouge tout seul.",
+    "Un indice : le paquet bizarre gigote de plus en plus.",
+    "Prenez votre temps. Quelque chose dépasse d'un paquet.",
+    "Ouvrez l'œil. Un paquet n'arrive plus à se tenir tranquille."
   ],
-  "wrap_oops": [
-    "Pouf, des confettis. Et un pingouin tout emballé.",
-    "Oh, le papier a éclaté. Un pingouin est devenu un cadeau. Il est ravi.",
-    "Confettis partout. Le pingouin dans le papier est très fier de lui.",
-    "Le papier a fait la fête tout seul. Quel papier indiscipliné.",
-    "Pouf. Ce pingouin ressemble à un bonbon. Il adore ça."
+  "wrap_odd_penguin": [
+    "Un petit pingouin. Les pingouins ont emballé leur cousin.",
+    "C'était un bébé pingouin. Il battait des ailes dans le papier.",
+    "Un pingouin dans le paquet. Il voulait voyager en traîneau."
   ],
-  "wrap_record": [
-    "Nouveau record : {record} papiers. Les pingouins n'en reviennent pas.",
-    "Bravo, {record} papiers de suite. C'est le nouveau record.",
-    "Record battu. {record} papiers de suite. Même moi, je n'y arrive pas.",
-    "Les pingouins notent le record : {record} papiers. Je l'accroche dans mon bureau."
+  "wrap_odd_reindeer": [
+    "Un petit renne. Son nez rouge brillait à travers le papier.",
+    "C'était un renne. Ses bois avaient troué le papier.",
+    "Un renne emballé. Comète va le chercher partout."
   ],
-  "duck_wrapped": [
-    "Micro Duck s'est emballé tout seul. Il veut être un cadeau.",
-    "Ce paquet fait coin coin. Je crois que c'est Micro Duck.",
-    "Micro Duck est emballé avec un nœud sur la tête. Très chic.",
-    "Les pingouins ont emballé Micro Duck. Je ne sais pas à qui l'envoyer."
+  "wrap_odd_snowman": [
+    "Un bonhomme de neige. Vite, dehors, avant qu'il fonde.",
+    "C'était un bonhomme de neige. Sa carotte dépassait du papier.",
+    "Un bonhomme de neige en cadeau. Il aurait mouillé tout le traîneau."
+  ],
+  "wrap_odd_teapot": [
+    "La théière. Les pingouins ont emballé ma théière.",
+    "C'était la théière. Elle fumait dans son paquet.",
+    "La théière de l'atelier. Elle sifflait pour qu'on la sorte."
+  ],
+  "wrap_odd_teddy": [
+    "Un ours à roulettes. Ses oreilles dépassaient du paquet.",
+    "C'était un ours. Il agitait les oreilles pour dire coucou.",
+    "Un ours tout rond. Il roulait encore quand on l'a emballé."
+  ],
+  "wrap_odd_spring": [
+    "Un lapin à ressort. Voilà pourquoi le paquet sautait.",
+    "C'était un lapin à ressort. Impossible de le faire tenir en place.",
+    "Boing. Un lapin à ressort. Le paquet sautillait tout seul."
+  ],
+  "wrap_odd_cat": [
+    "Le chat de la fabrique. Il dormait dans la boîte.",
+    "C'était le chat. Sa queue dépassait, toute noire.",
+    "Un chat emballé. Il fait toujours la sieste au mauvais endroit."
+  ],
+  "wrap_odd_elf": [
+    "Un lutin. Il jouait à cache-cache dans la boîte.",
+    "C'était un lutin. On voyait ses yeux par un petit trou.",
+    "Un lutin emballé. Il a gagné à cache-cache, bravo."
+  ],
+  "wrap_odd_flippers": [
+    "Un dragon à palmes. Ses palmes dépassaient sous le paquet.",
+    "C'était un dragon à palmes. Il voulait partir à pied.",
+    "Un dragon à palmes. Le paquet avait des pieds, bien vu."
+  ],
+  "duck_wheel_loop": [
+    "Micro Duck court trop vite. La roue l'emporte par-dessus.",
+    "Oh là. Micro Duck fait le tour complet de la roue.",
+    "Micro Duck a fait deux loopings. Je classe ça : incident roue.",
+    "Trop vite, Micro Duck. La roue l'a lancé comme une crêpe."
+  ],
+  "duck_wheel_mummy": [
+    "Le papier s'enroule autour de Micro Duck. Une momie de Noël.",
+    "Micro Duck est emballé de la tête aux pattes. Très élégant.",
+    "Oups, le papier a tourné dans le mauvais sens. Bonjour, la momie.",
+    "Micro Duck en papier cadeau. Il ne manque que le nœud."
+  ],
+  "duck_wheel_away": [
+    "La roue s'en va. Micro Duck, reviens, c'est par ici.",
+    "Oh non, la roue s'est sauvée avec Micro Duck dedans.",
+    "Micro Duck part en promenade avec la roue. Il revient avec un cadeau.",
+    "La roue a quitté son poste. Micro Duck aussi, forcément."
   ],
   "wrap_done": [
-    "Tous les cadeaux sont emballés. Ils sentent bon le papier neuf.",
-    "Bravo, les lutins. Les pingouins vous font leur plus beau salut.",
-    "Emballage terminé. On ne voit plus un seul bout de jouet."
+    "Tous les paquets sont vérifiés. Plus un seul passager caché.",
+    "Bravo, les lutins. Quels yeux. Les pingouins vous font leur plus beau salut.",
+    "Emballage terminé. Le chariot est plein de paquets parfaits."
   ],
   "sleigh_intro": [
     "Voici Comète, responsable du chargement. Go lâche le cadeau sur le traîneau.",
@@ -464,19 +510,19 @@
     "Boulon est rassuré, normalement. Un boulon doré pour l'apprenti qui sait attendre."
   ],
   "story_wrap_worry": [
-    "Les pingouins se chamaillent. Trop vite, trop lent, et le troisième boude.",
-    "Les pingouins se disputent le rythme. Ils parlent tous les trois en même temps.",
-    "Dispute chez les pingouins. Ils disent oui, non et peut-être, tous ensemble."
+    "Les pingouins emballent trop vite. Tout y passe, même la théière.",
+    "Les pingouins ne regardent plus ce qu'ils emballent. Ils disent oui, non, peut-être.",
+    "Souci chez les pingouins : trop vite, tout emballé. Il leur faut de bons yeux."
   ],
   "story_wrap_letter": [
-    "Oups, les pingouins ont emballé la lettre mystère. Micro Duck la cherche en rythme.",
-    "La lettre mystère est emballée par erreur. Un, deux, trois : Micro Duck la retrouve.",
-    "Les pingouins ont emballé la lettre. Micro Duck tape en rythme, et la voilà."
+    "Oups, la lettre mystère est emballée. Micro Duck vérifie les paquets, un par un.",
+    "La lettre mystère est emballée par erreur. Un paquet, puis l'autre : la voilà.",
+    "Les pingouins ont emballé la lettre. Micro Duck cherche, un paquet à la fois."
   ],
   "story_wrap_badge": [
-    "Les pingouins sont enfin d'accord. Un ruban pour Micro Duck, roi du rythme.",
-    "Oui, oui et oui, disent les pingouins. Un ruban pour Micro Duck, en rythme.",
-    "Plus de dispute. Un ruban pour Micro Duck : il a suivi le rythme."
+    "Les pingouins respirent. Un ruban pour Micro Duck, qui a pris son temps.",
+    "Oui, oui et oui, disent les pingouins. Un ruban pour Micro Duck, si appliqué.",
+    "Plus d'erreur d'emballage. Un ruban pour Micro Duck : une chose à la fois."
   ],
   "story_sleigh_worry": [
     "Comète a peur d'être en retard. Elle compte tout deux fois, deux fois.",
@@ -499,9 +545,9 @@
     "Le timbre brille : il ouvre l'œil. Le boulon brille : il attend son moment."
   ],
   "story_recall_b": [
-    "Puis en rythme, comme les pingouins. Et tout doux, comme chez Comète.",
-    "Le ruban brille : en rythme. Le grelot brille : tout en douceur.",
-    "Un, deux, trois, en rythme. Et tout doucement, sans rien bousculer."
+    "Une chose à la fois, comme chez les pingouins. Et tout doux, comme Comète.",
+    "Le ruban brille : une chose à la fois. Le grelot brille : tout en douceur.",
+    "Une chose, puis l'autre, sans se presser. Et tout doucement, sans rien bousculer."
   ],
   "story_earned": [
     "Le Père Noël compte quatre insignes. Micro Duck fait déjà un travail de lutin.",

@@ -31,7 +31,7 @@
     const picks = rawPicks.map((p) => ({ ...p, ...PACK[p.id] }));
     const texts = {
       title: "La Fabrique à jouets du Père Noël", go: "Go", space: "Espace", enter: "Entrée", escape: "Échap",
-      next: "Encore", mash: "Tape vite", talk: "Parle", player: "Lutin", record: "Record", finale: "Joyeux Noël",
+      next: "Encore", mash: "Tape vite", talk: "Parle", player: "Lutin", finale: "Joyeux Noël",
       decorHub: "Hub", decorHubBoard: "Livraisons de la nuit", decorSacks: "Lettres", decorModels: "Modèles",
       decorMail: "Courrier", decorMachine: "Machine à cadeaux", decorWrap: "Emballage", decorSleigh: "Traîneau",
       decorFlight: "Piste de décollage",
@@ -61,12 +61,12 @@
     const ids = picks.map((p) => p.id);
     const SCENES = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
     const MOODS = ["hello", "happy", "giggle", "think", "cheer"];
-    const GAGS = { outside: "slide_in", mail: "fall_in_bag", machine: "pull_lever", wrap: "wrapped", sleigh: "hide_in_sack", flight: "ride", finale: "wave" };
+    const GAGS = { outside: "slide_in", mail: "fall_in_bag", machine: "pull_lever", wrap: "wheel_loop", sleigh: "hide_in_sack", flight: "ride", finale: "wave" };
     const MODES = [
       { key: "1", id: "story", label: "Histoire", hint: "Toute l'usine, dans l'ordre" },
       { key: "2", id: "mail", label: "Courrier", hint: "Suivre la lettre dorée" },
       { key: "3", id: "machine", label: "Machine", hint: "Inventer un jouet" },
-      { key: "4", id: "wrap", label: "Emballage", hint: "En rythme" },
+      { key: "4", id: "wrap", label: "Emballage", hint: "Trouve le paquet bizarre" },
       { key: "5", id: "sleigh", label: "Traîneau", hint: "La grue à cadeaux" },
       { key: "6", id: "flight", label: "Envol", hint: "Trois couloirs dans le ciel" },
     ];
@@ -76,13 +76,13 @@
     const log = [];
     let scene = "outside", mood = 0, gauge = 0, objDone = 0;
     let clock = 18, hat = true, wish = false;
-    let sub = -1, prompt = 0, mode = -1, turn = 0, count = 0, record = 0, listen = 0, robot = 0, title = false, menu = false, speaking = false;
+    let sub = -1, prompt = 0, mode = -1, turn = 0, count = 0, listen = 0, robot = 0, title = false, menu = false, speaking = false;
     // the little game loops, one per workshop
     const SPEEDS = [900, 600, 380, 240];
     const G = {
       mail: { letter: null, busy: false, speed: 0 },
       machine: { slot: 0, chosen: {}, wish: null },
-      wrap: { beat: 0, t0: 0, seq: [] },
+      wrap: { odd: -1, at: null, hint: 0, gag: -1 },
       sleigh: { swinging: false, lean: 0, period: 2400 },
       flight: { lane: "green", stream: null, comes: [] },
     };
@@ -150,22 +150,22 @@
       m.chosen = {};
       track(`machineRun ${toy.head}/${toy.body}/${toy.feet}`, factory.machineRun(toy)).then(() => factory.machineStage("head"));
     }
-    // ---- wrap: memory in rhythm ----
-    const beatMs = 640;
-    function wrapBeat(on) {
-      G.wrap.beat = on ? beatMs : 0;
-      G.wrap.t0 = performance.now();
-      factory.wrapBeat(on ? beatMs : null);
+    // ---- wrap: spot the odd parcel ----
+    const ODDITIES = ["penguin", "reindeer", "snowman", "teapot", "teddy", "spring", "cat", "elf", "flippers"];
+    const WHEEL_GAGS = ["wheel_loop", "wheel_mummy", "wheel_away"];
+    function wrapRound(next) {
+      const w = G.wrap;
+      w.odd = next ? (w.odd + 1) % ODDITIES.length : (Math.random() * ODDITIES.length) | 0;
+      w.at = random(ids);
+      w.hint = 0;
+      factory.setPicks(null);
+      track(`wrapRun ${ODDITIES[w.odd]} ${w.at}`, factory.wrapRun(ODDITIES[w.odd], w.at)).then(() => factory.setPicks(ids));
     }
-    const onBeat = () => {
-      if (!G.wrap.beat) return false;
-      const ph = ((performance.now() - G.wrap.t0) % beatMs) / beatMs;
-      return ph < 0.2 || ph > 0.8;
-    };
-    async function wrapSequence() {
-      if (!G.wrap.beat) wrapBeat(true);
-      G.wrap.seq = Array.from({ length: 3 }, () => random(ids));
-      for (const id of G.wrap.seq) await track(`wrapShow ${id}`, factory.wrapShow(id));
+    function wrapHint() {
+      const w = G.wrap;
+      w.hint = Math.min(3, w.hint + 1);
+      factory.wrapHint(w.hint);
+      log.unshift(`wrapHint ${w.hint}`);
     }
     // ---- sleigh: the crane ----
     function sleighSwing() {
@@ -224,10 +224,12 @@
         if (shift) return factory.flashPick(id, "hint");
         machineFeed(id);
       } else if (scene === "wrap") {
-        if (shift) return track(`wrapShow ${id}`, factory.wrapShow(id));
-        const b = onBeat();
-        factory.flashPick(id, "ok");
-        track(`wrapAdd ${id} ${b}`, factory.wrapAdd(id, b));
+        if (id === G.wrap.at) {
+          factory.flashPick(id, "ok");
+          G.wrap.at = null;
+          return track("wrapReveal", factory.wrapReveal());
+        }
+        track(`wrapPerfect ${id}`, factory.wrapPerfect(id)).then(wrapHint);
       } else if (scene === "flight") {
         G.flight.lane = id;
         factory.flashPick(id, "ok");
@@ -239,7 +241,7 @@
       if (scene === "outside") track("openDoor", factory.openDoor());
       else if (scene === "mail") mailRound();
       else if (scene === "machine") machineRun();
-      else if (scene === "wrap") track("wrapFinish true", factory.wrapFinish(true));
+      else if (scene === "wrap") wrapHint();
       else if (scene === "sleigh") sleighDrop();
       else if (scene === "flight") {
         if (gauge < 1) {
@@ -255,13 +257,13 @@
         G.mail.speed = (G.mail.speed + 1) % SPEEDS.length;
         log.unshift(`mail: ${SPEEDS[G.mail.speed]} ms per swap`);
       } else if (scene === "machine") machineOrder();
-      else if (scene === "wrap") wrapSequence();
+      else if (scene === "wrap") wrapRound(false);
       else if (scene === "sleigh") track("sleighReady", factory.sleighReady());
       else if (scene === "flight") flightStream(!G.flight.stream);
     }
 
     function third() {
-      if (scene === "wrap") wrapBeat(!G.wrap.beat);
+      if (scene === "wrap") wrapRound(true);
       else if (scene === "sleigh") {
         G.sleigh.period = G.sleigh.period > 1200 ? G.sleigh.period - 600 : 2400;
         log.unshift(`sleigh: one swing every ${G.sleigh.period} ms`);
@@ -276,7 +278,8 @@
         () => factory.mailShuffle([[random(ids), random(ids)], [random(ids), random(ids)]], 200), () => factory.mailOpen(random(ids), Math.random() < 0.5),
         () => factory.mailReveal(random(ids)), () => factory.machineOrder({ slot: random(SLOTS), pickId: random(ids) }), () => factory.machineStage(random([...SLOTS, null])),
         () => factory.machineFeed(random(SLOTS), random(ids)), () => factory.machineRun({ head: random(ids), body: random(ids), feet: random(ids) }),
-        () => factory.wrapBeat(random([500, null])), () => factory.wrapShow(random(ids)), () => factory.wrapAdd(random(ids), Math.random() < 0.5), () => factory.wrapFinish(Math.random() < 0.5),
+        () => factory.wrapRun(random(ODDITIES), random(ids)), () => factory.wrapHint(random([0, 1, 2, 3])), () => factory.wrapPerfect(random(ids)), () => factory.wrapReveal(),
+        () => factory.duck(random(WHEEL_GAGS)),
         () => factory.sleighSwing(random([1, 2, 3]), 1500), () => factory.sleighDrop(), () => factory.sleighLand(random(["perfect", "ok", "slip"]), Math.random() - 0.5),
         () => factory.sleighSpill(), () => factory.sleighReady(),
         () => factory.flightLane(random(ids)), () => factory.flightSpawn(random(["cloud", "star", "house"]), random(ids), 800), () => factory.flightHit(random(["star", "cloud", "miss"]), random(ids)),
@@ -312,10 +315,12 @@
       } else if (k === " ") action();
       else if (k === "n") second();
       else if (k === ".") third();
-      else if (k === "s" && scene === "wrap") track("wrapFinish false", factory.wrapFinish(false));
       else if (k === "s") track("sleighSpill", factory.sleighSpill());
       else if (k === "d" && e.shiftKey) track(`duck ${STORY_GAGS[scene] ?? "letter"}`, factory.duck(STORY_GAGS[scene] ?? "letter"));
-      else if (k === "d") track(`duck ${GAGS[scene]}`, factory.duck(GAGS[scene]));
+      else if (k === "d" && scene === "wrap") {
+        const gag = WHEEL_GAGS[(G.wrap.gag = (G.wrap.gag + 1) % WHEEL_GAGS.length)];
+        track(`duck ${gag}`, factory.duck(gag));
+      } else if (k === "d") track(`duck ${GAGS[scene]}`, factory.duck(GAGS[scene]));
       else if (k === "f") { clock = clock >= 24 ? 18 : clock + 1; factory.setClock(clock < 19 ? null : clock); }
       else if (k === "i") track(`duckHat ${(hat = !hat)}`, factory.duckHat(hat));
       else if (k === ",") track(`showLetter ${(wish = !wish)}`, factory.showLetter(wish ? WISH : null));
@@ -344,7 +349,6 @@
       else if (k === "o") factory.setObjective({ steps: ["red", "yellow", "green", "red"], done: (objDone = (objDone + 1) % 5), hidden: e.shiftKey });
       else if (k === "u") factory.setSubtitle(SUBS[(sub = (sub + 1) % SUBS.length)]);
       else if (k === "k") factory.setCount((count = (count + 1) % 7) ? { n: count, total: 6 } : null);
-      else if (k === "e") factory.setRecord((record = (record + 1) % 6) || null);
       else if (k === "l") { listen = (listen + 1) % 3; factory.setListening(listen > 0, listen === 2 ? "voice" : undefined); }
       else if (k === "y") factory.setTurn((turn = (turn + 1) % 4) || null);
       else if (k === "g") factory.setSpeaking((speaking = !speaking));
@@ -368,7 +372,7 @@
       G.machine.chosen = {};
       G.sleigh.swinging = false;
       G.sleigh.lean = 0;
-      if (G.wrap.beat) wrapBeat(false);
+      G.wrap.at = null;
     }
 
     const legend = document.getElementById("legend");
@@ -389,7 +393,7 @@
       outside: "<b>Espace</b> ouvrir la porte",
       mail: "<b>Espace</b> une manche : lettre + mélange\n<b>r v j</b> ouvrir le sac (cœur sapin étoile)\n<b>Maj+choix</b> indice : le bon sac gigote\n<b>n</b> vitesse du mélange  <b>.</b> lettre seule",
       machine: "<b>n</b> nouvelle commande (lettre + trémies)\n<b>r v j</b> choisir la pièce (tête, corps, pieds)\n<b>Espace</b> levier : le jouet sort\n<b>.</b> effacer la commande",
-      wrap: "<b>.</b> battement marche / arrêt\n<b>n</b> montrer une suite de trois\n<b>r v j</b> bande de papier (étoile si en rythme)\n<b>Maj+choix</b> montrer ce rouleau\n<b>Espace</b> nœud  <b>s</b> raté",
+      wrap: "<b>n</b> une manche : la roue, trois paquets, un intrus au hasard\n<b>.</b> une manche avec l'intrus suivant de la liste\n<b>r v j</b> choisir une place : l'intrus se déballe, un autre est parfait\n<b>Espace</b> indice plus gros (un à trois)\n<b>d</b> les trois gags de la roue, tour à tour",
       sleigh: "<b>Espace</b> balancer / lâcher le cadeau\n<b>.</b> balancier plus rapide  <b>s</b> renverser\n<b>n</b> prêt : corde, rennes, grelots",
       flight: "<b>Espace</b> jauge → envol, puis lâcher\n<b>r v j</b> changer de couloir\n<b>n</b> flot de nuages, étoiles, maisons\n<b>.</b> une maison dans mon couloir",
       finale: "<b>Espace</b> finale",
@@ -401,7 +405,7 @@
         `${HELP[scene] ?? ""}\n\n` +
         `<b>d</b> gag du canard  <b>Maj+d</b> gag de l'histoire\n<b>f</b> horloge 19 h→minuit  <b>i</b> bonnet  <b>,</b> lettre\n` +
         `<b>[</b> lettre et badges  <b>]</b> souci  <b>=</b> badge\n<b>;</b> la lettre dans l'atelier  <b>-</b> rappel  <b>'</b> honneur\n<b>w</b> dandiner  <b>q</b> coucou  <b>h</b> hôte  <b>c</b> fête\n<b>x</b> reset  <b>a</b>/<b>z</b> boutons oui/non\n` +
-        `<b>t</b> titre <b>m</b> menu <b>b</b> mode <b>p</b> touche <b>o</b> rangée\n<b>u</b> sous-titre <b>k</b> compte <b>e</b> record\n` +
+        `<b>t</b> titre <b>m</b> menu <b>b</b> mode <b>p</b> touche <b>o</b> rangée\n<b>u</b> sous-titre <b>k</b> compte\n` +
         `<b>l</b> micro <b>y</b> tour <b>g</b> parle <b>Début</b> robot\n<b>Retour arrière</b> chaos (60 appels)\n` +
         `<span class="log">${log.join("\n")}</span>`;
     }

@@ -72,7 +72,6 @@
     "Kommt rein, kommt rein. Mollig warm hier. Die Heizung habe ich selbst eingestellt.",
     "Und tadaa. Eine Tür, die pünktlich aufgeht. Wie ihr Chef."
   ],
-
   "mail_intro": [
     "Frau Stempel versteckt den goldenen Brief in einem Sack. Folgt ihm mit den Augen.",
     "Der goldene Brief fällt in einen Sack. Die Säcke tanzen. Findet ihn wieder.",
@@ -129,7 +128,6 @@
     "Micro Duck wollte heimlich etwas verschicken. Plumps, rein in den Sack.",
     "Frau Stempel hätte Micro Duck fast gestempelt. Er kommt ganz glücklich raus."
   ],
-
   "machine_intro": [
     "Das ist Bolzen, mein Lieblingsingenieur. Kopf, Körper, Füße, dann Go.",
     "Bolzens Maschine erfindet Spielzeug. Ein Kopf, ein Körper, Füße.",
@@ -214,60 +212,104 @@
     "Das war Arbeit. Die Regale sind voll. Ich brauche eine größere Fabrik.",
     "Die Maschine pustet ein Wölkchen in Herzform. Sie ist zufrieden."
   ],
-
   "wrap_intro": [
-    "Die Pinguine zeigen die Papiere im Takt. Macht dieselbe Reihe nach.",
-    "Hört auf den Takt der Pinguine. Merkt euch die Papiere, dann macht sie nach.",
-    "Bei den Pinguinen schaut man, merkt sich alles, packt ein. Im Takt, bitte."
+    "Micro Duck läuft im Rad, drei Pakete kommen heraus. Findet das komische Paket.",
+    "Hier suchen wir den Ausreißer. Eines von drei Paketen ist verkehrt eingepackt.",
+    "Die Pinguine packen sehr schnell ein. Zu schnell: Ein Paket versteckt immer eine Überraschung."
   ],
-  "wrap_watch": [
-    "Schaut genau auf die Pinguine.",
-    "Macht die Augen weit auf. Die Papiere kommen.",
-    "Die Pinguine zeigen die Papiere. Sie proben seit dem Sommer."
+  "wrap_run": [
+    "Lauf, Micro Duck. Das Rad rollt das Papier ab.",
+    "Los geht's, Micro Duck. Die Pinguine warten auf ihr Papier.",
+    "Micro Duck dreht das Rad. Die Pinguine packen ein, so schnell sie können.",
+    "Und es dreht sich. Micro Duck rennt, das Papier saust."
   ],
-  "wrap_your_turn": [
-    "Jetzt ihr. Dieselben Papiere, im Takt.",
-    "Ihr seid dran. Macht die Reihe nach, im Takt.",
-    "Jetzt packt ihr ein, in derselben Reihenfolge."
+  "wrap_which": [
+    "Ein Paket ist komisch. Sagt: das linke Paket, das mittlere oder das rechte.",
+    "Schaut euch die drei Pakete genau an. Sagt mir, wo das komische steht.",
+    "Findet den Ausreißer. Er steht ganz links, in der Mitte oder ganz rechts.",
+    "In einem Paket steckt jemand. Sagt: das linke, das mittlere oder das rechte Paket."
   ],
-  "wrap_good": [
-    "Eine schöne runde Schleife. Die Pinguine klatschen mit den Flügeln.",
-    "Bravo. Dieses Geschenk ist eingepackt wie ein Bonbon.",
-    "Prima. Die Pinguine rutschen vor Freude. Bremsen haben sie nie gelernt.",
-    "Was für ein Gedächtnis. Besser als meins, und ich bin ein Roboter.",
-    "Hübsches Paket. Die nächste Reihe wird etwas länger."
+  "wrap_perfect": [
+    "Das da ist perfekt. Die Pinguine klatschen dafür. Schaut euch die anderen an.",
+    "Ein Paket ohne Fehler. Bravo, Pinguine. Der Ausreißer versteckt sich noch.",
+    "Dieses Paket ist tadellos, ab in den Wagen. Wir suchen weiter.",
+    "Sehr schönes Paket, nichts zu meckern. Das komische zappelt ein bisschen mehr.",
+    "Perfekt, dieses hier. Die Pinguine sind sehr stolz. Der Schlingel steckt woanders."
   ],
-  "wrap_rhythm": [
-    "Genau im Takt. Die Pinguine tanzen vor Freude.",
-    "Was für ein Rhythmus. Ein Stern auf jedem Papier.",
-    "Alles mit Musik. Ich tanze auch mit. Mit dem Kopf, immerhin.",
-    "Perfekt im Takt. Die Pinguine klatschen mit den Flügeln."
+  "wrap_hint": [
+    "Schaut genau hin. Ein Paket bewegt sich ganz von allein.",
+    "Ein Tipp: Das komische Paket zappelt immer mehr.",
+    "Lasst euch Zeit. Aus einem Paket schaut etwas heraus.",
+    "Augen auf. Ein Paket kann einfach nicht stillhalten."
   ],
-  "wrap_oops": [
-    "Puff, Konfetti. Und ein Pinguin, ganz eingepackt.",
-    "Oh, das Papier ist geplatzt. Ein Pinguin ist jetzt ein Geschenk. Er liebt es.",
-    "Überall Konfetti. Der Pinguin im Papier ist mächtig stolz.",
-    "Das Papier hat ganz allein gefeiert. So ein freches Papier.",
-    "Puff. Dieser Pinguin sieht aus wie ein Bonbon. Er findet das toll."
+  "wrap_odd_penguin": [
+    "Ein kleiner Pinguin. Die Pinguine haben ihren Cousin eingepackt.",
+    "Es war ein Pinguinbaby. Es hat im Papier mit den Flügeln geschlagen.",
+    "Ein Pinguin im Paket. Er wollte einmal Schlitten fahren."
   ],
-  "wrap_record": [
-    "Neuer Rekord: {record} Papiere. Die Pinguine staunen.",
-    "Bravo, {record} Papiere hintereinander. Das ist der neue Rekord.",
-    "Rekord geknackt. {record} Papiere am Stück. Nicht mal ich schaffe das.",
-    "Die Pinguine schreiben den Rekord auf: {record} Papiere. Ich lasse ihn einrahmen."
+  "wrap_odd_reindeer": [
+    "Ein kleines Rentier. Seine rote Nase leuchtete durch das Papier.",
+    "Es war ein Rentier. Sein Geweih hat das Papier durchbohrt.",
+    "Ein eingepacktes Rentier. Komet sucht es bestimmt schon überall."
   ],
-  "duck_wrapped": [
-    "Micro Duck hat sich selbst eingepackt. Er will ein Geschenk sein.",
-    "Dieses Paket macht Quak quak. Ich glaube, das ist Micro Duck.",
-    "Micro Duck ist eingepackt, mit Schleife auf dem Kopf. Sehr schick.",
-    "Die Pinguine haben Micro Duck eingepackt. Bestellt hat ihn keiner, glaube ich."
+  "wrap_odd_snowman": [
+    "Ein Schneemann. Schnell nach draußen, bevor er schmilzt.",
+    "Es war ein Schneemann. Seine Möhre schaute aus dem Papier.",
+    "Ein Schneemann als Geschenk. Der ganze Schlitten wäre nass geworden."
+  ],
+  "wrap_odd_teapot": [
+    "Die Teekanne. Die Pinguine haben meine Teekanne eingepackt.",
+    "Es war die Teekanne. Sie hat in ihrem Paket gedampft.",
+    "Die Teekanne der Werkstatt. Sie pfiff, bis jemand sie herausließ."
+  ],
+  "wrap_odd_teddy": [
+    "Ein Bär auf Rädern. Seine Ohren schauten aus dem Paket.",
+    "Es war ein Bär. Er wackelte mit den Ohren und sagte Hallo.",
+    "Ein kugelrunder Bär. Er rollte noch, als sie ihn einpackten."
+  ],
+  "wrap_odd_spring": [
+    "Ein Hase mit Sprungfedern. Darum ist das Paket gehüpft.",
+    "Es war ein Sprungfeder-Hase. Der hält einfach nie still.",
+    "Boing. Ein Hase mit Sprungfedern. Das Paket hüpfte ganz allein."
+  ],
+  "wrap_odd_cat": [
+    "Die Fabrikkatze. Sie hat in der Schachtel geschlafen.",
+    "Es war die Katze. Ihr schwarzer Schwanz schaute heraus.",
+    "Eine eingepackte Katze. Sie schläft immer am falschen Ort."
+  ],
+  "wrap_odd_elf": [
+    "Ein Wichtel. Er hat in der Schachtel Verstecken gespielt.",
+    "Es war ein Wichtel. Man sah seine Augen durch ein kleines Loch.",
+    "Ein eingepackter Wichtel. Er gewinnt beim Verstecken, bravo."
+  ],
+  "wrap_odd_flippers": [
+    "Ein Drache mit Flossen. Seine Flossen schauten unter dem Paket hervor.",
+    "Es war ein Drache mit Flossen. Er wollte zu Fuß losgehen.",
+    "Ein Drache mit Flossen. Das Paket hatte Füße, gut gesehen."
+  ],
+  "duck_wheel_loop": [
+    "Micro Duck rennt zu schnell. Das Rad nimmt ihn mit nach oben.",
+    "Oh je. Micro Duck dreht eine ganze Runde im Rad.",
+    "Micro Duck hat zwei Loopings gedreht. Ich notiere: Zwischenfall Rad.",
+    "Zu schnell, Micro Duck. Das Rad hat ihn gewendet wie einen Pfannkuchen."
+  ],
+  "duck_wheel_mummy": [
+    "Das Papier wickelt sich um Micro Duck. Eine Weihnachtsmumie.",
+    "Micro Duck ist von Kopf bis Fuß eingepackt. Sehr schick.",
+    "Hoppla, das Papier lief falsch herum. Guten Tag, Mumie.",
+    "Micro Duck im Geschenkpapier. Es fehlt nur noch die Schleife."
+  ],
+  "duck_wheel_away": [
+    "Das Rad haut ab. Micro Duck, komm zurück, hier entlang.",
+    "Oh nein, das Rad ist weggerollt, und Micro Duck steckt drin.",
+    "Micro Duck geht mit dem Rad spazieren. Er kommt mit einem Geschenk zurück.",
+    "Das Rad hat seinen Platz verlassen. Micro Duck natürlich auch."
   ],
   "wrap_done": [
-    "Alle Geschenke sind eingepackt. Sie duften nach neuem Papier.",
-    "Bravo, ihr Wichtel. Die Pinguine verbeugen sich ganz tief vor euch.",
-    "Fertig eingepackt. Man sieht kein Stückchen Spielzeug mehr."
+    "Alle Pakete sind geprüft. Kein einziger blinder Passagier mehr.",
+    "Bravo, ihr Wichtel. Was für Augen. Die Pinguine verbeugen sich ganz tief.",
+    "Fertig eingepackt. Der Wagen ist voller perfekter Pakete."
   ],
-
   "sleigh_intro": [
     "Das ist Komet, Chef der Verladung. Go lässt das Geschenk auf den Schlitten fallen.",
     "Das Geschenk schaukelt. Drückt Go, wenn es in der Mitte ist.",
@@ -316,7 +358,6 @@
     "Alles ist geladen. Die Rentiere sind eingespannt. Sie haben sich schon gedehnt.",
     "Bravo, ihr Wichtel. So ein schön gepackter Schlitten ist selten. Sogar bei mir."
   ],
-
   "flight_intro": [
     "Der Weihnachtsmann ist bereit, ausnahmsweise pünktlich. Tippt alle auf Go für den Zauber.",
     "Zum Abheben braucht es Zauber. Tippt auf Go, immer wieder.",
@@ -380,7 +421,6 @@
     "Die Girlande des Schlittens zählt ihre Sterne: {nombre}.",
     "Und die gefangenen Sterne: {nombre}. Der Himmel ist neidisch."
   ],
-
   "wish_ask": [
     "Vor dem Fest sag mir eins. Welches Geschenk wünschst du dir am meisten?",
     "Kleines Wichtel-Geheimnis. Welches Spielzeug möchtest du unterm Baum finden?",
@@ -403,7 +443,6 @@
     "Dank euch ist Weihnachten bereit, und pünktlich. Mein Logbuch ist begeistert.",
     "Was für ein Abend. Sogar Micro Duck hat geholfen, und er hat seine Mütze."
   ],
-
   "story_eve": [
     "Der Schlitten startet um Mitternacht. Micro Duck, mein Lehrling, hat noch keine Mütze.",
     "Um Mitternacht hebt der Schlitten ab. Micro Duck hat einen Schal, aber keine Mütze.",
@@ -471,19 +510,19 @@
     "Bolzen ist beruhigt, eigentlich. Ein goldener Bolzen für den Lehrling, der warten kann."
   ],
   "story_wrap_worry": [
-    "Die Pinguine zanken sich. Zu schnell, zu langsam, und der dritte schmollt.",
-    "Die Pinguine streiten um den Takt. Alle drei reden gleichzeitig.",
-    "Streit bei den Pinguinen. Sie sagen ja, nein und vielleicht, alle zusammen."
+    "Die Pinguine packen zu schnell ein. Alles wird eingepackt, sogar die Teekanne.",
+    "Die Pinguine schauen nicht mehr hin, was sie einpacken. Sie sagen ja, nein, vielleicht.",
+    "Sorgen bei den Pinguinen: zu schnell, alles eingepackt. Sie brauchen gute Augen."
   ],
   "story_wrap_letter": [
-    "Hoppla, die Pinguine haben den geheimen Brief eingepackt. Micro Duck sucht ihn im Takt.",
-    "Der geheime Brief wurde aus Versehen eingepackt. Eins, zwei, drei: Micro Duck findet ihn.",
-    "Die Pinguine haben den Brief eingepackt. Micro Duck klopft im Takt, da ist er."
+    "Hoppla, der geheime Brief ist eingepackt. Micro Duck prüft Paket für Paket.",
+    "Der geheime Brief wurde eingepackt. Ein Paket, dann das nächste: da ist er.",
+    "Die Pinguine haben den Brief eingepackt. Micro Duck sucht, ein Paket nach dem anderen."
   ],
   "story_wrap_badge": [
-    "Die Pinguine sind sich endlich einig. Eine Schleife für Micro Duck, den Taktkönig.",
-    "Ja, ja und ja, sagen die Pinguine. Eine Schleife für Micro Ducks Taktgefühl.",
-    "Kein Streit mehr. Eine Schleife für Micro Duck: Er ist im Takt geblieben."
+    "Die Pinguine atmen auf. Eine Schleife für Micro Duck, der sich Zeit nahm.",
+    "Ja, ja und ja, sagen die Pinguine. Eine Schleife für den sorgfältigen Micro Duck.",
+    "Keine Einpackfehler mehr. Eine Schleife für Micro Duck: eins nach dem anderen."
   ],
   "story_sleigh_worry": [
     "Komet hat Angst, zu spät zu kommen. Sie zählt alles zweimal, zweimal.",
@@ -506,9 +545,9 @@
     "Die Briefmarke leuchtet: Augen auf. Der Bolzen leuchtet: Er wartet auf seinen Moment."
   ],
   "story_recall_b": [
-    "Dann im Takt, wie die Pinguine. Und ganz sanft, wie bei Komet.",
-    "Die Schleife leuchtet: im Takt. Das Glöckchen leuchtet: schön sanft.",
-    "Eins, zwei, drei, im Takt. Und ganz behutsam, ohne etwas anzustoßen."
+    "Eins nach dem anderen, wie bei den Pinguinen. Und ganz sanft, wie bei Komet.",
+    "Die Schleife leuchtet: eins nach dem anderen. Das Glöckchen leuchtet: schön sanft.",
+    "Erst das eine, dann das andere, ohne Eile. Und ganz behutsam, ohne etwas anzustoßen."
   ],
   "story_earned": [
     "Der Weihnachtsmann zählt vier Abzeichen. Micro Duck macht längst die Arbeit eines Wichtels.",

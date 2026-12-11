@@ -1,102 +1,86 @@
-// wrap: memory in rhythm. The penguins bob on a beat and show a sequence of papers, one per beat;
-// the child repeats it. A right paper close to a beat earns a little star; a right paper off the
-// beat is still right. A wrong paper pops into confetti, never sad: the record is kept and the next
-// child starts again short. The sequence grows by one at each present, up to `max`.
+// wrap: spot the odd parcel. Micro Duck runs in the big wheel that unrolls the paper, the penguins
+// wrap at full speed and three parcels come out, one per place. One of them is wrapped wrong:
+// something sticks out, or it moves by itself. The child says which place holds it. No timing
+// anywhere: the parcels wait as long as needed. A parcel that was not the odd one was perfect: the
+// penguins applaud it, the odd one gives a bigger hint, and the child chooses again.
 
 import { worry, letterBeat, badge } from "./thread.js";
 
-export const WRAP_RECORD_KEY = "santa.wrapRecord";
+/** What can hide in a parcel. `level`: 1 is seen at once, 3 needs a good look. */
+export const ODDITIES = [
+  { id: "penguin", level: 1 },
+  { id: "reindeer", level: 1 },
+  { id: "snowman", level: 1 },
+  { id: "teapot", level: 2 },
+  { id: "teddy", level: 2 },
+  { id: "spring", level: 2 },
+  { id: "cat", level: 3 },
+  { id: "elf", level: 3 },
+  { id: "flippers", level: 3 },
+];
+/** Micro Duck's gags, all born in the wheel: one of them, once per game. */
+export const WHEEL_GAGS = ["wheel_loop", "wheel_mummy", "wheel_away"];
+/** The odd parcel's hint grows at each parcel that was not it, and at each silence: 0 to this. */
+export const MAX_HINT = 3;
 
-/** How far `t` is from the nearest beat of a grid started at `anchor`, in ms (0 to beatMs / 2). */
-export function offBeat(t, anchor, beatMs) {
-  const phase = (((t - anchor) % beatMs) + beatMs) % beatMs;
-  return Math.min(phase, beatMs - phase);
+/** The level of round `round` of `rounds`: from 1 to 3, a little subtler each time. */
+export function levelOf(round, rounds) {
+  return 1 + Math.min(2, Math.floor((round * 3) / Math.max(1, rounds)));
 }
 
 export async function playWrap(ctx, cfg) {
   await ctx.act("goTo", "wrap");
-  await worry(ctx, cfg, "wrap"); // the penguins bicker about the rhythm
+  await worry(ctx, cfg, "wrap"); // the penguins wrap so fast that they no longer look
   if (cfg.intro) await ctx.say("wrap_intro");
-  const start = cfg.start ?? 2;
-  const max = Math.max(start, cfg.max ?? 8);
-  const rounds = cfg.rounds > 0 ? cfg.rounds : Infinity; // 0: until Escape
-  const beatMs = Math.max(200, cfg.beatMs ?? 800);
-  // A press within this many ms of a beat is on the beat (half a beat: every press is).
-  const window = beatMs * Math.min(0.5, Math.max(0, cfg.onBeat ?? 0.3));
-  const saved = Number(await ctx.load(WRAP_RECORD_KEY));
-  let record = Number.isFinite(saved) && saved > 0 ? Math.floor(saved) : 0;
-  ctx.fx("setRecord", record > 0 ? record : null);
+  const rounds = Math.max(1, cfg.rounds ?? 3);
+  const gagAt = rounds < 2 ? -1 : 1 + ctx.randInt(Math.min(2, rounds - 1)); // once, not the first round
+  const seen = new Set();
+  // An oddity of the round's level not seen in this game; else any not seen; else any.
+  function choose(level) {
+    const fresh = ODDITIES.filter((o) => !seen.has(o.id));
+    const pool = fresh.filter((o) => o.level === level);
+    const odd = ctx.randomItem(pool.length ? pool : fresh.length ? fresh : ODDITIES);
+    seen.add(odd.id);
+    return odd;
+  }
 
-  // The longest sequence repeated by the present chain; a mistake (or the end) puts it on the record.
-  async function commit(achieved) {
-    if (achieved > record) {
-      record = achieved;
-      ctx.fx("setRecord", record);
-      await ctx.save(WRAP_RECORD_KEY, record);
-      await ctx.say("wrap_record", { record }, { record });
-    }
-  }
-  const duckAt = Number.isFinite(rounds) && rounds < 2 ? -1 : 1 + ctx.randInt(2); // once, not the first present
-  let length = start;
-  let achieved = 0;
-  try {
-    for (let round = 0; round < rounds; round++) {
-      await ctx.turn.begin();
-      const sequence = Array.from({ length }, () => ctx.randomItem(ctx.pickIds));
+  for (let round = 0; round < rounds; round++) {
+    await ctx.turn.begin();
+    const odd = choose(levelOf(round, rounds));
+    const place = ctx.randomItem(ctx.pickIds);
+    ctx.fx("setPicks", null);
+    // Micro Duck runs, the paper unrolls, three parcels land on the three places.
+    const line = round === 0 ? ctx.say("wrap_run") : ctx.sometimes("wrap_run");
+    await ctx.together(ctx.act("wrapRun", odd.id, place), line);
+    await ctx.say("wrap_which");
+    let hint = 0;
+    const more = () => {
+      hint = Math.min(MAX_HINT, hint + 1);
+      ctx.fx("wrapHint", hint);
+    };
+    let allowed = [...ctx.pickIds];
+    for (;;) {
+      const chosen = await ctx.pick(allowed, { idle: "wrap_hint", onIdle: more });
+      if (chosen === place) break;
+      // Not the odd one: that parcel was perfect, and it goes. Never a mistake of the child.
+      allowed = allowed.filter((id) => id !== chosen);
       ctx.fx("setPicks", null);
-      ctx.fx("setObjective", { steps: sequence, done: 0, hidden: true });
-      // The beat starts: the papers are shown one per beat, then repeated on the same beat.
-      ctx.fx("wrapBeat", beatMs);
-      const anchor = ctx.now();
-      if (round === 0 || ctx.slow) await ctx.say("wrap_watch");
-      for (const p of sequence) await ctx.act("wrapShow", p);
-      await ctx.say("wrap_your_turn");
-      let done = 0;
-      let stars = 0;
-      let mistake = false;
-      while (done < sequence.length) {
-        const chosen = await ctx.pick(ctx.pickIds);
-        const onBeat = offBeat(ctx.now(), anchor, beatMs) <= window;
-        if (chosen !== sequence[done]) { mistake = true; break; }
-        ctx.fx("flashPick", chosen, "ok");
-        done++;
-        if (onBeat) stars++;
-        ctx.fx("setObjective", { steps: sequence, done, hidden: true });
-        await ctx.act("wrapAdd", chosen, onBeat);
-      }
-      ctx.fx("wrapBeat", null);
-      ctx.fx("setPicks", null);
-      ctx.fx("setObjective", null);
-      if (mistake) {
-        await ctx.together(ctx.act("wrapFinish", false), ctx.say("wrap_oops"));
-        await commit(achieved);
-        length = start;
-        achieved = 0;
-      } else {
-        achieved = length;
-        const line = stars === sequence.length ? ctx.say("wrap_rhythm", {}, { stars }) : ctx.sometimes("wrap_good", {}, { length });
-        await ctx.together(ctx.act("wrapFinish", true), line);
-        if (length >= max) {
-          await commit(achieved); // the longest there is: a new chain starts
-          length = start;
-          achieved = 0;
-        } else {
-          length++;
-        }
-      }
-      ctx.turn.next();
-      if (round === duckAt) {
-        ctx.look("screen");
-        await ctx.together(ctx.act("duck", "wrapped"), ctx.say("duck_wrapped"));
-        ctx.look("front");
-      }
-      if (round + 1 < rounds) await ctx.guard(ctx.io.sleep(600));
+      await ctx.together(ctx.act("wrapPerfect", chosen), ctx.say("wrap_perfect"));
+      more();
     }
-  } finally {
-    ctx.fx("wrapBeat", null);
+    ctx.fx("flashPick", place, "ok");
+    ctx.fx("setPicks", null);
+    await ctx.together(ctx.act("wrapReveal"), ctx.say(`wrap_odd_${odd.id}`, {}, { oddity: odd.id }));
+    ctx.turn.next();
+    if (round === gagAt) {
+      const gag = ctx.randomItem(WHEEL_GAGS);
+      ctx.look("screen");
+      await ctx.together(ctx.act("duck", gag), ctx.say(`duck_${gag}`));
+      ctx.look("front");
+    }
+    if (round + 1 < rounds) await ctx.guard(ctx.io.sleep(600));
   }
-  await commit(achieved);
-  // The Story: the penguins wrapped the mystery letter by mistake; Micro Duck finds it, in rhythm.
+  // The Story: the penguins wrapped the mystery letter too; Micro Duck checks the parcels one by one.
   await letterBeat(ctx, cfg, "wrap");
   await badge(ctx, cfg, "wrap");
   await ctx.say("wrap_done");

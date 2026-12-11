@@ -21,6 +21,8 @@ mkdirSync(out, { recursive: true });
 
 const F = "SHOT.F";
 const story = (scene, clock) => [[0, `${F}.goTo("${scene}")`], [0, `${F}.setClock(${clock})`]];
+const ODDITIES = ["penguin", "reindeer", "snowman", "teapot", "teddy", "spring", "cat", "elf", "flippers"];
+const PLACES = ["red", "green", "yellow"];
 const picks = (on = true) => [0, `${F}.setPicks(${on ? '["red","green","yellow"]' : "null"})`];
 
 // [name, steps, ms]: steps are [ms, js] on the virtual clock; the still is taken at `ms`.
@@ -43,7 +45,21 @@ export const STILLS = [
   ["machine-3", [...story("machine", 21), [6500, `${F}.machineRun({ head: "yellow", body: "yellow", feet: "green" })`]], 11600, { from: 6500 }],
   ["machine-4", [...story("machine", 21), [6500, `${F}.machineRun({ head: "green", body: "green", feet: "yellow" })`]], 11200, { from: 9000 }],
   ["machine-5", [...story("machine", 21), [6500, `${F}.machineRun({ head: "red", body: "red", feet: "red" })`]], 11200, { from: 9000 }],
-  ["wrap", [...story("wrap", 22), [6500, picks()], [6500, `${F}.wrapBeat(640)`], [6600, `${F}.wrapAdd("red", true)`], [7240, `${F}.wrapAdd("green", false)`], [7880, `${F}.wrapAdd("yellow", true)`], [8520, `${F}.wrapShow("green")`]], 8700, { from: 6500 }],
+  // wrap (#54): the wheel run and the three parcels; each oddity as it lands (`wrap-odd-*`) and with
+  // a big hint (`wrap-hint-*`); a perfect parcel, the reveal, the three gags of the wheel
+  ["wrap", [...story("wrap", 22), [6500, `${F}.wrapRun("reindeer", "green")`], [11500, picks()]], 12500, { from: 6500 }],
+  ...ODDITIES.flatMap((id, i) => [
+    [`wrap-odd-${id}`, [...story("wrap", 22), [6500, `${F}.wrapRun("${id}", "${PLACES[i % 3]}")`], [11500, picks()]], 13200, { from: 11600 }],
+    [`wrap-hint-${id}`, [...story("wrap", 22), [6500, `${F}.wrapRun("${id}", "${PLACES[i % 3]}")`], [11500, picks()], [11600, `${F}.wrapHint(2)`]], 13600, { from: 11600 }],
+  ]),
+  ["wrap-hint3", [...story("wrap", 22), [6500, `${F}.wrapRun("cat", "red")`], [11500, picks()], [11600, `${F}.wrapHint(3)`]], 13600, { from: 11600 }],
+  ["wrap-perfect", [...story("wrap", 22), [6500, `${F}.wrapRun("teddy", "yellow")`], [11600, `${F}.wrapPerfect("red")`], [13600, `${F}.wrapHint(1)`]], 14200, { from: 11600 }],
+  ...ODDITIES.map((id, i) => [`wrap-reveal-${id}`, [...story("wrap", 22), [6500, `${F}.wrapRun("${id}", "${PLACES[i % 3]}")`], [11600, `${F}.wrapReveal()`]], 13700, { from: 11600 }]),
+  ["wrap-reveal", [...story("wrap", 22), [6500, `${F}.wrapRun("penguin", "red")`], [11600, `${F}.wrapReveal()`]], 16500, { from: 11600 }],
+  ...["wheel_loop", "wheel_mummy", "wheel_away"].map((gag) => [`wrap-gag-${gag}`, [...story("wrap", 22), [6500, `${F}.duck("${gag}")`]], 17500, { from: 6500 }]),
+  ["wrap-worry", [...story("wrap", 22), [6500, `${F}.setStory({ letter: true, badges: ["stamp", "bolt"] })`], [6600, `${F}.storyBeat("worry")`]], 8600, { from: 6600 }],
+  ["wrap-letter", [...story("wrap", 22), [6500, `${F}.setStory({ letter: true, badges: ["stamp", "bolt"] })`], [6600, `${F}.storyBeat("letter_wrap")`]], 16600, { from: 6600 }],
+  ["wrap-badge", [...story("wrap", 22), [6500, `${F}.setStory({ letter: true, badges: ["stamp", "bolt"] })`], [6600, `${F}.storyBeat("badge", "ribbon")`]], 9600, { from: 6600 }],
   ["crane-1", [...story("sleigh", 23), [6500, `${F}.setPicks(null)`], [6500, `${F}.sleighSwing(2, 2400)`]], 9200, { from: 6500 }],
   ["crane-2", [...story("sleigh", 23), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[6500 + i * 2600, `${F}.sleighSwing(${[2, 3, 1, 2, 3, 2][i]}, 2000)`], [6500 + i * 2600 + 1700, `${F}.sleighDrop()`], [6500 + i * 2600 + 1700, `${F}.sleighLand("${["perfect", "ok", "perfect", "ok", "ok", "perfect"][i]}", ${[0, 0.3, 0.3, 0.6, 0.8, 0.8][i]})`]]), [22400, `${F}.sleighSwing(1, 2000)`]], 23400, { from: 21000 }],
   ["crane-3", [...story("sleigh", 23), [6500, `${F}.sleighSwing(2, 2000)`], [8200, `${F}.sleighDrop()`], [8200, `${F}.sleighLand("slip", 0)`]], 11500, { from: 8200 }],

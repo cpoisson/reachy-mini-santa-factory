@@ -29,7 +29,7 @@ pas.
 
 - Les clés JSON et les `id` (`red`, `head`, `mail_good`, `story`...) : seuls les textes
   se traduisent.
-- Les placeholders entre accolades : `{numero}`, `{jouet}`, `{piece}`, `{nombre}`, `{record}` dans les
+- Les placeholders entre accolades : `{numero}`, `{jouet}`, `{piece}`, `{nombre}` dans les
   répliques, `{texte}`, `{prenom}`, `{prenoms}`, `{couleurs}`... dans `guide.json`. Les mêmes que le
   français, à la place qui convient dans la phrase.
 - Le marqueur `[USINE]` dans `instructions.txt` et `guide.json`, tel quel dans toutes les langues.

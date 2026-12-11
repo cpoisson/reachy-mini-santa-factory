@@ -109,7 +109,7 @@ export function createContext(io, content) {
   function fill(text, vars = {}) {
     return text.replace(/\{(\w+)\}/g, (m, key) => {
       if (key === "numero") return numberWords(vars.numero ?? st.turn, numbers);
-      if (key === "record" || key === "nombre") return vars[key] != null ? numberWords(vars[key], numbers) : m;
+      if (key === "nombre") return vars[key] != null ? numberWords(vars[key], numbers) : m;
       return vars[key] != null ? String(vars[key]) : m;
     });
   }
@@ -217,9 +217,10 @@ export function createContext(io, content) {
   /**
    * Waits for an accepted input; the others are ignored. After idleMs of silence, a reminder, then
    * the wait goes on; at the third in a row, back to the title screen. `menu`: true leaves for the
-   * menu, false ignores the request, "return" hands it to the caller.
+   * menu, false ignores the request, "return" hands it to the caller. `onIdle()` is called at each
+   * reminder, just before its line (a hint on screen).
    */
-  async function awaitInput(accept, { idle = "idle", menu = true, prompt = null, verdict = null } = {}) {
+  async function awaitInput(accept, { idle = "idle", menu = true, prompt = null, verdict = null, onIdle = null } = {}) {
     const own = verdict ?? ((x) => (accept(x) ? "ok" : "not_now"));
     const judge = (x) => (x?.type === "menu" ? (menu === true ? "ok" : "not_now") : own(x));
     if (prompt) fx("setPrompt", prompt);
@@ -230,6 +231,7 @@ export function createContext(io, content) {
         if (!x) {
           // An input refused during the wait was kept by the io: it is no silence.
           if ((await drain({ menu })) && menu === "return") return { type: "menu" };
+          try { onIdle?.(); } catch { /* a failing hint never blocks the game */ }
           await say(idle);
           await silence();
           continue;

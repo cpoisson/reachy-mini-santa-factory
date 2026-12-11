@@ -48,7 +48,6 @@ export function knownTexts(content) {
   texts.push(...fill('machine_order', 'piece', pieces));
   texts.push(...fill('flight_done', 'nombre', words(0, 12)));
   texts.push(...fill('flight_stars', 'nombre', words(1, 40)));
-  texts.push(...fill('wrap_record', 'record', words(2, 8)));
   return texts.filter((t) => typeof t === 'string' && t && !t.includes('{'));
 }
 

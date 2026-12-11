@@ -1,343 +1,363 @@
-// Wrapping with the penguins: memory in rhythm. Three rolls of paper, a present on the table, a
-// candy-cane metronome; the penguins bob on the beat and lift their rolls to show the sequence,
-// strips of paper go on the present (a little star when in time), then a bow (or confetti, and a
-// penguin wears it).
+// Wrapping with the penguins: spot the odd parcel. Micro Duck runs in his wheel (wrap-wheel.js),
+// the paper streams along the bench, the penguins wrap at full speed and throw three parcels onto
+// the three places. One parcel is wrapped wrong (wrap-odd.js): the right place tears its paper
+// off and frees who was inside; another place held a perfect parcel, which the penguins applaud
+// and send to the cart, while the odd one gives a bigger hint.
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
-import { mat, mesh, group, G, roundedBox, lathe, contactShadow } from "./mats.js";
-import { badge, bow, buildShelves, buildBaubles, buildWrappedBox, hangingSign, candyCane, glowSprite } from "./props.js";
-import { sealGeometry } from "./seals.js";
-import { labelTexture, paperTexture } from "./textures.js";
+import { mat, mesh, group, G, roundedBox, lathe, contactShadow, batch } from "./mats.js";
+import { badge, buildShelves, buildBaubles, buildPresent, hangingSign } from "./props.js";
 import { createPenguins } from "./hosts.js";
 import { ease } from "./tasks.js";
-import { arc, walk, pulser, drop, scaleTo } from "./kit.js";
+import { arc, pulser, drop } from "./kit.js";
+import { buildParcel, PARCEL, ODD_IDS } from "./wrap-odd.js";
+import { buildWheel } from "./wrap-wheel.js";
+import { buildWrapDecor } from "./wrap-decor.js";
 
-const BOX = { w: 2.4, h: 1.3, d: 1.7 };
-const TABLE_Y = 1.15;
-const ROLL_Y = 2.15;
+const PLACE_Z = 2.0;
+const PLACE_H = 0.5; // the top of a place
+const BENCH = { x0: -5.0, x1: 5.7, y: 1.5, z: -2.9 };
+const CART = { x: 8.3, z: -3.2 };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function buildWrap(env) {
   const { world, picks, T } = env;
-  const stage = makeStage(world.scene, "wrap", [-9, 0, -18], 90, [0, 8.4, 12.8], [0, 0.9, -2.0]);
+  const stage = makeStage(world.scene, "wrap", [-9, 0, -18], 90, [0, 7.6, 11.6], [0, 1.0, -1.5]);
   const g = stage.group;
 
-  // decor
+  // ---- decor -----------------------------------------------------------------------------------
   buildShelves(g, [1, 2, 3, 4, 5, 6].map((i) => T(`shelf${i}`, "Modèle")), { p: [-4.8, 0, -8.2], w: 6.5, rows: 3, offset: 1 });
   buildShelves(g, [6, 5, 4, 3, 2, 1].map((i) => T(`shelf${i}`, "Modèle")), { p: [4.8, 0, -8.2], w: 6.5, rows: 3, offset: 4 });
-  buildBaubles(g, [[-4, 9.5, -2, 2, 0.6], [0.5, 10.5, -4, 0, 0.65], [4.5, 9.2, -1.5, 1, 0.55], [-7, 10, 2, 0, 0.5]], 14.3);
+  buildBaubles(g, [[-4, 9.5, -2, 2, 0.6], [0.5, 10.5, -4, 0, 0.65], [4.5, 9.2, -1.5, 1, 0.55], [-7, 10, 2, 0, 0.5], [7.5, 10.2, 1, 2, 0.5]], 14.3);
   hangingSign(g, T("decorWrap", "Emballage"), { p: [0, 6.55, -7.4], w: 3.0, h: 0.75, top: 14.3 });
+  const decor = buildWrapDecor(env, g);
 
-  // the table and the turntable
-  const table = group(g, { p: [0, 0, 2.8] });
-  contactShadow(table, 4.6, 4.0, 0.5);
-  const tWood = mat("#6b4129", { roughness: 0.7 });
-  mesh(lathe([[0, 0], [2.3, 0], [2.4, 0.06], [2.4, 0.2], [2.3, 0.26], [0, 0.26]], 40), tWood, { p: [0, TABLE_Y - 0.26, 0], parent: table, receive: true });
-  mesh(lathe([[0, 0], [0.9, 0], [0.9, 0.12], [0.3, 0.3], [0.22, 0.6], [0.26, TABLE_Y - 0.26], [0, TABLE_Y - 0.26]], 24), tWood, { parent: table });
-  mesh(G.cyl(40), mat("#b02a33", { roughness: 0.6 }), { p: [0, TABLE_Y + 0.05, 0], s: [1.7, 0.1, 1.7], parent: table, receive: true });
-  mesh(G.torus(0.05, Math.PI * 2, 40), mat("#e3b45a", { metalness: 0.7, roughness: 0.3 }), { p: [0, TABLE_Y + 0.1, 0], s: 1.7, r: [Math.PI / 2, 0, 0], parent: table, shadow: false });
-  const present = group(table, { p: [0, TABLE_Y + 0.1 + BOX.h / 2, 0] });
-  let card = null;
-  function newBox() {
-    if (card) drop(card);
-    card = group(present);
-    mesh(G.box(), mat("#d9a066", { roughness: 0.85 }), { s: [BOX.w, BOX.h, BOX.d], parent: card, receive: true });
-    mesh(G.box(), mat("#c48a52", { roughness: 0.85 }), { p: [0, BOX.h / 2, 0], s: [BOX.w + 0.01, 0.02, 0.1], parent: card, shadow: false });
-    strips = [];
-    stars = 0;
-    finished = false;
-  }
-  let strips = [], finished = false, stars = 0;
+  // ---- the bench, the penguins on their crates behind it ----------------------------------------
+  const wood = mat("#6b4129", { roughness: 0.7 });
+  const bench = group(g, { p: [(BENCH.x0 + BENCH.x1) / 2, 0, BENCH.z] });
+  const len = BENCH.x1 - BENCH.x0;
+  contactShadow(bench, len + 1, 2.6, 0.5);
+  const B = batch();
+  B.add(roundedBox(len, 0.2, 1.7, 0.06), wood, { p: [0, BENCH.y - 0.1, 0] });
+  B.add(G.box(), mat("#b02a33", { roughness: 0.7 }), { p: [0, BENCH.y - 0.75, 0.8], s: [len - 0.2, 1.1, 0.06] });
+  B.add(G.box(), mat("#e3b45a", { metalness: 0.6, roughness: 0.35 }), { p: [0, BENCH.y - 1.26, 0.82], s: [len - 0.2, 0.1, 0.06] });
+  for (const x of [-len / 2 + 0.3, 0, len / 2 - 0.3]) for (const z of [-0.65, 0.65]) B.add(roundedBox(0.24, BENCH.y - 0.2, 0.24, 0.05), wood, { p: [x, (BENCH.y - 0.2) / 2, z] });
+  B.flush(bench, { shadow: true });
 
-  // the rolls and the penguins
-  const rolls = new Map();
-  const pickables = [];
-  const colors = picks.map((p) => p.color);
-  const host = createPenguins(colors);
+  const host = createPenguins(picks.map((p) => p.color));
   g.add(host.group);
+  const places = new Map();
+  const pickables = [];
   picks.forEach((p, i) => {
-    const x = (i - (picks.length - 1) / 2) * 3.8;
-    const stand = group(g, { p: [x, 0, -2.6], name: `roll:${p.id}` });
-    const sWood = mat("#6b4129", { roughness: 0.7 });
-    for (const s of [-1, 1]) {
-      mesh(roundedBox(0.2, 2.3, 0.5, 0.06), sWood, { p: [s * 1.3, 1.15, 0], parent: stand });
-      mesh(roundedBox(0.5, 0.14, 0.9, 0.05), sWood, { p: [s * 1.3, 0.07, 0], parent: stand });
-    }
-    badge(p, 1.0, stand, [0, 0.66, 0.3]);
-    const roll = group(stand, { p: [0, ROLL_Y, 0] });
-    const tex = paperTexture(p).clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(3, 1);
-    mesh(G.cyl(24), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }), { s: [0.62, 2.3, 0.62], r: [0, 0, Math.PI / 2], parent: roll });
-    for (const s of [-1, 1]) mesh(G.cyl(16), mat("#e9d2a8"), { p: [s * 1.17, 0, 0], s: [0.25, 0.06, 0.25], r: [0, 0, Math.PI / 2], parent: roll });
-    stand.userData.pick = p.id;
-    const peng = host.list[i];
-    // the penguin stands on a crate behind its roll and peeks over it
-    const crate = group(g, { p: [x, 0, -3.7] });
+    const x = (i - (picks.length - 1) / 2) * 4.3;
+    // the penguin stands on a crate behind the bench
+    const crate = group(g, { p: [x, 0, BENCH.z - 1.6] });
     mesh(roundedBox(1.5, 1.45, 1.3, 0.08), mat("#9a6a40", { roughness: 0.85 }), { p: [0, 0.725, 0], parent: crate, receive: true });
-    for (const y of [0.35, 1.1]) mesh(G.box(), mat("#7a5030", { roughness: 0.85 }), { p: [0, y, 0.66], s: [1.42, 0.08, 0.02], parent: crate, shadow: false });
-    peng.group.position.set(x, 1.45, -3.7);
+    const peng = host.list[i];
+    peng.group.position.set(x, 1.45, BENCH.z - 1.6);
     peng.group.scale.setScalar(1.25);
     host.group.add(peng.group);
-    const glow = glowSprite(p.color, 3.6, 0);
-    glow.position.set(0, 0, -0.3);
-    roll.add(glow);
-    rolls.set(p.id, { stand, roll, glow, x, pulse: pulser(stand, "#fff2a8", 3, 1.4), penguin: peng, pick: p });
+    // the place: a round stand in the colour of the pick, its seal on the front
+    const stand = group(g, { p: [x, 0, PLACE_Z], name: `place:${p.id}` });
+    contactShadow(stand, 3.3, 3.1, 0.5);
+    mesh(lathe([[0, 0], [1.24, 0], [1.3, 0.06], [1.3, PLACE_H - 0.1], [1.22, PLACE_H], [0, PLACE_H]], 40), mat("#fbf3e2", { roughness: 0.7 }), { parent: stand, receive: true });
+    mesh(G.torus(0.05, Math.PI * 2, 40), mat(p.color, { roughness: 0.5 }), { p: [0, PLACE_H * 0.5, 0], s: [1.3, 1.3, 2.6], r: [Math.PI / 2, 0, 0], parent: stand });
+    badge(p, 0.8, stand, [0, 0.27, 1.4], [-Math.PI / 2 + 0.75, 0, 0]);
+    stand.userData.pick = p.id;
+    places.set(p.id, { stand, x, pick: p, penguin: peng, pulse: pulser(stand, "#fff2a8", 4.2, 1.6), i });
     pickables.push(stand);
   });
-  newBox();
 
-  // ---- the beat: a candy-cane metronome on the table, its lamp flashes on every beat --------------
-  const metro = group(table, { p: [-1.95, TABLE_Y + 0.1, 0.8], r: [0, 0.35, 0] });
-  const woodM = mat("#8a5a36", { roughness: 0.6 });
-  mesh(lathe([[0, 0], [0.42, 0], [0.4, 0.1], [0.22, 0.9], [0.12, 1.0], [0, 1.0]], 4), woodM, { r: [0, Math.PI / 4, 0], parent: metro });
-  const lampM = new THREE.MeshStandardMaterial({ color: "#fff1b8", emissive: "#ffc23a", emissiveIntensity: 0.3, roughness: 0.3 });
-  mesh(G.sphere(16), lampM, { p: [0, 1.12, 0], s: 0.17, parent: metro, shadow: false });
-  const lampGlow = glowSprite("#ffd36a", 2.2, 0);
-  lampGlow.position.set(0, 1.12, 0.1);
-  metro.add(lampGlow);
-  const pend = group(metro, { p: [0, 0.22, 0.18] });
-  const cane = candyCane(1.3);
-  pend.add(cane);
-  cane.position.set(-0.05, 0, 0);
-  mesh(G.sphere(10), mat("#e5343a", { roughness: 0.4 }), { p: [0, 0.75, 0.02], s: 0.09, parent: pend, shadow: false });
-  let beatMs = 0, beatT0 = 0, lastBeat = -1, flash = 0;
-  function wrapBeat(ms) {
-    const v = Number(ms);
-    beatMs = Number.isFinite(v) && v >= 150 ? v : 0;
-    beatT0 = performance.now();
-    lastBeat = -1;
-    if (!beatMs) {
-      pend.rotation.z = 0;
-      for (const r of rolls.values()) {
-        r.penguin.rig.hop.position.y = 0;
-        r.penguin.rig.hop.rotation.z = 0;
-        r.penguin.rig.hop.scale.set(1, 1, 1);
+  // ---- the wheel, its rolls, the paper along the bench --------------------------------------------
+  const wheel = buildWheel(env, stage, { x: -7.5, z: -0.6, bench: BENCH });
+
+  // ---- the cart where the perfect parcels go ---------------------------------------------------------
+  const cart = group(g, { p: [CART.x, 0, CART.z], r: [0, -0.25, 0] });
+  contactShadow(cart, 4, 3.2, 0.5);
+  const C = batch();
+  const redM = mat("#b02a33", { roughness: 0.6 }), goldM = mat("#e3b45a", { metalness: 0.6, roughness: 0.35 });
+  C.add(roundedBox(2.9, 0.2, 2.1, 0.06), wood, { p: [0, 0.55, 0] });
+  for (const z of [-1.0, 1.0]) C.add(roundedBox(2.9, 0.8, 0.14, 0.05), redM, { p: [0, 1.0, z] });
+  for (const x of [-1.4, 1.4]) C.add(roundedBox(0.14, 0.8, 2.1, 0.05), redM, { p: [x, 1.0, 0] });
+  C.add(G.box(), goldM, { p: [0, 1.4, 1.03], s: [2.9, 0.08, 0.1] });
+  for (const x of [-0.95, 0.95]) for (const z of [-1.12, 1.12]) {
+    C.add(G.cyl(18), mat("#2a2628", { roughness: 0.6 }), { p: [x, 0.42, z], s: [0.42, 0.16, 0.42], r: [Math.PI / 2, 0, 0] });
+    C.add(G.cyl(10), goldM, { p: [x, 0.42, z + Math.sign(z) * 0.09], s: [0.14, 0.03, 0.14], r: [Math.PI / 2, 0, 0] });
+  }
+  C.flush(cart, { shadow: true });
+  [[-0.8, -0.4, 2, 0], [0.5, -0.5, 2, 3]].forEach(([x, z, size, i]) => {
+    const b = buildPresent(size, i);
+    b.position.set(x, 0.65 + b.userData.size / 2, z);
+    cart.add(b);
+  });
+  const CART_SLOTS = [[0.75, 0.3], [-0.55, 0.45], [0.1, -0.2], [0.8, -0.45], [-0.75, -0.3], [0, 0.35]];
+  let carted = []; // parcels sent to the cart, oldest first
+
+  // ---- the round ----------------------------------------------------------------------------------------
+  let gen = 0; // grows at each clear(): what a cancelled animation leaves is dropped
+  let round = null; // { entries: Map(pickId → { parcel, place, gone, landed }), odd: entry }
+  let frenzy = false, frenzyT = 0;
+  const extras = new Set(); // who came out of a parcel, still on stage: { group, rig?, tick? }
+  const home = (e) => {
+    // on its place, where a click on it is a click on the place
+    e.place.stand.add(e.parcel.group);
+    e.parcel.group.position.set(0, PLACE_H, 0);
+    e.parcel.group.rotation.set(0, 0, 0);
+    e.parcel.group.scale.setScalar(1);
+    e.landed = true;
+  };
+  function dropRound() {
+    if (!round) return;
+    for (const e of round.entries.values()) if (!carted.includes(e.parcel.group)) drop(e.parcel.group);
+    round = null;
+  }
+  const calm = () => {
+    frenzy = false;
+    for (const p of host.list) {
+      p.hold(false);
+      p.rig.hop.position.y = 0;
+      p.rig.hop.rotation.z = 0;
+    }
+  };
+  const applaud = (mood) => {
+    env.tasks.abort("host");
+    env.tasks.run("host", (t) => host.play(mood, t));
+  };
+
+  // A parcel goes to the cart, smaller, on top of the others.
+  async function toCart(task, e) {
+    const my = gen;
+    const p = e.parcel.group;
+    e.gone = true;
+    g.attach(p);
+    const n = carted.length;
+    const [sx, sz] = CART_SLOTS[n % CART_SLOTS.length];
+    const to = g.worldToLocal(cart.localToWorld(V(sx, 0.66 + Math.floor(n / CART_SLOTS.length) * 0.75 + (n % 3) * 0.02, sz)));
+    carted.push(p);
+    if (carted.length > CART_SLOTS.length * 2) drop(carted.shift());
+    const s0 = p.scale.x;
+    task.finally(() => {
+      if (my !== gen) return drop(p);
+      p.position.copy(to);
+      p.scale.setScalar(0.44);
+      p.rotation.set(0, ((n * 1.3) % 0.8) - 0.4, 0);
+    });
+    env.sfx("whoosh");
+    await Promise.all([
+      arc(task, p, to, 3.2, 750, ease.inOut, [0, Math.PI * 2, 0]),
+      task.tween(750, (k) => p.scale.setScalar(s0 + (0.44 - s0) * k)),
+    ]);
+    env.sfx("clunk");
+  }
+
+  // Micro Duck runs, the paper unrolls, the penguins wrap: three parcels land on the three places,
+  // the one of `place` hiding `oddId`.
+  async function wrapRun(task, oddId, place) {
+    const my = gen;
+    dropRound();
+    for (const x of extras) drop(x.group);
+    extras.clear();
+    const odd = ODD_IDS.includes(String(oddId)) ? String(oddId) : ODD_IDS[0];
+    const at = places.has(String(place)) ? String(place) : picks[0].id;
+    const entries = new Map();
+    for (const pl of places.values()) {
+      const parcel = buildParcel(pl.pick, pl.pick.id === at ? odd : null, env);
+      parcel.group.position.set(pl.x, BENCH.y + 0.05, BENCH.z + 0.1);
+      parcel.group.scale.setScalar(0.001);
+      parcel.group.visible = false;
+      g.add(parcel.group);
+      entries.set(pl.pick.id, { parcel, place: pl, gone: false, landed: false });
+    }
+    const mine = (round = { entries, odd: entries.get(at) });
+    task.finally(() => {
+      if (frenzy) calm();
+      wheel.run(0);
+      if (my !== gen || round !== mine) return;
+      for (const e of entries.values()) {
+        e.parcel.group.visible = true;
+        if (!e.landed && !e.gone) home(e);
       }
+    });
+    await wheel.getIn(task);
+    wheel.run(1);
+    env.sfx("whoosh");
+    for (const p of host.list) p.hold(true);
+    frenzy = true;
+    await task.wait(1000);
+    // a parcel grows under each penguin's flippers
+    for (const e of entries.values()) {
+      const p = e.parcel.group;
+      p.visible = true;
+      env.sfx("paper");
+      env.fx.sparkle(stage.world(e.place.x, BENCH.y + 1.2, BENCH.z + 0.3), { count: 22, color: e.place.pick.color, speed: 3, life: 0.6 });
+      await task.tween(300, (k) => p.scale.setScalar(Math.max(0.001, 0.5 * k)), ease.outBack);
     }
-  }
-  const beatLen = () => beatMs || 640;
-
-  let hats = new Set();
-  const flying = new Set();
-
-  async function freshBox(task) {
-    if (!finished) return;
-    const old = present.clone();
-    old.position.copy(present.position);
-    table.add(old);
-    newBox();
-    present.scale.setScalar(0.01);
-    env.tasks.run("wrap:old", async (t) => {
-      t.finally(() => drop(old));
-      await arc(t, old, new THREE.Vector3(7, TABLE_Y + 1, -1), 1.5, 700, ease.in);
-    });
-    await scaleTo(task, present, 1, 350);
-  }
-
-  // a penguin lifts its roll high, on the beat, the roll glowing in its colour; one beat long
-  async function wrapShow(task, pickId) {
-    const r = rolls.get(pickId);
-    if (!r) return task.wait(beatLen());
-    if (finished) env.tasks.run("wrap:fresh", (t) => freshBox(t));
-    const B = beatLen();
-    task.finally(() => {
-      r.roll.position.y = ROLL_Y;
-      r.roll.rotation.x = 0;
-      r.glow.material.opacity = 0;
-      r.penguin.rig.arms.forEach((a) => (a.pivot.rotation.z = a.side * a.rest));
-    });
-    env.sfx("paper");
-    r.pulse.trigger("ok");
-    env.fx.sparkle(stage.world(r.x, ROLL_Y + 1.6, -2.2), { count: 26, color: r.pick.color, speed: 3, life: 0.7 });
-    await task.tween(B, (k, raw) => {
-      const up = raw < 0.25 ? ease.outBack(raw / 0.25) : raw < 0.65 ? 1 : 1 - ease.inOut((raw - 0.65) / 0.35);
-      r.roll.position.y = ROLL_Y + up * 1.5;
-      r.roll.rotation.x = raw * Math.PI * 2;
-      r.glow.material.opacity = up * 0.85;
-      r.penguin.rig.arms.forEach((a) => (a.pivot.rotation.z = a.side * (a.rest + up * 2.6)));
-    }, ease.linear);
-  }
-
-  async function wrapAdd(task, pickId, onBeat) {
-    const r = rolls.get(pickId);
-    if (!r) return;
-    if (finished) await freshBox(task);
-    const n = strips.length;
-    const sw = BOX.w / 8;
-    const x = -BOX.w / 2 + sw / 2 + (n % 8) * sw;
-    const strip = mesh(G.box(), new THREE.MeshStandardMaterial({ map: paperTexture(r.pick), roughness: 0.5 }), {
-      p: [x, 0, 0],
-      s: [sw * 1.02 + (n >= 8 ? 0.02 : 0), BOX.h + 0.04 + (n >= 8 ? 0.02 : 0), BOX.d + 0.04 + (n >= 8 ? 0.02 : 0)],
-      parent: card,
-    });
-    strip.scale.y = 0.001;
-    strip.userData.pick = r.pick;
-    strips.push(strip);
-    // a flying sheet from the roll to the present
-    const sheet = mesh(G.box(), new THREE.MeshStandardMaterial({ map: paperTexture(r.pick), roughness: 0.5, side: THREE.DoubleSide }), { s: [0.8, 0.02, 0.6], parent: g });
-    sheet.position.set(r.x, ROLL_Y, -2.2);
-    flying.add(sheet);
-    task.finally(() => {
-      flying.delete(sheet);
-      drop(sheet);
-      strip.scale.y = BOX.h + 0.04;
-    });
-    env.sfx("paper");
-    await arc(task, sheet, new THREE.Vector3(x, TABLE_Y + BOX.h + 0.4, 1.0), 1.2, 450, ease.inOut, [3, 0, 1]);
-    flying.delete(sheet);
-    drop(sheet);
-    await task.tween(250, (k) => (strip.scale.y = Math.max(0.001, (BOX.h + 0.04) * k)), ease.outBack);
-    if (onBeat) {
-      // in time: a sparkle and a little golden star on the present
-      env.sfx("ding");
-      env.fx.sparkle(stage.world(x, TABLE_Y + BOX.h + 0.5, 2.8 + BOX.d / 2), { count: 34, colors: ["#ffd21e", "#fff6c8", r.pick.color], speed: 3.2, life: 0.9 });
-      const n2 = stars++;
-      const star = mesh(starGeo, mat("#ffd21e", { metalness: 0.5, roughness: 0.3, emissive: "#c88a00", emissiveIntensity: 0.5 }), {
-        p: [-BOX.w / 2 + 0.3 + ((n2 * 0.53) % (BOX.w - 0.6)), -BOX.h / 2 + 0.3 + ((n2 * 0.37 + 0.2) % (BOX.h - 0.6)), BOX.d / 2 + 0.06],
-        s: 0.001,
-        parent: card,
-        shadow: false,
-      });
-      task.finally(() => star.scale.setScalar(0.26));
-      await task.tween(260, (k) => star.scale.setScalar(Math.max(0.001, k * 0.26)), ease.outBack);
-    }
-  }
-  const starGeo = sealGeometry("star", 1, 0.08);
-
-  async function wrapFinish(task, ok) {
-    if (ok) {
-      finished = true;
-      const b = bow("#ffd21e", 1.4, card, [0, BOX.h / 2 + 0.2, 0]);
-      b.scale.setScalar(0.01);
-      const rib = mesh(G.box(), mat("#ffd21e", { roughness: 0.4 }), { s: [BOX.w + 0.08, BOX.h + 0.08, 0.22], parent: card });
-      rib.scale.x = 0.01;
-      task.finally(() => {
-        b.scale.setScalar(1.4);
-        rib.scale.x = 1;
-      });
-      env.sfx("bow");
-      await task.tween(300, (k) => (rib.scale.x = Math.max(0.01, k)));
-      await task.tween(450, (k) => b.scale.setScalar(Math.max(0.01, k * 1.4)), ease.outBack);
-      env.fx.sparkle(stage.world(0, TABLE_Y + 2.4, 1.0), { count: 60, colors: ["#ffd21e", "#fff6c8"], speed: 4, life: 1.2 });
-      env.sfx("ding");
-      await task.wait(500);
-      return;
-    }
-    // oops: the paper pops into confetti, and a penguin ends up wearing it
-    const last = strips[strips.length - 1]?.userData.pick ?? picks[0];
-    const cols = [...new Set(strips.map((s) => s.userData.pick.color))];
-    for (const s of strips) drop(s);
-    strips = [];
-    env.sfx("pop");
-    env.fx.confetti(stage.world(0, TABLE_Y + 1, 1.0), { count: 160, colors: cols.length ? cols : undefined, speed: 7 });
-    const r = rolls.get(last.id) ?? [...rolls.values()][0];
-    for (const h of hats) drop(h);
-    hats.clear();
-    const hat = buildWrappedBox(last, 0.75);
-    hat.rotation.set(0.2, 0.3, 0.25);
-    const head = r.penguin.rig.head;
-    head.add(hat);
-    hats.add(hat);
-    hat.position.set(0, 1.6, 0);
-    task.finally(() => hat.position.set(0, 0.55, 0));
-    await task.tween(450, (k) => (hat.position.y = 1.6 - k * 1.05), ease.outBounce);
-    env.sfx("boing");
-    await task.wait(300);
-  }
-
-  // ---- the duck gets wrapped -------------------------------------------------------------------
-  const duckSpot = { x: -5.6, z: 3.0, yaw: 0.5 };
-  async function wrapped(task, duck) {
-    const d = duck.group;
-    await walk(task, duck, -2.6, 3.0, 0);
-    const pick = picks[(Math.random() * picks.length) | 0];
-    const wrapBox = buildWrappedBox(pick, 1);
-    const H = duck.height * d.scale.y * 1.02 + 0.15; // tall enough to hide all of him
-    wrapBox.scale.set(1.4, H, 1.3);
-    wrapBox.position.set(d.position.x, H * 0.5, d.position.z);
-    wrapBox.scale.y = 0.001;
-    g.add(wrapBox);
-    let opened = false;
-    task.finally(() => {
-      // cut short, the parcel bursts open with a puff: he is never left hidden, nor shown at once
-      if (!opened) env.fx.puff(stage.world(wrapBox.position.x, 0.9, wrapBox.position.z), { count: 8, size: 0.4, rise: 0.8, spread: 1 });
-      drop(wrapBox);
-    });
-    env.sfx("paper");
-    await task.tween(350, (k) => {
-      wrapBox.scale.y = Math.max(0.001, H * k);
-      wrapBox.position.y = H * 0.5 * k;
-    }, ease.outBack);
-    d.visible = false;
-    task.finally(() => (d.visible = true));
+    await task.wait(350);
+    calm();
     env.sfx("bow");
-    await task.tween(1400, (k, raw) => {
-      wrapBox.rotation.z = Math.sin(raw * 40) * 0.12;
-      wrapBox.position.x = -2.6 + Math.sin(raw * 25) * 0.08;
+    // and is thrown onto its place
+    await Promise.all([
+      wheel.getOut(task),
+      ...[...entries.values()].map(async (e, i) => {
+        const p = e.parcel.group;
+        await task.wait(i * 220);
+        env.sfx("whoosh");
+        await Promise.all([
+          arc(task, p, V(e.place.x, PLACE_H, PLACE_Z), 3.0, 640, ease.inOut, [-Math.PI * 2, 0, 0]),
+          task.tween(640, (k) => p.scale.setScalar(0.5 + 0.5 * k)),
+        ]);
+        home(e);
+        env.sfx("clunk");
+        await task.tween(260, (k, raw) => {
+          const q = Math.sin(raw * Math.PI);
+          p.scale.set(1 + q * 0.12, 1 - q * 0.16, 1 + q * 0.12);
+        }, ease.linear);
+      }),
+    ]);
+  }
+
+  // The hint of the odd parcel, 0 to 3: it moves more, shows more of who is inside, then glows.
+  function wrapHint(level) {
+    const e = round?.odd;
+    if (!e || e.gone) return;
+    const was = e.parcel.hint;
+    e.parcel.setHint(level);
+    if (e.parcel.hint > was && env.current === "wrap") env.sfx("boing");
+    if (e.parcel.hint >= 3) e.place.pulse.trigger("hint");
+  }
+
+  // That place held a perfect parcel: a golden star, the penguins applaud, off to the cart.
+  async function wrapPerfect(task, pickId) {
+    const e = round?.entries.get(String(pickId));
+    if (!e || e.gone || e === round.odd) return task.wait(300);
+    const p = e.parcel.group;
+    e.gone = true;
+    const star = e.parcel.star();
+    env.sfx("ding");
+    applaud("happy");
+    env.fx.sparkle(stage.world(e.place.x, PLACE_H + PARCEL.h + 0.4, PLACE_Z + 0.6), { count: 40, colors: ["#ffd21e", "#fff6c8"], speed: 3.2, life: 1 });
+    task.finally(() => star.scale.setScalar(0.42));
+    await task.tween(300, (k) => star.scale.setScalar(Math.max(0.001, 0.42 * k)), ease.outBack);
+    await task.tween(560, (k, raw) => {
+      p.position.y = PLACE_H + Math.abs(Math.sin(raw * Math.PI * 2)) * 0.45;
+      p.rotation.y = Math.sin(raw * Math.PI * 2) * 0.2;
     }, ease.linear);
-    env.sfx("quack");
+    await toCart(task, e);
+  }
+
+  // The odd parcel is found: its paper bursts, who was inside is free, laughs, and runs off.
+  async function wrapReveal(task) {
+    const my = gen;
+    const e = round?.odd;
+    if (!e || e.gone) return task.wait(300);
+    const mine = round;
+    const p = e.parcel.group, pl = e.place;
+    e.gone = true;
+    pl.pulse.stop();
+    env.sfx("drumroll");
+    await task.tween(520, (k, raw) => {
+      p.rotation.z = Math.sin(raw * 38) * 0.09;
+      p.position.y = PLACE_H + Math.abs(Math.sin(raw * 16)) * 0.12;
+    }, ease.linear);
+    // the paper is off
     env.sfx("pop");
-    env.fx.confetti(stage.world(-2.6, 1.4, 3.0), { count: 120, colors: [pick.color, "#ffffff", "#ffd21e"], speed: 6 });
-    opened = true;
-    drop(wrapBox);
-    d.visible = true;
-    await duck.play("jump");
-    await duck.play("cheer");
-    await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw);
+    env.sfx("tada");
+    env.fx.confetti(stage.world(pl.x, PLACE_H + 1.2, PLACE_Z), { count: 170, colors: [pl.pick.color, "#ffffff", "#ffd21e"], speed: 7 });
+    env.fx.sparkle(stage.world(pl.x, PLACE_H + 1.6, PLACE_Z), { count: 50, colors: ["#ffd21e", "#fff6c8"], speed: 4, life: 1 });
+    e.parcel.open();
+    drop(p);
+    const who = e.parcel.stowaway();
+    const w = who.group;
+    const size = w.scale.x;
+    w.position.set(pl.x, PLACE_H, PLACE_Z);
+    w.scale.setScalar(0.001);
+    g.add(w);
+    extras.add(who);
+    task.finally(() => {
+      extras.delete(who);
+      drop(w);
+      if (my !== gen || round !== mine) return;
+      dropRound();
+    });
+    applaud("giggle");
+    if (who.rig) env.tasks.run("wrap:who", (t) => who.rig.play("hello", t));
+    await task.tween(380, (k) => w.scale.setScalar(Math.max(0.001, size * k)), ease.outBack);
+    // free: three hops of joy
+    await task.tween(1500, (k, raw) => {
+      const hop = Math.abs(Math.sin(raw * Math.PI * 3));
+      w.position.y = PLACE_H + hop * 0.7;
+      w.rotation.y = raw < 0.66 ? 0 : ((raw - 0.66) / 0.34) * Math.PI * 2;
+      w.scale.set(size * (1 + (1 - hop) * 0.06), size * (1 - (1 - hop) * 0.08), size * (1 + (1 - hop) * 0.06));
+    }, ease.linear);
+    w.scale.setScalar(size);
+    // the two other parcels were perfect: to the cart
+    const rest = [...mine.entries.values()].filter((x) => !x.gone);
+    rest.forEach((x, i) => env.tasks.run("wrap:tidy", async (t) => {
+      await t.wait(i * 180);
+      await toCart(t, x);
+    }));
+    // and off it goes, hopping along the front, out of the workshop
+    env.sfx("slide");
+    const far = 13.5;
+    const from = w.position.clone();
+    const dist = far - from.x;
+    w.rotation.y = Math.PI / 2;
+    await task.tween(350 + dist * 95, (k, raw) => {
+      const lane = Math.min(1, raw * 4);
+      w.position.set(from.x + dist * k, Math.abs(Math.sin(raw * dist * 1.9)) * 0.5 + PLACE_H * (1 - lane), PLACE_Z + lane * 2.9);
+    }, ease.in);
   }
 
   return {
     id: "wrap",
     stage,
     host,
-    duckSpot,
+    duckSpot: wheel.spot,
     pickables,
+    /** Where the three places are, in the stage's frame: `{ x, y (their top), z }`, left to right. */
+    places: [...places.values()].map((p) => ({ x: p.x, y: PLACE_H, z: PLACE_Z })),
     highlight(id, kind) {
-      rolls.get(id)?.pulse.trigger(kind);
+      places.get(id)?.pulse.trigger(kind);
     },
     clear() {
-      newBox();
-      present.scale.setScalar(1);
-      for (const h of hats) drop(h);
-      hats.clear();
-      for (const f of flying) drop(f);
-      flying.clear();
-      for (const r of rolls.values()) {
-        r.pulse.stop();
-        r.roll.position.y = ROLL_Y;
-        r.roll.rotation.x = 0;
-        r.glow.material.opacity = 0;
-      }
-      wrapBeat(null);
+      gen++;
+      dropRound();
+      for (const p of carted) drop(p);
+      carted = [];
+      for (const x of extras) drop(x.group);
+      extras.clear();
+      calm();
+      for (const p of places.values()) p.pulse.stop();
+      wheel.clear();
     },
     update(dt, t) {
-      for (const r of rolls.values()) r.pulse.update(dt);
-      present.rotation.y = Math.sin(t * 0.5) * 0.15;
-      flash = Math.max(0, flash - dt * 4);
-      if (beatMs) {
-        const ph = (performance.now() - beatT0) / beatMs;
-        const n = Math.floor(ph), f = ph - n;
-        if (n !== lastBeat) {
-          lastBeat = n;
-          flash = 1;
-          if (env.current === "wrap") env.sfx("tick");
-        }
-        // the cane swings from side to side, one side per beat, eased like a real metronome
-        pend.rotation.z = Math.cos(Math.PI * (n + f)) * 0.42;
-        const bob = Math.pow(1 - f, 3);
-        [...rolls.values()].forEach((r, i) => {
-          const hop = r.penguin.rig.hop;
-          hop.position.y = Math.sin(f * Math.PI) * 0.12;
-          hop.scale.set(1 + bob * 0.08, 1 - bob * 0.1, 1 + bob * 0.08);
-          hop.rotation.z = (i % 2 ? 1 : -1) * Math.sin(Math.PI * (n + f)) * 0.06;
-        });
+      wheel.update(dt, t);
+      decor.update(dt, t);
+      for (const p of places.values()) p.pulse.update(dt);
+      if (round) for (const e of round.entries.values()) if (!e.gone) e.parcel.update(dt);
+      for (const x of extras) {
+        x.rig?.update(dt, t);
+        x.tick?.(dt, t);
       }
-      lampM.emissiveIntensity = 0.3 + flash * 3;
-      lampGlow.material.opacity = flash * 0.9;
+      if (frenzy) {
+        // the penguins wrap as fast as they can, sheets of paper fly
+        frenzyT += dt;
+        host.list.forEach((p, i) => {
+          const s = Math.sin(t * 17 + i * 2);
+          p.rig.arms.forEach((a) => (a.pivot.rotation.z = a.side * (0.9 + Math.abs(s) * 1.5)));
+          p.rig.hop.position.y = Math.abs(Math.sin(t * 9 + i)) * 0.14;
+          p.rig.hop.rotation.z = s * 0.06;
+        });
+        if (frenzyT > 0.14) {
+          frenzyT = 0;
+          const pl = [...places.values()][(Math.random() * places.size) | 0];
+          env.fx.confetti(stage.world(pl.x, BENCH.y + 0.4, BENCH.z), { count: 5, colors: [pl.pick.color, "#ffffff"], speed: 4, life: 0.9, scale: 1.3 });
+        }
+      }
     },
-    sync: { wrapBeat },
-    methods: { wrapShow, wrapAdd, wrapFinish },
-    gags: { wrapped },
+    sync: { wrapHint },
+    methods: { wrapRun, wrapPerfect, wrapReveal },
+    gags: wheel.gags,
   };
 }

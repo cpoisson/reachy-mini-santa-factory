@@ -81,22 +81,16 @@ export const SHOTS = [
       [1450, `${F}.machineRun({ head: "yellow", body: "red", feet: "green" })`],
     ],
   },
-  // memory in rhythm, on the music's beat: the penguins show three papers, the same three go on
-  // the present, the bow
+  // spot the odd parcel: Micro Duck's wheel has run, three parcels stand, the reindeer's one bursts open
   {
     name: "wrap",
-    setupMs: 7000,
-    setup: [...go("wrap"), [ms(7000 + 400 - 2 * BEAT), `${F}.wrapBeat(${BEAT})`]],
+    setupMs: 12500,
+    setup: [...go("wrap"), [7000, `${F}.wrapRun("reindeer", "green")`]],
     ms: 4600,
     actions: [
-      [0, `SHOT.camL("wrap", [0, 5.8, 9.8], [0, 1.6, -0.9], [0, 5.1, 8.6], [0, 1.5, -0.7], 4600, "linear")`],
-      [400, `${F}.wrapShow("red")`],
-      [ms(400 + BEAT), `${F}.wrapShow("yellow")`],
-      [ms(400 + 2 * BEAT), `${F}.wrapShow("green")`],
-      [ms(400 + 3 * BEAT), `${F}.wrapAdd("red", true)`],
-      [ms(400 + 4 * BEAT), `${F}.wrapAdd("yellow", true)`],
-      [ms(400 + 5 * BEAT), `${F}.wrapAdd("green", true)`],
-      [ms(400 + 6 * BEAT), `${F}.wrapFinish(true)`],
+      [0, `SHOT.camL("wrap", [0, 7.6, 11.6], [0, 1.0, -1.5], [0, 6.6, 10.2], [0, 1.0, -1.3], 4600, "linear")`],
+      [400, `${F}.wrapHint(2)`],
+      [1800, `${F}.wrapReveal()`],
     ],
   },
   // the crane: three presents already on the pile, one more swings, drops, the pile wobbles

@@ -11,8 +11,7 @@ export const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "s
 export const MODE_KEYS = { story: "1", mail: "2", machine: "3", wrap: "4", sleigh: "5", flight: "6" };
 
 const PLACEHOLDER = { turn: " {numero}", machine_order: " {piece}", machine_toy: " {jouet}", machine_funny: " {jouet}",
-  machine_wish_yes: " {jouet}", machine_wish_surprise: " {jouet}", flight_done: " {nombre}", flight_stars: " {nombre}",
-  wrap_record: " {record}" };
+  machine_wish_yes: " {jouet}", machine_wish_surprise: " {jouet}", flight_done: " {nombre}", flight_stars: " {nombre}" };
 
 /** Toy names of the fixture: the part ids of toys.json, "bear spots wheels"; a wished body is "toy spots". */
 export function fixtureToyNames(toys = data("toys")) {
@@ -70,9 +69,9 @@ export function seeded(seed = 7) {
  */
 function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, clock = () => 0, drop = () => 0) {
   const s = {
-    menu: null, prompt: null, picks: null, letterAt: null, wish: null, stage: null, shown: [], added: [],
+    menu: null, prompt: null, picks: null, letterAt: null, wish: null, stage: null, oddAt: null, hint: 0,
     swinging: null, lean: 0, pile: 0, count: null, turn: null, mode: null,
-    flying: false, lane: null, objects: [], beat: null,
+    flying: false, lane: null, objects: [],
   };
   const resolve = (kinds, lane) => {
     const t = clock();
@@ -98,10 +97,9 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
     machineOrder: (wish) => { s.wish = wish; },
     machineStage: (slot) => { s.stage = slot; },
     machineRun: () => { s.stage = null; },
-    wrapBeat: (ms) => { s.beat = ms; },
-    wrapShow: (p) => { s.shown.push(p); },
-    wrapAdd: (p) => { s.added.push(p); },
-    wrapFinish: () => { s.shown = []; s.added = []; },
+    wrapRun: (odd, place) => { s.oddAt = place; s.hint = 0; s.round = (s.round ?? 0) + 1; },
+    wrapHint: (level) => { s.hint = level; },
+    wrapReveal: () => { s.oddAt = null; },
     sleighSwing: (size) => { s.swinging = size; },
     sleighDrop: () => { s.swinging = null; return { offset: drop(s) }; },
     sleighLand: (kind, lean) => { s.lean = lean; if (kind !== "slip") s.pile++; },
@@ -113,8 +111,8 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
     flightDrop: () => { resolve(["house"]); },
     celebrate: () => { s.flying = false; },
     reset: () => {
-      Object.assign(s, { letterAt: null, wish: null, stage: null, shown: [], added: [], swinging: null, lean: 0, pile: 0,
-        flying: false, lane: null, objects: [], beat: null });
+      Object.assign(s, { letterAt: null, wish: null, stage: null, oddAt: null, hint: 0, swinging: null, lean: 0, pile: 0,
+        flying: false, lane: null, objects: [] });
     },
   };
   const factory = new Proxy({}, {
@@ -163,7 +161,7 @@ export function bot({ menu = null, stopAfter = null, wrong = null, silent = null
     } else if (s.prompt === "go" || s.prompt === "mash") right = GO;
     else if (s.letterAt && s.picks) right = PICK(s.letterAt);
     else if (s.stage && s.picks) right = PICK(choose?.(s.stage, s.wish) ?? (s.wish?.slot === s.stage ? s.wish.pickId : "red"));
-    else if (s.beat && s.picks) right = PICK(s.shown[s.added.length]);
+    else if (s.oddAt && s.picks) right = PICK(s.oddAt);
     if (silent?.(sim, right)) return WAIT(1e9);
     if (!right) return WAIT(1e9);
     return wrong?.(sim, right) ?? right;

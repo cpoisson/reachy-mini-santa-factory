@@ -44,7 +44,7 @@
     },
     "wrap": {
       "label": "El envoltorio",
-      "hint": "Recuerda los papeles al ritmo"
+      "hint": "Encuentra el paquete raro"
     },
     "sleigh": {
       "label": "El trineo",
@@ -101,7 +101,6 @@
     "mash": "Pulsa rápido",
     "talk": "Habla",
     "player": "Duende",
-    "record": "Récord",
     "finale": "Feliz Navidad",
     "midnight": "Medianoche",
     "duckLetter": "Querido Papá Noel,\nno quiero ningún juguete.\nQuiero ser un duende de verdad.\nCuac",
