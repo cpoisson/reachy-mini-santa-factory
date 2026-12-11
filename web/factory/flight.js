@@ -14,10 +14,11 @@ import { arc, arcTo, drop } from "./kit.js";
 import { SLEIGH_HOME } from "./sleigh.js";
 
 const CRUISE = new THREE.Vector3(0, 11, -61); // sleigh, in the sleigh stage frame
-// the camera stays behind and above the sleigh: the sleigh a little below the middle of the
-// screen, the lanes running ahead of it to the horizon, the moon and the aurora on top
-const CAM_OFF = new THREE.Vector3(0, 8.5, 17);
-const LOOK_OFF = new THREE.Vector3(0, -3.2, -13);
+// the camera stays behind and above the sleigh, looking down on it: the sleigh a little above the
+// middle of the screen, the lanes running ahead of it to the hills; a cottage meeting the sleigh,
+// and the present falling into its chimney, stay above the pick buttons at the bottom
+const CAM_OFF = new THREE.Vector3(0, 10, 20);
+const LOOK_OFF = new THREE.Vector3(0, -6, -12);
 const LANE_W = 5.8; // between two lanes
 const MEET_Z = -10; // a chimney meets the sleigh ahead of it: the present, thrown, lands just under it
 const SPEED = 12; // units per second of the scrolling ground: everything comes at this speed
