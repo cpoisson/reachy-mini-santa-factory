@@ -9,6 +9,7 @@
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { toyName, partName } from '../web/engine/words.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = join(root, 'content');
@@ -17,19 +18,22 @@ export const CONTENT_DIR = join(root, 'content');
 export const PACK_FILES = ['pack.json', 'lines.json', 'guide.json', 'instructions.txt', 'greeting.txt'];
 
 // Lines said often: they need more variants, so that they do not sound repeated.
-export const FREQUENT = ['mail_good', 'mail_bad', 'machine_good', 'idle', 'turn'];
+export const FREQUENT = ['mail_good', 'mail_bad', 'machine_good', 'sleigh_perfect', 'sleigh_ok', 'flight_star', 'idle', 'turn'];
 const MIN_VARIANTS = 3;
 const MIN_FREQUENT = 5;
 // The placeholders every variant of a category must keep, and every placeholder the engine fills.
 export const PLACEHOLDERS = {
   turn: ['{numero}'],
-  machine_order: ['{jouet}'],
+  machine_order: ['{piece}'],
   machine_toy: ['{jouet}'],
+  machine_wish_yes: ['{jouet}'],
+  machine_wish_surprise: ['{jouet}'],
   machine_funny: ['{jouet}'],
   wrap_record: ['{record}'],
   flight_done: ['{nombre}'],
+  flight_stars: ['{nombre}'],
 };
-const KNOWN_PLACEHOLDERS = ['{numero}', '{prenom}', '{jouet}', '{nombre}', '{record}'];
+const KNOWN_PLACEHOLDERS = ['{numero}', '{prenom}', '{jouet}', '{piece}', '{nombre}', '{record}'];
 // Only one line asks a question: the microphone opens for the child's answer.
 const QUESTIONS = ['wish_ask'];
 const MAX_WORDS = 14;
@@ -149,15 +153,17 @@ export function checkData(data) {
   for (const pick of data.picks ?? []) {
     if (typeof pick.color !== 'string' || typeof pick.seal !== 'string') problem(`pick « ${pick.id} »: couleur ou sceau manquant`);
   }
-  const toyIds = new Set();
-  for (const toy of data.toys ?? []) {
-    const where = `jouet « ${toy.id} »`;
-    if (toyIds.has(toy.id)) problem(`${where}: id en double`);
-    toyIds.add(toy.id);
-    if (toy.funny) {
-      if (toy.steps) problem(`${where}: un jouet rigolo n'a pas de pièces`);
-    } else if (!Array.isArray(toy.steps) || toy.steps.length !== 3 || toy.steps.some((id) => !pickIds.includes(id))) {
-      problem(`${where}: il faut trois pièces parmi ${pickIds.join(', ')}`);
+  const slots = data.toys?.slots;
+  if (!Array.isArray(slots) || slots.length !== 3) problem('content/toys.json: « slots » doit donner les trois emplacements (tête, corps, pieds)');
+  else {
+    const partIds = new Set();
+    for (const slot of slots) {
+      for (const id of pickIds) {
+        const part = data.toys.parts?.[slot]?.[id];
+        if (!isText(part)) problem(`content/toys.json: pièce « parts.${slot}.${id} » manquante`);
+        else if (partIds.has(part)) problem(`content/toys.json: pièce « ${part} » en double`);
+        else partIds.add(part);
+      }
     }
   }
   const emotions = new Set(data.emotions?.moves ?? []);
@@ -182,7 +188,7 @@ export function checkLanguage(dir, data, reference = null) {
   const load = (name) => (missing.includes(name) ? null : readJson(join(dir, name), problem, `${label}/${name}`));
   const text = (name) => (missing.includes(name) ? null : readFileSync(join(dir, name), 'utf8'));
   const pickIds = (data.picks ?? []).map((p) => p.id);
-  const toyIds = (data.toys ?? []).map((t) => t.id);
+  const slots = data.toys?.slots ?? [];
   const modes = modeIds(data);
 
   // Keys and placeholders of a pack object against the French one.
@@ -205,6 +211,7 @@ export function checkLanguage(dir, data, reference = null) {
   // pack.json: language, picks, go words, games, toy names, number words, screen texts
   const pack = load('pack.json');
   let longestToy = '';
+  let longestPiece = '';
   if (pack) {
     const file = `${label}/pack.json`;
     if (!isText(pack.name)) problem(`${file}: « name » (nom de la langue, écrit dans la langue elle-même) manquant`);
@@ -238,15 +245,49 @@ export function checkLanguage(dir, data, reference = null) {
     }
     for (const id of Object.keys(pack.modes ?? {})) if (!modes.includes(id)) problem(`${file}: jeu « modes.${id} » inconnu`);
 
-    for (const id of toyIds) {
-      const name = pack.toyNames?.[id];
-      if (!isText(name)) problem(`${file}: jouet « toyNames.${id} » manquant`);
-      else {
-        checkSpeech(problem, name, `${file}: jouet « toyNames.${id} »`);
+    // Toy names: the words of each part, and the templates that compose a toy (27 names) and a wish.
+    const names = pack.toyNames ?? {};
+    const partsOk = slots.length > 0 && slots.every((slot) => pickIds.every((id) => isText(names.parts?.[slot]?.[id])));
+    for (const slot of slots) {
+      for (const id of pickIds) {
+        const word = names.parts?.[slot]?.[id];
+        if (!isText(word)) problem(`${file}: pièce « toyNames.parts.${slot}.${id} » manquante`);
+        else checkSpeech(problem, word, `${file}: pièce « toyNames.parts.${slot}.${id} »`);
+      }
+    }
+    for (const key of Object.keys(names)) if (!['toy', 'wish', 'parts'].includes(key)) problem(`${file}: « toyNames.${key} » inconnu`);
+    for (const key of Object.keys(names.parts ?? {})) if (!slots.includes(key)) problem(`${file}: « toyNames.parts.${key} » inconnu`);
+    const templateOk = (template, where, allowed) => {
+      if (!isText(template)) {
+        problem(`${where} manquant`);
+        return false;
+      }
+      for (const [found, key] of template.matchAll(/\{(\w+)\}/g)) {
+        if (!allowed.includes(key)) problem(`${where}: placeholder « ${found} » inconnu (${allowed.map((k) => `{${k}}`).join(', ')})`);
+      }
+      return true;
+    };
+    const toyTemplate = (head) => (names.toy && typeof names.toy === 'object' ? names.toy[head] : names.toy);
+    const toyTemplatesOk = names.toy && typeof names.toy === 'object'
+      ? pickIds.map((id) => templateOk(names.toy[id], `${file}: « toyNames.toy.${id} »`, slots)).every(Boolean)
+      : templateOk(names.toy, `${file}: « toyNames.toy »`, slots);
+    const wishOk = slots.map((slot) => templateOk(names.wish?.[slot], `${file}: « toyNames.wish.${slot} »`, [slot])).every(Boolean);
+    if (partsOk && toyTemplatesOk) {
+      const combos = slots.reduce((all, slot) => all.flatMap((toy) => pickIds.map((id) => ({ ...toy, [slot]: id }))), [{}]);
+      for (const toy of combos) {
+        const name = toyName(toy, names);
+        checkSpeech(problem, name, `${file}: jouet « ${slots.map((slot) => toy[slot]).join(' ')} » (${toyTemplate(toy.head)})`);
         if (wordCount(name) > wordCount(longestToy)) longestToy = name;
       }
     }
-    for (const id of Object.keys(pack.toyNames ?? {})) if (!toyIds.includes(id)) problem(`${file}: jouet « toyNames.${id} » inconnu`);
+    if (partsOk && wishOk) {
+      for (const slot of slots) {
+        for (const id of pickIds) {
+          const piece = partName(slot, id, names);
+          if (wordCount(piece) > wordCount(longestPiece)) longestPiece = piece;
+        }
+      }
+    }
 
     if (!Array.isArray(pack.numbers) || pack.numbers.length < 21) {
       problem(`${file}: « numbers » doit donner les nombres en lettres, de zéro à vingt au moins`);
@@ -287,8 +328,8 @@ export function checkLanguage(dir, data, reference = null) {
       const question = QUESTIONS.includes(category);
       variants.forEach((variant, i) => {
         const itemWhere = `${where} variante ${i + 1}`;
-        // Words counted as spoken: {jouet} is the longest toy name of the pack.
-        const counted = String(variant).replaceAll('{jouet}', longestToy || '{jouet}');
+        // Words counted as spoken: {jouet} is the longest toy name of the pack, {piece} its longest wish.
+        const counted = String(variant).replaceAll('{jouet}', longestToy || '{jouet}').replaceAll('{piece}', longestPiece || '{piece}');
         checkSpeech(problem, variant, itemWhere, { maxWords: MAX_WORDS, question, counted });
         if (question && !/\?\s*$/.test(String(variant))) problem(`${itemWhere}: la réplique doit finir par une question`);
         for (const placeholder of PLACEHOLDERS[category] ?? []) {
@@ -377,7 +418,7 @@ function main(args) {
   const loadProblems = [];
   const data = loadData(CONTENT_DIR, (message) => loadProblems.push(message));
   report(
-    `content/, données : ${data.picks?.length ?? 0} couleurs, ${data.toys?.length ?? 0} jouets, ` +
+    `content/, données : ${data.picks?.length ?? 0} couleurs, ${(data.toys?.slots ?? []).length} emplacements de jouet, ` +
       `${Object.keys(data.lines ?? {}).length} catégories de répliques`,
     [...loadProblems, ...checkData(data)],
   );

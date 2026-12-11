@@ -32,38 +32,49 @@
     },
     "mail": {
       "label": "El correo",
-      "hint": "Ordena las cartas"
+      "hint": "Encuentra la carta en los sacos"
     },
     "machine": {
       "label": "La máquina",
-      "hint": "Fabrica juguetes"
+      "hint": "Inventa tu juguete"
     },
     "wrap": {
       "label": "El envoltorio",
-      "hint": "Recuerda los papeles"
+      "hint": "Recuerda los papeles al ritmo"
     },
     "sleigh": {
       "label": "El trineo",
-      "hint": "Carga sin inclinar"
+      "hint": "Apila los regalos con la grúa"
     },
     "flight": {
       "label": "El reparto",
-      "hint": "Entrega los regalos"
+      "hint": "Vuela y entrega los regalos"
     }
   },
   "toyNames": {
-    "train": "un tren pequeño",
-    "teddy": "un osito de peluche",
-    "robot": "un robot que baila",
-    "rocket": "un cohete",
-    "drum": "un tambor",
-    "kite": "una cometa",
-    "car": "un cochecito",
-    "doll": "una muñeca",
-    "giant_rubber_duck": "un pato de goma gigante",
-    "sock_with_wheels": "un calcetín con ruedas",
-    "square_ball": "una pelota cuadrada",
-    "teddy_with_propeller": "un osito con hélice"
+    "toy": "{head} {body} {feet}",
+    "wish": {
+      "head": "{head}",
+      "body": "un juguete {body}",
+      "feet": "un juguete {feet}"
+    },
+    "parts": {
+      "head": {
+        "red": "un oso",
+        "green": "un conejo",
+        "yellow": "un dragón"
+      },
+      "body": {
+        "red": "de lunares",
+        "green": "de rayas",
+        "yellow": "saltarín"
+      },
+      "feet": {
+        "red": "con ruedas",
+        "green": "con cohetes",
+        "yellow": "con aletas"
+      }
+    }
   },
   "screen": {
     "title": "La Fábrica de Juguetes de Papá Noel",

@@ -32,38 +32,49 @@
     },
     "mail": {
       "label": "O correio",
-      "hint": "Separa as cartas"
+      "hint": "Encontra a carta nos sacos"
     },
     "machine": {
       "label": "A máquina",
-      "hint": "Fabrica brinquedos"
+      "hint": "Inventa o teu brinquedo"
     },
     "wrap": {
       "label": "O embrulho",
-      "hint": "Lembra-te dos papéis"
+      "hint": "Lembra-te dos papéis ao ritmo"
     },
     "sleigh": {
       "label": "O trenó",
-      "hint": "Carrega sem inclinar"
+      "hint": "Empilha os presentes com a grua"
     },
     "flight": {
       "label": "As entregas",
-      "hint": "Entrega os presentes"
+      "hint": "Voa e entrega os presentes"
     }
   },
   "toyNames": {
-    "train": "um comboio pequeno",
-    "teddy": "um urso de peluche",
-    "robot": "um robô que dança",
-    "rocket": "um foguete",
-    "drum": "um tambor",
-    "kite": "um papagaio de papel",
-    "car": "um carrinho",
-    "doll": "uma boneca",
-    "giant_rubber_duck": "um pato de borracha gigante",
-    "sock_with_wheels": "uma meia com rodinhas",
-    "square_ball": "uma bola quadrada",
-    "teddy_with_propeller": "um urso com hélice"
+    "toy": "{head} {body} {feet}",
+    "wish": {
+      "head": "{head}",
+      "body": "um brinquedo {body}",
+      "feet": "um brinquedo {feet}"
+    },
+    "parts": {
+      "head": {
+        "red": "um urso",
+        "green": "um coelho",
+        "yellow": "um dragão"
+      },
+      "body": {
+        "red": "às bolinhas",
+        "green": "às riscas",
+        "yellow": "de mola"
+      },
+      "feet": {
+        "red": "com rodas",
+        "green": "com foguete",
+        "yellow": "com barbatanas"
+      }
+    }
   },
   "screen": {
     "title": "A Fábrica de Brinquedos do Pai Natal",

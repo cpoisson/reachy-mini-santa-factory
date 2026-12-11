@@ -243,52 +243,100 @@ io = {
   nextInput({ timeoutMs, verdict }),  // Promise → input, or null after timeoutMs with no input at all
   title(),                   // optional: title screen, resolves when the children come back
   listen({ timeoutMs }),     // optional: Promise → { heard }
+  now(),                     // optional: a clock in ms (only differences count); else Date.now()
   sleep(ms), random(), signal,
   store: { get(key), set(key, value) }
 }
 ```
 
 `input` is one of `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", key }`,
-`{ type: "menu" }`, `{ type: "stir" }`. The rules of Potion Lab's engine hold unchanged (read
-`web/engine/game.js`, the reference): every wait goes through the abort guard; the buffer is drained
-(`nextInput({ timeoutMs: 0 })`) before every real wait; `verdict(input)` returns `"ok"`,
+`{ type: "menu" }`, `{ type: "stir" }`. The rules of Potion Lab's engine hold unchanged: every wait
+goes through the abort guard; the buffer is drained (`nextInput({ timeoutMs: 0 })`) before every
+real wait, except inside the flight's sky where inputs are live; `verdict(input)` returns `"ok"`,
 `"not_now"` or `"unknown"`; `{ type: "menu" }` can arrive at any time; a failing voice, gesture or
-animation never blocks the game.
+animation never blocks the game. Lines are said only through the categories of the pack, never two
+at once; in the flight's sky a line is said without stopping the game (and dropped if another one is
+being said).
 
 **Nobody plays.** After `settings.idleMs` (20 s) with no input, a reminder (`idle`); at the third in
 a row, `back_to_title`, the scene is cleared and `io.title()` is called. Any input resets the count.
 
+**Pace.** `settings.pace` is `"normal"` or `"slow"`; when it is not set, the game is slow when
+played by voice (`settings.playMode === "voice"`). Slow, each scene's `slow` numbers of
+`scenes.json` replace its own: the crane swings much slower and forgives more, the wrap's beat is
+slower and every right paper is on it, the sky's things come from further and the houses' windows
+are wide. The shell game is the same.
+
 **Menu.** `1` Story (all scenes in order), `2`…`6` one workshop alone (`mail`, `machine`, `wrap`,
 `sleigh`, `flight`), in a loop until Escape. With several players the turn passes to the next child
-at each item (letter, toy, sequence, present); `turn` is said only when the player changes.
+at each item (letter, slot of a toy, sequence, present); `turn` is said only when the player
+changes. The flight is for everyone.
 
-**Games.** Rounds are short in Story (the numbers of `scenes.json`, key `story`), longer alone (`solo`).
+**Games.** Rounds are short in Story (the numbers of `scenes.json`, key `story`), longer alone
+(`solo`). Every round shows its progress with `setCount` and ends with `celebrate()`.
 
 1. `outside` (Story only): `goTo`, `duck("slide_in")` while Reachy says `arrival`, he looks at the
    screen; `setPrompt("go")`; Go: `openDoor()`, `door_open`.
-2. `mail`: for each letter a random seal: `mailLetter(id)`; wait for a pick. Right bag:
-   `mailSort(id, true)`, sometimes `mail_good`. Wrong: `mailSort(wrong, false)`, `mail_bad` (kind),
-   try again; after two wrong picks `flashPick(id, "hint")`. Once per round, between two letters,
-   `duck("fall_in_bag")` and `duck_bag`. End: `mail_done`, `celebrate()`.
-3. `machine`: a toy of `toys.json` (not funny): `machineOrder(toy)`, `machine_order` with `{jouet}`,
-   `setObjective(steps)`; picks in order as in `mail` (`machineFeed`); then `setPrompt("go")`, Go:
-   `machineRun(toy)`, `machine_toy`. One time in four in Story (never the first toy), before Go, the
-   duck pulls the lever himself: `duck("pull_lever")`, `machineRun(funnyToy)`, `duck_lever`,
-   `machine_funny`; that toy counts as done.
-4. `wrap`: sequence starting at `start` picks, shown with `wrapShow` (`wrap_watch`), then repeated
-   (`wrap_your_turn`, `setObjective({ hidden: true })`, `wrapAdd`). Success: `wrapFinish(true)`,
-   one pick longer, up to `max`. A mistake: `wrapFinish(false)`, `wrap_oops` (funny, never sad),
-   the record is shown (`setRecord`, `store`), next child restarts at `start`. In Story the scene
-   ends after `rounds` presents whatever happens. Once: `duck("wrapped")`, `duck_wrapped`.
-5. `sleigh`: `presents` presents of random size; `sleighOffer(size)`, picks `red` = left,
-   `yellow` = right; `sleighLoad(side, diff)`. If `|diff| > tiltMax`: `sleighSpill()`,
-   `sleigh_spill`, that present is offered again. End when all are loaded: `sleighReady()`,
-   `sleigh_done`. Once: `duck("hide_in_sack")`, `duck_sack`.
+2. `mail`, the shell game. For each letter: `mailLetter(place)`, `mailShuffle(swaps, stepMs)`, then
+   a pick (`mail_watch` before the first letter, `mail_find` after its shuffle, both at every letter
+   when slow). The engine follows the letter's sack through the swaps. Letter `i` has
+   `min(swaps[1], swaps[0] + ⌊i/2⌋)` swaps, one every `stepMs[0] − i·(stepMs[0] − stepMs[1])/9` ms
+   (at least `stepMs[1]`): two slow swaps first; `mail_faster` when the count grows. The first swap
+   always moves the letter's sack; the same two places are never swapped twice in a row. Right:
+   `mailOpen(place, true)`, sometimes `mail_good`. Wrong: `mailOpen(place, false)` (something funny
+   pops out), `mail_bad`, then a pick among the places not opened yet; after two wrong sacks
+   `mailReveal(place)` and `mail_hint`. Once per round, between two letters, `duck("fall_in_bag")`
+   and `duck_bag`. End: `mail_done`.
+3. `machine`, the toy inventor. For each toy: `machineOrder(wish)`, a `{ slot, pickId }` (always for
+   the first toy, then with `wishChance`) with `machine_order` (`{piece}`: the wished part in words),
+   or `null` with `machine_free`. Then for each slot of `toys.json`, in order: `machineStage(slot)`
+   (`machine_head`, `machine_body`, `machine_feet` for the first toy, at every toy when slow), a
+   free pick, `machineFeed(slot, pick)`; then `machineStage(null)`, `machine_go`, Go:
+   `machineRun({ head, body, feet })` and the toy's name in words (`{jouet}`): `machine_toy` with no
+   wish, `machine_wish_yes` when the wish is in the toy, `machine_wish_surprise` when it is not
+   (never wrong). `machineOrder(null)` after. With several players each child chooses one slot. The
+   duck's gag, once in the Story (never the first toy) and with `funnyChance` alone: after one or two
+   slots `duck("pull_lever")`, the missing parts come at random, `machineRun(toy)` with `duck_lever`,
+   then `machine_funny`; no Go for that toy. End: `machine_done`.
+4. `wrap`, memory in rhythm. For each present: `wrapBeat(beatMs)`, the sequence (from `start` papers)
+   shown with `wrapShow`, one per beat (`wrap_watch` for the first present, or slow), `wrap_your_turn`,
+   then repeated (`setObjective({ hidden: true })`). A right paper calls `wrapAdd(pick, onBeat)`:
+   `onBeat` when the press is within `onBeat × beatMs` of a beat of the grid started at `wrapBeat`
+   (measured with `io.now()`); off the beat it is still right. All on the beat: `wrap_rhythm`, else
+   sometimes `wrap_good`; `wrapFinish(true)`, one paper longer, up to `max`. A wrong paper:
+   `wrapFinish(false)`, `wrap_oops` (funny, never sad), the record is shown (`setRecord`, `store`),
+   the next child restarts at `start`. `wrapBeat(null)` once the paper is repeated or the round left.
+   In Story the scene ends after `rounds` presents whatever happens; alone (`rounds: 0`) it goes on
+   until Escape. Once: `duck("wrapped")`, `duck_wrapped`.
+5. `sleigh`, the crane. Go is the only input (`setPicks(null)`). For each present of random size:
+   `sleighSwing(size, periodMs)` (`sleigh_go` for the first, or slow), Go, `sleighDrop()` →
+   `{ offset }`: `|offset| ≤ perfect` (0.2) lands `"perfect"` (`sleigh_perfect`), `≤ ok` (0.6) `"ok"`
+   (sometimes `sleigh_ok`), farther `"slip"`: `sleighLand("slip", lean)`, `sleigh_slip`, the same
+   present swings again 1.25 times slower; at its third drop Comète guides it (`"ok"`). The pile's
+   lean adds `offset × weight` (0.3, 0.45, 0.6 for sizes 1 to 3), kept within -1…1, and goes to
+   `sleighLand(kind, lean)`. Past `spillAt` (0.8): `sleighSpill()`, `sleigh_spill`, the top present
+   is off the pile, the lean is 0 again; twice a round at most. The swing gets 5 % faster per present
+   on the pile (down to `fastest` × `periodMs`). `setCount` is the presents on the pile; the round
+   ends when the pile has them all: `sleighReady()`, `sleigh_done`. Once: `duck("hide_in_sack")`,
+   `duck_sack`.
 6. `flight`: `setPrompt("mash")`, each Go adds `1 / taps` to `flightCharge`; it leaks slowly
-   (one step every `leakMs` with no Go). Full: `takeoff()`, `takeoff` line, `duck("ride")`. Then
-   `houses` houses: `flightHouse(id, windowMs)` not awaited, wait for a pick for `windowMs`: the right
-   one `flightDrop(id, true)`, a wrong one `flightDrop(pick, false)`, none: nothing. `setCount`.
-   End: `flight_done` with `{nombre}` presents delivered. No failure.
+   (one step every `leakMs` with no Go). Full: `takeoff()`, `takeoff` line, `duck("ride")`,
+   `duck_ride`. Then the sky, `flight_houses`: the sleigh starts in the middle lane
+   (`flightLane("green")`), every pick moves it at once (`flightLane(pick)`). A pattern of rows,
+   deterministic with `io.random`, is played on a scheduler that waits for inputs and timers together
+   (`io.nextInput({ timeoutMs })` and `io.now()`; a late event runs as soon as it can, in order):
+   `flightSpawn(kind, lane, etaMs)` (not awaited) `etaMs` before each arrival. Arriving in the
+   sleigh's lane, a star is caught (`flightHit("star", lane)`, sometimes `flight_star`), a cloud
+   bumps it (`flightHit("cloud", lane)`, sometimes `flight_cloud`, nothing lost); in another lane,
+   `flightHit("miss", lane)`. A house opens a window of `windowMs` (`setPrompt("go")`): Go in its lane
+   `flightDrop(true)`, in another lane `flightDrop(false)` (sometimes `flight_good`, `flight_miss`);
+   no Go: `flightHit("miss", lane)`. The pattern is fair: about `houses` houses three to five rows
+   apart, in a lane other than the last house's, announced early (`houseEtaMs` > `etaMs`), alone in
+   their row, nothing arriving during their window; at most one cloud per row and never in the
+   house's lane just before it; the first two rows bring stars only; the rows come closer, from
+   `rowMs[0]` to `rowMs[1]`. `setCount` counts the houses passed. End: `flight_done` with
+   `{nombre}` presents delivered, `flight_stars` with `{nombre}` stars when there are any. No failure.
+   In the Story the take-off follows "The story" below.
 7. `finale` (Story only): `goTo("finale")`, `merry_christmas`, dance (`emote`), `finale(text)`,
    `duck("wave")`; then `bye` and back to the menu. With `io.listen`, before the finale: `wish_ask`
    (the child says the present they dream of), `io.listen`, Reachy answers by himself.
@@ -296,8 +344,14 @@ at each item (letter, toy, sequence, present); `turn` is said only when the play
 **Gestures and looks.** The emotion of a line comes from `content/lines.json`. `io.look("screen")`
 before each duck gag and each `machineRun`, `io.look("front")` after the line that follows.
 
-Tests (`test/engine/`): every game played to the end with a fake io and a fake factory that records
-calls; the menu; Escape at any time; nobody plays; several players; aborted signal.
+**Autoplay.** `?autoplay` answers every wait with a random input its `verdict` accepts: every game
+ends with such inputs (a slipping present is guided at its third drop, spills are limited, a mistake
+in the wrap ends that present).
+
+Tests (`test/engine/`): every game played to the end with a fake io on virtual time (`io.now`) and a
+fake factory where each method of the contract exists, resolves and records its call; the ramps; the
+flight's pattern (a property test over many seeds) and scheduler; the toy names; the menu; Escape at
+any time; nobody plays; several players; aborted signal; a Story with random inputs.
 
 ## Route C: content
 
@@ -309,13 +363,28 @@ Language pack `content/<lang>/` (French first, the source of the others):
 | File | Content |
 |---|---|
 | `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken } }`…), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
-| `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `idle`, `turn`) |
+| `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`) |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |
 
+`toyNames` composes the 27 toys from their parts, so that every language can agree its words:
+
+```json
+{ "toy": "{head} {body} {feet}",
+  "wish": { "head": "{head}", "body": "un jouet {body}", "feet": "un jouet {feet}" },
+  "parts": { "head": { "red": "un ours", "green": "un lapin", "yellow": "un dragon" },
+             "body": { "red": "à pois", "green": "à rayures", "yellow": "à ressort" },
+             "feet": { "red": "à roulettes", "green": "à fusée", "yellow": "à palmes" } } }
+```
+
+`toy` is the template of a toy's name (`{jouet}`: "un ours à pois à roulettes"); it may be one
+template per head pick (`{ "red": …, "green": …, "yellow": … }`) for a language whose words agree
+with the head. `wish.<slot>` names one wished part alone (`{piece}`). `toyName(toy, toyNames)` and
+`partName(slot, pick, toyNames)` of `web/engine/words.js` compose them.
+
 Writing rules: see [personnalite.md](personnalite.md). `node scripts/check-content.mjs` checks every
-pack against `lines.json` and the placeholders (`{numero}`, `{jouet}`, `{nombre}`, `{record}`,
-`{prenom}`).
+pack against `lines.json` and the placeholders (`{numero}`, `{jouet}`, `{piece}`, `{nombre}`,
+`{record}`, `{prenom}`), and every one of the 27 toy names.
 
 ## Route R: the robot layer
 

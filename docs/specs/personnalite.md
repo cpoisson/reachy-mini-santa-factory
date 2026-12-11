@@ -80,14 +80,15 @@ dernières, qui restent un travail de relecture :
 - Pas de question : personne ne peut lui répondre. Seule exception, `wish_ask`, qui finit par une
   question, car le micro s'ouvre pour la réponse.
 - Au moins trois variantes par catégorie, cinq pour les plus fréquentes (`mail_good`, `mail_bad`,
-  `machine_good`, `idle`, `turn`).
-- Les placeholders : `{numero}` dans `turn`, `{jouet}` dans `machine_order`, `machine_toy` et
-  `machine_funny` (le nom avec son article : « un petit train »), `{record}` dans `wrap_record`,
-  `{nombre}` dans `flight_done`. `{prenom}` sert aux textes de la page (`guide.json`, `page`).
+  `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`).
+- Les placeholders : `{numero}` dans `turn`, `{piece}` dans `machine_order` (la pièce souhaitée :
+  « un jouet à pois »), `{jouet}` dans `machine_toy`, `machine_wish_yes`, `machine_wish_surprise` et
+  `machine_funny` (le nom composé avec son article : « un ours à pois à roulettes »), `{record}` dans
+  `wrap_record`, `{nombre}` dans `flight_done` et `flight_stars`. `{prenom}` sert aux textes de la page (`guide.json`, `page`).
 - Ne pas répéter une consigne que les enfants connaissent déjà : seules les répliques d'intro et
   d'information (`door_ask`, `machine_go`, `flight_houses`…) disent quoi faire.
 - Les répliques sont lues par une voix de synthèse ou reformulées par un modèle : elles doivent
-  sonner naturelles à voix haute. Les noms de jouets changent de genre (« un tambour », « une
+  sonner naturelles à voix haute. Les noms de jouets changent de genre (« un ours », « une
   fusée ») et `{nombre}` peut valoir un ou zéro : les répliques évitent les accords qui en
   dépendent.
 

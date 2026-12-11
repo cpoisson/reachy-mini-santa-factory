@@ -73,7 +73,7 @@ for (const [id, key] of Object.entries(MODE_KEYS)) {
 
 test("Escape pressed during a speech is not lost", T, async () => {
   const f = await play({ script: [MODE("2"), bot(), ABORT], noise: [{ on: "say", match: /^mail_intro/, inputs: [MENU] }] });
-  assert.equal(f.calls("mailSort").length, 0); // nothing is played: the menu comes first
+  assert.equal(f.calls("mailOpen").length, 0); // nothing is played: the menu comes first
   assert.equal(count(f.cats(), "menu"), 2);
 });
 
@@ -85,9 +85,9 @@ test("Escape pressed during an animation is not lost either", T, async () => {
 
 test("other keys pressed during a speech are dropped, not queued", T, async () => {
   const f = await play({ script: [MODE("2"), bot(), ABORT], noise: [{ on: "say", match: /^mail_intro/, inputs: [PICK("red"), PICK("red"), PICK("red")] }] });
-  // the letter waits for a pick that is not one of the dropped ones: the first sort comes from the bot
-  assert.equal(f.calls("mailSort").length >= 1, true);
-  assert.equal(f.log.filter((e) => e.name === "input" && e.args[0].type === "pick").length, f.calls("mailSort").length);
+  // the sack waits for a pick that is not one of the dropped ones: the first sack opened comes from the bot
+  assert.equal(f.calls("mailOpen").length >= 1, true);
+  assert.equal(f.log.filter((e) => e.name === "input" && e.args[0].type === "pick").length, f.calls("mailOpen").length);
 });
 
 test("Escape on the menu goes back to the title screen; the menu is announced again", T, async () => {
@@ -167,21 +167,22 @@ test("several players: the turn passes at each letter, said only when the child 
   assert.deepEqual(shown(f.calls("setTurn")).slice(0, 4), [[1], [2], [3], [1]]);
 });
 
-test("several players: a wrong bag does not change the child, nor repeat the line", T, async () => {
+test("several players: a wrong sack does not change the child, nor repeat the line", T, async () => {
   let n = 0;
+  const others = (id) => ["red", "green", "yellow"].filter((x) => x !== id);
   const f = await play({
-    script: [MODE("2"), limited(bot({ wrong: (_, right) => (n++ < 3 ? PICK(right.id === "red" ? "green" : "red") : undefined) }), 5), ABORT],
+    script: [MODE("2"), limited(bot({ wrong: (_, right) => (n < 2 ? PICK(others(right.id)[n++]) : undefined) }), 5), ABORT],
   }, makeContent({ players: 2 }));
   assert.deepEqual(turnLines(f).slice(0, 2), ["one", "two"]);
   const t = f.trace();
-  // between the first letter and the second turn line: three wrong bags and one right one, one turn line only
+  // between the first letter and the second turn line: two wrong sacks and the right one, one turn line only
   const from = t.indexOf("say:turn");
   const second = t.indexOf("say:turn", from + 1);
-  assert.equal(t.slice(from, second).filter((x) => x.startsWith("factory.mailSort")).length, 4);
+  assert.equal(t.slice(from, second).filter((x) => x.startsWith("factory.mailOpen")).length, 3);
 });
 
-test("several players: the sleigh, the machine and the wrap pass the turn at each item too", T, async () => {
-  for (const [id, per] of [["machine", 5], ["sleigh", 10]]) {
+test("several players: the sleigh, the machine (each slot) and the wrap pass the turn at each item too", T, async () => {
+  for (const [id, per] of [["machine", 4 * 3], ["sleigh", 10]]) {
     const f = await play({ script: [bot({ menu: MODE_KEYS[id], stopAfter: `${id}_done` })] }, makeContent({ players: 2 }));
     // (the next pass has already called its first child when the bot stops)
     const lines = turnLines(f);
@@ -189,8 +190,9 @@ test("several players: the sleigh, the machine and the wrap pass the turn at eac
     assert.ok(lines.every((x, i) => x === (i % 2 === 0 ? "one" : "two")), id);
   }
   const f = await play({ script: [bot({ menu: "1", stopAfter: "wrap_done" })] }, makeContent({ players: 2 }));
-  // mail 6, machine 2, wrap 3: eleven children in a row, the twelfth is the first of the sleigh
-  assert.deepEqual(turnLines(f).slice(0, 11), Array.from({ length: 11 }, (_, i) => (i % 2 === 0 ? "one" : "two")));
+  // mail 5, machine 2 toys of three slots, wrap 3: fourteen children in a row
+  assert.ok(turnLines(f).length >= 14);
+  assert.deepEqual(turnLines(f).slice(0, 14), Array.from({ length: 14 }, (_, i) => (i % 2 === 0 ? "one" : "two")));
 });
 
 test("several players: the flight is for everyone, no turn", T, async () => {
@@ -247,10 +249,13 @@ test("a failing voice does not block the Story", T, async () => {
 test("a failing animation does not block the Story", T, async () => {
   const f = await play({
     script: [bot({ menu: "1", stopAfter: "bye" })],
-    factoryOptions: { fail: ["duck", "celebrate", "setPicks"], reject: ["mailSort", "machineFeed", "wrapAdd", "sleighLoad", "flightDrop"] },
+    factoryOptions: {
+      fail: ["duck", "celebrate", "setPicks", "flightSpawn", "flightLane"],
+      reject: ["mailOpen", "mailShuffle", "machineFeed", "machineRun", "wrapAdd", "sleighDrop", "sleighLand", "flightDrop"],
+    },
   });
   assert.ok(f.cats().includes("bye"));
-  assert.equal(f.calls("mailSort").filter(([, ok]) => ok).length, 6);
+  assert.equal(f.calls("mailOpen").filter(([, ok]) => ok).length, 5);
 });
 
 test("a failing store, gesture or look does not block the game", T, async () => {
@@ -285,7 +290,6 @@ test("the lines carry their category, the gesture before the speech, and numbers
   assert.equal(f.log[e + 1].name, "say");
   assert.equal(f.log[e + 1].args[1].category, "arrival");
   assert.ok(f.says().every((s) => !/\d/.test(s)));
-  assert.equal(f.log.find((x) => x.name === "say" && x.args[1].category === "machine_order").args[1].detail.toy.length > 0, true);
 });
 
 test("never the same variant twice in a row for a category", T, async () => {

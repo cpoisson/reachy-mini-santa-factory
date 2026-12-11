@@ -9,25 +9,20 @@
   "go": ["go", "los", "los geht's", "auf geht's", "na dann los"],
   "modes": {
     "story": { "label": "Die Geschichte", "hint": "Die ganze Fabrik, von Anfang bis Ende" },
-    "mail": { "label": "Die Post", "hint": "Sortiere die Briefe" },
-    "machine": { "label": "Die Maschine", "hint": "Baue Spielzeug" },
-    "wrap": { "label": "Das Einpacken", "hint": "Merke dir die Papiere" },
-    "sleigh": { "label": "Der Schlitten", "hint": "Lade ohne zu kippen" },
-    "flight": { "label": "Die Tour", "hint": "Bringe die Geschenke" }
+    "mail": { "label": "Die Post", "hint": "Finde den Brief in den Säcken" },
+    "machine": { "label": "Die Maschine", "hint": "Erfinde dein Spielzeug" },
+    "wrap": { "label": "Das Einpacken", "hint": "Merke dir die Papiere im Takt" },
+    "sleigh": { "label": "Der Schlitten", "hint": "Staple die Geschenke mit dem Kran" },
+    "flight": { "label": "Die Tour", "hint": "Fliege und bringe die Geschenke" }
   },
   "toyNames": {
-    "train": "ein kleiner Zug",
-    "teddy": "ein Teddybär",
-    "robot": "ein tanzender Roboter",
-    "rocket": "eine Rakete",
-    "drum": "eine Trommel",
-    "kite": "ein Drachen",
-    "car": "ein kleines Auto",
-    "doll": "eine Puppe",
-    "giant_rubber_duck": "eine riesige Gummiente",
-    "sock_with_wheels": "eine Socke auf Rollen",
-    "square_ball": "ein eckiger Ball",
-    "teddy_with_propeller": "ein Teddy mit Propeller"
+    "toy": "ein {head} mit {body} und {feet}",
+    "wish": { "head": "ein {head}", "body": "ein Spielzeug mit {body}", "feet": "ein Spielzeug mit {feet}" },
+    "parts": {
+      "head": { "red": "Bär", "green": "Hase", "yellow": "Drache" },
+      "body": { "red": "Punkten", "green": "Streifen", "yellow": "Sprungfedern" },
+      "feet": { "red": "Rädern", "green": "Raketenfüßen", "yellow": "Flossen" }
+    }
   },
   "screen": {
     "title": "Die Spielzeugfabrik des Weihnachtsmanns",

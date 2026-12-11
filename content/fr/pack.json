@@ -9,25 +9,20 @@
   "go": ["go", "vas-y", "allez", "c'est parti", "en avant"],
   "modes": {
     "story": { "label": "L'histoire", "hint": "Toute la fabrique, du début à la fin" },
-    "mail": { "label": "Le courrier", "hint": "Trie les lettres" },
-    "machine": { "label": "La machine", "hint": "Fabrique des jouets" },
-    "wrap": { "label": "L'emballage", "hint": "Retiens les papiers" },
-    "sleigh": { "label": "Le traîneau", "hint": "Charge sans pencher" },
-    "flight": { "label": "La tournée", "hint": "Livre les cadeaux" }
+    "mail": { "label": "Le courrier", "hint": "Retrouve la lettre dans les sacs" },
+    "machine": { "label": "La machine", "hint": "Invente ton jouet" },
+    "wrap": { "label": "L'emballage", "hint": "Retiens les papiers en rythme" },
+    "sleigh": { "label": "Le traîneau", "hint": "Empile les cadeaux avec la grue" },
+    "flight": { "label": "La tournée", "hint": "Vole et livre les cadeaux" }
   },
   "toyNames": {
-    "train": "un petit train",
-    "teddy": "un ours en peluche",
-    "robot": "un robot qui danse",
-    "rocket": "une fusée",
-    "drum": "un tambour",
-    "kite": "un cerf-volant",
-    "car": "une petite voiture",
-    "doll": "une poupée",
-    "giant_rubber_duck": "un canard en caoutchouc géant",
-    "sock_with_wheels": "une chaussette à roulettes",
-    "square_ball": "un ballon carré",
-    "teddy_with_propeller": "un ours à hélice"
+    "toy": "{head} {body} {feet}",
+    "wish": { "head": "{head}", "body": "un jouet {body}", "feet": "un jouet {feet}" },
+    "parts": {
+      "head": { "red": "un ours", "green": "un lapin", "yellow": "un dragon" },
+      "body": { "red": "à pois", "green": "à rayures", "yellow": "à ressort" },
+      "feet": { "red": "à roulettes", "green": "à fusée", "yellow": "à palmes" }
+    }
   },
   "screen": {
     "title": "La Fabrique à jouets du Père Noël",

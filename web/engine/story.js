@@ -30,8 +30,12 @@ const GAMES = {
  */
 const STORY_CLOCK = { outside: 19, machine: 21, wrap: 22, sleigh: 23 };
 
-/** The scenes of the Story, in order (the order of scenes.json). */
-const sceneConfig = (scene, mode, intro) => ({ ...scene, ...(scene[mode] ?? {}), mode, intro });
+/**
+ * The numbers of a scene for this mode (`story` or `solo` of scenes.json), and its `slow` numbers
+ * when the game is played slowly (by voice).
+ */
+const sceneConfig = (scene, mode, intro, slow) =>
+  ({ ...scene, ...(scene[mode] ?? {}), ...(slow ? scene.slow ?? {} : {}), mode, intro, slow });
 
 /**
  * Plays until `io.signal` aborts. Throws at once on content that cannot make a game (see
@@ -60,7 +64,7 @@ export async function runGame(io, content) {
     showBanner(id);
     // after the reset, so that a factory clearing its HUD on reset still shows the hour
     if (mode === "story" && STORY_CLOCK[id]) ctx.fx("setClock", STORY_CLOCK[id]);
-    await GAMES[id](ctx, sceneConfig(scene, mode, intro));
+    await GAMES[id](ctx, sceneConfig(scene, mode, intro, ctx.slow));
   }
   // The Story: Micro Duck's wish. He starts with no elf hat; the clock runs to midnight.
   async function story() {
