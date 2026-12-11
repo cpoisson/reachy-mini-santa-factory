@@ -53,7 +53,8 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     .map((p) => ({ ...p, id: String(p.id), color: p.color || "#999999", seal: p.seal || "star" }));
   const pickById = (id) => pickList.find((p) => p.id === id) ?? null;
   const sceneDefs = Array.isArray(scenes) ? scenes : [];
-  const toyList = Array.isArray(toys) ? toys : [];
+  // content/toys.json: { slots, parts: { head: { red: "bear", … }, … } }
+  const toyParts = toys && typeof toys === "object" && !Array.isArray(toys) && toys.parts ? toys.parts : null;
   const T = (key, fallback) => {
     const v = texts?.[key];
     return typeof v === "string" && v ? v : fallback;
@@ -108,7 +109,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const duckLight = new THREE.SpotLight("#ffe2b8", 0, 24, 0.36, 0.9, 1.2);
   world.scene.add(duckLight, duckLight.target);
   const dw = new THREE.Vector3(), toCam = new THREE.Vector3();
-  const env = { world, tasks, fx, picks: pickList, pickById, T, toys: toyList, sfx, duck, box, hud, shared: {} };
+  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, duck, box, hud, shared: {}, get current() { return current; } };
 
   const S = {};
   S.outside = buildOutside(env);
@@ -482,15 +483,20 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     showLetter: safeP(showLetter),
     openDoor: method("outside", "openDoor"),
     mailLetter: method("mail", "mailLetter"),
-    mailSort: method("mail", "mailSort"),
+    mailShuffle: method("mail", "mailShuffle"),
+    mailOpen: method("mail", "mailOpen"),
+    mailReveal: method("mail", "mailReveal"),
     machineOrder: method("machine", "machineOrder"),
+    machineStage: method("machine", "machineStage"),
     machineFeed: method("machine", "machineFeed"),
     machineRun: method("machine", "machineRun"),
+    wrapBeat: safe((beatMs) => S.wrap.sync.wrapBeat(beatMs)),
     wrapShow: method("wrap", "wrapShow"),
     wrapAdd: method("wrap", "wrapAdd"),
     wrapFinish: method("wrap", "wrapFinish"),
-    sleighOffer: method("sleigh", "sleighOffer"),
-    sleighLoad: method("sleigh", "sleighLoad"),
+    sleighSwing: method("sleigh", "sleighSwing"),
+    sleighDrop: safeP(() => S.sleigh.sync.sleighDrop()),
+    sleighLand: method("sleigh", "sleighLand"),
     sleighSpill: method("sleigh", "sleighSpill"),
     sleighReady: method("sleigh", "sleighReady"),
     flightCharge: safe((ratio) => {
@@ -504,7 +510,9 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
         await S.flight.methods.takeoff(task);
       });
     }),
-    flightHouse: method("flight", "flightHouse"),
+    flightLane: method("flight", "flightLane"),
+    flightSpawn: method("flight", "flightSpawn"),
+    flightHit: method("flight", "flightHit"),
     flightDrop: method("flight", "flightDrop"),
     finale: safeP((text) => tasks.run("scene:finale:finale", (task) => S.finale.methods.finale(task, text || T("finale", "Joyeux Noël")))),
     onInput(cb) {

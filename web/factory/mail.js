@@ -1,39 +1,47 @@
-// Mail sorting with Madame Tampon: letters come along the belt, each with a seal; they fly into
-// the bag with the same seal (or bounce off the wrong one).
+// Mail sorting with Madame Tampon: the shell game. Three identical mail sacks stand on three
+// places marked with a seal (left heart, middle tree, right star). The golden letter drops into one
+// sack, Madame Tampon shuffles them with her six stretchy arms, then a sack opens: the golden
+// letter flies out, or something funny pops out.
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
 import { mat, mesh, group, G, lathe, roundedBox, contactShadow } from "./mats.js";
-import { badge, buildShelves, buildDatasetPile, buildHubBoard, buildBaubles, hangingSign } from "./props.js";
-import { envelopeTexture, labelTexture, canvasTexture, duckLetterTexture } from "./textures.js";
+import { badge, buildShelves, buildDatasetPile, buildHubBoard, buildBaubles, hangingSign, glowSprite } from "./props.js";
+import { envelopeTexture, canvasTexture, duckLetterTexture, stripesTexture } from "./textures.js";
+import { sealGeometry } from "./seals.js";
 import { createTampon } from "./hosts.js";
 import { ease } from "./tasks.js";
 import { arc, walk, pulser, drop } from "./kit.js";
 
-const BELT_Y = 3.3, BELT_Z = -1.6, WAIT_X = 0;
+const BELT_Y = 3.3, BELT_Z = -3.7;
+const WAIT_X = -6.6; // where the letter stops on the belt before it jumps into a sack
+const PLACE_Z = 1.3, PLACE_DX = 3.9, PED_H = 0.34;
+const SACK_TOP = 2.55; // the mouth of a sack, above its pedestal
+const DAIS_H = 1.0;
 
 export function buildMail(env) {
   const { world, picks, T } = env;
-  const stage = makeStage(world.scene, "mail", [-9, 0, 4], 90, [0, 6.2, 12.6], [0, 1.4, -1.6]);
+  const stage = makeStage(world.scene, "mail", [-9, 0, 4], 90, [0, 7.4, 13.4], [0, 0.9, -1.4]);
   const g = stage.group;
 
   // ---- decor -------------------------------------------------------------------------------
   const shelfLabels = [1, 2, 3, 4, 5, 6].map((i) => T(`shelf${i}`, ["Modèle ourson", "Modèle fusée", "Modèle petit train", "Modèle canard géant", "Petits modèles", "Très grands modèles"][i - 1]));
   buildShelves(g, shelfLabels, { p: [-4.4, 0, -8.15], w: 7, rows: 3 });
   buildHubBoard(g, T("decorHub", "Hub"), T("decorHubBoard", "Livraisons de la nuit"), picks, [4.6, 5.2, -8.7]);
-  buildDatasetPile(g, T("decorDatasets", "Datasets"), [-8.2, 0, -4.2], 0.5);
-  buildDatasetPile(g, T("decorDatasets", "Datasets"), [9.0, 0, -6.0], -0.4);
+  buildDatasetPile(g, T("decorDatasets", "Datasets"), [-9.4, 0, -5.4], 0.5);
+  buildDatasetPile(g, T("decorDatasets", "Datasets"), [9.6, 0, -6.0], -0.4);
   buildBaubles(g, [[-2.5, 9.2, -6, 0, 0.5], [1.0, 9.8, -7, 1, 0.55], [8, 9.4, -4, 2, 0.5]], 14.3);
   hangingSign(g, T("decorMail", "Courrier"), { p: [-4.4, 7.3, -7.95], w: 3.6, h: 0.85 });
 
-  // the sorting belt: a dark rubber belt on rollers, a red frame with brass trims, iron legs
+  // the sorting belt runs right across the room, behind Madame Tampon: letters come in from the
+  // left, the found ones leave on the right
   const beltTex = canvasTexture(64, 64, (c, w, h) => {
     c.fillStyle = "#3a3436";
     c.fillRect(0, 0, w, h);
     c.fillStyle = "#4a4446";
     c.fillRect(0, 0, w / 2, h);
-  }, { repeat: [24, 1] });
-  const BX0 = -11.5, BX1 = 1.6, BL = BX1 - BX0, BC = (BX0 + BX1) / 2;
+  }, { repeat: [36, 1] });
+  const BX0 = -12.5, BX1 = 12.5, BL = BX1 - BX0, BC = (BX0 + BX1) / 2;
   mesh(G.box(), [mat("#2a2628"), mat("#2a2628"), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.75 }), mat("#2a2628"), mat("#2a2628"), mat("#2a2628")], {
     p: [BC, BELT_Y - 0.12, BELT_Z], s: [BL, 0.24, 1.5], parent: g, receive: true,
   });
@@ -43,161 +51,504 @@ export function buildMail(env) {
     mesh(roundedBox(BL + 0.4, 0.42, 0.22, 0.08), frameM, { p: [BC, BELT_Y - 0.16, BELT_Z + z], parent: g });
     mesh(G.cyl(8), brassM, { p: [BC, BELT_Y + 0.08, BELT_Z + z], s: [0.05, BL + 0.4, 0.05], r: [0, 0, Math.PI / 2], parent: g, shadow: false });
   }
-  for (const x of [BX0 - 0.1, BX1 + 0.1]) mesh(G.cyl(16), mat("#3a3436"), { p: [x, BELT_Y - 0.12, BELT_Z], s: [0.18, 1.6, 0.18], r: [Math.PI / 2, 0, 0], parent: g });
-  for (const x of [-10.6, -6, -1.4, 1.0]) for (const z of [-0.7, 0.7]) mesh(G.cyl(8), mat("#2b2522", { metalness: 0.4, roughness: 0.5 }), { p: [x, (BELT_Y - 0.3) / 2, BELT_Z + z], s: [0.1, BELT_Y - 0.3, 0.1], parent: g });
+  for (const x of [-11.4, -6.6, -2, 2, 6.6, 11.4]) for (const z of [-0.7, 0.7]) mesh(G.cyl(8), mat("#2b2522", { metalness: 0.4, roughness: 0.5 }), { p: [x, (BELT_Y - 0.3) / 2, BELT_Z + z], s: [0.1, BELT_Y - 0.3, 0.1], parent: g });
 
-  // ---- the three bags -------------------------------------------------------------------------
-  // cloth sacks, open at the top, tied with a rope, the seal of the pick sewn on the front
-  const sackGeo = lathe([[0.05, 0.0], [0.95, 0.12], [1.32, 0.7], [1.38, 1.35], [1.18, 1.95], [0.78, 2.35], [0.68, 2.5], [0.86, 2.72], [1.0, 2.86]], 32);
-  {
-    const p = sackGeo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const a = Math.atan2(z, x);
-      const k = 1 + Math.sin(a * 7 + y * 2.2) * 0.025 * Math.min(1, y) + (y > 2.6 ? Math.sin(a * 9) * 0.05 : 0);
-      p.setXYZ(i, x * k, y + (y > 2.6 ? Math.sin(a * 5) * 0.06 : 0), z * k);
-    }
-    sackGeo.computeVertexNormals();
-  }
-  const bags = new Map();
+  // ---- the three places ---------------------------------------------------------------------
+  // a round painted pedestal in the colour of the pick, a golden rim, and a slanted plaque with
+  // the seal in front: the place keeps its mark whatever sack stands on it
+  const places = new Map(); // pickId → { x, pick, group, pulse }
   const pickables = [];
+  const WEDGE = { d: 1.25, h: 0.82, w: 1.7 };
+  const wedgeGeo = (() => {
+    const s = new THREE.Shape();
+    s.moveTo(0, 0);
+    s.lineTo(WEDGE.d, 0);
+    s.lineTo(0, WEDGE.h);
+    s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth: WEDGE.w, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+    geo.translate(0, 0, -WEDGE.w / 2);
+    geo.rotateY(-Math.PI / 2); // the slope now rises from +z (the camera) to 0
+    return geo;
+  })();
+  const slope = Math.atan2(WEDGE.h, WEDGE.d);
   picks.forEach((p, i) => {
-    const x = (i - (picks.length - 1) / 2) * 3.8;
-    const bag = group(g, { p: [x, 0, 1.6], name: `bag:${p.id}` });
-    contactShadow(bag, 3.4, 3.0, 0.6);
+    const x = (i - (picks.length - 1) / 2) * PLACE_DX;
+    const ped = group(g, { p: [x, 0, PLACE_Z], name: `place:${p.id}` });
+    contactShadow(ped, 4.0, 3.6, 0.45);
+    mesh(lathe([[0, 0], [1.62, 0], [1.68, 0.06], [1.62, PED_H - 0.04], [1.5, PED_H], [0, PED_H]], 40), mat(p.color, { roughness: 0.5 }), { parent: ped, receive: true });
+    mesh(G.torus(0.05, Math.PI * 2, 48), mat("#e3b45a", { metalness: 0.7, roughness: 0.3 }), { p: [0, PED_H - 0.02, 0], s: 1.55, r: [Math.PI / 2, 0, 0], parent: ped, shadow: false });
+    // the plaque, in front of the pedestal, its slope facing the camera
+    const plq = group(ped, { p: [0, 0, 1.45] });
+    mesh(wedgeGeo, mat("#f6ecd8", { roughness: 0.6 }), { parent: plq, receive: true });
+    const face = group(plq, { p: [0, WEDGE.h / 2, WEDGE.d / 2], r: [-(Math.PI / 2 - slope), 0, 0] });
+    badge(p, 1.16, face, [0, 0, 0.045]);
+    ped.userData.pick = p.id;
+    places.set(p.id, { x, pick: p, group: ped, pulse: pulser(plq, "#fff2a8", 3.4, 0.5) });
+    pickables.push(ped);
+  });
+  const placeIds = picks.map((p) => p.id);
+
+  // ---- the three sacks, all the same -----------------------------------------------------------
+  // cream canvas, a golden drawstring, an airmail patch; the ruffled mouth is a separate piece so
+  // that it can open
+  const bodyGeo = lathe([[0.05, 0.0], [0.95, 0.12], [1.32, 0.7], [1.38, 1.35], [1.18, 1.95], [0.78, 2.32], [0.66, 2.48]], 32);
+  const mouthGeo = lathe([[0.62, -0.1], [0.66, 0.02], [0.86, 0.24], [1.0, 0.38]], 32);
+  for (const geo of [bodyGeo, mouthGeo]) {
+    const pos = geo.attributes.position;
+    const top = geo === mouthGeo;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const a = Math.atan2(z, x);
+      const k = 1 + (top ? Math.sin(a * 9) * 0.06 : Math.sin(a * 7 + y * 2.2) * 0.025 * Math.min(1, y));
+      pos.setXYZ(i, x * k, y + (top ? Math.sin(a * 5) * 0.05 * Math.max(0, y) : 0), z * k);
+    }
+    geo.computeVertexNormals();
+  }
+  const cloth = mat("#efe0c2", { roughness: 0.92, rim: 0.7, side: THREE.DoubleSide });
+  const rope = mat("#d6a43e", { metalness: 0.4, roughness: 0.45 });
+  const patchTex = canvasTexture(128, 96, (c, w, h) => {
+    c.fillStyle = "#fffaf0";
+    c.fillRect(0, 0, w, h);
+    c.lineWidth = 10;
+    c.setLineDash([12, 12]);
+    for (const [col, off] of [["#e5343a", 0], ["#3f6fd0", 12]]) {
+      c.strokeStyle = col;
+      c.lineDashOffset = off;
+      c.strokeRect(5, 5, w - 10, h - 10);
+    }
+    c.setLineDash([]);
+    c.strokeStyle = "#c9a878";
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(16, 20);
+    c.lineTo(w / 2, h * 0.58);
+    c.lineTo(w - 16, 20);
+    c.stroke();
+  });
+  const patchM = new THREE.MeshStandardMaterial({ map: patchTex, roughness: 0.8 });
+  const sacks = [];
+  picks.forEach((p) => {
+    const bag = group(g, { name: "sack" });
     const inner = group(bag);
-    const cloth = mat(p.color, { roughness: 0.92, rim: 0.7, side: THREE.DoubleSide });
-    mesh(sackGeo, cloth, { parent: inner, receive: true });
-    mesh(G.cyl(24), mat("#1e1410", { roughness: 1 }), { p: [0, 2.55, 0], s: [0.7, 0.02, 0.7], parent: inner, shadow: false });
-    mesh(G.torus(0.22, Math.PI * 2, 28), mat("#d9b98a", { roughness: 0.9 }), { p: [0, 2.46, 0], s: [0.78, 0.78, 0.9], r: [Math.PI / 2, 0, 0], parent: inner });
-    mesh(G.cyl(32), mat("#fbf4e4", { roughness: 0.8 }), { p: [0, 1.32, 1.36], s: [0.78, 0.06, 0.78], r: [Math.PI / 2 - 0.08, 0, 0], parent: inner });
-    badge(p, 1.42, inner, [0, 1.32, 1.42], [-0.08, 0, 0]);
-    inner.userData.pick = p.id;
+    const squash = group(inner); // gulps and wiggles
+    mesh(bodyGeo, cloth, { parent: squash, receive: true });
+    const mouth = group(squash, { p: [0, 2.46, 0] });
+    mesh(mouthGeo, cloth, { parent: mouth });
+    mesh(G.cyl(24), mat("#24160e", { roughness: 1 }), { p: [0, 0.06, 0], s: [0.62, 0.02, 0.62], parent: mouth, shadow: false });
+    mesh(G.torus(0.2, Math.PI * 2, 28), rope, { p: [0, 2.42, 0], s: [0.74, 0.74, 0.9], r: [Math.PI / 2, 0, 0], parent: squash });
+    for (const s of [-1, 1]) {
+      const tail = group(squash, { p: [s * 0.22, 2.34, 0.66], r: [0.25, 0, s * 0.35] });
+      mesh(G.cyl(6), rope, { p: [0, -0.22, 0], s: [0.045, 0.44, 0.045], parent: tail, shadow: false });
+      mesh(G.sphere(8), rope, { p: [0, -0.46, 0], s: 0.09, parent: tail, shadow: false });
+    }
+    mesh(roundedBox(1.0, 0.72, 0.05, 0.03), patchM, { p: [0, 1.25, 1.36], r: [-0.04, 0, 0], parent: squash, shadow: false });
+    const glow = glowSprite("#ffd36a", 4.2, 0);
+    glow.position.set(0, 2.9, 0);
+    squash.add(glow);
     bag.userData.pick = p.id;
-    const pl = pulser(inner, "#fff2a8", 4, 1.4);
-    bags.set(p.id, { group: bag, inner, pulse: pl, x });
+    const sack = { bag, inner, squash, mouth, glow, place: p.id, pulse: pulser(inner, "#fff2a8", 4, 1.4) };
+    sacks.push(sack);
     pickables.push(bag);
   });
+  const sackAt = (id) => sacks.find((s) => s.place === id) ?? null;
+  const placeX = (id) => places.get(id)?.x ?? 0;
+  function home(sack) {
+    sack.bag.position.set(placeX(sack.place), PED_H, PLACE_Z);
+    sack.bag.rotation.set(0, 0, 0);
+    sack.bag.userData.pick = sack.place;
+  }
+  function resetSacks() {
+    sacks.forEach((s, i) => {
+      s.place = placeIds[i];
+      home(s);
+      s.squash.scale.set(1, 1, 1);
+      s.squash.rotation.set(0, 0, 0);
+      s.mouth.scale.set(1, 1, 1);
+      s.glow.material.opacity = 0;
+      s.pulse.stop();
+    });
+  }
+  resetSacks();
 
-  // ---- Madame Tampon ------------------------------------------------------------------------
+  // ---- Madame Tampon, on a little dais behind the middle sack -----------------------------------
+  const dais = group(g, { p: [0, 0, -1.9] });
+  contactShadow(dais, 3.2, 2.6, 0.5);
+  mesh(lathe([[0, 0], [1.15, 0], [1.2, 0.1], [1.05, 0.2], [1.0, DAIS_H - 0.12], [1.12, DAIS_H - 0.06], [1.12, DAIS_H], [0, DAIS_H]], 32), mat("#6b4129", { roughness: 0.7 }), { parent: dais, receive: true });
+  mesh(G.torus(0.06, Math.PI * 2, 32), mat("#e3b45a", { metalness: 0.7, roughness: 0.3 }), { p: [0, DAIS_H, 0], s: 1.1, r: [Math.PI / 2, 0, 0], parent: dais, shadow: false });
   const host = createTampon();
-  host.group.position.set(6.9, 0, -1.6);
-  host.group.rotation.y = -0.55;
-  host.group.scale.setScalar(1.15);
+  host.group.position.set(0, DAIS_H, -1.9);
+  host.group.scale.setScalar(1.25);
   g.add(host.group);
+  const body = host.rig.body;
+  // her six stretchy arms: each can reach out and hold a sack by its neck while it travels
+  const arms = host.rig.arms.map((a) => ({ a, len: 0.85, hand0: a.hand.scale.clone(), target: null, last: null, e: 0 }));
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+  let holding = false;
+  function driveArms(dt) {
+    const active = arms.some((r) => r.target || r.e > 0);
+    if (!active) {
+      if (holding) {
+        holding = false;
+        for (const r of arms) {
+          r.a.pivot.scale.set(1, 1, 1);
+          r.a.hand.scale.copy(r.hand0);
+        }
+        host.hold(false);
+      }
+      return;
+    }
+    if (!holding) {
+      holding = true;
+      host.hold(true);
+    }
+    g.updateMatrixWorld(true);
+    for (const r of arms) {
+      const goal = r.target ? 1 : 0;
+      r.e += (goal - r.e) * Math.min(1, dt * (goal ? 24 : 10));
+      if (!r.target && r.e < 0.01) r.e = 0;
+      const { pivot, side, rest } = r.a;
+      // from the hand at rest to the neck of the sack, in the body's frame
+      vA.set(Math.sin(side * rest) * r.len, -Math.cos(side * rest) * r.len, 0).add(pivot.position);
+      const s = r.target ?? r.last;
+      if (s && r.e > 0) {
+        s.squash.localToWorld(vB.set(0, 2.25, 0.5));
+        body.worldToLocal(vB);
+        r.last = s;
+        vB.lerp(vA, 1 - r.e);
+      } else {
+        vB.copy(vA);
+        r.last = null;
+      }
+      vB.sub(pivot.position);
+      const k = Math.max(0.6, vB.length() / r.len);
+      pivot.quaternion.setFromUnitVectors(DOWN, vB.normalize());
+      pivot.scale.set(1, k, 1);
+      r.a.hand.scale.set(r.hand0.x, r.hand0.y / k, r.hand0.z);
+    }
+  }
+  function releaseArms() {
+    for (const r of arms) r.target = null;
+  }
 
-  // ---- letters --------------------------------------------------------------------------------
+  // ---- the golden letter ------------------------------------------------------------------------
   const letters = new Set();
-  let waiting = null;
-  const envTex = envelopeTexture();
-  function makeLetter(pickId) {
-    const p = env.pickById(pickId);
-    const L = group(g, { name: "letter" });
-    const paper = new THREE.MeshStandardMaterial({ map: envTex, roughness: 0.7 });
-    mesh(G.box(), [mat("#fff6e4"), mat("#fff6e4"), mat("#fff6e4"), mat("#fff6e4"), paper, paper], { s: [2.2, 1.5, 0.06], parent: L });
-    if (p) badge(p, 1.15, L, [0, -0.04, 0.05]);
-    L.rotation.x = -0.35;
-    L.userData.pick = pickId;
+  const goldPaper = new THREE.MeshStandardMaterial({ map: envelopeTexture(), color: "#ffe08a", emissive: "#ffb21e", emissiveIntensity: 0.45, metalness: 0.35, roughness: 0.35 });
+  const goldEdge = mat("#f2c14e", { metalness: 0.6, roughness: 0.3, emissive: "#a86a00", emissiveIntensity: 0.3 });
+  const heartGeo = sealGeometry("heart", 1, 0.08);
+  function makeLetter() {
+    const L = group(g, { name: "golden-letter" });
+    mesh(G.box(), [goldEdge, goldEdge, goldEdge, goldEdge, goldPaper, goldPaper], { s: [1.5, 1.0, 0.06], parent: L });
+    mesh(heartGeo, mat("#c42a33", { roughness: 0.4 }), { p: [0, -0.06, 0.04], s: 0.3, parent: L, shadow: false });
+    const glow = glowSprite("#ffd36a", 3.4, 0.75);
+    L.add(glow);
+    L.userData.glow = glow;
     letters.add(L);
     return L;
   }
   function removeLetter(L) {
     letters.delete(L);
-    if (waiting === L) waiting = null;
+    trailing.delete(L);
     drop(L);
   }
+  let letterSack = null; // the sack the letter is in
+  const trailing = new Set(); // letters leaving a trail of sparkles
+  let trailAcc = 0;
 
-  async function pushOff(task, L) {
-    await arc(task, L, new THREE.Vector3(-14, BELT_Y + 0.85, BELT_Z), 1.5, 700, ease.in, [0, 0, 3]);
-    removeLetter(L);
+  function gulp(task, sack, ms = 420) {
+    return task.tween(ms, (k, raw) => {
+      const a = Math.sin(raw * Math.PI * 2.5) * (1 - raw);
+      sack.squash.scale.set(1 + a * 0.16, 1 - a * 0.2, 1 + a * 0.16);
+    }, ease.linear);
   }
 
   async function mailLetter(task, pickId) {
-    if (waiting) {
-      const old = waiting;
-      waiting = null;
-      env.tasks.run("mail:push", (t) => pushOff(t, old));
-    }
-    const L = makeLetter(pickId);
-    L.position.set(-11.5, BELT_Y + 0.85, BELT_Z);
-    waiting = L;
+    const sack = sackAt(String(pickId)) ?? sackAt(placeIds[1]) ?? sacks[0];
+    if (!sack) return;
+    for (const L of [...letters]) removeLetter(L);
+    letterSack = null;
+    const L = makeLetter();
+    L.position.set(-12.5, BELT_Y + 0.62, BELT_Z);
+    L.rotation.set(-0.3, 0, 0);
+    trailing.add(L);
     task.finally(() => {
-      if (letters.has(L)) L.position.set(WAIT_X, BELT_Y + 0.85, BELT_Z);
+      removeLetter(L);
+      letterSack = sack;
+      sack.squash.scale.set(1, 1, 1);
     });
     env.sfx("whoosh");
-    await task.tween(1300, (k) => {
-      L.position.x = -11.5 + (WAIT_X + 11.5) * k;
-      L.position.y = BELT_Y + 0.85 + Math.abs(Math.sin(k * 14)) * 0.05;
-      beltTex.offset.x -= 0.01;
+    await task.tween(1000, (k) => {
+      L.position.x = -12.5 + (WAIT_X + 12.5) * k;
+      L.position.y = BELT_Y + 0.62 + Math.abs(Math.sin(k * 12)) * 0.06;
+      beltTex.offset.x -= 0.012;
     }, ease.out);
-    host.stamp(task, 0).catch(() => {});
-    await task.wait(200);
-    env.sfx("stamp");
-    env.fx.puff(stage.world(WAIT_X, BELT_Y + 1.2, BELT_Z + 0.3), { count: 5, size: 0.25, rise: 0.6, life: 0.6 });
-    await task.wait(250);
+    env.sfx("ding");
+    env.fx.sparkle(stage.world(WAIT_X, BELT_Y + 1, BELT_Z), { count: 30, colors: ["#ffd21e", "#fff6c8"], speed: 2.5, life: 0.9 });
+    await task.wait(220);
+    // up, over, and into the sack
+    const x = placeX(sack.place);
+    env.sfx("whoosh");
+    await arc(task, L, new THREE.Vector3(x, PED_H + SACK_TOP + 1.6, PLACE_Z), 3.2, 820, ease.inOut, [Math.PI * 2, 0, 0.3]);
+    await task.tween(200, (k) => {
+      L.position.y = PED_H + SACK_TOP + 1.6 - k * 1.9;
+      L.scale.setScalar(1 - k * 0.6);
+    }, ease.in);
+    removeLetter(L);
+    letterSack = sack;
+    env.sfx("pop");
+    env.fx.sparkle(stage.world(x, PED_H + SACK_TOP + 0.4, PLACE_Z), { count: 40, colors: ["#ffd21e", "#fff6c8"], speed: 3, up: 1.5, life: 1 });
+    await gulp(task, sack);
+    sack.squash.scale.set(1, 1, 1);
   }
 
-  async function mailSort(task, pickId, ok) {
-    const bag = bags.get(pickId);
-    let L = waiting;
-    if (!L) {
-      L = makeLetter(pickId);
-      L.position.set(WAIT_X, BELT_Y + 0.85, BELT_Z);
-      L.scale.setScalar(0.01);
-      await task.tween(200, (k) => L.scale.setScalar(Math.max(0.01, k)));
+  // ---- the shuffle ---------------------------------------------------------------------------------
+  function swapPlaces(a, b) {
+    const sa = sackAt(a), sb = sackAt(b);
+    if (!sa || !sb || sa === sb) return;
+    sa.place = b;
+    sb.place = a;
+    sa.bag.userData.pick = b;
+    sb.bag.userData.pick = a;
+  }
+  let armTurn = 0;
+  async function mailShuffle(task, swaps, stepMs) {
+    const list = (Array.isArray(swaps) ? swaps : []).filter((s) => Array.isArray(s) && s.length >= 2);
+    const step = Math.max(160, Number(stepMs) || 700);
+    for (const s of sacks) {
+      home(s);
+      s.squash.scale.set(1, 1, 1);
     }
-    if (!bag) return;
-    if (ok) waiting = null;
-    const home = new THREE.Vector3(WAIT_X, BELT_Y + 0.85, BELT_Z);
+    let i = 0;
+    // if anything cuts the shuffle short, every sack goes straight to where the swaps take it
     task.finally(() => {
-      if (!letters.has(L)) return;
-      if (ok) removeLetter(L);
-      else {
-        L.position.copy(home);
-        L.rotation.set(-0.35, 0, 0);
+      for (; i < list.length; i++) swapPlaces(String(list[i][0]), String(list[i][1]));
+      for (const s of sacks) {
+        home(s);
+        s.squash.scale.set(1, 1, 1);
       }
+      releaseArms();
+      host.rig.head.rotation.set(0, 0, 0);
+      host.rig.hop.position.y = 0;
     });
-    env.sfx("whoosh");
-    const above = new THREE.Vector3(bag.x, 3.7, 1.6);
-    await arc(task, L, above, 1.6, 650, ease.inOut, [0, 0, ok ? Math.PI * 2 : Math.PI]);
-    if (ok) {
-      await task.tween(260, (k) => {
-        L.position.y = 3.7 - k * 1.6;
-        L.scale.setScalar(1 - k * 0.7);
-      }, ease.in);
-      removeLetter(L);
-      env.sfx("pop");
-      bag.pulse.trigger("ok");
-      env.fx.sparkle(stage.world(bag.x, 3.0, 1.6), { count: 30, color: env.pickById(pickId)?.color, speed: 3, life: 0.9 });
-      env.sfx("ding");
-      await task.wait(350);
-    } else {
-      env.sfx("boing");
-      bag.pulse.trigger("bad");
-      await arc(task, L, home, 1.4, 650, ease.inOut, [0, 0, -Math.PI]);
-      L.rotation.set(-0.35, 0, 0);
-      waiting = L;
+    while (i < list.length) {
+      const [a, b] = list[i].map(String);
+      i++;
+      const sa = sackAt(a), sb = sackAt(b);
+      if (!sa || !sb || sa === sb) {
+        await task.wait(step);
+        continue;
+      }
+      const fromA = placeX(a), fromB = placeX(b);
+      swapPlaces(a, b);
+      // one arm of each side takes each sack (the left-most sack with a left arm)
+      const [left, right] = fromA < fromB ? [sa, sb] : [sb, sa];
+      releaseArms();
+      const turn = armTurn++ % 3;
+      arms[turn].target = left;
+      arms[3 + ((turn + 1) % 3)].target = right;
+      env.sfx(step < 420 ? "pop" : "whoosh");
+      const dur = step * 0.84;
+      const far = Math.abs(fromA - fromB) > PLACE_DX * 1.5;
+      await task.tween(dur, (k, raw) => {
+        const lift = Math.sin(Math.PI * k);
+        // sa goes from a to b in front, sb from b to a behind and higher
+        sa.bag.position.set(fromA + (fromB - fromA) * k, PED_H + lift * (far ? 0.9 : 0.6), PLACE_Z + lift * 1.5);
+        sb.bag.position.set(fromB + (fromA - fromB) * k, PED_H + lift * (far ? 1.8 : 1.4), PLACE_Z - lift * 1.3);
+        sa.bag.rotation.z = -Math.sign(fromB - fromA) * lift * 0.22;
+        sb.bag.rotation.z = -Math.sign(fromA - fromB) * lift * 0.22;
+        host.rig.head.rotation.y = Math.sin(raw * Math.PI * 2) * 0.25;
+        host.rig.hop.position.y = Math.sin(raw * Math.PI) * 0.12;
+      }, ease.inOut);
+      home(sa);
+      home(sb);
+      if (step >= 420) env.sfx("clunk");
+      await task.tween(step - dur, (k, raw) => {
+        const a2 = Math.sin(raw * Math.PI) * 0.1;
+        for (const s of [sa, sb]) s.squash.scale.set(1 + a2, 1 - a2, 1 + a2);
+      }, ease.linear);
+      sa.squash.scale.set(1, 1, 1);
+      sb.squash.scale.set(1, 1, 1);
     }
+    releaseArms();
+    host.rig.hop.position.y = 0;
+    host.rig.head.rotation.set(0, 0, 0);
+    await task.wait(260);
+  }
+
+  // ---- opening a sack ------------------------------------------------------------------------------
+  const SURPRISES = ["sock", "spring", "snowball", "duck"];
+  let surprise = 0;
+  const items = new Set();
+  function buildSurprise(kind) {
+    const it = group(g, { name: `surprise:${kind}` });
+    if (kind === "sock") {
+      const tex = stripesTexture("#e5343a", "#fffaf0", 6).clone();
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 3);
+      tex.needsUpdate = true;
+      const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 });
+      mesh(G.capsule(1.6), m, { p: [0, 0.35, 0], s: 0.26, parent: it });
+      mesh(G.capsule(0.9), m, { p: [0.28, -0.32, 0], s: 0.26, r: [0, 0, Math.PI / 2], parent: it });
+      mesh(G.cyl(16), mat("#fffaf0", { roughness: 0.9 }), { p: [0, 0.92, 0], s: [0.3, 0.2, 0.3], parent: it });
+    } else if (kind === "spring") {
+      const pts = [];
+      for (let i = 0; i <= 80; i++) {
+        const a = (i / 80) * Math.PI * 2 * 6;
+        pts.push(new THREE.Vector3(Math.cos(a) * 0.38, -0.6 + (i / 80) * 1.2, Math.sin(a) * 0.38));
+      }
+      mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.06, 8), mat("#c9d2dc", { metalness: 0.8, roughness: 0.25 }), { parent: it });
+      const head = group(it, { p: [0, 0.85, 0] });
+      mesh(G.sphere(16), mat("#ffd21e", { roughness: 0.4 }), { s: 0.36, parent: head });
+      for (const s of [-1, 1]) mesh(G.sphere(8), mat("#1f1a1c"), { p: [s * 0.12, 0.08, 0.3], s: 0.05, parent: head, shadow: false });
+      mesh(G.torus(0.25, Math.PI, 12), mat("#c42a33"), { p: [0, -0.08, 0.31], s: 0.12, r: [0, 0, Math.PI], parent: head, shadow: false });
+      it.userData.spring = true;
+    } else if (kind === "snowball") {
+      mesh(G.sphere(18), mat("#f6f9ff", { roughness: 0.85 }), { s: 0.55, parent: it });
+      for (const [x, y, z] of [[0.3, 0.3, 0.3], [-0.25, 0.35, 0.25], [0.1, -0.3, 0.42]]) mesh(G.sphere(8), mat("#e4ecfb", { roughness: 0.9 }), { p: [x, y, z], s: 0.16, parent: it, shadow: false });
+      for (const s of [-1, 1]) mesh(G.sphere(6), mat("#1f1a1c"), { p: [s * 0.16, 0.1, 0.5], s: 0.05, parent: it, shadow: false });
+      mesh(G.cone(10), mat("#ff8a1e"), { p: [0, -0.02, 0.62], s: [0.06, 0.22, 0.06], r: [Math.PI / 2, 0, 0], parent: it, shadow: false });
+    } else {
+      const y = mat("#ffd21e", { roughness: 0.35 });
+      mesh(G.sphere(18), y, { s: [0.5, 0.38, 0.42], parent: it });
+      const head = group(it, { p: [0.05, 0.48, 0.12] });
+      mesh(G.sphere(16), y, { s: 0.3, parent: head });
+      mesh(G.sphere(10), mat("#ff8a1e"), { p: [0, -0.04, 0.28], s: [0.16, 0.06, 0.14], parent: head });
+      for (const s of [-1, 1]) mesh(G.sphere(8), mat("#1f1a1c"), { p: [s * 0.12, 0.08, 0.24], s: 0.045, parent: head, shadow: false });
+      mesh(G.sphere(10), y, { p: [-0.42, 0.22, -0.1], s: [0.14, 0.1, 0.12], r: [0, 0, 0.6], parent: it });
+    }
+    items.add(it);
+    return it;
+  }
+
+  async function mailOpen(task, pickId, found) {
+    const sack = sackAt(String(pickId));
+    if (!sack) return;
+    const x = placeX(sack.place);
+    const top = new THREE.Vector3(x, PED_H + SACK_TOP, PLACE_Z);
+    task.finally(() => {
+      sack.mouth.scale.set(1, 1, 1);
+      sack.squash.scale.set(1, 1, 1);
+      sack.squash.rotation.set(0, 0, 0);
+    });
+    // a little shiver, the mouth opens wide
+    env.sfx("paper");
+    await task.tween(300, (k, raw) => (sack.squash.rotation.z = Math.sin(raw * Math.PI * 6) * 0.06 * (1 - raw)), ease.linear);
+    await task.tween(200, (k) => {
+      sack.mouth.scale.set(1 + k * 0.7, 1 + k * 0.3, 1 + k * 0.7);
+      sack.squash.scale.set(1 + k * 0.08, 1 - k * 0.12, 1 + k * 0.08);
+    }, ease.outBack);
+    if (found) {
+      letterSack = null;
+      const L = makeLetter();
+      L.position.copy(top);
+      L.scale.setScalar(0.3);
+      trailing.add(L);
+      task.finally(() => removeLetter(L));
+      env.sfx("pop");
+      env.sfx("tada");
+      await task.tween(520, (k, raw) => {
+        L.position.y = top.y + k * 3.2;
+        L.scale.setScalar(0.3 + k * 1.1);
+        L.rotation.set(0, raw * Math.PI * 4, 0);
+        const b = Math.sin(raw * Math.PI);
+        sack.squash.scale.set(1 - b * 0.1, 1 + b * 0.16, 1 - b * 0.1);
+      }, ease.out);
+      env.fx.sparkle(stage.world(x, top.y + 3.2, PLACE_Z), { count: 90, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 5, life: 1.3 });
+      env.fx.confetti(stage.world(x, top.y + 2.6, PLACE_Z), { count: 60, speed: 5, colors: ["#ffd21e", "#fff6c8", "#e5343a"] });
+      await task.tween(560, (k, raw) => {
+        L.rotation.y = Math.sin(raw * Math.PI * 3) * 0.3 * (1 - raw);
+        L.position.y = top.y + 3.2 + Math.sin(raw * Math.PI) * 0.25;
+      }, ease.linear);
+      // to the belt, and away on the right
+      env.sfx("whoosh");
+      sack.mouth.scale.set(1, 1, 1);
+      sack.squash.scale.set(1, 1, 1);
+      await arc(task, L, new THREE.Vector3(4.2, BELT_Y + 0.62, BELT_Z), 1.8, 700, ease.inOut);
+      L.rotation.set(-0.3, 0, 0);
+      L.scale.setScalar(1);
+      env.sfx("stamp");
+      env.tasks.run("mail:stamp", (t) => host.stamp(t, 1));
+      await task.tween(800, (k) => {
+        L.position.x = 4.2 + k * 9;
+        beltTex.offset.x -= 0.012;
+      }, ease.in);
+      return;
+    }
+    // something funny pops out instead
+    const kind = SURPRISES[surprise++ % SURPRISES.length];
+    const it = buildSurprise(kind);
+    it.position.copy(top);
+    it.scale.setScalar(0.2);
+    const land = new THREE.Vector3(x + (x <= 0 ? 1.3 : -1.3), 0.45, PLACE_Z + 2.3);
+    task.finally(() => {
+      items.delete(it);
+      drop(it);
+    });
+    env.sfx("boing");
+    await task.tween(450, (k, raw) => {
+      it.position.y = top.y + k * 2.6;
+      const s = 0.2 + k * 1.0;
+      it.scale.set(s, it.userData.spring ? s * (1 + Math.sin(raw * Math.PI * 4) * 0.35) : s, s);
+      it.rotation.set(raw * 2, raw * 5, raw * 1.5);
+      const b = Math.sin(raw * Math.PI);
+      sack.squash.scale.set(1 - b * 0.1, 1 + b * 0.18, 1 - b * 0.1);
+    }, ease.out);
+    env.fx.puff(stage.world(x, top.y + 0.3, PLACE_Z), { count: 6, size: 0.35, rise: 1.2, life: 0.8 });
+    // the mouth closes while the surprise falls in front, bounces and shows itself
+    env.tasks.run("mail:close", (t) => t.tween(260, (k) => sack.mouth.scale.set(1.7 - k * 0.7, 1.3 - k * 0.3, 1.7 - k * 0.7), ease.out));
+    await arc(task, it, land, 0.9, 520, ease.in, [0, 2.5, 0]);
+    it.rotation.set(0, 0.3, 0);
+    env.sfx(kind === "snowball" ? "puff" : "boing");
+    if (kind === "snowball") env.fx.puff(stage.world(land.x, 0.4, land.z), { count: 8, size: 0.35, rise: 0.8, spread: 1.2 });
+    await task.tween(700, (k, raw) => {
+      const b = Math.abs(Math.sin(raw * Math.PI * 3)) * (1 - raw);
+      it.position.y = 0.45 + b * 0.8;
+      it.scale.set(1, 1 + (it.userData.spring ? b * 0.6 : -0.1 * (1 - b) * (1 - raw)), 1);
+      it.rotation.z = Math.sin(raw * Math.PI * 4) * 0.25 * (1 - raw);
+    }, ease.linear);
+    await task.wait(500);
+    env.sfx("pop");
+    await task.tween(260, (k) => it.scale.setScalar(Math.max(0.001, 1 - k)), ease.in);
+  }
+
+  async function mailReveal(task, pickId) {
+    const sack = sackAt(String(pickId));
+    if (!sack) return;
+    task.finally(() => {
+      sack.squash.rotation.set(0, 0, 0);
+      sack.glow.material.opacity = 0;
+    });
+    env.sfx("ding");
+    let acc = 0;
+    await task.tween(1300, (k, raw, dt) => {
+      const up = Math.sin(raw * Math.PI);
+      sack.squash.rotation.z = Math.sin(raw * Math.PI * 9) * 0.09 * up;
+      sack.glow.material.opacity = up * (0.7 + Math.sin(raw * 30) * 0.15);
+      acc += dt;
+      if (acc > 0.12) {
+        acc = 0;
+        env.fx.sparkle(stage.world(placeX(sack.place), PED_H + SACK_TOP + 0.3, PLACE_Z), { count: 6, colors: ["#ffd21e", "#fff6c8"], speed: 1.5, up: 2.2, life: 0.9 });
+      }
+    }, ease.linear);
   }
 
   // ---- the duck falls into the bag ---------------------------------------------------------------
-  const duckSpot = { x: -5.2, z: 3.8, yaw: 0.45 };
+  const duckSpot = { x: -7.4, z: 2.4, yaw: 0.6 };
+  const midSack = () => sackAt(placeIds[Math.floor(placeIds.length / 2)]) ?? sacks[0];
   async function fallInBag(task, duck) {
-    const mid = bags.get(picks[1]?.id) ?? [...bags.values()][0];
+    const mid = midSack();
+    const mx = placeX(mid.place);
     const d = duck.group;
-    task.finally(() => {
-      d.rotation.set(0, d.rotation.y, 0);
-    });
-    await walk(task, duck, mid.x - 0.4, 3.6, Math.PI);
+    task.finally(() => d.rotation.set(0, d.rotation.y, 0));
+    await walk(task, duck, mx - 0.6, PLACE_Z + 3.4, Math.PI);
     duck.play("jump");
     env.sfx("quack");
-    await arc(task, d, new THREE.Vector3(mid.x, 3.2, 1.6), 1.6, 500, ease.out);
+    await arc(task, d, new THREE.Vector3(mx, PED_H + 3.2, PLACE_Z), 1.6, 500, ease.out);
     duck.play("fall");
     await task.tween(300, (k) => {
       d.rotation.x = k * Math.PI;
-      d.position.y = 3.2 + k * 0.4;
+      d.position.y = PED_H + 3.2 + k * 0.4;
     });
-    await task.tween(250, (k) => (d.position.y = 3.6 - k * 1.2), ease.in);
+    await task.tween(250, (k) => (d.position.y = PED_H + 3.6 - k * 1.2), ease.in);
     env.sfx("pop");
     mid.pulse.trigger("bad");
     duck.play("hang");
@@ -206,11 +557,11 @@ export function buildMail(env) {
     env.sfx("boing");
     duck.play("jump");
     await task.tween(250, (k) => {
-      d.position.y = 2.4 + k * 1.4;
+      d.position.y = PED_H + 2.4 + k * 1.4;
       d.rotation.x = Math.PI * (1 - k);
     });
     d.rotation.x = 0;
-    await arc(task, d, new THREE.Vector3(mid.x - 0.4, 0, 3.6), 0.6, 500, ease.in);
+    await arc(task, d, new THREE.Vector3(mx - 0.6, 0, PLACE_Z + 3.4), 0.6, 500, ease.in);
     duck.play("fall");
     await task.wait(500);
     await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw);
@@ -232,32 +583,33 @@ export function buildMail(env) {
     stuck = null;
   }
   async function letterGag(task, duck) {
-    const mid = bags.get(picks[1]?.id) ?? [...bags.values()][0];
+    const mid = midSack();
+    const mx = placeX(mid.place);
     const d = duck.group;
     task.finally(() => {
       d.rotation.set(0, d.rotation.y, 0);
-      mid.inner.rotation.set(0, 0, 0);
+      mid.squash.rotation.set(0, 0, 0);
     });
     // hidden at the bottom of the bag, the letter already on his head
     stickLetter(duck);
-    const low = Math.min(0.45, 2.5 - duck.height); // all of him inside the bag
-    d.position.set(mid.x, low, 1.6);
+    const low = PED_H + Math.min(0.45, 2.5 - duck.height); // all of him inside the bag
+    d.position.set(mx, low, PLACE_Z);
     d.rotation.set(0, 0, 0);
     duck.play("climb");
     env.sfx("paper");
-    await task.tween(700, (k) => (mid.inner.rotation.z = Math.sin(k * Math.PI * 5) * 0.08 * (1 - k)));
+    await task.tween(700, (k) => (mid.squash.rotation.z = Math.sin(k * Math.PI * 5) * 0.08 * (1 - k)));
     env.sfx("boing");
     mid.pulse.trigger("hint");
     await task.tween(900, (k) => {
-      d.position.y = low + (2.55 - low) * k;
-      mid.inner.rotation.z = Math.sin(k * Math.PI * 6) * 0.05;
+      d.position.y = low + (PED_H + 2.55 - low) * k;
+      mid.squash.rotation.z = Math.sin(k * Math.PI * 6) * 0.05;
     }, ease.outBack);
-    env.fx.sparkle(stage.world(mid.x, 4.4, 1.8), { count: 24, colors: ["#fff6c8", "#ffd21e", "#e5343a"], speed: 2.5, life: 1 });
+    env.fx.sparkle(stage.world(mx, 4.6, PLACE_Z + 0.2), { count: 24, colors: ["#fff6c8", "#ffd21e", "#e5343a"], speed: 2.5, life: 1 });
     duck.play("quack");
     env.sfx("quack");
     await task.wait(900);
     duck.play("jump");
-    await arc(task, d, new THREE.Vector3(mid.x - 0.6, 0, 3.8), 1.2, 600, ease.inOut);
+    await arc(task, d, new THREE.Vector3(mx - 0.6, 0, PLACE_Z + 3.4), 1.2, 600, ease.inOut);
     env.sfx("pop");
     duck.play("wave");
     await task.wait(900);
@@ -271,22 +623,40 @@ export function buildMail(env) {
     duckSpot,
     pickables,
     highlight(id, kind) {
-      bags.get(id)?.pulse.trigger(kind);
+      sackAt(id)?.pulse.trigger(kind);
+      places.get(id)?.pulse.trigger(kind === "hint" ? "ok" : kind);
     },
     clear() {
       for (const L of [...letters]) removeLetter(L);
-      waiting = null;
-      for (const b of bags.values()) {
-        b.pulse.stop();
-        b.inner.rotation.set(0, 0, 0);
+      for (const it of items) drop(it);
+      items.clear();
+      letterSack = null;
+      for (const r of arms) {
+        r.target = null;
+        r.last = null;
+        r.e = 0;
       }
+      driveArms(0);
+      resetSacks();
+      for (const p of places.values()) p.pulse.stop();
       unstickLetter();
     },
-    update(dt) {
-      for (const b of bags.values()) b.pulse.update(dt);
-      if (waiting) waiting.rotation.z = Math.sin(world.time * 3) * 0.04;
+    update(dt, t) {
+      for (const s of sacks) s.pulse.update(dt);
+      for (const p of places.values()) p.pulse.update(dt);
+      driveArms(dt);
+      for (const L of letters) L.userData.glow.material.opacity = 0.6 + Math.sin(t * 6) * 0.15;
+      trailAcc += dt;
+      if (trailing.size && trailAcc > 0.05) {
+        trailAcc = 0;
+        for (const L of trailing) env.fx.sparkle(L.getWorldPosition(vA), { count: 2, colors: ["#ffd21e", "#fff6c8"], speed: 0.6, life: 0.8, size: 0.3 });
+      }
     },
-    methods: { mailLetter, mailSort },
+    // where the letter is now (for the demo)
+    get letterPlace() {
+      return letterSack?.place ?? null;
+    },
+    methods: { mailLetter, mailShuffle, mailOpen, mailReveal },
     gags: { fall_in_bag: fallInBag, letter: letterGag },
   };
 }
