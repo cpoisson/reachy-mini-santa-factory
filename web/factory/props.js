@@ -3,7 +3,7 @@
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { mat, mesh, group, G, gold, white, black, addFace, rand, roundedBox, contactShadow, batch, lathe } from "./mats.js";
+import { mat, mesh, group, G, gold, white, black, addFace, rand, roundedBox, contactShadow, batch, lathe, addRim } from "./mats.js";
 import {
   woodTexture, snowTexture, labelTexture, hubTexture, grilleTexture,
   baubleTexture, badgeTexture, glowTexture, stripesTexture, paperTexture, signTexture, planksTexture,
@@ -659,52 +659,104 @@ export function buildWrappedBox(pick, s = 0.6) {
 }
 
 // ---- the sleigh -----------------------------------------------------------------------------------
+// The sleigh: lacquered red body with a swan curl at the front, gold trim and scrolls, a padded
+// green bench, curled gold runners, two lanterns. Front is -z (the reindeer), back is +z (the
+// balance level). The flags stand at the back corners; presents go on the floor (slots).
 export function buildSleigh(picks) {
   const root = new THREE.Group();
   root.name = "sleigh";
   const tilt = group(root, { name: "tilt" });
-  const red = mat("#d42a35", { roughness: 0.45 });
-  const goldM = gold();
-  // runners
-  for (const s of [-1, 1]) {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(s * 1.45, 0.15, 2.6),
-      new THREE.Vector3(s * 1.45, 0.1, 1),
-      new THREE.Vector3(s * 1.45, 0.1, -2),
-      new THREE.Vector3(s * 1.45, 0.35, -3.1),
-      new THREE.Vector3(s * 1.45, 1.0, -3.4),
-      new THREE.Vector3(s * 1.45, 1.4, -2.9),
-    ]);
-    mesh(new THREE.TubeGeometry(curve, 40, 0.11, 8), goldM, { parent: tilt });
-    for (const z of [-1.6, 0.2, 1.8]) mesh(G.cyl(8), goldM, { p: [s * 1.45, 0.45, z], s: [0.07, 0.7, 0.07], parent: tilt });
+  const lacquer = new THREE.MeshPhysicalMaterial({ color: "#b81c2a", roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.18 });
+  addRim(lacquer, 0.5);
+  const goldM = mat("#e9b44c", { metalness: 0.85, roughness: 0.26 });
+  const velvet = mat("#2a5c44", { roughness: 0.9 });
+  const V = (z, y) => new THREE.Vector2(z, y);
+  // the side panels: one profile (z, y), extruded in x
+  const shape = new THREE.Shape();
+  shape.moveTo(2.35, 0.8);
+  shape.lineTo(2.45, 2.0);
+  shape.quadraticCurveTo(2.5, 2.4, 2.12, 2.32);
+  shape.quadraticCurveTo(0.6, 1.95, -1.0, 2.12);
+  shape.quadraticCurveTo(-2.4, 2.3, -2.8, 3.1);
+  shape.quadraticCurveTo(-3.0, 3.62, -3.45, 3.38);
+  shape.quadraticCurveTo(-3.68, 3.08, -3.28, 2.94);
+  shape.quadraticCurveTo(-3.1, 1.7, -2.6, 0.8);
+  shape.lineTo(2.35, 0.8);
+  const side = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3, curveSegments: 16 });
+  side.rotateY(-Math.PI / 2);
+  for (const sx of [-1, 1]) {
+    const g = side.clone();
+    g.translate(sx > 0 ? 1.62 : -1.42, 0, 0);
+    mesh(g, lacquer, { parent: tilt, receive: true });
+    // gold trim along the top edge and the curl
+    const edge = [V(2.12, 2.36), V(1.0, 2.06), V(-1.0, 2.18), V(-2.3, 2.5), V(-2.82, 3.16), V(-3.1, 3.52), V(-3.45, 3.44), V(-3.62, 3.12), V(-3.3, 2.98)];
+    const curve = new THREE.CatmullRomCurve3(edge.map((v) => new THREE.Vector3(sx * 1.66, v.y, v.x)));
+    mesh(new THREE.TubeGeometry(curve, 64, 0.06, 8), goldM, { parent: tilt });
+    // a gold scroll and a holly sprig on the flank
+    const flank = group(tilt, { p: [sx * 1.68, 1.45, -0.6], r: [0, sx * Math.PI / 2, 0] });
+    mesh(G.torus(0.12, Math.PI * 1.5, 24), goldM, { s: 0.42, parent: flank });
+    mesh(G.torus(0.14, Math.PI * 1.5, 18), goldM, { p: [0.62, 0.12, 0], s: 0.22, r: [0, 0, Math.PI], parent: flank });
+    mesh(G.torus(0.14, Math.PI * 1.5, 18), goldM, { p: [-0.62, 0.12, 0], s: 0.22, r: [0, 0, Math.PI / 2], parent: flank });
+    for (const a of [-0.6, 0.6]) mesh(G.sphere(10), mat("#2a6a42", { roughness: 0.6 }), { p: [Math.sin(a) * 0.22 + 1.5, 0.3, 0.05], s: [0.22, 0.09, 0.05], r: [0, 0, a], parent: flank, shadow: false });
+    for (const [x, y] of [[1.45, 0.36], [1.55, 0.3], [1.5, 0.24]]) mesh(G.sphere(8), mat("#d42a35", { roughness: 0.4 }), { p: [x, y, 0.09], s: 0.06, parent: flank, shadow: false });
+    // runner: a gold tube curled at both ends, on three struts
+    const run = new THREE.CatmullRomCurve3([
+      [1.3, 2.78, 0.62], [1.3, 3.05, 0.42], [1.3, 2.95, 0.18], [1.3, 2.4, 0.1], [1.3, 0, 0.1], [1.3, -2.8, 0.1],
+      [1.3, -3.55, 0.35], [1.3, -3.85, 0.95], [1.3, -3.7, 1.5], [1.3, -3.3, 1.55], [1.3, -3.2, 1.22], [1.3, -3.42, 1.1],
+    ].map(([x, z, y]) => new THREE.Vector3(sx * x, y, z)));
+    mesh(new THREE.TubeGeometry(run, 96, 0.1, 10), goldM, { parent: tilt });
+    for (const z of [-2.0, 0.0, 1.9]) {
+      mesh(G.cyl(10), goldM, { p: [sx * 1.38, 0.45, z], s: [0.065, 0.72, 0.065], r: [0, 0, sx * 0.12], parent: tilt });
+      mesh(G.sphere(10), goldM, { p: [sx * 1.43, 0.82, z], s: 0.11, parent: tilt, shadow: false });
+    }
   }
-  // body
-  mesh(G.rbox(0.18), red, { p: [0, 1.15, 0], s: [3.2, 0.8, 4.6], parent: tilt, receive: true });
-  for (const s of [-1, 1]) mesh(G.rbox(0.12), red, { p: [s * 1.55, 1.8, -0.2], s: [0.22, 0.9, 4.0], parent: tilt });
-  mesh(G.rbox(0.16), red, { p: [0, 1.75, 2.2], s: [3.2, 0.9, 0.3], parent: tilt });
-  mesh(G.rbox(0.2), red, { p: [0, 2.0, -2.35], s: [3.2, 1.3, 0.3], r: [0.25, 0, 0], parent: tilt });
-  // gold trims
-  mesh(G.cyl(10), goldM, { p: [0, 2.22, 2.2], s: [0.1, 3.3, 0.1], r: [0, 0, Math.PI / 2], parent: tilt });
-  mesh(G.cyl(10), goldM, { p: [0, 2.68, -2.55], s: [0.1, 3.3, 0.1], r: [0, 0, Math.PI / 2], parent: tilt });
-  for (const s of [-1, 1]) mesh(G.cyl(10), goldM, { p: [s * 1.62, 2.26, -0.2], s: [0.08, 4.0, 0.08], r: [Math.PI / 2, 0, 0], parent: tilt });
-  // the inside floor (wood)
-  mesh(G.box(), mat("#b87a45"), { p: [0, 1.56, 0], s: [2.9, 0.05, 4.2], parent: tilt, receive: true, shadow: false });
+  // the hull, the back and the front dash
+  mesh(roundedBox(3.1, 0.42, 5.0, 0.14), lacquer, { p: [0, 1.0, -0.2], parent: tilt, receive: true });
+  mesh(roundedBox(3.1, 1.0, 0.22, 0.08), lacquer, { p: [0, 1.72, 2.28], parent: tilt });
+  mesh(G.cyl(10), goldM, { p: [0, 2.24, 2.3], s: [0.07, 3.2, 0.07], r: [0, 0, Math.PI / 2], parent: tilt });
+  mesh(roundedBox(3.1, 1.5, 0.24, 0.1), lacquer, { p: [0, 2.05, -2.85], r: [-0.18, 0, 0], parent: tilt });
+  mesh(G.cyl(10), goldM, { p: [0, 2.82, -2.98], s: [0.07, 3.2, 0.07], r: [0, 0, Math.PI / 2], parent: tilt });
+  mesh(G.box(), mat("#7a4a2c", { roughness: 0.7 }), { p: [0, 1.55, -0.2], s: [2.95, 0.04, 4.9], parent: tilt, receive: true, shadow: false });
+  // the padded bench: seat, backrest, gold buttons
+  mesh(roundedBox(2.8, 0.36, 0.95, 0.16), velvet, { p: [0, 1.78, -2.1], parent: tilt, receive: true });
+  mesh(roundedBox(2.8, 0.95, 0.3, 0.14), velvet, { p: [0, 2.3, -1.48], r: [0.16, 0, 0], parent: tilt, receive: true });
+  for (const x of [-0.9, 0, 0.9]) mesh(G.sphere(8), goldM, { p: [x, 2.35, -1.66], s: 0.06, parent: tilt, shadow: false });
+  mesh(G.cyl(10), goldM, { p: [0, 2.8, -1.4], s: [0.06, 2.9, 0.06], r: [0, 0, Math.PI / 2], parent: tilt, shadow: false });
+  // two lanterns hanging from the front curls
+  const glass = mat("#ffe7b0", { emissive: "#ffb24a", emissiveIntensity: 2.6, roughness: 0.3 });
+  const iron = mat("#2b2522", { metalness: 0.5, roughness: 0.45 });
+  for (const sx of [-1, 1]) {
+    const l = group(tilt, { p: [sx * 1.72, 2.62, -3.3] });
+    mesh(G.cyl(6), goldM, { p: [0, 0.4, 0], s: [0.02, 0.4, 0.02], parent: l, shadow: false });
+    mesh(roundedBox(0.3, 0.06, 0.3, 0.02), iron, { p: [0, 0.18, 0], parent: l, shadow: false });
+    mesh(G.box(), glass, { s: [0.22, 0.32, 0.22], parent: l, shadow: false });
+    mesh(roundedBox(0.3, 0.06, 0.3, 0.02), iron, { p: [0, -0.18, 0], parent: l, shadow: false });
+    mesh(G.cone(4), iron, { p: [0, 0.3, 0], s: [0.22, 0.18, 0.22], r: [0, Math.PI / 4, 0], parent: l, shadow: false });
+    const glow = glowSprite("#ffb050", 1.3, 0.5);
+    l.add(glow);
+  }
+  tilt.traverse((m) => {
+    if (m.isMesh && m.castShadow !== false && !m.material.emissiveIntensity) m.castShadow = true;
+  });
   // flags: left = the first pick (red), right = the last (yellow)
   const flags = [];
   [["left", picks[0]], ["right", picks[picks.length - 1]]].forEach(([side, pick]) => {
     if (!pick) return;
     const s = side === "left" ? -1 : 1;
-    const f = group(tilt, { p: [s * 1.6, 2.3, 2.3], name: `flag:${side}` });
+    const f = group(tilt, { p: [s * 1.62, 2.3, 2.3], name: `flag:${side}` });
     mesh(G.cyl(8), goldM, { p: [0, 1.0, 0], s: [0.06, 2.0, 0.06], parent: f });
+    mesh(G.sphere(10), goldM, { p: [0, 2.05, 0], s: 0.1, parent: f, shadow: false });
     const cloth = group(f, { p: [0, 1.6, 0] });
     mesh(G.circle(32), mat(pick.color, { side: THREE.DoubleSide }), { s: 1.35, parent: cloth, p: [0, 0, 0.02] });
+    mesh(G.torus(0.04, Math.PI * 2, 40), goldM, { s: 0.68, p: [0, 0, 0.03], parent: cloth, shadow: false });
     badge(pick, 0.95, cloth, [0, 0, 0.06]);
     f.userData.pick = pick.id;
     flags.push(f);
   });
   // the balance level: a smiling bubble at the back
-  const level = group(tilt, { p: [0, 1.75, 2.4] });
-  mesh(G.rbox(0.15), mat("#fff6e0"), { s: [1.3, 0.42, 0.12], parent: level });
+  const level = group(tilt, { p: [0, 1.75, 2.44] });
+  mesh(roundedBox(1.4, 0.5, 0.1, 0.05), goldM, { p: [0, 0, -0.03], parent: level });
+  mesh(roundedBox(1.3, 0.42, 0.12, 0.05), mat("#fff6e0"), { parent: level });
   const bubble = mesh(G.sphere(12), mat("#7fe08e", { emissive: "#2fa35a", emissiveIntensity: 0.5 }), { p: [0, 0, 0.08], s: [0.16, 0.16, 0.06], parent: level, shadow: false });
   // load slots
   const slots = { left: [], right: [] };
@@ -765,14 +817,52 @@ export function buildReindeer(o = {}) {
   return { group: g, head, neck, legs, body, eyes: face.eyes };
 }
 
-// A cottage: rounded plaster walls on a stone base, a pitched roof with eaves, a thick rounded
-// layer of snow on each slope and on the ridge, warm windows with snowy sills, a door and a wreath.
+// A cottage in the style of the factory house: plaster walls with dark timber framing on a stone
+// base, a pitched roof with eaves, a thick rounded layer of snow on each slope and on the ridge, warm
+// windows with snowy sills, a red door and a wreath.
 const COTTAGE_WALLS = ["#efd6ad", "#e4c194", "#f2e2c8", "#d7b48c"];
 const COTTAGE_ROOFS = ["#8c3a32", "#5a4038", "#3f5a4a"];
 let cottageSeed = 1;
-function cottage(g, w, h, d, { windows = [], shadow = true } = {}) {
+let smokeMat = null;
+function smokeMaterial() {
+  if (!smokeMat) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d");
+    const r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, "rgba(255,255,255,0.9)");
+    r.addColorStop(0.5, "rgba(255,255,255,0.45)");
+    r.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = r;
+    x.fillRect(0, 0, 64, 64);
+    smokeMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), color: "#d2dbef", transparent: true, opacity: 0.5, depthWrite: false });
+  }
+  return smokeMat;
+}
+// A few puffs of smoke above (x, top, z) of `parent`; animate them with `smokeStep`.
+export function chimneySmoke(parent, x, top, z, n = 6, size = 1) {
+  const puffs = [];
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Sprite(smokeMaterial().clone());
+    s.position.set(x, top, z);
+    parent.add(s);
+    puffs.push({ s, t: i / n, x, top, z, size });
+  }
+  return puffs;
+}
+export function smokeStep(puffs, dt) {
+  for (const p of puffs) {
+    p.t = (p.t + dt * 0.28) % 1;
+    const t = p.t;
+    p.s.position.set(p.x + t * 0.6, p.top + t * 4.2 * p.size, p.z + t * 1.6);
+    p.s.scale.setScalar((0.6 + t * 2.4) * p.size);
+    p.s.material.opacity = 0.55 * (1 - t) * Math.min(1, t * 6);
+  }
+}
+function cottage(g, w, h, d, { windows = [], shadow = true, chimney = false } = {}) {
   const k = cottageSeed++;
   const wall = mat(COTTAGE_WALLS[k % COTTAGE_WALLS.length], { roughness: 0.85 });
+  const timber = mat("#3a2418", { roughness: 0.8 });
   const B = batch();
   B.add(roundedBox(w, h, d, 0.12), wall, { p: [0, h / 2, 0] });
   B.add(roundedBox(w + 0.2, 0.7, d + 0.2, 0.08), mat("#8d8a92", { roughness: 0.9 }), { p: [0, 0.35, 0] });
@@ -786,6 +876,20 @@ function cottage(g, w, h, d, { windows = [], shadow = true } = {}) {
   const gable = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
   gable.translate(0, 0, -d / 2);
   B.add(gable, wall, { p: [0, h, 0] });
+  // timber framing on the front and back: sill, mid beam, corner posts, braces, gable post
+  for (const zs of [1, -1]) {
+    const z = zs * (d / 2 + 0.04);
+    const T = (px, py, sx, sy, rz = 0) => B.add(G.box(), timber, { p: [px, py, z], s: [sx, sy, 0.1], r: [0, 0, rz] });
+    T(0, h * 0.5, w, 0.16);
+    T(0, h - 0.08, w + 0.1, 0.18);
+    for (const sx of [-1, 1]) {
+      T(sx * (w / 2 - 0.08), h * 0.5 + 0.35, 0.16, h - 0.7);
+      T(sx * w * 0.3, h * 0.75, 0.13, h * 0.5);
+      const bl = Math.hypot(w * 0.2, h * 0.5) * 0.92;
+      T(sx * (w / 2 - w * 0.1 - 0.08), h * 0.75, 0.12, bl, sx * Math.atan2(w * 0.2, h * 0.5));
+    }
+    T(0, h + rise * 0.42, 0.14, rise * 0.84);
+  }
   // roof slopes and their snow
   const a = Math.atan2(rise, w / 2);
   const L = Math.hypot(w / 2, rise) + 0.7;
@@ -795,26 +899,33 @@ function cottage(g, w, h, d, { windows = [], shadow = true } = {}) {
     const cx = s * (w / 4 + 0.3 * Math.cos(a) * 0.5), cy = h + rise / 2 - 0.05;
     B.add(roundedBox(L, 0.22, d + 0.9, 0.06), roofM, { p: [cx, cy, 0], r: [0, 0, -s * a] });
     B.add(roundedBox(L - 0.15, 0.32, d + 0.7, 0.15), snowM, { p: [cx - s * Math.sin(a) * 0.22, cy + Math.cos(a) * 0.24, 0], r: [0, 0, -s * a] });
-    // a rounded snow lip along the eave
     B.add(G.cyl(10), snowM, { p: [s * (w / 2 + 0.55), h - 0.18, 0], s: [0.2, d + 0.7, 0.2], r: [Math.PI / 2, 0, 0] });
   }
   B.add(G.cyl(12), snowM, { p: [0, h + rise + 0.15, 0], s: [0.3, d + 0.85, 0.3], r: [Math.PI / 2, 0, 0] });
   // door
   const doorW = Math.min(1.1, w * 0.24);
-  B.add(roundedBox(doorW, 1.9, 0.14, 0.05), mat("#7a2a26", { roughness: 0.6 }), { p: [0, 0.95 + 0.6, d / 2 + 0.02] });
+  B.add(roundedBox(doorW, 1.9, 0.14, 0.05), mat("#9a2a2a", { roughness: 0.6 }), { p: [0, 0.95 + 0.6, d / 2 + 0.06] });
   B.add(roundedBox(doorW + 0.3, 0.12, 0.3, 0.04), mat("#5a3826"), { p: [0, 2.6, d / 2 + 0.1] });
+  // a brick chimney on the slope, with a snow cap
+  let smoke = null;
+  if (chimney) {
+    const cx = w * 0.26, top = h + rise * 0.5 + 1.6;
+    B.add(roundedBox(0.7, 2.0, 0.7, 0.05), mat("#8a4a3a", { roughness: 0.85 }), { p: [cx, top - 1.0, -d * 0.15] });
+    B.add(roundedBox(0.9, 0.25, 0.9, 0.1), snowM, { p: [cx, top + 0.1, -d * 0.15] });
+    smoke = { x: cx, top: top + 0.4, z: -d * 0.15 };
+  }
   B.flush(g, { shadow, receive: true });
-  mesh(G.torus(0.3, Math.PI * 2, 18), mat("#2a6a42", { roughness: 0.8 }), { p: [0, 2.05, d / 2 + 0.12], s: 0.32, parent: g, shadow: false });
+  mesh(G.torus(0.3, Math.PI * 2, 18), mat("#2a6a42", { roughness: 0.8 }), { p: [0, 2.05, d / 2 + 0.16], s: 0.32, parent: g, shadow: false });
   const lit = [];
-  const frame = mat("#5a3826", { roughness: 0.8 });
+  const frame = mat("#3a2418", { roughness: 0.8 });
   for (const [x, y] of windows) {
-    const win = mesh(G.box(), mat("#ffd890", { emissive: "#ffa840", emissiveIntensity: 1.3 }), { p: [x, y, d / 2 + 0.03], s: [0.9, 1.0, 0.05], parent: g, shadow: false });
-    mesh(G.box(), frame, { p: [x, y, d / 2 + 0.07], s: [0.08, 1.0, 0.04], parent: g, shadow: false });
-    mesh(G.box(), frame, { p: [x, y, d / 2 + 0.07], s: [0.9, 0.08, 0.04], parent: g, shadow: false });
-    mesh(roundedBox(1.15, 0.14, 0.35, 0.05), snowM, { p: [x, y - 0.58, d / 2 + 0.12], parent: g, shadow: false });
+    const win = mesh(G.box(), mat("#ffd890", { emissive: "#ffa840", emissiveIntensity: 1.6 }), { p: [x, y, d / 2 + 0.07], s: [0.9, 1.0, 0.05], parent: g, shadow: false });
+    mesh(G.box(), frame, { p: [x, y, d / 2 + 0.11], s: [0.08, 1.0, 0.04], parent: g, shadow: false });
+    mesh(G.box(), frame, { p: [x, y, d / 2 + 0.11], s: [0.9, 0.08, 0.04], parent: g, shadow: false });
+    mesh(roundedBox(1.15, 0.14, 0.35, 0.05), snowM, { p: [x, y - 0.58, d / 2 + 0.16], parent: g, shadow: false });
     lit.push(win);
   }
-  return { lit, roofTop: h + rise };
+  return { lit, roofTop: h + rise, smoke };
 }
 
 // A house for the flight, with a big chimney in the pick colour.
@@ -830,6 +941,7 @@ export function buildHouse(pick) {
   mesh(roundedBox(2.1, 0.3, 2.1, 0.14), mat("#f4f8ff", { roughness: 0.9 }), { p: [0, 2.24, 0], parent: chimney, shadow: false });
   mesh(G.box(), mat("#2a1a14", { roughness: 1 }), { p: [0, 2.4, 0], s: [1.2, 0.05, 1.2], parent: chimney, shadow: false });
   badge(pick, 1.35, chimney, [0, 0.6, 0.87]);
+  const smoke = chimneySmoke(chimney, 0, 2.7, 0, 6, 1.2);
   // the same seal, big, floating over the chimney and tilted up to the sleigh: easy to read from the sky
   const sky = badge(pick, 2.4, chimney, [0, 4.3, 0.4], [-0.75, 0, 0]);
   sky.name = "sky-seal";
@@ -839,11 +951,13 @@ export function buildHouse(pick) {
   g.traverse((m) => {
     if (m.isMesh && m.castShadow !== false) m.castShadow = true;
   });
-  return { group: g, chimney, windows };
+  return { group: g, chimney, windows, smoke };
 }
 
-export function buildDecoHouse() {
+export function buildDecoHouse(o = {}) {
   const g = new THREE.Group();
-  cottage(g, 3.4, 3, 3, { windows: [[-0.95, 1.8], [0.95, 1.8]], shadow: false });
+  const w = o.w ?? 3.4;
+  const c = cottage(g, w, 3, 3, { windows: [[-w * 0.28, 1.8], [w * 0.28, 1.8]], shadow: false, chimney: true });
+  g.userData.smoke = chimneySmoke(g, c.smoke.x, c.smoke.top, c.smoke.z, 4, 0.7);
   return g;
 }

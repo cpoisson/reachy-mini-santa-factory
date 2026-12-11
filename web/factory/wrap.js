@@ -16,17 +16,17 @@ const ROLL_Y = 2.15;
 
 export function buildWrap(env) {
   const { world, picks, T } = env;
-  const stage = makeStage(world.scene, "wrap", [-9, 0, -18], 90, [0, 6.6, 12.4], [0, 2.2, -1.6]);
+  const stage = makeStage(world.scene, "wrap", [-9, 0, -18], 90, [0, 8.4, 12.8], [0, 0.9, -2.0]);
   const g = stage.group;
 
   // decor
   buildShelves(g, [1, 2, 3, 4, 5, 6].map((i) => T(`shelf${i}`, "Modèle")), { p: [-4.8, 0, -8.2], w: 6.5, rows: 3, offset: 1 });
   buildShelves(g, [6, 5, 4, 3, 2, 1].map((i) => T(`shelf${i}`, "Modèle")), { p: [4.8, 0, -8.2], w: 6.5, rows: 3, offset: 4 });
   buildBaubles(g, [[-4, 9.5, -2, 2, 0.6], [0.5, 10.5, -4, 0, 0.65], [4.5, 9.2, -1.5, 1, 0.55], [-7, 10, 2, 0, 0.5]], 14.3);
-  hangingSign(g, T("decorWrap", "Emballage"), { p: [0, 7.6, -7.4], w: 3.8, top: 14.3 });
+  hangingSign(g, T("decorWrap", "Emballage"), { p: [0, 6.55, -7.4], w: 3.0, h: 0.75, top: 14.3 });
 
   // the table and the turntable
-  const table = group(g, { p: [0, 0, 2.2] });
+  const table = group(g, { p: [0, 0, 2.8] });
   contactShadow(table, 4.6, 4.0, 0.5);
   const tWood = mat("#6b4129", { roughness: 0.7 });
   mesh(lathe([[0, 0], [2.3, 0], [2.4, 0.06], [2.4, 0.2], [2.3, 0.26], [0, 0.26]], 40), tWood, { p: [0, TABLE_Y - 0.26, 0], parent: table, receive: true });

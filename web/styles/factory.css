@@ -312,18 +312,42 @@
 
 /* ---- finale text ------------------------------------------------------------------------ */
 .f-finale {
+  /* a red ribbon banner with gold edges, its tails folded behind: a clean background for the words */
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--u) * 6);
+  left: 50%;
+  top: calc(var(--u) * 4);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - var(--u) * 46);
+  box-sizing: border-box;
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 6) calc(var(--u) * 2.2);
   text-align: center;
   font-family: var(--font-fun);
   font-weight: 700;
-  font-size: calc(var(--u) * 14);
+  font-size: calc(var(--u) * 11.5);
   line-height: 1;
-  color: #ffe08a;
-  text-shadow: 0 calc(var(--u) * 0.8) 0 #b8222b, 0 calc(var(--u) * 1.4) calc(var(--u) * 2) rgba(0, 0, 0, 0.5), 0 0 calc(var(--u) * 6) rgba(255, 200, 80, 0.7);
+  white-space: nowrap;
+  color: #ffe6a0;
+  background: linear-gradient(#d8343c, #b01f2a 55%, #8e1620);
+  border-top: calc(var(--u) * 0.6) solid var(--gold);
+  border-bottom: calc(var(--u) * 0.6) solid var(--gold);
+  border-radius: calc(var(--u) * 1.2);
+  box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 3) rgba(0, 0, 0, 0.45), inset 0 calc(var(--u) * 0.4) 0 rgba(255, 255, 255, 0.18);
+  text-shadow: 0 calc(var(--u) * 0.6) 0 #6a0e16, 0 0 calc(var(--u) * 3) rgba(255, 210, 120, 0.55);
 }
+.f-finale::before, .f-finale::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--u) * 3);
+  width: calc(var(--u) * 8);
+  height: 70%;
+  background: linear-gradient(#a01a24, #7a121b);
+  border-top: calc(var(--u) * 0.5) solid #c99a3e;
+  border-bottom: calc(var(--u) * 0.5) solid #c99a3e;
+  z-index: -1;
+}
+.f-finale::before { left: calc(var(--u) * -8); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 30% 50%); }
+.f-finale::after { right: calc(var(--u) * -8); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
 .f-finale.is-leaving { transition: opacity 0.6s; opacity: 0; }
 .f-word { display: inline-block; white-space: nowrap; }
 .f-letter { display: inline-block; animation: letter-pop 0.6s cubic-bezier(0.34, 1.7, 0.64, 1) both, letter-bob 2.4s ease-in-out infinite; animation-delay: calc(0.3s + var(--k) * 0.07s), calc(1.2s + var(--k) * 0.12s); }

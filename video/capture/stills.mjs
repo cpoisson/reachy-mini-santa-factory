@@ -34,6 +34,7 @@ export const STILLS = [
   ["machine-toy", [...story("machine", 21), [6500, `${F}.machineOrder("teddy")`], [6800, `${F}.machineRun("teddy")`]], 10200],
   ["wrap", [...story("wrap", 22), [6500, picks()], [6600, `${F}.wrapAdd("red")`], [7200, `${F}.wrapAdd("green")`], [7800, `${F}.wrapAdd("yellow")`], [8300, `${F}.setCount({ n: 3, total: 6 })`]], 9500],
   ["sleigh", [...story("sleigh", 23), [6500, `${F}.setPicks(["red","yellow"])`], [6500, `${F}.sleighOffer(2)`], [7600, `${F}.sleighLoad("left", -2)`], [8500, `${F}.sleighOffer(3)`]], 10000],
+  ["sleigh-spill", [...story("sleigh", 23), [6500, `${F}.setPicks(["red","yellow"])`], [6500, `${F}.sleighOffer(3)`], [7600, `${F}.sleighLoad("right", 6)`], [9000, `${F}.sleighSpill()`]], 11500],
   ["sleigh-ready", [...story("sleigh", 23), [6500, `${F}.sleighReady()`]], 9000],
   ["flight", [...story("flight", 23), [6500, `${F}.flightCharge(0.6)`]], 8000],
   ["takeoff-a", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 7700],
@@ -41,6 +42,7 @@ export const STILLS = [
   ["takeoff-c", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 9600],
   ["flight-air", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightHouse("red", 6000)`]], 14500],
   ["finale", [...story("finale", 24), [500, `${F}.duckHat(true)`], [9000, `${F}.finale("Joyeux Noël")`]], 12500],
+  ["finale-de", [...story("finale", 24), [500, `${F}.duckHat(true)`], [9000, `${F}.finale("Frohe Weihnachten")`]], 12500],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

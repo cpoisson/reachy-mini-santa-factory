@@ -619,7 +619,7 @@ export function buildFactoryHouse(scene) {
   const lampShade = mat("#2f5a45", { roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide });
   const bulbM = mat("#fff0c8", { emissive: "#ffc46e", emissiveIntensity: 4 });
   const hallLights = [];
-  for (const [x, z, y, k] of [[-5.5, 4, 11.2, 45], [6.0, -7, 11.2, 45], [-5.5, -18, 11.2, 45], [0, -29, 12.0, 55], [0, 8.5, 12.2, 25]]) {
+  for (const [x, z, y, k] of [[-5.5, 4, 11.2, 45], [6.0, -7, 11.2, 45], [-5.5, -18, 11.2, 45], [-7.5, -29, 12.0, 50], [0, 8.5, 12.2, 25]]) {
     I.add(new THREE.CylinderGeometry(0.03, 0.03, HOUSE.wall - y, 4), ironM, { p: [x, (HOUSE.wall + y) / 2, z] });
     I.add(new THREE.ConeGeometry(1.0, 0.9, 20, 1, true), lampShade, { p: [x, y, z] });
     I.add(new THREE.SphereGeometry(0.3, 12, 8), bulbM, { p: [x, y - 0.35, z] });

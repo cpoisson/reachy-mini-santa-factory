@@ -389,7 +389,9 @@ function realDuck(model, crown, scarfMat) {
     hop.position.set(0, 0, 0);
     hop.rotation.set(0, 0, 0);
     hop.scale.setScalar(1);
-    tail.rotation.set(0.5 + Math.sin(clock * 5) * 0.15, 0, 0.35 + Math.sin(clock * 3.3) * 0.1);
+    // the scarf tail sways at rest, and flies in the wind on the sleigh
+    if (m === "ride") tail.rotation.set(1.3 + Math.sin(clock * 17) * 0.28, Math.sin(clock * 9) * 0.2, 0.35 + Math.sin(clock * 12) * 0.25);
+    else tail.rotation.set(0.5 + Math.sin(clock * 5) * 0.15, 0, 0.35 + Math.sin(clock * 3.3) * 0.1);
     switch (m) {
       case "idle": {
         const b = Math.sin(t * 2.4);
