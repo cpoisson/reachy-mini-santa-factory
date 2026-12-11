@@ -18,6 +18,8 @@ import {
 
 export const HOUSE = { wall: 15, ridge: 29, out: BOX.hw + 0.8, eave: BOX.hw + 1.8, split: -12, front: BOX.front, back: BOX.back };
 export const DOOR = { hw: 3.6, rise: 5.6 };
+// the big arched doorway at the back of the sleigh hall, open on the night: the sleigh leaves by it
+export const BACKDOOR = { hw: 6.2, rise: 5.2 };
 const SLOPE = (HOUSE.ridge - HOUSE.wall) / HOUSE.out; // rise per unit of x
 const EAVE_Y = HOUSE.wall - (HOUSE.eave - HOUSE.out) * SLOPE;
 const ROOF_L = Math.hypot(HOUSE.eave, HOUSE.ridge - EAVE_Y);
@@ -58,15 +60,15 @@ function uvByWorld(geo, unit = 4, axes = ["x", "y"]) {
   return geo;
 }
 
-function gableShape(withDoor) {
+function gableShape(door) {
   const X = HOUSE.out;
   const s = new THREE.Shape();
   s.moveTo(-X, 0);
-  if (withDoor) {
-    s.lineTo(-DOOR.hw, 0);
-    s.lineTo(-DOOR.hw, DOOR.rise);
-    s.absarc(0, DOOR.rise, DOOR.hw, Math.PI, 0, true);
-    s.lineTo(DOOR.hw, 0);
+  if (door) {
+    s.lineTo(-door.hw, 0);
+    s.lineTo(-door.hw, door.rise);
+    s.absarc(0, door.rise, door.hw, Math.PI, 0, true);
+    s.lineTo(door.hw, 0);
   }
   s.lineTo(X, 0);
   s.lineTo(X, HOUSE.wall);
@@ -117,9 +119,9 @@ export function buildFactoryHouse(scene) {
 
   // ---- walls ---------------------------------------------------------------------------------------
   const depth = 0.8;
-  const fg = uvByWorld(new THREE.ExtrudeGeometry(gableShape(true), { depth, bevelEnabled: false, curveSegments: 24 }), 7);
+  const fg = uvByWorld(new THREE.ExtrudeGeometry(gableShape(DOOR), { depth, bevelEnabled: false, curveSegments: 24 }), 7);
   mesh(fg, plaster, { p: [0, 0, BOX.front - depth], shadow: false, receive: true, parent: outside });
-  const bg = uvByWorld(new THREE.ExtrudeGeometry(gableShape(false), { depth, bevelEnabled: false }), 7);
+  const bg = uvByWorld(new THREE.ExtrudeGeometry(gableShape(BACKDOOR), { depth, bevelEnabled: false, curveSegments: 24 }), 7);
   mesh(bg, plaster, { p: [0, 0, BOX.back - depth], shadow: false, receive: true, parent: outside });
   const L = BOX.front - BOX.back;
   const mid = (BOX.front + BOX.back) / 2;
@@ -133,7 +135,10 @@ export function buildFactoryHouse(scene) {
     B.add(sizedBox(w, BH, 0.3, 3), brick, { p: [s * (DOOR.hw + 0.9 + w / 2), BH / 2, front] });
     B.add(sizedBox(0.3, BH, L + 0.6, 3), brick, { p: [s * (HOUSE.out + 0.12), BH / 2, mid] });
   }
-  B.add(sizedBox(HOUSE.out * 2 + 0.6, BH, 0.3, 3), brick, { p: [0, BH / 2, BOX.back - depth - 0.12] });
+  for (const s of [-1, 1]) {
+    const w = HOUSE.out + 0.3 - BACKDOOR.hw - 0.6;
+    B.add(sizedBox(w, BH, 0.3, 3), brick, { p: [s * (BACKDOOR.hw + 0.6 + w / 2), BH / 2, BOX.back - depth - 0.12] });
+  }
 
   // timber framing on the front: sill, floor beam, wall plate, posts, braces
   const TZ = BOX.front + 0.16;
@@ -545,7 +550,7 @@ export function buildFactoryHouse(scene) {
   floor.position.set(0, 0.02, mid);
   floor.receiveShadow = true;
   inside.add(floor);
-  const rug = mesh(G.plane(), new THREE.MeshStandardMaterial({ map: rugTexture([1, 9]), roughness: 0.95 }), { p: [0, 0.045, -12], s: [4.4, 46, 1], r: [-Math.PI / 2, 0, 0], shadow: false, receive: true, parent: inside });
+  const rug = mesh(G.plane(), new THREE.MeshStandardMaterial({ map: rugTexture([1, 9]), roughness: 0.95 }), { p: [0, 0.045, -6], s: [4.4, 34, 1], r: [-Math.PI / 2, 0, 0], shadow: false, receive: true, parent: inside });
   rug.name = "carpet";
   const wallIn = new THREE.MeshStandardMaterial({ map: interiorWallTexture([1, 1]), roughness: 0.9 });
   const wallTex = (n) => {
@@ -560,7 +565,7 @@ export function buildFactoryHouse(scene) {
     void w;
   }
   const gIn = (withDoor) => {
-    const geo = new THREE.ShapeGeometry(gableShape(withDoor), 24);
+    const geo = new THREE.ShapeGeometry(gableShape(withDoor ? DOOR : BACKDOOR), 24);
     const uv = geo.attributes.uv, p = geo.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 8.7, Math.min(p.getY(i), 15) / 15);
     return geo;
@@ -589,7 +594,7 @@ export function buildFactoryHouse(scene) {
   for (const z of [BOX.front - depth - 0.16, BOX.back + 0.16]) {
     const back = z < 0;
     for (const sx of [-1, 1]) {
-      const x0 = back ? 0 : DOOR.hw + 0.3, x1 = BOX.hw;
+      const x0 = back ? BACKDOOR.hw + 0.3 : DOOR.hw + 0.3, x1 = BOX.hw;
       I.add(sizedBox(x1 - x0, WS, 0.3, 2.4), panel, { p: [sx * (x0 + x1) / 2, WS / 2, z] });
       I.add(sizedBox(x1 - x0, 0.22, 0.45, 2.4), timberIn, { p: [sx * (x0 + x1) / 2, WS + 0.11, z + (back ? 0.08 : -0.08)] });
     }
@@ -619,7 +624,7 @@ export function buildFactoryHouse(scene) {
   const lampShade = mat("#2f5a45", { roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide });
   const bulbM = mat("#fff0c8", { emissive: "#ffc46e", emissiveIntensity: 4 });
   const hallLights = [];
-  for (const [x, z, y, k] of [[-5.5, 4, 11.2, 45], [6.0, -7, 11.2, 45], [-5.5, -18, 11.2, 45], [-7.5, -29, 12.0, 50], [0, 8.5, 12.2, 25]]) {
+  for (const [x, z, y, k] of [[-5.5, 4, 11.2, 45], [6.0, -7, 11.2, 45], [-5.5, -18, 11.2, 45], [-3.6, -30, 11.0, 42], [3.6, -30, 11.0, 42], [0, 8.5, 12.2, 25]]) {
     I.add(new THREE.CylinderGeometry(0.03, 0.03, HOUSE.wall - y, 4), ironM, { p: [x, (HOUSE.wall + y) / 2, z] });
     I.add(new THREE.ConeGeometry(1.0, 0.9, 20, 1, true), lampShade, { p: [x, y, z] });
     I.add(new THREE.SphereGeometry(0.3, 12, 8), bulbM, { p: [x, y - 0.35, z] });

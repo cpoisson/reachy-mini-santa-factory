@@ -16,7 +16,12 @@ const CRUISE = new THREE.Vector3(0, 14, -61); // sleigh, in the sleigh stage fra
 // left, its chimney in the middle of the screen (above the buttons), the moon and the aurora on top
 const CAM_OFF = new THREE.Vector3(0, 3.2, 15);
 const LOOK_OFF = new THREE.Vector3(0, -4.6, -13);
-const UNDER = -16; // where a house waits, ahead of the sleigh
+const UNDER = -16;
+// in the air the team flies higher and wider ahead of the sleigh, so the camera behind sees it
+function teamPos(d, i, k, t) {
+  const s = i ? 1 : -1;
+  d.group.position.set(s * (1.7 + 2.6 * k), k * (4.0 + Math.sin(t * 2 + i) * 0.25), -6.4 - 1.6 * k);
+} // where a house waits, ahead of the sleigh
 const HOUSE_X = -7.5; // and to its left, so that the sleigh never hides it
 const SPEED = 9; // units per second of the scrolling ground
 
@@ -26,7 +31,7 @@ export function buildFlight(env) {
   const sl = S.sl;
   const g = S.stage.group; // same frame as the sleigh
   const stage = { group: g, cam: null, world: S.stage.world };
-  stage.cam = { pos: S.stage.world(0, 8.6, 12.8), look: S.stage.world(0, 1.4, -2.4) };
+  stage.cam = { pos: S.stage.world(0, 6.8, 11.6), look: S.stage.world(0, 2.0, -3.4) };
 
   // the air: houses come along local z; the ground scrolls
   const air = group(g, { p: [CRUISE.x, 0, CRUISE.z] });
@@ -144,7 +149,11 @@ export function buildFlight(env) {
     await task.tween(3800, (k, raw) => {
       sl.group.position.copy(path.getPoint(k));
       sl.group.rotation.x = Math.sin(raw * Math.PI) * 0.35;
-      S.deer.forEach((d, i) => d.legs.forEach((l, j) => (l.rotation.x = Math.sin(raw * 40 + j * 1.6 + i) * 0.5)));
+      S.deer.forEach((d, i) => {
+        d.legs.forEach((l, j) => (l.rotation.x = Math.sin(raw * 40 + j * 1.6 + i) * 0.5));
+        teamPos(d, i, k, 0);
+      });
+      S.aimReins();
       sleighWorld(w);
       desired.copy(w).add(CAM_OFF);
       off.copy(lookStart).lerp(LOOK_OFF, k);
@@ -343,9 +352,10 @@ export function buildFlight(env) {
         sl.group.position.y = CRUISE.y + Math.sin(t * 1.6) * 0.3;
         sl.group.rotation.z = Math.sin(t * 0.9) * 0.04;
         S.deer.forEach((d, i) => {
-          d.group.position.y = 0.8 + Math.sin(t * 2 + i) * 0.25;
+          teamPos(d, i, 1, t);
           d.legs.forEach((l, j) => (l.rotation.x = Math.sin(t * 9 + j * 1.6 + i) * 0.5));
         });
+        S.aimReins();
         sparkleAcc += dt;
         if (sparkleAcc > 0.08) {
           sparkleAcc = 0;
