@@ -47,7 +47,7 @@ Every game is played with **three picks** and **Go**. The picks are `red`, `gree
 
 | Input | Keys | Mouse / touch | Voice |
 |---|---|---|---|
-| pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` | the big button, or the bag / hopper / roll / chimney itself | the colour, the seal or the place said aloud |
+| pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` (in the flight, `←` and `→` move the sleigh one lane) | the big button, or the bag / hopper / roll / chimney itself | the colour, the seal or the place said aloud |
 | go | Space | the big Go button | "go" word of the pack |
 | mode | `1`…`7` on the menu | a card of the menu | the name of the game |
 | menu | Escape (on the menu: back to the title screen) | | |

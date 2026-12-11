@@ -57,7 +57,7 @@ export function knownTexts(content) {
 // keys during speech and animations. Escape is the exception: it is kept and it cuts the current
 // speech. Any other key or click still tells the queue that someone plays (queue.stir). On the
 // title screen (`onTitle()`) the game takes no key: the title has its own.
-function createInputs(picks, { factory, talkKey = null, queue, mic, onTitle = () => false, titleGo }) {
+function createInputs(picks, { factory, talkKey = null, queue, mic, onTitle = () => false, titleGo, flightLane = () => null }) {
   const byKey = new Map();
   for (const pick of picks) {
     if (pick.key) byKey.set(String(pick.key).toLowerCase(), pick.id);
@@ -68,6 +68,10 @@ function createInputs(picks, { factory, talkKey = null, queue, mic, onTitle = ()
     if (event.key === 'Escape') return { type: 'menu' };
     if (event.key === 'Enter' || event.key === ' ' || event.code === 'Space') return { type: 'go' };
     if (/^[1-9]$/.test(event.key)) return { type: 'mode', key: event.key };
+    // While the sleigh flies, Left and Right move it one lane, so the middle lane is on the way.
+    const lane = picks.findIndex((p) => p.id === flightLane());
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (lane >= 0 && step) return { type: 'pick', id: picks[Math.max(0, Math.min(picks.length - 1, lane + step))].id };
     const id = byKey.get(event.key.toLowerCase());
     return id ? { type: 'pick', id } : null;
   }
@@ -388,6 +392,16 @@ async function main() {
   };
   // Go both validates and continues: the screen always shows the same key.
   factoryForEngine.setPrompt = (kind) => factory.setPrompt(kind === 'next' ? 'go' : kind);
+  // The sleigh's lane, from the engine, until the picks go away at the end of the flight.
+  let flightLane = null;
+  factoryForEngine.flightLane = (id) => {
+    flightLane = id;
+    return factory.flightLane(id);
+  };
+  factoryForEngine.setPicks = (ids) => {
+    if (!ids) flightLane = null;
+    return factory.setPicks(ids);
+  };
 
   const mic = createMicPolicy({ mic: (on) => robot.mic(on), setListening: (on) => factory.setListening(on, 'voice'), voice: voicePlay });
   const queue = createInputQueue({ onWaiting: (on) => mic.setWaiting(on) });
@@ -436,7 +450,7 @@ async function main() {
       onTitle = false;
     }
   };
-  const nextInput = createInputs(picks, { factory, talkKey: guideVoice ? 'p' : null, queue, mic, onTitle: () => onTitle, titleGo });
+  const nextInput = createInputs(picks, { factory, talkKey: guideVoice ? 'p' : null, queue, mic, onTitle: () => onTitle, titleGo, flightLane: () => flightLane });
 
   await showTitle({ firstVisit });
 
