@@ -182,7 +182,7 @@ test("several players: a wrong sack does not change the child, nor repeat the li
 });
 
 test("several players: the sleigh, the machine (each slot) and the wrap pass the turn at each item too", T, async () => {
-  for (const [id, per] of [["machine", 4 * 3], ["sleigh", 10]]) {
+  for (const [id, per] of [["machine", 3 * 3], ["sleigh", 10]]) {
     const f = await play({ script: [bot({ menu: MODE_KEYS[id], stopAfter: `${id}_done` })] }, makeContent({ players: 2 }));
     // (the next pass has already called its first child when the bot stops)
     const lines = turnLines(f);

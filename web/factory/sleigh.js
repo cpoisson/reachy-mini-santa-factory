@@ -746,10 +746,10 @@ export function buildSleighScene(env) {
   void camBase;
 
   // ---- the duck hides in the sack ----------------------------------------------------------------
-  const duckSpot = { x: -3.5, z: 1.2, yaw: 1.2 };
+  const duckSpot = { x: -4.4, z: 2.2, yaw: 1.2 }; // in front of the left box of snow, not in it
   async function hideInSack(task, duck) {
     const d = duck.group;
-    await walk(task, duck, -2.4, 1.2, Math.PI / 2);
+    await walk(task, duck, -2.4, 2.1, Math.PI / 2);
     duck.play("jump");
     env.sfx("quack");
     const inSack = new THREE.Vector3(0, 1.0, 0);
@@ -766,7 +766,7 @@ export function buildSleighScene(env) {
     duck.play("jump");
     env.sfx("boing");
     g.attach(d);
-    await arc(task, d, new THREE.Vector3(-2.4, 0, 1.6), 1.2, 600, ease.inOut);
+    await arc(task, d, new THREE.Vector3(-2.4, 0, 2.1), 1.2, 600, ease.inOut);
     await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw);
     await duck.play("wave");
   }

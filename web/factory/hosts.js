@@ -108,8 +108,23 @@ function arm(parent, side, p, len, color, rest = 0.25, hand = null, thick = 0.17
 }
 
 // ---- Madame Tampon ---------------------------------------------------------------------------
-// A round postal robot: a blue bell of a body on little wheels, a cream belly with a letter slot,
-// a big friendly head under a postal cap, a little antenna, and six arms, each with a stamp.
+// A round postal robot: a blue bell of a body on little wheels, a cream letterbox plate on her
+// front, a big friendly head under a postal cap, a little antenna, and six slim arms fanned out on
+// her sides (three a side, high, middle, low), white-gloved, each hand holding a rubber stamp.
+
+// a slim arm: a tapered sleeve from the shoulder, a golden cuff, a white glove; `hand` sits at the
+// end, to hold things. It hangs along -y from its pivot and turns about z like the other arms.
+function sleeveArm(parent, side, p, len, rest, restX, color) {
+  const pivot = group(parent, { p });
+  mesh(G.sphere(14), toon(color), { s: 0.17, parent: pivot });
+  mesh(G.capsule(1), toon(color), { p: [0, -len * 0.42, 0], s: [0.105, len * 0.3, 0.105], parent: pivot });
+  mesh(G.torus(0.45, Math.PI * 2, 16), toon("#e0b04a", { metalness: 0.5, roughness: 0.35 }), { p: [0, -len * 0.8, 0], s: 0.105, r: [Math.PI / 2, 0, 0], parent: pivot });
+  const hand = group(pivot, { p: [0, -len, 0] });
+  mesh(G.sphere(14), toon("#fbf7ee", { roughness: 0.5 }), { s: [0.155, 0.145, 0.14], parent: hand });
+  mesh(G.sphere(10), toon("#fbf7ee", { roughness: 0.5 }), { p: [-side * 0.11, 0.04, 0.06], s: [0.06, 0.075, 0.06], r: [0, 0, side * 0.5], parent: hand });
+  return { pivot, side, rest, restX, hand };
+}
+
 export function createTampon() {
   const root = new THREE.Group();
   root.name = "tampon";
@@ -122,10 +137,11 @@ export function createTampon() {
   for (const x of [-0.5, 0.5]) mesh(G.torus(0.45, Math.PI * 2, 16), toon("#2a2a33", { roughness: 0.5 }), { p: [x, 0.18, 0.42], s: 0.17, r: [0, Math.PI / 2, 0], parent: body });
   // the bell body
   mesh(lathe([[0.6, 0.4], [0.92, 0.7], [1.02, 1.25], [0.96, 1.85], [0.74, 2.3], [0.42, 2.52], [0.0, 2.58]], 28), toon(blue, { roughness: 0.45 }), { parent: body });
-  const belly = group(body, { p: [0, 1.32, 0.86], r: [-0.08, 0, 0] });
-  mesh(roundedBox(1.0, 0.9, 0.24, 0.1), toon(cream), { parent: belly });
-  mesh(roundedBox(0.62, 0.1, 0.1, 0.04), toon("#2a2030"), { p: [0, 0.22, 0.11], parent: belly, shadow: false });
-  mesh(sealGeometry("heart", 1, 0.05), toon("#e5343a"), { p: [0, -0.12, 0.11], s: 0.32, parent: belly, shadow: false });
+  // the letterbox plate stands proud of the round body (its back corners in it, its face in front)
+  const belly = group(body, { p: [0, 1.22, 0.93], r: [-0.06, 0, 0] });
+  mesh(roundedBox(0.84, 0.74, 0.2, 0.08), toon(cream), { parent: belly });
+  mesh(roundedBox(0.54, 0.09, 0.06, 0.03), toon("#2a2030"), { p: [0, 0.19, 0.09], parent: belly, shadow: false });
+  mesh(sealGeometry("heart", 1, 0.05), toon("#e5343a"), { p: [0, -0.11, 0.1], s: 0.28, parent: belly, shadow: false });
   mesh(G.torus(0.25, Math.PI * 2, 24), toon("#e0b04a", { metalness: 0.5, roughness: 0.35 }), { p: [0, 2.48, 0], s: [0.46, 0.46, 0.4], r: [Math.PI / 2, 0, 0], parent: body });
   // head
   const head = group(body, { p: [0, 3.08, 0] });
@@ -140,25 +156,25 @@ export function createTampon() {
   // antenna
   mesh(G.cyl(6), toon("#8a93a3"), { p: [0.32, 0.56, -0.2], s: [0.025, 0.36, 0.025], r: [0, 0, -0.3], parent: head });
   const bulb = mesh(G.sphere(10), mat("#ffe27a", { emissive: "#ffb000", emissiveIntensity: 2.2 }), { p: [0.38, 0.75, -0.2], s: 0.08, parent: head, shadow: false });
-  // six arms with stamps, fanned out
+  // six arms, three a side, fanned out: the high one raised, the middle one out, the low one down;
+  // each white glove holds a stamp (wooden handle, coloured pad)
   const arms = [];
   const padCols = ["#e5343a", "#2fa35a", "#ffd21e"];
+  const FAN = [{ y: 2.0, x: 0.84, z: 0.1, rest: 2.35, rx: 0.1 }, { y: 1.58, x: 0.94, z: 0.2, rest: 1.3, rx: -0.4 }, { y: 1.12, x: 0.94, z: 0.25, rest: 0.55, rx: -0.55 }];
   for (const side of [-1, 1])
-    for (let i = 0; i < 3; i++) {
-      const y = 2.12 - i * 0.36;
-      const x = side * (0.96 - Math.abs(1.6 - y) * 0.05);
-      const a = arm(body, side, [x, y, 0.05 + i * 0.08], 0.85, "#5e8ee6", 0.3 + i * 0.28, "#f6ecd8", 0.15);
-      const stamp = group(a.hand, { p: [0, -0.02, 0] });
-      stamp.scale.setScalar(1 / (0.85 * 0.22));
-      mesh(G.cyl(10), toon("#a8693a"), { p: [0, -0.18, 0], s: [0.05, 0.34, 0.05], parent: stamp, shadow: false });
-      mesh(G.sphere(10), toon("#a8693a"), { p: [0, -0.02, 0], s: 0.08, parent: stamp, shadow: false });
-      mesh(roundedBox(0.3, 0.12, 0.3, 0.04), toon(padCols[i]), { p: [0, -0.38, 0], parent: stamp, shadow: false });
+    FAN.forEach((f, i) => {
+      const a = sleeveArm(body, side, [side * f.x, f.y, f.z], 0.6, f.rest, f.rx, "#5e8ee6");
+      const stamp = group(a.hand);
+      mesh(G.cyl(10), toon("#a8693a"), { p: [0, -0.15, 0], s: [0.04, 0.2, 0.04], parent: stamp, shadow: false });
+      mesh(G.sphere(10), toon("#a8693a"), { p: [0, 0.12, 0], s: 0.065, parent: stamp, shadow: false });
+      mesh(roundedBox(0.26, 0.09, 0.26, 0.03), toon(padCols[i]), { p: [0, -0.28, 0], parent: stamp, shadow: false });
       arms.push(a);
-    }
+    });
   const r = makeRig({ root, hop, body, head, arms, eyes: face.eyes, wave: 3, idle: (dt, t) => (bulb.material.emissiveIntensity = 1.6 + Math.sin(t * 4) * 0.8) });
-  // stamp(i): one arm comes down on the letter
+  // stamp(i): one arm of her right side comes down on the letter
   r.stamp = (task, i = 0) => {
-    const a = arms[3 + (i % 3)];
+    const right = arms.filter((a) => a.side > 0);
+    const a = right[i % right.length];
     return task.tween(420, (k, raw) => {
       const d = Math.sin(raw * Math.PI);
       a.pivot.rotation.x = -d * 1.4;

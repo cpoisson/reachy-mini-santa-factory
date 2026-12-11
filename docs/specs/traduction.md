@@ -19,7 +19,7 @@ pas.
 
 | Fichier | Ce qu'il contient |
 |---|---|
-| `pack.json` | nom de la langue écrit dans la langue elle-même (`name` : « Deutsch », « Português »), montré tel quel dans les réglages ; voix du Mac (`macVoice`) ; pour chaque couleur la touche (`key`), le nom à l'écran (`label`) et le nom dit (`spoken`) (`picks`) ; les mots qui disent Go à la voix (`go`) ; nombres en lettres (`numbers`, de zéro à vingt au moins) ; nom et accroche des jeux du menu (`modes`) ; les mots des pièces des jouets et les modèles qui composent leurs vingt-sept noms (`toyNames`, voir `contract.md`, « Route C ») ; textes à l'écran et du décor (`screen`), dont ceux de l'écran des réglages |
+| `pack.json` | nom de la langue écrit dans la langue elle-même (`name` : « Deutsch », « Português »), montré tel quel dans les réglages ; voix du Mac (`macVoice`) ; pour chaque couleur la touche (`key`), le nom à l'écran (`label`) le nom dit (`spoken`) et les autres mots qu'un enfant peut dire pour elle à la voix (`words` : son symbole, sa place à gauche, au milieu ou à droite, les autres formes de la couleur ; un mot seul, jamais pour deux couleurs) (`picks`) ; les mots qui disent Go à la voix (`go`) ; nombres en lettres (`numbers`, de zéro à vingt au moins) ; nom et accroche des jeux du menu (`modes`) ; les mots des pièces des jouets et les modèles qui composent leurs vingt-sept noms (`toyNames`, voir `contract.md`, « Route C ») ; textes à l'écran et du décor (`screen`), dont ceux de l'écran des réglages |
 | `lines.json` | les répliques du chef d'atelier, par catégorie, plusieurs variantes chacune |
 | `guide.json` | ce que le jeu dit au modèle de conversation : la situation de chaque catégorie, « À annoncer », « Idée », les messages de geste et de tête, les précisions envoyées par la page (`page`), le paragraphe du jeu à la voix |
 | `instructions.txt` | la personnalité du chef d'atelier, donnée à l'application de conversation |
@@ -60,8 +60,10 @@ pas.
 
 ## Le ton
 
-Le chef d'atelier est joyeux, chaleureux, fier de sa fabrique ; rien ne rate jamais et ce n'est
-jamais la faute d'un enfant (voir [personnalite.md](personnalite.md)). Des phrases courtes pour des
+Le chef d'atelier est chaleureux et pince-sans-rire, très fier de sa fabrique ; il taquine lui-même,
+Micro Duck, les machines et les rennes, jamais un enfant ; rien ne rate jamais et ce n'est jamais la
+faute d'un enfant (voir [personnalite.md](personnalite.md)). Une blague se réécrit dans chaque
+langue pour y être drôle : on traduit l'intention, pas les mots. Des phrases courtes pour des
 enfants de quatre à dix ans :
 
 - au plus 14 mots par réplique, en comptant `{jouet}` comme le nom de jouet le plus long ;

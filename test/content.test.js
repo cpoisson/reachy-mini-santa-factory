@@ -12,7 +12,7 @@ test("the data and the French pack make the content of the engine", () => {
   for (const key of ["picks", "scenes", "toys", "lines", "settings", "emotions", "numbers", "modes", "toyNames", "screen"]) {
     assert.ok(key in content, key);
   }
-  assert.deepEqual(content.picks[0], { id: "red", color: "#e5343a", seal: "heart", arrow: "ArrowLeft", key: "r", label: "Rouge", spoken: "rouge" });
+  assert.deepEqual(content.picks[0], { id: "red", color: "#e5343a", seal: "heart", arrow: "ArrowLeft", key: "r", label: "Rouge", spoken: "rouge", words: ["cœur", "gauche"] });
   assert.deepEqual(content.picks.map((p) => p.key), ["r", "v", "j"]);
   assert.equal(content.scenes, data.scenes);
   assert.equal(content.toys, data.toys);

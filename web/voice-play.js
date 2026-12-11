@@ -1,8 +1,8 @@
 // Voice play (docs/specs/contract.md, « Jeu à la voix »): the child speaks to the guide, whose
-// tools (game_pick, game_go, game_mode, game_menu, in the Reachy Mini app) reach the page as
+// tools (game_pick, game_go, game_menu, in the Reachy Mini app) reach the page as
 // `game.action` notifications; the space bar and Escape still work. No DOM here, so all of it is tested with a fake RPC:
 //  - createInputQueue: the one path of every input to the engine, keys and voice actions alike;
-//  - actionToInput: a game.action as an engine input;
+//  - actionToInput: a game.action as an engine input (pickOf: the pick a child named, by colour, seal or place);
 //  - createMicPolicy: when the robot's microphone is open.
 
 
@@ -123,13 +123,56 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
   };
 }
 
+/** Lower case, no accents, words of letters and digits with one space between: « À gauche ! » → "a gauche". */
+const plainWords = (text) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/ß/g, 'ss')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/**
+ * The pick a child named, or null. `said` is a pick id or words: the pick's `spoken`, `label` or one
+ * of its `words` in the language pack (its colour, its seal, its place: left, middle, right), whole
+ * words, accents and case ignored, anywhere in what was said: « à gauche », « le sac du milieu »,
+ * « celui de droite ». When several picks are named, the first one said. `picks`: pick ids, or the
+ * picks of the content (`{ id, spoken, label, words }`). A place names the place on screen when the
+ * child answers (in the mail game, the place a sack stands on, whichever sack it is).
+ */
+export function pickOf(said, picks = []) {
+  const heard = ` ${plainWords(said)} `;
+  if (!heard.trim()) return null;
+  let best = null;
+  for (const entry of picks) {
+    const pick = typeof entry === 'string' ? { id: entry } : entry;
+    if (!pick || typeof pick.id !== 'string') continue;
+    if (said === pick.id) return pick.id;
+    const names = [pick.id, pick.spoken, pick.label, ...(Array.isArray(pick.words) ? pick.words : [])];
+    for (const name of names) {
+      const words = plainWords(name);
+      if (!words) continue;
+      const at = heard.indexOf(` ${words} `);
+      if (at < 0) continue;
+      if (!best || at < best.at || (at === best.at && words.length > best.length)) best = { id: pick.id, at, length: words.length };
+    }
+  }
+  return best?.id ?? null;
+}
+
 /**
  * A game.action ({ type: "pick", id } | { type: "go" } | { type: "mode", id } | { type: "menu" }) as
  * an engine input, exactly the one its key gives; null when it names no pick or game of the factory.
+ * A pick's `id` is a pick id, or words that name one (see pickOf: a colour, a seal, a place).
  */
 export function actionToInput(action, { picks = [], scenes = [] } = {}) {
   if (!action || typeof action !== 'object') return null;
-  if (action.type === 'pick') return picks.includes(action.id) ? { type: 'pick', id: action.id } : null;
+  if (action.type === 'pick') {
+    const id = pickOf(action.id, picks);
+    return id ? { type: 'pick', id } : null;
+  }
   if (action.type === 'go') return { type: 'go' };
   if (action.type === 'mode') {
     const offered = action.id === 'story' || scenes.some((s) => s.menu && s.id === action.id);
