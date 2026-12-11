@@ -1,7 +1,7 @@
 // Mail sorting with Madame Tampon: the shell game. Three identical mail sacks stand on three
 // places marked with a seal (left heart, middle tree, right star). The golden letter drops into one
-// sack, Madame Tampon shuffles them with her six stretchy arms, then a sack opens: the golden
-// letter flies out, or something funny pops out.
+// sack, Madame Tampon shuffles them (pointing with her six arms, the sacks leapfrog each other),
+// then a sack opens: the golden letter flies out, or something funny pops out.
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
@@ -18,6 +18,7 @@ const WAIT_X = -6.6; // where the letter stops on the belt before it jumps into 
 const PLACE_Z = 1.3, PLACE_DX = 3.9, PED_H = 0.34;
 const SACK_TOP = 2.55; // the mouth of a sack, above its pedestal
 const DAIS_H = 1.0;
+const FRONT_Z = PLACE_Z + 3.6; // where Micro Duck walks: in front of the plaques, never through them
 
 export function buildMail(env) {
   const { world, picks, T } = env;
@@ -106,26 +107,66 @@ export function buildMail(env) {
   }
   const cloth = mat("#efe0c2", { roughness: 0.92, rim: 0.7, side: THREE.DoubleSide });
   const rope = mat("#d6a43e", { metalness: 0.4, roughness: 0.45 });
-  const patchTex = canvasTexture(128, 96, (c, w, h) => {
+  // an airmail envelope on the front of each sack: red and blue airmail border, the flap, a little
+  // stamp; it is moulded onto the cloth (each corner of a fine grid pushed onto the sack's surface)
+  const patchTex = canvasTexture(256, 180, (c, w, h) => {
     c.fillStyle = "#fffaf0";
     c.fillRect(0, 0, w, h);
-    c.lineWidth = 10;
-    c.setLineDash([12, 12]);
-    for (const [col, off] of [["#e5343a", 0], ["#3f6fd0", 12]]) {
-      c.strokeStyle = col;
-      c.lineDashOffset = off;
-      c.strokeRect(5, 5, w - 10, h - 10);
-    }
-    c.setLineDash([]);
-    c.strokeStyle = "#c9a878";
-    c.lineWidth = 5;
+    // the airmail border: slanted red and blue bars, then the paper again in the middle
+    c.save();
     c.beginPath();
-    c.moveTo(16, 20);
-    c.lineTo(w / 2, h * 0.58);
-    c.lineTo(w - 16, 20);
+    c.rect(0, 0, w, h);
+    c.rect(16, 16, w - 32, h - 32);
+    c.clip("evenodd");
+    for (let i = -h, k = 0; i < w + h; i += 22, k++) {
+      c.fillStyle = k % 2 ? "#3f6fd0" : "#e5343a";
+      c.beginPath();
+      c.moveTo(i, 0);
+      c.lineTo(i + 12, 0);
+      c.lineTo(i + 12 - h, h);
+      c.lineTo(i - h, h);
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+    // the flap
+    c.strokeStyle = "#cdb48c";
+    c.lineWidth = 5;
+    c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(22, 24);
+    c.lineTo(w / 2, h * 0.6);
+    c.lineTo(w - 22, 24);
     c.stroke();
+    // the stamp, top right, with a little heart
+    c.fillStyle = "#f2c14e";
+    c.fillRect(w - 70, 28, 40, 46);
+    c.fillStyle = "#e5343a";
+    c.beginPath();
+    c.arc(w - 55, 46, 7, Math.PI, 0);
+    c.arc(w - 41, 46, 7, Math.PI, 0);
+    c.lineTo(w - 50, 64);
+    c.closePath();
+    c.fill();
   });
-  const patchM = new THREE.MeshStandardMaterial({ map: patchTex, roughness: 0.8 });
+  const patchM = new THREE.MeshStandardMaterial({ map: patchTex, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 });
+  const patchGeo = (() => {
+    const PW = 1.05, PH = 0.74, PY = 1.2, LIFT = 0.025;
+    const geo = new THREE.PlaneGeometry(PW, PH, 12, 8);
+    const hit = new THREE.Mesh(bodyGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    const ray = new THREE.Raycaster();
+    const o = new THREE.Vector3(), dir = new THREE.Vector3();
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const y = PY + pos.getY(i), a = pos.getX(i) / 1.38; // the width wrapped round the sack
+      dir.set(Math.sin(a), 0, Math.cos(a));
+      ray.set(o.set(0, y, 0), dir);
+      const r = ray.intersectObject(hit)[0]?.distance ?? 1.4;
+      pos.setXYZ(i, dir.x * (r + LIFT), y, dir.z * (r + LIFT));
+    }
+    geo.computeVertexNormals();
+    return geo;
+  })();
   const sacks = [];
   picks.forEach((p) => {
     const bag = group(g, { name: "sack" });
@@ -141,7 +182,7 @@ export function buildMail(env) {
       mesh(G.cyl(6), rope, { p: [0, -0.22, 0], s: [0.045, 0.44, 0.045], parent: tail, shadow: false });
       mesh(G.sphere(8), rope, { p: [0, -0.46, 0], s: 0.09, parent: tail, shadow: false });
     }
-    mesh(roundedBox(1.0, 0.72, 0.05, 0.03), patchM, { p: [0, 1.25, 1.36], r: [-0.04, 0, 0], parent: squash, shadow: false });
+    mesh(patchGeo, patchM, { parent: squash, shadow: false });
     const glow = glowSprite("#ffd36a", 4.2, 0);
     glow.position.set(0, 2.9, 0);
     squash.add(glow);
@@ -180,19 +221,18 @@ export function buildMail(env) {
   host.group.scale.setScalar(1.25);
   g.add(host.group);
   const body = host.rig.body;
-  // her six stretchy arms: each can reach out and hold a sack by its neck while it travels
-  const arms = host.rig.arms.map((a) => ({ a, len: 0.85, hand0: a.hand.scale.clone(), target: null, last: null, e: 0 }));
-  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+  // her six arms: while two sacks swap, one arm of each side points at the sack it sends across
+  // (a little stretch at most, never across the room)
+  const ARM_LEN = 0.6, ARM_STRETCH = 1.15;
+  const arms = host.rig.arms.map((a) => ({ a, target: null, last: null, e: 0 }));
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), XAXIS = new THREE.Vector3(1, 0, 0);
   let holding = false;
   function driveArms(dt) {
     const active = arms.some((r) => r.target || r.e > 0);
     if (!active) {
       if (holding) {
         holding = false;
-        for (const r of arms) {
-          r.a.pivot.scale.set(1, 1, 1);
-          r.a.hand.scale.copy(r.hand0);
-        }
+        for (const r of arms) r.a.pivot.scale.set(1, 1, 1);
         host.hold(false);
       }
       return;
@@ -208,7 +248,7 @@ export function buildMail(env) {
       if (!r.target && r.e < 0.01) r.e = 0;
       const { pivot, side, rest } = r.a;
       // from the hand at rest to the neck of the sack, in the body's frame
-      vA.set(Math.sin(side * rest) * r.len, -Math.cos(side * rest) * r.len, 0).add(pivot.position);
+      vA.set(Math.sin(side * rest) * ARM_LEN, -Math.cos(side * rest) * ARM_LEN, 0).applyAxisAngle(XAXIS, r.a.restX ?? 0).add(pivot.position);
       const s = r.target ?? r.last;
       if (s && r.e > 0) {
         s.squash.localToWorld(vB.set(0, 2.25, 0.5));
@@ -220,10 +260,9 @@ export function buildMail(env) {
         r.last = null;
       }
       vB.sub(pivot.position);
-      const k = Math.max(0.6, vB.length() / r.len);
+      const k = THREE.MathUtils.clamp(vB.length() / ARM_LEN, 1, ARM_STRETCH);
       pivot.quaternion.setFromUnitVectors(DOWN, vB.normalize());
       pivot.scale.set(1, k, 1);
-      r.a.hand.scale.set(r.hand0.x, r.hand0.y / k, r.hand0.z);
     }
   }
   function releaseArms() {
@@ -350,9 +389,10 @@ export function buildMail(env) {
       const far = Math.abs(fromA - fromB) > PLACE_DX * 1.5;
       await task.tween(dur, (k, raw) => {
         const lift = Math.sin(Math.PI * k);
-        // sa goes from a to b in front, sb from b to a behind and higher
-        sa.bag.position.set(fromA + (fromB - fromA) * k, PED_H + lift * (far ? 0.9 : 0.6), PLACE_Z + lift * 1.5);
-        sb.bag.position.set(fromB + (fromA - fromB) * k, PED_H + lift * (far ? 1.8 : 1.4), PLACE_Z - lift * 1.3);
+        // sa goes from a to b in front and low, sb leaps from b to a over it, high and only a little
+        // back, so that it never touches Madame Tampon behind
+        sa.bag.position.set(fromA + (fromB - fromA) * k, PED_H + lift * (far ? 0.9 : 0.6), PLACE_Z + lift * 1.8);
+        sb.bag.position.set(fromB + (fromA - fromB) * k, PED_H + lift * (far ? 2.5 : 2.2), PLACE_Z - lift * 0.6);
         sa.bag.rotation.z = -Math.sign(fromB - fromA) * lift * 0.22;
         sb.bag.rotation.z = -Math.sign(fromA - fromB) * lift * 0.22;
         host.rig.head.rotation.y = Math.sin(raw * Math.PI * 2) * 0.25;
@@ -532,14 +572,14 @@ export function buildMail(env) {
   }
 
   // ---- the duck falls into the bag ---------------------------------------------------------------
-  const duckSpot = { x: -7.4, z: 2.4, yaw: 0.6 };
+  const duckSpot = { x: -5.7, z: FRONT_Z, yaw: 0.6 }; // left of the heart plaque, clear of the wall
   const midSack = () => sackAt(placeIds[Math.floor(placeIds.length / 2)]) ?? sacks[0];
   async function fallInBag(task, duck) {
     const mid = midSack();
     const mx = placeX(mid.place);
     const d = duck.group;
     task.finally(() => d.rotation.set(0, d.rotation.y, 0));
-    await walk(task, duck, mx - 0.6, PLACE_Z + 3.4, Math.PI);
+    await walk(task, duck, mx - 0.6, FRONT_Z, Math.PI);
     duck.play("jump");
     env.sfx("quack");
     await arc(task, d, new THREE.Vector3(mx, PED_H + 3.2, PLACE_Z), 1.6, 500, ease.out);
@@ -561,13 +601,14 @@ export function buildMail(env) {
       d.rotation.x = Math.PI * (1 - k);
     });
     d.rotation.x = 0;
-    await arc(task, d, new THREE.Vector3(mx - 0.6, 0, PLACE_Z + 3.4), 0.6, 500, ease.in);
+    await arc(task, d, new THREE.Vector3(mx - 0.6, 0, FRONT_Z), 0.6, 500, ease.in);
     duck.play("fall");
     await task.wait(500);
     await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw);
   }
 
-  // ---- story gag: Micro Duck climbs out of a bag with a mystery letter stuck on his head ------
+  // ---- story gag: Micro Duck trips head first into a bag, and climbs out with a mystery letter
+  // stuck on his head ---------------------------------------------------------------------------------
   let stuck = null;
   function stickLetter(duck) {
     if (stuck) return;
@@ -590,12 +631,26 @@ export function buildMail(env) {
       d.rotation.set(0, d.rotation.y, 0);
       mid.squash.rotation.set(0, 0, 0);
     });
-    // hidden at the bottom of the bag, the letter already on his head
-    stickLetter(duck);
-    const low = PED_H + Math.min(0.45, 2.5 - duck.height); // all of him inside the bag
+    // from where he stands, in front of the plaques, a hop up and head first into the middle bag
+    await walk(task, duck, mx - 0.6, FRONT_Z, Math.PI);
+    duck.play("jump");
+    env.sfx("quack");
+    await arc(task, d, new THREE.Vector3(mx, PED_H + 3.2, PLACE_Z), 1.6, 500, ease.out);
+    duck.play("fall");
+    await task.tween(300, (k) => {
+      d.rotation.x = k * Math.PI;
+      d.position.y = PED_H + 3.2 + k * 0.4;
+    });
+    await task.tween(320, (k) => (d.position.y = PED_H + 3.6 - k * 1.4), ease.in); // all of him in
+    env.sfx("pop");
+    await gulp(task, mid);
+    // a beat at the bottom of the bag, where he finds a letter
+    const low = PED_H + Math.min(0.45, 2.5 - duck.height); // all of him inside the bag, upright
     d.position.set(mx, low, PLACE_Z);
     d.rotation.set(0, 0, 0);
+    stickLetter(duck);
     duck.play("climb");
+    await task.wait(400);
     env.sfx("paper");
     await task.tween(700, (k) => (mid.squash.rotation.z = Math.sin(k * Math.PI * 5) * 0.08 * (1 - k)));
     env.sfx("boing");
@@ -609,7 +664,7 @@ export function buildMail(env) {
     env.sfx("quack");
     await task.wait(900);
     duck.play("jump");
-    await arc(task, d, new THREE.Vector3(mx - 0.6, 0, PLACE_Z + 3.4), 1.2, 600, ease.inOut);
+    await arc(task, d, new THREE.Vector3(mx - 0.6, 0, FRONT_Z), 1.2, 600, ease.inOut);
     env.sfx("pop");
     duck.play("wave");
     await task.wait(900);
