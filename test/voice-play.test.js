@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createInputQueue, actionToInput, pickOf, createMicPolicy, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS, HOLD_MAX_MS } from "../web/voice-play.js";
+import { createInputQueue, actionToInput, pickOf, createMicPolicy, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS, HOLD_MAX_MS, shownNames, withShown, voiceDetail } from "../web/voice-play.js";
 import { runGame, IDLE_REMINDERS_BEFORE_TITLE } from "../web/engine/story.js";
 import { makeContent, createFakeIo, play, bot, MODE_KEYS, ABORT } from "./engine/fixtures.js";
 
@@ -177,6 +177,94 @@ test("several picks named: the first one said; the app's ids still work in any l
   assert.equal(pickOf("le sapin à droite", picks), "green");
   assert.equal(pickOf("yellow", picks), "yellow");
   assert.equal(pickOf("gauche", ["red", "green", "yellow"]), null, "with ids alone, only the ids");
+});
+
+// ---- the machine: a toy named by what it is ------------------------------------------------------
+const TOYS = JSON.parse(readFileSync(new URL("../content/toys.json", import.meta.url), "utf8"));
+const packOf = (lang) => JSON.parse(readFileSync(new URL(`../content/${lang}/pack.json`, import.meta.url), "utf8"));
+// What a child says for a part the machine shows, in each language (besides the pack's first name).
+const NAMED = {
+  fr: { bear: ["nounours", "le nounours", "l'ours", "un ourson", "la peluche"], rabbit: ["lapin", "le lapin", "le petit lapinou"], dragon: ["le dragon", "le dino", "le dinosaure"],
+    spots: ["les pois", "à pois"], stripes: ["les rayures", "rayé"], spring: ["le ressort"], wheels: ["les roulettes", "les roues"], rocket: ["la fusée"], flippers: ["les palmes"] },
+  en: { bear: ["the teddy bear", "teddy", "the bear"], rabbit: ["the bunny", "the rabbit"], dragon: ["the dragon", "the dino", "a dinosaur"],
+    spots: ["the spotty one", "dots"], stripes: ["stripes", "the stripy one"], spring: ["the spring", "springy"], wheels: ["wheels"], rocket: ["the rocket"], flippers: ["flippers"] },
+  de: { bear: ["der Teddybär", "den Bären", "Teddy"], rabbit: ["der Hase", "das Häschen"], dragon: ["den Drachen", "der Dino"],
+    spots: ["die Punkte", "gepunktet"], stripes: ["die Streifen"], spring: ["die Sprungfeder"], wheels: ["die Räder"], rocket: ["die Rakete"], flippers: ["die Flossen"] },
+  es: { bear: ["el osito", "el oso"], rabbit: ["el conejo", "el conejito"], dragon: ["el dragón", "el dino"],
+    spots: ["los lunares"], stripes: ["las rayas"], spring: ["el muelle"], wheels: ["las ruedas"], rocket: ["los cohetes", "el cohete"], flippers: ["las aletas"] },
+  pt: { bear: ["o ursinho", "o urso"], rabbit: ["o coelho", "o coelhinho"], dragon: ["o dragão", "o dino"],
+    spots: ["as bolinhas"], stripes: ["as riscas"], spring: ["a mola"], wheels: ["as rodas"], rocket: ["o foguete"], flippers: ["as barbatanas"] },
+};
+
+for (const lang of LANGS) {
+  test(`${lang}: at the machine, a part named by what it is goes to its place; short forms and places still work`, () => {
+    const picks = picksOf(lang);
+    const { toyWords } = packOf(lang);
+    for (const slot of TOYS.slots) {
+      const shown = shownNames(TOYS.parts[slot], toyWords);
+      for (const [id, part] of Object.entries(TOYS.parts[slot])) {
+        for (const said of [...NAMED[lang][part], ...toyWords[part]]) {
+          assert.deepEqual(actionToInput({ type: "pick", id: said }, { picks, shown }), { type: "pick", id }, `${lang} ${slot} « ${said} »`);
+        }
+      }
+      // The places, the colours and the seals still name their pick while the machine shows its parts.
+      for (const [id, phrases] of Object.entries(SAID[lang])) {
+        for (const said of phrases) assert.equal(pickOf(said, withShown(picks, shown)), id, `${lang} ${slot} « ${said} »`);
+      }
+    }
+    // A part that is not shown now names nothing: the rabbit while the machine shows the feet.
+    const feet = shownNames(TOYS.parts.feet, toyWords);
+    assert.equal(actionToInput({ type: "pick", id: NAMED[lang].rabbit[0] }, { picks, shown: feet }), null);
+    assert.equal(actionToInput({ type: "pick", id: NAMED[lang].bear[0] }, { picks }), null, "nothing shown: no toy name");
+  });
+}
+
+test("a name shown on two picks is ambiguous: no pick; another word said still counts", () => {
+  const picks = picksOf("fr");
+  const shown = { red: ["la peluche", "ours"], green: ["la peluche", "lapin"], yellow: ["dragon"] };
+  assert.equal(actionToInput({ type: "pick", id: "la peluche" }, { picks, shown }), null);
+  assert.equal(actionToInput({ type: "pick", id: "peluche" }, { picks, shown }), null);
+  assert.deepEqual(actionToInput({ type: "pick", id: "la peluche lapin" }, { picks, shown }), { type: "pick", id: "green" });
+  assert.deepEqual(actionToInput({ type: "pick", id: "la peluche à droite" }, { picks, shown }), { type: "pick", id: "yellow" });
+  assert.equal(pickOf("vert", [{ id: "red", words: ["vert"] }, { id: "green", words: ["vert"] }]), null);
+  assert.equal(shownNames(null, {}), null);
+  assert.equal(shownNames({ red: "bear" }, {}), null, "no word for the part: nothing nameable");
+});
+
+test("by voice with the engine: the machine game played by naming the parts makes the toys asked for", T, async () => {
+  const { toyWords } = packOf("fr");
+  const content = makeContent({ settings: { playMode: "voice" } });
+  content.picks = picksOf("fr");
+  const wanted = { head: "rabbit", body: "stripes", feet: "flippers" };
+  const pickOfPart = (slot) => Object.entries(TOYS.parts[slot]).find(([, part]) => part === wanted[slot])[0];
+  const said = [];
+  const byName = (sim, right) => {
+    const slot = sim.state.stage;
+    if (right?.type !== "pick" || !slot) return undefined;
+    const word = NAMED.fr[wanted[slot]][0];
+    said.push(word);
+    return actionToInput({ type: "pick", id: word }, { picks: content.picks, shown: shownNames(TOYS.parts[slot], toyWords) }) ?? ABORT;
+  };
+  const f = await play({ script: [bot({ menu: MODE_KEYS.machine, stopAfter: "machine_done", wrong: byName })] }, content);
+  assert.ok(said.includes("lapin") && said.includes("les rayures") && said.includes("les palmes"), said.join(", "));
+  const fed = f.log.filter((e) => e.name === "factory.machineFeed").map((e) => e.args);
+  assert.ok(fed.length >= 3);
+  for (const [slot, pick] of fed) assert.equal(pick, pickOfPart(slot), `${slot}: ${pick}`);
+});
+
+test("by voice, the guide is told what to have the children say, in phrases long enough to be heard", () => {
+  const guide = JSON.parse(readFileSync(new URL("../content/fr/guide.json", import.meta.url), "utf8"));
+  const { go, toyWords } = packOf("fr");
+  const opts = { page: guide.page, go, toyWords };
+  assert.match(voiceDetail("door_ask", opts), /« abracadabra »/);
+  assert.match(voiceDetail("machine_go", opts), /abracadabra/);
+  assert.match(voiceDetail("mail_find", opts), /« à gauche », « au milieu » ou « à droite »/);
+  assert.equal(voiceDetail("mail_bad", opts), voiceDetail("mail_find", opts), "after a wrong sack, the child picks again");
+  assert.match(voiceDetail("machine_head", { ...opts, shown: TOYS.parts.head }), /le nounours à gauche, le lapin au milieu, le dragon à droite/);
+  assert.match(voiceDetail("machine_feet", { ...opts, shown: TOYS.parts.feet }), /les roulettes à gauche, la fusée au milieu, les palmes à droite/);
+  assert.equal(voiceDetail("machine_head", opts), voiceDetail("mail_find", opts), "nothing shown known: the places");
+  for (const category of ["mail_good", "machine_toy", "idle", "arrival", "turn"]) assert.equal(voiceDetail(category, opts), null, category);
+  assert.equal(voiceDetail("door_ask", { ...opts, page: {} }), null, "a pack without the texts: nothing added");
 });
 
 // ---- the microphone ----------------------------------------------------------------------------

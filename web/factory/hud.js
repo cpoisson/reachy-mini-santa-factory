@@ -270,12 +270,14 @@ export function createHud(root, { picks, T, onInput }) {
     objective.hidden = false;
   }
 
-  function setPrompt(kind) {
+  // `text`: another label for the button (by voice, the magic word to say for Go); the key stays.
+  function setPrompt(kind, text) {
     const k = ["go", "next", "mash", "talk"].includes(kind) ? kind : null;
     prompt.hidden = !k;
     prompt.dataset.kind = k ?? "";
     if (!k) return prompt.replaceChildren();
-    const label = k === "go" ? T("go", "Go") : k === "next" ? T("next", "Encore") : k === "mash" ? T("mash", "Tape vite") : T("talk", "Parle");
+    const label = typeof text === "string" && text.trim() ? text
+      : k === "go" ? T("go", "Go") : k === "next" ? T("next", "Encore") : k === "mash" ? T("mash", "Tape vite") : T("talk", "Parle");
     const key = k === "talk" ? "P" : T("space", "Espace");
     prompt.innerHTML = `<span class="f-go-label">${k === "talk" ? MIC : ""}${esc(label)}</span><span class="keycap">${esc(key)}</span>`;
     prompt.classList.add("f-go");

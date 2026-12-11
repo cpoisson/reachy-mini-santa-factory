@@ -666,7 +666,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     setPicks: safe((ids) => hud.setPicks(ids)),
     flashPick: safe(flashPick),
     setObjective: safe((o) => hud.setObjective(o)),
-    setPrompt: safe((k) => hud.setPrompt(k)),
+    setPrompt: safe((k, text) => hud.setPrompt(k, text)),
     setCount: safe((c) => hud.setCount(c)),
     setRecord: safe((n) => hud.setRecord(n)),
     setTurn: safe((n, name) => hud.setTurn(n, name)),

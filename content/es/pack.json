@@ -6,22 +6,26 @@
       "key": "r",
       "label": "Rojo",
       "spoken": "rojo",
+      "say": "a la izquierda",
       "words": ["roja", "corazón", "izquierda"]
     },
     "green": {
       "key": "v",
       "label": "Verde",
       "spoken": "verde",
+      "say": "en el medio",
       "words": ["árbol", "abeto", "pino", "medio", "centro"]
     },
     "yellow": {
       "key": "a",
       "label": "Amarillo",
       "spoken": "amarillo",
+      "say": "a la derecha",
       "words": ["amarilla", "estrella", "derecha"]
     }
   },
   "go": [
+    "abracadabra",
     "go",
     "vamos",
     "adelante",
@@ -75,6 +79,17 @@
         "yellow": "con aletas"
       }
     }
+  },
+  "toyWords": {
+    "bear": ["el osito", "osito", "oso", "peluche", "osito de peluche"],
+    "rabbit": ["el conejo", "conejo", "conejito", "liebre"],
+    "dragon": ["el dragón", "dragón", "dino", "dinosaurio", "monstruo"],
+    "spots": ["los lunares", "lunares", "lunar", "puntos", "topos"],
+    "stripes": ["las rayas", "rayas", "raya", "rayado", "cebra"],
+    "spring": ["el muelle", "muelle", "resorte", "saltarín", "boing"],
+    "wheels": ["las ruedas", "ruedas", "rueda", "patines"],
+    "rocket": ["los cohetes", "cohetes", "cohete"],
+    "flippers": ["las aletas", "aletas", "aleta"]
   },
   "screen": {
     "title": "La Fábrica de Juguetes de Papá Noel",

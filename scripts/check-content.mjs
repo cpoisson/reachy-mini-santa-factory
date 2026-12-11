@@ -10,6 +10,7 @@ import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { toyName, partName } from '../web/engine/words.js';
+import { pickOf, shownNames, withShown } from '../web/voice-play.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = join(root, 'content');
@@ -45,7 +46,26 @@ export const VOICE_PLAY_WORDS = ['game_pick', 'game_go', 'game_menu', 'not_now',
 // Where guide.json « voicePlay » takes « voicePlayRules »: the sentence that limits its precedence.
 export const VOICE_PLAY_RULES = '{regles}';
 // The texts the page builds around a line: required in every pack.
-export const PAGE_TEXTS = ['turnByName', 'turnOf', 'voiceRound'];
+export const PAGE_TEXTS = ['turnByName', 'turnOf', 'voiceRound', 'voiceGo', 'voicePick', 'voiceShown'];
+// What the guide asks the children to say by voice must pass the robot's voice detector, which
+// misses very short words (« oui », « go », « rouge » alone): a phrase of two syllables at least,
+// and a launch word for Go of three at least (docs/specs/contract.md, "Voice").
+export const MIN_ASKED = { syllables: 2, letters: 6 };
+export const MIN_GO = { syllables: 3, letters: 8 };
+/**
+ * Syllables, roughly: the groups of vowels of each word, accents removed, a final « e » or « es »
+ * after a consonant not counted when the word has another vowel (« gauche » → 1, « à gauche » → 2,
+ * « au milieu » → 3, « go » → 1).
+ */
+export const syllables = (text) =>
+  (String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/\p{L}+/gu) ?? [])
+    .map((word) => {
+      const groups = word.match(/[aeiouy]+/g) ?? [];
+      return groups.length > 1 && /[^aeiouy]es?$/.test(word) ? groups.length - 1 : groups.length;
+    })
+    .reduce((a, b) => a + b, 0);
+const letterCount = (text) => String(text).replace(/[^\p{L}]/gu, '').length;
+const longEnough = (text, min) => syllables(text) >= min.syllables && letterCount(text) >= min.letters;
 // A pick key is one lowercase letter (so never the space bar, a digit, Entrée or Échap), and
 // never `p`, held down to open the microphone. The settings open with Tab, in every language.
 const RESERVED_KEYS = ['p'];
@@ -237,6 +257,9 @@ export function checkLanguage(dir, data, reference = null) {
           else said.set(word, id);
         }
       }
+      // The phrase the guide asks for, by voice, for this pick: its place, long enough to be heard.
+      if (!isText(p.say)) problem(`${where}: « say » (la petite phrase demandée à la voix : sa place, « à gauche ») manquant`);
+      else if (!longEnough(p.say, MIN_ASKED)) problem(`${where}: « say » « ${p.say} » trop court pour le micro du robot (${MIN_ASKED.syllables} syllabes et ${MIN_ASKED.letters} lettres au moins)`);
       const key = String(p.key ?? '');
       if (!/^\p{Ll}$/u.test(key)) problem(`${where}: la touche doit être une seule lettre minuscule (« ${key} »)`);
       else if (RESERVED_KEYS.includes(key)) problem(`${where}: la touche « ${key} » est réservée (micro)`);
@@ -246,8 +269,37 @@ export function checkLanguage(dir, data, reference = null) {
     }
     for (const id of Object.keys(pack.picks ?? {})) if (!pickIds.includes(id)) problem(`${file}: pick « ${id} » inconnu (l'id ne doit pas changer)`);
 
+    // Every « say » names its own pick, with the words of the pack.
+    const packPicks = pickIds.map((id) => ({ id, ...(pack.picks?.[id] ?? {}) }));
+    for (const p of packPicks) {
+      if (isText(p.say) && pickOf(p.say, packPicks) !== p.id) problem(`${file}: pick « ${p.id} »: « say » « ${p.say} » ne désigne pas cette couleur (ajouter le mot de sa place à « words »)`);
+    }
+
     if (!Array.isArray(pack.go) || !pack.go.length || !pack.go.every(isText)) {
       problem(`${file}: « go » doit donner les mots qui disent Go à la voix`);
+    } else if (!longEnough(pack.go[0], MIN_GO)) {
+      problem(`${file}: « go » commence par le mot magique demandé à la voix, long et amusant ; « ${pack.go[0]} » est trop court (${MIN_GO.syllables} syllabes et ${MIN_GO.letters} lettres au moins)`);
+    }
+
+    // toyWords: what a child may say for each part the machine shows (« le nounours », « ours »…). The
+    // first is the name the guide uses. Each one must find its part among the three shown, and only it.
+    const toyWords = pack.toyWords ?? {};
+    const partIds = slots.flatMap((slot) => pickIds.map((id) => data.toys?.parts?.[slot]?.[id])).filter(isText);
+    for (const part of partIds) {
+      const words = toyWords[part];
+      if (!Array.isArray(words) || !words.length || !words.every(isText)) problem(`${file}: « toyWords.${part} » doit donner les noms qu'un enfant peut dire pour cette pièce`);
+      else if (!longEnough(words[0], MIN_ASKED)) problem(`${file}: « toyWords.${part} »: le premier nom, « ${words[0]} », est trop court pour le micro du robot`);
+    }
+    for (const part of Object.keys(toyWords)) if (!partIds.includes(part)) problem(`${file}: « toyWords.${part} » inconnu (content/toys.json)`);
+    for (const slot of slots) {
+      const shown = data.toys?.parts?.[slot] ?? {};
+      const offered = withShown(packPicks, shownNames(shown, toyWords));
+      for (const [id, part] of Object.entries(shown)) {
+        for (const word of Array.isArray(toyWords[part]) ? toyWords[part].filter(isText) : []) {
+          if (said.has(plain(word))) problem(`${file}: « toyWords.${part} »: « ${word} » est déjà un mot de la couleur « ${said.get(plain(word))} »`);
+          else if (pickOf(word, offered) !== id) problem(`${file}: « toyWords.${part} »: « ${word} » ne trouve pas cette pièce parmi les trois de « ${slot} » (nom en double ?)`);
+        }
+      }
     }
     for (const id of modes) {
       const mode = pack.modes?.[id];
@@ -381,6 +433,20 @@ export function checkLanguage(dir, data, reference = null) {
       problem(`${file}: « voicePlayRules » (seule la règle des questions change, toutes les autres s'appliquent, la sécurité d'abord) manquant`);
     }
     for (const key of PAGE_TEXTS) if (!isText(guide.page?.[key])) problem(`${file}: « page.${key} » manquant`);
+    // Voice play: the guide is told the phrases to ask for, as the pack writes them.
+    if (pack && isText(guide.voicePlay) && Array.isArray(pack.go) && isText(pack.go[0]) && !plain(guide.voicePlay).includes(plain(pack.go[0]))) {
+      problem(`${file}: « voicePlay » doit demander le mot magique « ${pack.go[0]} » (pack.json, premier mot de « go »)`);
+    }
+    if (isText(guide.page?.voiceGo) && !guide.page.voiceGo.includes('{go}')) problem(`${file}: « page.voiceGo » doit contenir {go}`);
+    if (isText(guide.page?.voicePick)) {
+      for (const id of pickIds) {
+        const say = pack?.picks?.[id]?.say;
+        if (isText(say) && !plain(guide.page.voicePick).includes(plain(say))) problem(`${file}: « page.voicePick » doit demander « ${say} » (pack.json, « say » de « ${id} »)`);
+      }
+    }
+    if (isText(guide.page?.voiceShown) && placeholdersOf(guide.page.voiceShown) !== placeholdersOf(pickIds.map((id) => `{${id}}`).join(' '))) {
+      problem(`${file}: « page.voiceShown » doit contenir ${pickIds.map((id) => `{${id}}`).join(' ')}`);
+    }
     const needed = Object.keys(data.lines ?? {});
     if (!situations || typeof situations !== 'object') problem(`${file}: « situations » manquant`);
     else {

@@ -2,11 +2,11 @@
   "name": "English",
   "macVoice": "Daniel",
   "picks": {
-    "red": { "key": "r", "label": "Red", "spoken": "red", "words": ["heart", "left"] },
-    "green": { "key": "g", "label": "Green", "spoken": "green", "words": ["tree", "middle", "center", "centre"] },
-    "yellow": { "key": "y", "label": "Yellow", "spoken": "yellow", "words": ["star", "right"] }
+    "red": { "key": "r", "label": "Red", "spoken": "red", "say": "on the left", "words": ["heart", "left"] },
+    "green": { "key": "g", "label": "Green", "spoken": "green", "say": "in the middle", "words": ["tree", "middle", "center", "centre"] },
+    "yellow": { "key": "y", "label": "Yellow", "spoken": "yellow", "say": "on the right", "words": ["star", "right"] }
   },
-  "go": ["go", "let's go", "here we go", "off we go", "go go"],
+  "go": ["abracadabra", "go", "let's go", "here we go", "off we go", "go go"],
   "modes": {
     "story": { "label": "Story mode" },
     "mail": { "label": "The mail", "hint": "Find the letter in the bags" },
@@ -23,6 +23,17 @@
       "body": { "red": "spotty", "green": "stripy", "yellow": "springy" },
       "feet": { "red": "on wheels", "green": "with rocket feet", "yellow": "with flippers" }
     }
+  },
+  "toyWords": {
+    "bear": ["the teddy bear", "teddy bear", "teddy", "bear", "bear cub"],
+    "rabbit": ["the bunny", "bunny", "rabbit", "bunny rabbit", "hare"],
+    "dragon": ["the dragon", "dragon", "dino", "dinosaur", "monster"],
+    "spots": ["the spots", "spots", "spotty", "dots", "polka dots", "dotty"],
+    "stripes": ["the stripes", "stripes", "stripy", "stripey", "striped", "zebra"],
+    "spring": ["the spring", "spring", "springy", "bouncy", "boing"],
+    "wheels": ["the wheels", "wheels", "wheel", "roller skates"],
+    "rocket": ["the rocket", "rocket", "rockets", "rocket feet"],
+    "flippers": ["the flippers", "flippers", "flipper", "fins"]
   },
   "screen": {
     "title": "Santa's Toy Factory",

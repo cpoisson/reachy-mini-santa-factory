@@ -2,7 +2,9 @@
 // tools (game_pick, game_go, game_menu, in the Reachy Mini app) reach the page as
 // `game.action` notifications; the space bar and Escape still work. No DOM here, so all of it is tested with a fake RPC:
 //  - createInputQueue: the one path of every input to the engine, keys and voice actions alike;
-//  - actionToInput: a game.action as an engine input (pickOf: the pick a child named, by colour, seal or place);
+//  - actionToInput: a game.action as an engine input (pickOf: the pick a child named, by colour, seal,
+//    place, or the name of what it shows now: shownNames);
+//  - voiceDetail: what the guide must ask the children to say, in phrases long enough for the robot to hear;
 //  - createMicPolicy: when the robot's microphone is open.
 
 
@@ -140,12 +142,13 @@ const plainWords = (text) =>
  * words, accents and case ignored, anywhere in what was said: « à gauche », « le sac du milieu »,
  * « celui de droite ». When several picks are named, the first one said. `picks`: pick ids, or the
  * picks of the content (`{ id, spoken, label, words }`). A place names the place on screen when the
- * child answers (in the mail game, the place a sack stands on, whichever sack it is).
+ * child answers (in the mail game, the place a sack stands on, whichever sack it is). A word that
+ * names two picks (two toys shown with the same name) names none: it is ambiguous.
  */
 export function pickOf(said, picks = []) {
   const heard = ` ${plainWords(said)} `;
   if (!heard.trim()) return null;
-  let best = null;
+  const owners = new Map(); // plain words → the picks they name
   for (const entry of picks) {
     const pick = typeof entry === 'string' ? { id: entry } : entry;
     if (!pick || typeof pick.id !== 'string') continue;
@@ -154,31 +157,91 @@ export function pickOf(said, picks = []) {
     for (const name of names) {
       const words = plainWords(name);
       if (!words) continue;
-      const at = heard.indexOf(` ${words} `);
-      if (at < 0) continue;
-      if (!best || at < best.at || (at === best.at && words.length > best.length)) best = { id: pick.id, at, length: words.length };
+      if (!owners.has(words)) owners.set(words, new Set());
+      owners.get(words).add(pick.id);
     }
+  }
+  let best = null;
+  for (const [words, ids] of owners) {
+    if (ids.size !== 1) continue; // ambiguous
+    const at = heard.indexOf(` ${words} `);
+    if (at < 0) continue;
+    if (!best || at < best.at || (at === best.at && words.length > best.length)) best = { id: [...ids][0], at, length: words.length };
   }
   return best?.id ?? null;
 }
 
 /**
+ * The names a child may say for what is shown on each pick right now (the machine's three parts):
+ * `{ [pickId]: [words] }`, or null when nothing nameable is shown. `shown`: `{ [pickId]: partId }`
+ * (content/toys.json, e.g. `{ red: "bear", green: "rabbit", yellow: "dragon" }`); `toyWords`: the
+ * pack's `{ [partId]: [words] }` (« nounours », « ours », « lapin »…).
+ */
+export function shownNames(shown, toyWords = {}) {
+  if (!shown || typeof shown !== 'object') return null;
+  const names = {};
+  for (const [pickId, partId] of Object.entries(shown)) {
+    const words = Array.isArray(toyWords?.[partId]) ? toyWords[partId].filter((w) => typeof w === 'string' && w.trim()) : [];
+    if (words.length) names[pickId] = words;
+  }
+  return Object.keys(names).length ? names : null;
+}
+
+/** The picks with the names of what each one shows now (`names`: shownNames) added to their words. */
+export function withShown(picks = [], names = null) {
+  if (!names) return picks;
+  return picks.map((entry) => {
+    const pick = typeof entry === 'string' ? { id: entry } : entry;
+    const extra = names[pick?.id];
+    return extra ? { ...pick, words: [...(Array.isArray(pick.words) ? pick.words : []), ...extra] } : entry;
+  });
+}
+
+/**
  * A game.action ({ type: "pick", id } | { type: "go" } | { type: "mode", id } | { type: "menu" }) as
  * an engine input, exactly the one its key gives; null when it names no pick or game of the factory.
- * A pick's `id` is a pick id, or words that name one (see pickOf: a colour, a seal, a place).
+ * A pick's `id` is a pick id, or words that name one (see pickOf: a colour, a seal, a place, or the
+ * name of what a pick shows now, `shown`: shownNames).
  */
-export function actionToInput(action, { picks = [], scenes = [] } = {}) {
+export function actionToInput(action, { picks: offered = [], scenes = [], shown = null } = {}) {
   if (!action || typeof action !== 'object') return null;
   if (action.type === 'pick') {
+    const picks = withShown(offered, shown);
     const id = pickOf(action.id, picks);
     return id ? { type: 'pick', id } : null;
   }
   if (action.type === 'go') return { type: 'go' };
   if (action.type === 'mode') {
-    const offered = action.id === 'story' || scenes.some((s) => s.menu && s.id === action.id);
-    return offered ? { type: 'mode', id: action.id } : null;
+    const known = action.id === 'story' || scenes.some((s) => s.menu && s.id === action.id);
+    return known ? { type: 'mode', id: action.id } : null;
   }
   if (action.type === 'menu') return { type: 'menu' };
+  return null;
+}
+
+// The lines after which a child answers by voice (docs/specs/contract.md, "Voice"): what the guide
+// must ask for, in a phrase long enough to pass the robot's voice detector.
+const ASK_GO = ['door_ask', 'machine_go'];
+const ASK_PICK = ['mail_find', 'mail_bad', 'mail_hint'];
+const ASK_SHOWN = ['machine_head', 'machine_body', 'machine_feet'];
+
+const fillVars = (template, vars) => String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (vars[key] != null ? String(vars[key]) : m));
+
+/**
+ * In voice play, what the guide is told with a line that asks the children something (the `detail`
+ * of its [USINE] message), or null: the magic word to say for Go (`page.voiceGo`, `{go}`: the first
+ * word of the pack's `go`), the places to say for a pick (`page.voicePick`), or what the machine
+ * shows on each place, by its name (`page.voiceShown`, `{red}` `{green}` `{yellow}`: the first name
+ * of each part in `toyWords`). `page`: guide.json's `page`; `shown`: `{ [pickId]: partId }`.
+ */
+export function voiceDetail(category, { page = {}, go = [], shown = null, toyWords = {} } = {}) {
+  if (ASK_GO.includes(category) && page.voiceGo && go[0]) return fillVars(page.voiceGo, { go: go[0] });
+  if (ASK_PICK.includes(category) && page.voicePick) return String(page.voicePick);
+  if (ASK_SHOWN.includes(category) && page.voiceShown) {
+    const names = shownNames(shown, toyWords);
+    if (!names) return page.voicePick ? String(page.voicePick) : null;
+    return fillVars(page.voiceShown, Object.fromEntries(Object.entries(names).map(([id, words]) => [id, words[0]])));
+  }
   return null;
 }
 

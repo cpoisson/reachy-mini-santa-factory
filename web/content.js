@@ -9,8 +9,8 @@ const DATA_JSON = ["picks", "scenes", "toys", "lines", "settings", "emotions"];
 /**
  * `data` and `pack`: the files as they are on disk, by name without `.json`. Returns the content of
  * the engine (contract, route E): `{ picks, scenes, toys, lines, settings, emotions, numbers, modes,
- * toyNames }`, plus `screen`, the texts of the factory on screen, and `guide`, what the game tells the
- * conversation model.
+ * toyNames }`, plus `go` and `toyWords` (what a child may say by voice for Go and for each toy part),
+ * `screen`, the texts of the factory on screen, and `guide`, what the game tells the conversation model.
  */
 export function mergeContent(data, pack) {
   const texts = pack.pack ?? {};
@@ -25,6 +25,7 @@ export function mergeContent(data, pack) {
     modes: texts.modes ?? {},
     toyNames: texts.toyNames ?? {},
     go: texts.go ?? [],
+    toyWords: texts.toyWords ?? {},
     screen: texts.screen ?? {},
     guide: pack.guide ?? {},
   };

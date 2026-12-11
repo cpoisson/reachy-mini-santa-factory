@@ -2,11 +2,11 @@
   "name": "Français",
   "macVoice": "Thomas",
   "picks": {
-    "red": { "key": "r", "label": "Rouge", "spoken": "rouge", "words": ["cœur", "gauche"] },
-    "green": { "key": "v", "label": "Vert", "spoken": "vert", "words": ["verte", "sapin", "arbre", "milieu", "centre"] },
-    "yellow": { "key": "j", "label": "Jaune", "spoken": "jaune", "words": ["étoile", "droite"] }
+    "red": { "key": "r", "label": "Rouge", "spoken": "rouge", "say": "à gauche", "words": ["cœur", "gauche"] },
+    "green": { "key": "v", "label": "Vert", "spoken": "vert", "say": "au milieu", "words": ["verte", "sapin", "arbre", "milieu", "centre"] },
+    "yellow": { "key": "j", "label": "Jaune", "spoken": "jaune", "say": "à droite", "words": ["étoile", "droite"] }
   },
-  "go": ["go", "vas-y", "allez", "c'est parti", "en avant"],
+  "go": ["abracadabra", "go", "vas-y", "allez", "c'est parti", "en avant"],
   "modes": {
     "story": { "label": "Mode Histoire" },
     "mail": { "label": "Le courrier", "hint": "Retrouve la lettre dans les sacs" },
@@ -23,6 +23,17 @@
       "body": { "red": "à pois", "green": "à rayures", "yellow": "à ressort" },
       "feet": { "red": "à roulettes", "green": "à fusée", "yellow": "à palmes" }
     }
+  },
+  "toyWords": {
+    "bear": ["le nounours", "nounours", "ours", "ourson", "peluche", "teddy"],
+    "rabbit": ["le lapin", "lapin", "lapinou", "lapereau", "lièvre"],
+    "dragon": ["le dragon", "dragon", "dino", "dinosaure", "monstre"],
+    "spots": ["les pois", "pois", "points", "boules", "taches", "pointillés"],
+    "stripes": ["les rayures", "rayures", "rayé", "rayée", "lignes", "zèbre"],
+    "spring": ["le ressort", "ressort", "ressorts", "spirale", "boing"],
+    "wheels": ["les roulettes", "roulettes", "roues", "roue", "roller"],
+    "rocket": ["la fusée", "fusée", "fusées", "réacteur"],
+    "flippers": ["les palmes", "palmes", "palme", "nageoires"]
   },
   "screen": {
     "title": "La Fabrique à jouets du Père Noël",
