@@ -183,8 +183,12 @@ test("several players: a wrong sack does not change the child, nor repeat the li
 });
 
 test("several players: the sleigh, the machine (each slot) and the wrap pass the turn at each item too", T, async () => {
-  for (const [id, per] of [["machine", 3 * 3], ["sleigh", 10]]) {
+  for (const id of ["machine", "sleigh"]) {
     const f = await play({ script: [bot({ menu: MODE_KEYS[id], stopAfter: `${id}_done` })] }, makeContent({ players: 2 }));
+    // one child for each slot of each toy, and for each present of the sleigh
+    const end = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === `${id}_done`);
+    const per = id === "machine" ? 3 * 3 : f.log.slice(0, end).filter((e) => e.name === "factory.sleighDrop").length;
+    assert.ok(per >= 4, id);
     // (the next pass has already called its first child when the bot stops)
     const lines = turnLines(f);
     assert.equal(lines.length, per + 1, id);
@@ -252,7 +256,7 @@ test("a failing animation does not block the Story", T, async () => {
     script: [bot({ menu: "1", stopAfter: "bye" })],
     factoryOptions: {
       fail: ["duck", "celebrate", "setPicks", "flightSpawn", "flightLane"],
-      reject: ["mailOpen", "mailShuffle", "machineFeed", "machineRun", "wrapRun", "wrapPerfect", "wrapReveal", "sleighDrop", "sleighLand", "flightDrop"],
+      reject: ["mailOpen", "mailShuffle", "machineFeed", "machineRun", "wrapRun", "wrapPerfect", "wrapReveal", "sleighPiece", "sleighDrop", "sleighFill", "sleighRow", "flightDrop"],
     },
   });
   assert.ok(f.cats().includes("bye"));

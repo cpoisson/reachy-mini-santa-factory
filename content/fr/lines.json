@@ -311,53 +311,76 @@
     "Emballage terminé. Le chariot est plein de paquets parfaits."
   ],
   "sleigh_intro": [
-    "Voici Comète, responsable du chargement. Go lâche le cadeau sur le traîneau.",
-    "Le cadeau se balance. Appuyez sur Go quand il est au milieu.",
-    "Comète a un diplôme de piles droites. Go au bon moment, bien au milieu.",
-    "Une grue, des cadeaux, un traîneau. Go pour lâcher, bien au milieu."
+    "Voici Comète, responsable du chargement. Chaque cadeau a sa place : gauche, milieu ou droite.",
+    "On range la hotte du traîneau. Dites où va chaque cadeau, bien serré.",
+    "Comète a un diplôme de hottes bien rangées. À vous de choisir les places.",
+    "Des cadeaux de toutes les formes, une seule hotte. Trouvez une place à chacun."
+  ],
+  "sleigh_where": [
+    "Dites où va ce cadeau : à gauche, au milieu ou à droite.",
+    "Ce cadeau attend sa place. À gauche, au milieu ou à droite.",
+    "Le cœur à gauche, le sapin au milieu, l'étoile à droite. À vous.",
+    "Il ne tombera pas sans vous. Gauche, milieu ou droite, à vous de dire.",
+    "Regardez les places qui brillent. Dites celle que vous voulez."
+  ],
+  "sleigh_side": [
+    "Celui-ci est large. Dites à gauche ou à droite.",
+    "Un gros cadeau. Il va contre le bord : à gauche ou à droite.",
+    "Trop large pour le milieu. Le cœur à gauche, ou l'étoile à droite.",
+    "Celui-là prend deux places. À gauche, ou à droite.",
+    "Un large. Comète le veut contre un bord : à gauche ou à droite."
   ],
   "sleigh_go": [
-    "Go pour lâcher le cadeau.",
-    "Attendez le milieu, puis Go.",
-    "Quand il passe au milieu, appuyez sur Go."
+    "Le cadeau est juste au-dessus. Go pour le lâcher.",
+    "Changez de place si vous voulez. Puis Go, et il tombe.",
+    "La grue attend. Appuyez sur Go quand la place vous plaît."
+  ],
+  "sleigh_fit": [
+    "Pile à sa place. Comète tape du sabot.",
+    "Bien calé. Je suis épaté, et je suis difficile.",
+    "Il rentre tout juste. Quel coup d'œil de lutin.",
+    "Posé. Pas un cadeau ne dépasse. Comète range sa règle.",
+    "Pouf, bien au chaud entre ses voisins."
+  ],
+  "sleigh_row": [
+    "Une rangée pleine. Comète la sangle et coche sa liste, deux fois.",
+    "Rangée complète. Le grelot sonne, la sangle se ferme.",
+    "Toute une rangée, bien serrée. Comète respire un peu mieux.",
+    "Clac, la sangle. Cette rangée ne bougera plus jusqu'aux cheminées.",
+    "Une rangée de plus. Comète compte : une, une. Elle compte toujours deux fois."
+  ],
+  "sleigh_hole_elf": [
+    "Un petit trou sous le cadeau. Un lutin s'y glisse avec un mini paquet.",
+    "Il reste une place vide. Un lutin la prend, ravi de voyager.",
+    "Un trou. Parfait, dit un lutin, et il y range un tout petit cadeau."
+  ],
+  "sleigh_hole_penguin": [
+    "Une petite place libre. Un pingouin s'y installe. Il adore les voyages.",
+    "Un trou. Un pingouin saute dedans avec son petit paquet.",
+    "Place vide repérée. Un pingouin la bouche, très fier de lui."
+  ],
+  "sleigh_aside": [
+    "Celui-ci ne rentre plus. Il partira au prochain voyage, en première classe.",
+    "Plus de place pour lui. Comète le garde pour la deuxième tournée.",
+    "Trop grand pour ce qui reste. Il attendra le prochain traîneau, bien au chaud."
+  ],
+  "duck_parcel": [
+    "La grue soulève Micro Duck. Comète cherche canard sur sa liste, deux fois.",
+    "Ce cadeau fait coin coin. Micro Duck voulait voyager dans la hotte.",
+    "Micro Duck au bout de la grue. Je classe ça : incident grue.",
+    "Micro Duck s'est rangé tout seul avec les cadeaux. Presque discret."
   ],
   "sleigh_perfect": [
-    "Pile au milieu. Comète tape du sabot.",
-    "Parfait, bien droit sur la pile. Je suis épaté, et je suis difficile.",
-    "En plein centre. Quel lâcher de lutin.",
-    "Tout droit. La pile est fière d'elle. Moi, je suis fier de vous.",
-    "Au millimètre. Comète sort sa règle. Rien à redire."
-  ],
-  "sleigh_ok": [
-    "Il penche un peu, mais il tient.",
-    "Hop, sur la pile.",
-    "Un peu de travers. Comme mes antennes, et elles sont très élégantes.",
-    "Bien posé. La pile se dandine.",
-    "Il tient. Comète sourit."
-  ],
-  "sleigh_slip": [
-    "Oups, il a glissé dans la neige toute douce. Il revient.",
-    "Plouf, dans la neige. Comète le remet sur le tapis.",
-    "Le cadeau a fait de la luge. Il en avait envie depuis ce matin.",
-    "À côté, dans la neige moelleuse. La grue avait le hoquet. On le refait."
-  ],
-  "sleigh_spill": [
-    "Oups, la pile penchait. Le cadeau du haut glisse dans la neige.",
-    "Le cadeau du haut voulait voir la neige de près. La pile se redresse.",
-    "Trop penché. Un cadeau roule dans la neige toute douce.",
-    "Glissade. Le cadeau du haut se roule dans la neige."
-  ],
-  "duck_sack": [
-    "Ce sac bouge tout seul. Micro Duck veut tant venir faire la tournée.",
-    "Micro Duck se cache dans le sac. Je fais semblant de ne rien voir.",
-    "Ce cadeau a des pattes. C'est Micro Duck, il veut partir en tournée.",
-    "Un sac fait coin coin. Micro Duck rêve de voler avec les rennes."
+    "Pas un seul trou. La hotte parfaite. Comète en perd ses mots, deux fois.",
+    "Hotte parfaite, rangée au millimètre. Même moi, je n'aurais pas fait mieux.",
+    "Tout rentre, sans un trou. Une étoile d'or pour mes lutins."
   ],
   "sleigh_done": [
-    "Le traîneau est plein et bien droit. Comète vous fait un clin d'œil.",
+    "La hotte est pleine et bien sanglée. Comète vous fait un clin d'œil.",
     "Tout est chargé. Les rennes sont attelés. Ils ont fait leurs étirements.",
-    "Bravo, les lutins. Un traîneau aussi bien rangé, c'est rare. Même chez moi."
+    "Bravo, les lutins. Une hotte aussi bien rangée, c'est rare. Même chez moi."
   ],
+
   "flight_intro": [
     "Le Père Noël est prêt, à l'heure pour une fois. Tapez tous sur Go.",
     "Pour décoller, il faut de la magie. Tapez sur Go, encore et encore.",

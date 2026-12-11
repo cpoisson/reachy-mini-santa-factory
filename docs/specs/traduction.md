@@ -79,7 +79,7 @@ enfants de quatre à dix ans :
 - pas de question : personne ne peut répondre. Seule exception : `wish_ask`, qui doit finir par une
   question ;
 - au moins trois variantes par catégorie, cinq pour `mail_good`, `mail_bad`, `machine_good`,
-  `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle` et `turn` ;
+  `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `idle` et `turn` ;
 - les noms de jouets se composent de leurs pièces (`toyNames`) et gardent leur article (« un ours à
   pois à roulettes ») : chaque langue choisit ses modèles pour que les vingt-sept noms et les pièces
   souhaitées (`{piece}`) sonnent bien dans les répliques, que le script vérifie une par une.

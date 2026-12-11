@@ -12,7 +12,7 @@
     "mail": { "label": "The mail", "hint": "Find the letter in the bags" },
     "machine": { "label": "The machine", "hint": "Invent your toy" },
     "wrap": { "label": "The wrapping", "hint": "Spot the odd parcel" },
-    "sleigh": { "label": "The sleigh", "hint": "Stack the presents with the crane" },
+    "sleigh": { "label": "The sleigh", "hint": "Pack the presents in the sleigh" },
     "flight": { "label": "The round", "hint": "Fly and deliver the presents" }
   },
   "toyNames": {

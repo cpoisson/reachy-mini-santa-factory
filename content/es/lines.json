@@ -311,50 +311,72 @@
     "Envoltorio terminado. El carrito está lleno de paquetes perfectos."
   ],
   "sleigh_intro": [
-    "Esta es Cometa, jefa de carga. Go suelta el regalo sobre el trineo.",
-    "El regalo se balancea. Pulsen Go cuando esté en el medio.",
-    "Cometa tiene un diploma en pilas rectas. Go justo en el medio.",
-    "Una grúa, regalos, un trineo. Go para soltar, justo en el medio."
+    "Esta es Cometa, jefa de carga. Cada regalo tiene su sitio en el trineo.",
+    "Cargamos el trineo. Digan dónde va cada regalo, bien apretadito.",
+    "Cometa tiene un diploma en trineos ordenados. Ustedes eligen los sitios.",
+    "Regalos de todas las formas, un solo trineo. Cada uno necesita su sitio."
+  ],
+  "sleigh_where": [
+    "Digan dónde va este regalo: izquierda, medio o derecha.",
+    "Este regalo espera su sitio. Izquierda, medio o derecha.",
+    "Corazón a la izquierda, árbol en el medio, estrella a la derecha. Ustedes eligen.",
+    "No caerá sin ustedes. Izquierda, medio o derecha, ustedes deciden.",
+    "Miren los sitios que brillan. Digan el que quieran."
+  ],
+  "sleigh_side": [
+    "Este es ancho. Digan izquierda o derecha.",
+    "Un regalo grande. Va contra el borde: izquierda o derecha.",
+    "Demasiado ancho para el medio. Corazón a la izquierda, o estrella a la derecha.",
+    "Ese ocupa dos sitios. A la izquierda, o a la derecha.",
+    "Uno ancho. Cometa lo quiere contra un borde: izquierda o derecha."
   ],
   "sleigh_go": [
-    "Go para soltar el regalo.",
-    "Esperen al medio, y luego Go.",
-    "Cuando pase por el medio, pulsen Go."
+    "El regalo está justo encima. Pulsen Go para soltarlo.",
+    "Cambien de sitio si quieren. Luego Go, y cae.",
+    "La grúa espera. Pulsen Go cuando les guste el sitio."
+  ],
+  "sleigh_fit": [
+    "Justo en su sitio. Cometa da un golpe de pezuña.",
+    "Bien encajado. Estoy impresionado, y soy difícil de impresionar.",
+    "Entra justito. Qué buen ojo de duende.",
+    "Listo. Ningún regalo sobresale. Cometa guarda la regla.",
+    "Pum, calentito entre sus vecinos."
+  ],
+  "sleigh_row": [
+    "Una fila llena. Cometa la ata y la marca en su lista, dos veces.",
+    "Fila completa. Suena el cascabel, se cierra la correa.",
+    "Toda una fila, bien apretada. Cometa respira un poco mejor.",
+    "Clac, la correa. Esta fila no se mueve hasta las chimeneas.",
+    "Una fila más. Cometa cuenta: una, una. Siempre cuenta dos veces."
+  ],
+  "sleigh_hole_elf": [
+    "Un huequito bajo el regalo. Un duende se mete con un paquete diminuto.",
+    "Queda un sitio vacío. Un duende lo ocupa, feliz de viajar.",
+    "Un hueco. Perfecto, dice un duende, y mete un regalo muy pequeño."
+  ],
+  "sleigh_hole_penguin": [
+    "Un sitito libre. Un pingüino se instala. Le encantan los viajes.",
+    "Un hueco. Un pingüino salta dentro con su paquetito.",
+    "Sitio vacío encontrado. Un pingüino lo tapa, muy orgulloso."
+  ],
+  "sleigh_aside": [
+    "Este ya no cabe. Irá en el próximo viaje, en primera clase.",
+    "No queda sitio para él. Cometa lo guarda para la segunda vuelta.",
+    "Demasiado grande para lo que queda. Esperará al próximo trineo."
+  ],
+  "duck_parcel": [
+    "La grúa levanta a Micro Duck. Cometa busca pato en su lista, dos veces.",
+    "Este regalo hace cuac cuac. Micro Duck quería viajar con la carga.",
+    "Micro Duck colgado de la grúa. Lo archivo así: incidente grúa.",
+    "Micro Duck se guardó solito entre los regalos. Casi discreto."
   ],
   "sleigh_perfect": [
-    "Justo en el medio. Cometa da un pisotón de alegría.",
-    "Perfecto, bien recto. Estoy impresionado, y eso que soy exigente.",
-    "En pleno centro. Qué puntería de duende.",
-    "Todo recto. La pila está orgullosa. Y yo estoy orgulloso de ustedes.",
-    "Al milímetro. Cometa saca la regla. Nada que decir."
-  ],
-  "sleigh_ok": [
-    "Se inclina un poco, pero aguanta.",
-    "Zas, sobre la pila.",
-    "Un poco torcido. Como mis antenas, y son muy elegantes.",
-    "Bien puesto. La pila se balancea.",
-    "Aguanta. Cometa sonríe."
-  ],
-  "sleigh_slip": [
-    "Uy, resbaló a la nieve blandita. Ya vuelve.",
-    "Plof, a la nieve. Cometa lo pone otra vez en la cinta.",
-    "El regalo se fue en trineo. Tenía ganas desde esta mañana.",
-    "Al lado, en la nieve esponjosa. La grúa tenía hipo. Otra vez."
-  ],
-  "sleigh_spill": [
-    "Uy, la pila se inclinaba. El regalo de arriba resbala a la nieve.",
-    "El regalo de arriba quería ver la nieve de cerca. La pila se endereza.",
-    "Demasiado inclinada. Un regalo rueda por la nieve blandita.",
-    "Resbalón. El regalo de arriba rueda por la nieve."
-  ],
-  "duck_sack": [
-    "Este saco se mueve solo. Micro Duck quiere venir al reparto.",
-    "Micro Duck se esconde en el saco. Hago como que no lo veo.",
-    "Este regalo tiene patas. Es Micro Duck, y quiere ir de reparto.",
-    "Un saco hace cuac. Micro Duck sueña con volar con los renos."
+    "Ni un solo hueco. La carga perfecta. Cometa se queda sin palabras, dos veces.",
+    "Una carga perfecta, al milímetro. Ni yo lo habría hecho mejor.",
+    "Todo cabe, sin un hueco. Una estrella de oro para mis duendes."
   ],
   "sleigh_done": [
-    "El trineo está lleno y recto. Cometa les guiña un ojo.",
+    "El trineo está lleno y bien atado. Cometa les guiña un ojo.",
     "Todo está cargado. Los renos ya están enganchados. Hicieron sus estiramientos.",
     "Bravo, duendes. Un trineo tan bien cargado es muy raro. Hasta para mí."
   ],

@@ -13,7 +13,7 @@
 // idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack, and on the ice
 // skate, spin, windmill, teeter, belly, bow (setSkates(on) puts his ice skates on); the gag names of the
 // contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever,
-// hide_in_sack). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
+// parcel). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
 // next play() and resolve after one cycle; the others resolve when they end, back to idle.
 
 import * as THREE from "three";
@@ -41,7 +41,7 @@ const ALIAS = {
   slide_in: "slide",
   fall_in_bag: "fall",
   pull_lever: "hang",
-  hide_in_sack: "hide",
+  parcel: "hang",
 };
 const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride", "climb", "skate", "spin", "windmill", "teeter", "belly"]);
 const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride: 1000, climb: 600, wave: 1500, fall: 900, wiggle: 1400, jump: 650, cheer: 1300, quack: 900, skate: 1100, spin: 500, windmill: 900, teeter: 400, belly: 400, bow: 1300 };

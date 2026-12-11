@@ -585,8 +585,14 @@ export function createStoryBeats(env, S) {
   function buildFeather() {
     const f = group(null, { name: "feather" });
     const white = mat("#ffffff", { roughness: 0.9, emissive: "#8899bb", emissiveIntensity: 0.25 });
-    mesh(G.sphere(12), white, { s: [0.13, 0.5, 0.02], parent: f, shadow: false });
-    mesh(G.box(), mat("#c9d3e6"), { p: [0, -0.12, 0], s: [0.025, 0.95, 0.035], parent: f, shadow: false });
+    // a quill and its barbs, slanted on each side: a feather also from the back of the room
+    const blue = mat("#7fb2ff", { roughness: 0.8, emissive: "#3b6bd0", emissiveIntensity: 0.3 });
+    mesh(G.box(), mat("#f0b429", { roughness: 0.5 }), { p: [0, -0.1, 0], s: [0.04, 1.25, 0.05], parent: f, shadow: false });
+    for (let i = 0; i < 7; i++) {
+      const y = -0.28 + i * 0.13, w = 0.3 - Math.abs(i - 2.5) * 0.045;
+      for (const side of [-1, 1]) mesh(G.box(), i % 2 ? blue : white, { p: [side * w * 0.42, y + w * 0.3, 0], s: [w, 0.1, 0.03], r: [0, 0, side * 0.6], parent: f, shadow: false });
+    }
+    f.scale.setScalar(1.25);
     return f;
   }
   async function letterSleigh(task) {
@@ -606,8 +612,8 @@ export function createStoryBeats(env, S) {
     bal.group.scale.setScalar(0.01);
     g.add(bal.group);
     bal.left.add(feather);
-    feather.position.set(0, -0.52, 0.05);
-    feather.rotation.set(-0.9, 0, 1.2);
+    feather.position.set(0, -0.3, 0.05);
+    feather.rotation.set(-0.25, 0, 0.6); // standing in the pan, seen from the room
     hostPlay("sleigh", "think");
     sfx("ding");
     const aside = walk(task, duck, BALANCE.x + 3.3, BALANCE.z + 1.0, -0.6); // he steps aside to watch
@@ -651,7 +657,7 @@ export function createStoryBeats(env, S) {
       await t.tween(2600, (k, raw) => {
         const up = raw < 0.2 ? ease.out(raw / 0.2) : 1 - ((raw - 0.2) / 0.8) * 0.75;
         feather.position.set(f0.x + Math.sin(raw * 9) * 0.5 + raw * 1.2, f0.y + up * 2.6, f0.z + raw * 1.2);
-        feather.rotation.z = 1.2 + Math.sin(raw * 9) * 0.7;
+        feather.rotation.z = 0.6 + Math.sin(raw * 9) * 0.7;
       }, ease.linear);
     });
     await task.tween(650, (k, raw) => tilt(0.42 + Math.sin(raw * 18) * 0.04 * (1 - raw)), ease.linear);
