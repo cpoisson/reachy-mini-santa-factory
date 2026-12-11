@@ -28,7 +28,9 @@ test("picks, settings and numbers", () => {
 test("scenes", () => {
   assert.ok(has(problems((c) => { c.scenes = c.scenes.filter((s) => s.id !== "wrap"); }), 'missing "wrap"'));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "mail").story.letters = 0; }), "mail.story.letters"));
-  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").taps = 0; }), "flight.taps"));
+  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").need = 0; }), "flight.need"));
+  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").need = 1.5; }), "flight.need"));
+  assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").voice = "no"; }), "voice"));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "sleigh").story.rows = 0; }), "sleigh.story.rows"));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "sleigh").solo.rows = 6; }), "sleigh.solo.rows"));
   assert.ok(has(problems((c) => { c.scenes.find((s) => s.id === "flight").rowMs = [1000]; }), "flight.rowMs"));

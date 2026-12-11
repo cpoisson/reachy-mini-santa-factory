@@ -3,7 +3,7 @@
 // Everything that scrolls repeats every LOOP units along z.
 
 import * as THREE from "three";
-import { mat, mesh, group, G, roundedBox, batch } from "./mats.js";
+import { mat, mesh, G, roundedBox, batch, lathe } from "./mats.js";
 import { moonTexture, glowTexture, clockFaceTexture, canvasTexture } from "./textures.js";
 import { chimneySmoke } from "./props.js";
 
@@ -38,8 +38,8 @@ function ribbon(f, w, y, segs = 120) {
   return g;
 }
 
-const roadX = (z) => 18 + Math.sin((z / LOOP) * Math.PI * 4) * 3.5; // kept clear of the three lanes of the flight
-const riverX = (z) => -21 + Math.sin((z / LOOP) * Math.PI * 6 + 1) * 4;
+export const roadX = (z) => 18 + Math.sin((z / LOOP) * Math.PI * 4) * 3.5; // kept clear of the three lanes of the flight
+export const riverX = (z) => -21 + Math.sin((z / LOOP) * Math.PI * 6 + 1) * 4;
 
 // One tile of the scrolling land: road with lamp posts, river with snowy banks.
 export function buildLandTile() {
@@ -81,7 +81,8 @@ export function buildLandTile() {
   return g;
 }
 
-// A church with a clock tower and a steeple: the landmark of the village.
+// A church with a clock tower, an open belfry where two bells swing (userData.bells), and a steeple:
+// the landmark of the village.
 export function buildTower() {
   const g = new THREE.Group();
   const wall = mat("#e9d9bc", { roughness: 0.85 });
@@ -105,18 +106,33 @@ export function buildTower() {
   const gab = new THREE.ExtrudeGeometry(nave, { depth: 8, bevelEnabled: false });
   gab.translate(0, 0, -1.5);
   B.add(gab, wall, { p: [0, 4.2, 0] });
-  // the tower
+  // the tower, its open belfry (four pillars) and the steeple on top
+  const UP = 2.6;
   B.add(roundedBox(3.2, 9.5, 3.2, 0.12), wall, { p: [0, 4.75, -2.2] });
   B.add(roundedBox(3.5, 0.35, 3.5, 0.08), stone, { p: [0, 9.6, -2.2] });
-  B.add(G.cone(4), roof, { p: [0, 12.6, -2.2], s: [2.5, 5.8, 2.5], r: [0, Math.PI / 4, 0] });
-  B.add(G.cone(4), snowM, { p: [0, 11.0, -2.2], s: [2.62, 2.6, 2.62], r: [0, Math.PI / 4, 0] });
-  B.flush(g, { shadow: false, receive: true });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.add(roundedBox(0.55, UP, 0.55, 0.06), wall, { p: [sx * 1.32, 9.6 + UP / 2, -2.2 + sz * 1.32] });
+  B.add(roundedBox(3.5, 0.35, 3.5, 0.08), stone, { p: [0, 9.6 + UP, -2.2] });
+  B.add(G.cone(4), roof, { p: [0, 12.6 + UP, -2.2], s: [2.5, 5.8, 2.5], r: [0, Math.PI / 4, 0] });
+  B.add(G.cone(4), snowM, { p: [0, 11.0 + UP, -2.2], s: [2.62, 2.6, 2.62], r: [0, Math.PI / 4, 0] });
+  B.flush(g, { shadow: false, receive: false });
+  const bronze = mat("#e3b45a", { metalness: 0.7, roughness: 0.3, emissive: "#6a4a10", emissiveIntensity: 0.4 });
+  const bells = [-0.62, 0.62].map((x, i) => {
+    const b = new THREE.Group();
+    b.position.set(x, 9.6 + UP - 0.35, -2.2);
+    const s = i ? 0.8 : 1;
+    const cup = lathe([[0.001, 0], [0.5, -0.05], [0.55, -0.35], [0.62, -0.95], [0.78, -1.1], [0.001, -1.1]].map(([a, c]) => [a * s, c * s]), 18);
+    mesh(cup, bronze, { parent: b, shadow: false });
+    mesh(G.sphere(8), bronze, { p: [0, -1.12 * s, 0], s: 0.14 * s, parent: b, shadow: false });
+    g.add(b);
+    return b;
+  });
+  g.userData.bells = bells;
   const face = new THREE.Mesh(G.circle(32), new THREE.MeshStandardMaterial({ map: clockFaceTexture(), roughness: 0.5, emissive: "#ffe8b0", emissiveIntensity: 0.35, emissiveMap: clockFaceTexture() }));
   face.scale.setScalar(2.2);
   face.position.set(0, 7.9, -0.58);
   g.add(face);
   mesh(G.torus(0.08, Math.PI * 2, 32), mat("#e3b45a", { metalness: 0.7, roughness: 0.3 }), { p: [0, 7.9, -0.56], s: 1.12, parent: g, shadow: false });
-  mesh(G.sphere(10), mat("#ffe08a", { emissive: "#ffc040", emissiveIntensity: 3 }), { p: [0, 15.7, -2.2], s: 0.32, parent: g, shadow: false });
+  mesh(G.sphere(10), mat("#ffe08a", { emissive: "#ffc040", emissiveIntensity: 3 }), { p: [0, 15.7 + UP, -2.2], s: 0.32, parent: g, shadow: false });
   const glass = mat("#ffd890", { emissive: "#ffa840", emissiveIntensity: 1.8 });
   for (const z of [0.5, 2.5, 4.5]) for (const s of [-1, 1]) mesh(roundedBox(0.08, 1.6, 0.8, 0.03), glass, { p: [s * 2.52, 2.4, z], parent: g, shadow: false });
   mesh(roundedBox(1.2, 2.2, 0.08, 0.05), glass, { p: [0, 4.6, -0.6], parent: g, shadow: false });
@@ -139,17 +155,18 @@ export function buildHills(parent) {
   return m;
 }
 
-// The sky seen while flying: a big low moon with its halo and a soft green-blue aurora. It follows
-// the camera (like the stars) so that it stays far away.
+// The sky seen while flying: a big low moon with its halo, northern lights whose curtains ripple,
+// and now and then a shooting star. It follows the camera (like the stars) so that it stays far
+// away.
 export function buildFlightSky() {
   const g = new THREE.Group();
   g.renderOrder = -5;
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTexture(), fog: false, depthWrite: false }));
-  moon.position.set(70, 26, -190);
-  moon.scale.setScalar(34);
+  moon.position.set(70, 30, -190);
+  moon.scale.setScalar(44);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: "#9fb6ff", fog: false, transparent: true, opacity: 0.45, depthWrite: false }));
   halo.position.copy(moon.position);
-  halo.scale.setScalar(110);
+  halo.scale.setScalar(140);
   g.add(halo, moon);
   const auroraTex = canvasTexture(256, 128, (c, w, h) => {
     const v = c.createLinearGradient(0, h, 0, 0);
@@ -171,27 +188,67 @@ export function buildFlightSky() {
   }, { repeat: [1, 1] });
   auroraTex.wrapS = THREE.RepeatWrapping;
   const curtains = [];
-  for (const [x, y, z, w, h, r] of [[-60, 22, -200, 260, 46, 0.25], [90, 30, -230, 220, 40, -0.3]]) {
-    const geo = new THREE.PlaneGeometry(1, 1, 24, 1);
+  for (const [x, y, z, w, h, r] of [[-60, 24, -200, 260, 52, 0.25], [90, 32, -230, 220, 44, -0.3], [10, 40, -260, 300, 36, 0.05]]) {
+    const geo = new THREE.PlaneGeometry(1, 1, 32, 1);
     const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 6) * 0.08);
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: auroraTex.clone(), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    const base = Float32Array.from(p.array);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: auroraTex.clone(), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
     m.material.map.needsUpdate = true;
     m.position.set(x, y, z);
     m.scale.set(w, h, w * 0.25);
     m.rotation.y = r;
+    m.userData.base = base;
     g.add(m);
     curtains.push(m);
   }
+  // shooting stars: a bright head and a fading tail, one at a time, every few seconds
+  const tailTex = canvasTexture(256, 16, (c, w, h) => {
+    const v = c.createLinearGradient(0, 0, w, 0);
+    v.addColorStop(0, "rgba(255,255,255,0)");
+    v.addColorStop(0.8, "rgba(220,235,255,0.6)");
+    v.addColorStop(1, "rgba(255,255,255,1)");
+    c.fillStyle = v;
+    c.beginPath();
+    c.moveTo(0, h / 2);
+    c.lineTo(w, 0);
+    c.lineTo(w, h);
+    c.fill();
+  }, { repeat: [1, 1] });
+  const shoot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tailTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+  shoot.scale.set(46, 1.4, 1);
+  g.add(shoot);
+  const star = { t0: -10, from: new THREE.Vector3(), dir: new THREE.Vector3() };
   g.visible = false;
   return {
     group: g,
     update(t, camera) {
       g.position.copy(camera.position);
       curtains.forEach((m, i) => {
-        m.material.map.offset.x = t * 0.01 * (i ? -1 : 1);
-        m.material.opacity = 0.42 + Math.sin(t * 0.7 + i * 2) * 0.13;
+        m.material.map.offset.x = t * 0.012 * (i % 2 ? -1 : 1);
+        m.material.opacity = 0.45 + Math.sin(t * 0.7 + i * 2) * 0.15;
+        // the curtain ripples, folds travelling along it
+        const p = m.geometry.attributes.position, b = m.userData.base;
+        for (let j = 0; j < p.count; j++) {
+          const x = b[j * 3];
+          p.setZ(j, Math.sin(x * 7 + t * 0.6 + i) * 0.09 + Math.sin(x * 15 - t * 0.9) * 0.03);
+          p.setY(j, b[j * 3 + 1] + Math.sin(x * 5 + t * 0.4 + i * 1.7) * 0.06);
+        }
+        p.needsUpdate = true;
       });
+      // a shooting star every five seconds or so, somewhere ahead and up
+      const k = (t - star.t0) / 1.1;
+      if (k > 4.5) {
+        star.t0 = t;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        star.from.set(side * (40 + Math.random() * 80), 55 + Math.random() * 30, -200 - Math.random() * 40);
+        star.dir.set(-side * (0.8 + Math.random() * 0.3), -0.45, 0).normalize();
+        shoot.rotation.z = Math.atan2(star.dir.y, star.dir.x);
+      }
+      shoot.visible = k < 1;
+      if (k < 1) {
+        shoot.position.copy(star.from).addScaledVector(star.dir, k * 90);
+        shoot.material.opacity = Math.sin(Math.PI * Math.min(1, k)) * 0.95;
+      }
     },
   };
 }

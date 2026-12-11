@@ -179,6 +179,13 @@ export function createContext(io, content) {
   };
 
   // ---- input ----------------------------------------------------------------------
+  // A scene with `voice: false` (content/scenes.json) is played with the keyboard and the mouse
+  // only: every wait tells the io so (`voice: false`), and the io keeps the microphone closed and
+  // takes no voice action for it (web/voice-play.js).
+  let voice = true;
+  /** Whether the children may play the current scene by voice. */
+  const setVoice = (on) => { voice = on !== false; };
+  const nextInput = (options) => io.nextInput(voice ? options : { ...options, voice: false });
   const touch = () => { st.quiet = 0; st.quietMs = 0; };
   async function silence() {
     st.quiet++;
@@ -206,7 +213,7 @@ export function createContext(io, content) {
   async function drain({ menu = true } = {}) {
     let sawMenu = false;
     for (let i = 0; i < MAX_DRAIN; i++) {
-      const x = await guard(io.nextInput({ timeoutMs: 0 }));
+      const x = await guard(nextInput({ timeoutMs: 0 }));
       if (!x) break;
       touch();
       if (x.type === "menu") sawMenu = true;
@@ -227,7 +234,7 @@ export function createContext(io, content) {
     try {
       for (;;) {
         if ((await drain({ menu })) && menu === "return") return { type: "menu" };
-        const x = await guard(io.nextInput({ timeoutMs: idleMs, verdict: judge }));
+        const x = await guard(nextInput({ timeoutMs: idleMs, verdict: judge }));
         if (!x) {
           // An input refused during the wait was kept by the io: it is no silence.
           if ((await drain({ menu })) && menu === "return") return { type: "menu" };
@@ -289,7 +296,7 @@ export function createContext(io, content) {
       }
       if (queue.length === 0) break;
       const wait = Math.max(1, Math.ceil(queue[0].t - elapsed()));
-      const x = await guard(io.nextInput({ timeoutMs: wait, verdict }));
+      const x = await guard(nextInput({ timeoutMs: wait, verdict }));
       if (!x) {
         const quiet = elapsed() - quietFrom;
         quietFrom = elapsed();
@@ -329,6 +336,7 @@ export function createContext(io, content) {
     io, factory, content, signal, settings, players, idleMs, pickIds, st, slow, now,
     guard, dispose, randInt, randomItem, together, act, fx, look, say, sometimes, chatter, hush, fill,
     turn, awaitInput, pick, go, timeline, drain, endOfRound, touch, noteSilence, load, save, cleanScene,
+    nextInput, setVoice,
     Quit, ToMenu, ToTitle,
     toyName: (toy) => toyName(toy, content.toyNames),
     partName: (slot, pick) => partName(slot, pick, content.toyNames),

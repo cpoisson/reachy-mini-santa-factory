@@ -381,20 +381,25 @@
     "Bravo, duendes. Um trenó tão bem arrumado é raro. Até para mim."
   ],
   "flight_intro": [
-    "O Pai Natal está pronto, a horas, para variar. Carreguem todos em Go.",
-    "Para descolar, é preciso magia. Carreguem em Go, vezes sem conta.",
-    "Toda a gente carrega em Go. A magia vai levantar o trenó."
+    "Aqui está o lança-trenós. Puxem o trenó para trás e larguem.",
+    "Para descolar, puxem o trenó para trás, como uma fisga. Depois larguem.",
+    "Agarrem o trenó, puxem-no para vocês, ou segurem o Espaço. Depois larguem."
   ],
-  "flight_charge": [
-    "Mais, mais. A magia vai a subir.",
-    "Mais depressa, duendes. O trenó estremece.",
-    "Está a aquecer. As renas raspam a neve.",
-    "Quase. Mais uns toquezinhos em Go."
+  "flight_pull": [
+    "O trenó está à espera. Puxem-no para trás e larguem.",
+    "O elástico está aborrecido. Quer ser muito, muito esticado.",
+    "As renas estão prontas. Só falta um grande puxão."
+  ],
+  "flight_hop": [
+    "Hop, um saltinho de pulga. Puxem mais longe, o elástico adora.",
+    "Boing. O trenó deu um salto de coelho. Outra vez, mais para trás.",
+    "Que saltinho tão giro. As renas nem deram por isso. Puxem com mais força.",
+    "Quase. O trenó quer ir mais longe. Agora um grande puxão."
   ],
   "takeoff": [
     "Meia-noite. Vamos voar, agarrem os gorros.",
     "Dong, meia-noite. O trenó sobe pela noite.",
-    "O telhado abre, é meia-noite em ponto. Rumo às entregas.",
+    "O elástico estala, é meia-noite em ponto. Rumo às entregas.",
     "Meia-noite. A horas, como previsto. Previsto por mim."
   ],
   "duck_ride": [
@@ -404,9 +409,9 @@
     "O Micro Duck vai na viagem. Acena a cada estrela."
   ],
   "flight_houses": [
-    "As cores mudam de faixa. Go larga o presente na chaminé.",
-    "Apanhem as estrelas com as cores. Go por cima de uma chaminé.",
-    "Vermelho, verde, amarelo para mudar de faixa. Go para entregar nas casas."
+    "As setas mudam de faixa. Go larga o presente na chaminé.",
+    "Apanhem as estrelas com as setas. Go por cima de uma chaminé.",
+    "Esquerda, direita para mudar de faixa. Go para entregar nas casas."
   ],
   "flight_star": [
     "Mais uma estrela.",
@@ -425,7 +430,9 @@
     "Mesmo na chaminé.",
     "Entregue. As janelas acendem-se.",
     "Bravo. Uma criança vai sorrir amanhã de manhã.",
-    "Plof, na chaminé. Ponho um visto."
+    "Plof, na chaminé. Ponho um visto.",
+    "Entregue. A aldeia inteira sai à rua para acenar.",
+    "Lá dentro. A aldeia lança fogo de artifício."
   ],
   "flight_miss": [
     "Este caiu na neve. O boneco de neve ficou encantado.",
@@ -483,15 +490,15 @@
     "O Micro Duck sai com uma carta no bico. Carimbo de pata de pato."
   ],
   "story_stuck": [
-    "Oh, o medidor parou mesmo perto do topo. Falta uma faísca.",
-    "Olha, a magia já não sobe. Falta-lhe uma faisquinha.",
-    "Quase cheio, e depois nada. Não são vocês: falta uma faísca.",
-    "Falta um degrauzinho. O medidor faz-se de tímido."
+    "Oh, o elástico não estica até ao fim. Falta uma faísca.",
+    "Olha, o elástico para mesmo antes do fim. Falta-lhe uma faisquinha.",
+    "Estão a puxar com tanta força, bravo. Não são vocês: falta uma faísca.",
+    "Falta um bocadinho de nada. O elástico faz-se de tímido."
   ],
   "story_spark": [
     "Quá! O Micro Duck fez saltar a faísca.",
     "Um quá mágico. Eu já previa. Não, nada disso.",
-    "O Micro Duck fez quá, e puf, uma faísca. O medidor transborda de magia.",
+    "O Micro Duck fez quá, e puf, uma faísca. O elástico estica todo.",
     "Bravo, Micro Duck. A tua faisquinha acordou toda a magia."
   ],
   "story_reveal": [

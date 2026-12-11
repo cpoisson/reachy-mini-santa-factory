@@ -419,9 +419,11 @@ async function main() {
   const sayGo = String(content.go?.[0] ?? '');
   const goLabel = voicePlay && sayGo ? sayGo[0].toUpperCase() + sayGo.slice(1) : null;
   // Go both validates and continues: the screen always shows the same key.
+  // A scene played without the voice (`voice: false` in scenes.json) keeps the plain "Go".
+  const noVoice = () => content.scenes?.find((s) => s.id === factory.scene)?.voice === false;
   factoryForEngine.setPrompt = (kind) => {
     const k = kind === 'next' ? 'go' : kind;
-    return factory.setPrompt(k, k === 'go' ? goLabel ?? undefined : undefined);
+    return factory.setPrompt(k, k === 'go' && !noVoice() ? goLabel ?? undefined : undefined);
   };
 
   const mic = createMicPolicy({ mic: (on) => robot.mic(on), setListening: (on) => factory.setListening(on, 'voice'), voice: voicePlay });
@@ -540,6 +542,12 @@ async function main() {
     };
     io.nextInput = async ({ timeoutMs, verdict } = {}) => {
       if (!timeoutMs) return null;
+      // The flight's slingshot: the factory pulls the sleigh back as a child would, sometimes not
+      // far enough (the little hop), and lets go.
+      if (verdict?.({ type: 'pull', power: 1 }) === 'ok' && verdict({ type: 'go' }) !== 'ok') {
+        const power = await factory.pullSling(Math.random() < 0.35 ? 0.3 : 1);
+        return { type: 'pull', power };
+      }
       await sleep(Math.min(timeoutMs, 450));
       const ok = candidates.filter((x) => !verdict || verdict(x) === 'ok');
       return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;

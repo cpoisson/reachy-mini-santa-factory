@@ -381,20 +381,25 @@
     "Bravo, ihr Wichtel. So ein schön gepackter Schlitten ist selten. Sogar bei mir."
   ],
   "flight_intro": [
-    "Der Weihnachtsmann ist bereit, ausnahmsweise pünktlich. Tippt alle auf Go für den Zauber.",
-    "Zum Abheben braucht es Zauber. Tippt auf Go, immer wieder.",
-    "Alle tippen auf Go. Der Zauber hebt den Schlitten hoch."
+    "Hier ist die Schlittenschleuder. Zieht den Schlitten zurück, dann lasst los.",
+    "Zum Abheben zieht ihr den Schlitten zurück, wie bei einer Schleuder. Dann loslassen.",
+    "Packt den Schlitten, zieht ihn zu euch, oder haltet die Leertaste. Dann loslassen."
   ],
-  "flight_charge": [
-    "Weiter, weiter. Der Zauber steigt.",
-    "Schneller, ihr Wichtel. Der Schlitten kribbelt.",
-    "Es wird heiß. Die Rentiere scharren im Schnee.",
-    "Fast. Noch ein paar Mal auf Go."
+  "flight_pull": [
+    "Der Schlitten wartet. Zieht ihn zurück, dann lasst los.",
+    "Das Gummiband langweilt sich. Es will ganz weit gezogen werden.",
+    "Die Rentiere sind bereit. Es fehlt nur ein kräftiger Zug."
+  ],
+  "flight_hop": [
+    "Hopp, ein kleiner Flohsprung. Zieht weiter, das Gummiband liebt das.",
+    "Boing. Der Schlitten hat einen Hasenhüpfer gemacht. Nochmal, weiter zurück.",
+    "Ein hübscher kleiner Sprung. Die Rentiere haben kaum etwas gemerkt. Zieht fester.",
+    "Fast. Der Schlitten will weiter. Jetzt einmal ganz kräftig."
   ],
   "takeoff": [
     "Mitternacht schlägt. Wir heben ab, haltet eure Mützen fest.",
     "Bong, Mitternacht. Der Schlitten steigt in die Nacht.",
-    "Das Dach öffnet sich, es ist Punkt Mitternacht. Auf zur Tour.",
+    "Das Gummiband schnalzt, es ist Punkt Mitternacht. Auf zur Tour.",
     "Mitternacht. Pünktlich, wie geplant. Von mir geplant."
   ],
   "duck_ride": [
@@ -404,9 +409,9 @@
     "Micro Duck fliegt mit. Er winkt jedem Stern zu."
   ],
   "flight_houses": [
-    "Die Farben wechseln die Spur. Go lässt das Geschenk in den Schornstein fallen.",
-    "Fangt die Sterne mit den Farben. Go über einem Schornstein.",
-    "Mit Rot, Grün und Gelb wechselt ihr die Spur. Go beliefert die Häuser."
+    "Die Pfeile wechseln die Spur. Go lässt das Geschenk in den Schornstein fallen.",
+    "Fangt die Sterne mit den Pfeilen. Go über einem Schornstein.",
+    "Links, rechts wechselt die Spur. Go beliefert die Häuser."
   ],
   "flight_star": [
     "Ein Stern mehr.",
@@ -425,7 +430,9 @@
     "Genau in den Schornstein.",
     "Geliefert. Die Fenster gehen an.",
     "Bravo. Morgen früh wird ein Kind lächeln.",
-    "Plumps, in den Schornstein. Ich mache ein Häkchen."
+    "Plumps, in den Schornstein. Ich mache ein Häkchen.",
+    "Geliefert. Das ganze Dorf kommt raus und winkt.",
+    "Volltreffer. Das Dorf zündet ein Feuerwerk."
   ],
   "flight_miss": [
     "Dieses ist in den Schnee gefallen. Der Schneemann freut sich riesig.",
@@ -483,15 +490,15 @@
     "Micro Duck kommt raus, einen Brief im Schnabel. Entenpfoten-Stempel. Später mehr."
   ],
   "story_stuck": [
-    "Oh, die Anzeige hängt kurz vor dem Ende. Es fehlt ein Funke.",
-    "Nanu, der Zauber steigt nicht mehr. Ihm fehlt ein kleiner Funke.",
-    "Fast voll, dann nichts mehr. Ihr seid nicht schuld: Es fehlt ein Funke.",
-    "Es fehlt nur ein winziges Stück. Die Anzeige ziert sich."
+    "Oh, das Gummiband dehnt sich nicht bis zum Ende. Es fehlt ein Funke.",
+    "Nanu, das Gummiband stoppt kurz vor dem Ende. Ihm fehlt ein kleiner Funke.",
+    "Ihr zieht so stark, bravo. Ihr seid nicht schuld: Es fehlt ein Funke.",
+    "Es fehlt nur ein winziges Stück. Das Gummiband ziert sich."
   ],
   "story_spark": [
     "Quak! Micro Duck hat den Funken sprühen lassen.",
     "Ein magisches Quak. Das habe ich kommen sehen. Nein, gar nicht.",
-    "Micro Duck hat gequakt, und puff, ein Funke. Die Anzeige läuft über vor Zauber.",
+    "Micro Duck hat gequakt, und puff, ein Funke. Das Gummiband dehnt sich ganz.",
     "Bravo, Micro Duck. Dein kleiner Funke hat den ganzen Zauber geweckt."
   ],
   "story_reveal": [

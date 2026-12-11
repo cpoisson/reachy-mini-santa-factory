@@ -65,7 +65,11 @@ export async function runGame(io, content) {
     showBanner(id);
     // after the reset, so that a factory clearing its HUD on reset still shows the hour
     if (mode === "story" && STORY_CLOCK[id]) ctx.fx("setClock", STORY_CLOCK[id]);
-    await GAMES[id](ctx, sceneConfig(scene, mode, intro, ctx.slow));
+    // a scene played without the voice is not slowed down for it, only when the pace says so
+    const voice = scene.voice !== false;
+    ctx.setVoice(voice);
+    const slow = ctx.slow && (voice || ctx.settings.pace === "slow");
+    await GAMES[id](ctx, sceneConfig(scene, mode, intro, slow));
   }
   // The Story: Micro Duck's wish. He starts with no elf hat; the clock runs to midnight.
   async function story() {

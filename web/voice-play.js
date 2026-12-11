@@ -22,6 +22,10 @@ export const HOLD_MAX_MS = 30000;
  * and handed over only when it is "ok". The first input ends the wait, so a key and a voice action
  * never both act on the same wait. `onWaiting(on)`: the engine starts or stops waiting for a child.
  *
+ * A wait with `voice: false` (a scene played with the keyboard and the mouse only) takes keys and
+ * clicks as any other, refuses every voice action ("not_now") and does not count as waiting for
+ * `onWaiting`: the microphone stays closed and no listening sign is shown.
+ *
  * Someone is playing, even when nothing is handed over (a refused voice action, a key dropped during
  * a line, `stir()`): the wait in progress starts its silence again, and the engine's next drain gets
  * one `{ type: "stir" }`, so that it counts no idle reminder for that time (it goes back to the
@@ -32,10 +36,13 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
   let pendingMenu = false;
   let stirred = false;
 
+  // `onWaiting` follows the waits a child may answer by voice: a wait of a scene played without
+  // the voice (`voice: false`) keeps the microphone closed.
+  const byVoice = (w) => Boolean(w) && w.voice !== false;
   const setWaiter = (next) => {
-    const was = Boolean(waiter);
+    const was = byVoice(waiter);
     waiter = next;
-    if (was !== Boolean(next)) onWaiting(Boolean(next));
+    if (was !== byVoice(next)) onWaiting(byVoice(next));
   };
   const take = (input) => {
     const { deliver } = waiter;
@@ -68,7 +75,7 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
 
     /** A voice action: "ok" when the wait in progress took it, else the refusal, and nothing happens. */
     offer(input) {
-      if (!input || !waiter) {
+      if (!input || !waiter || waiter.voice === false) {
         stir();
         return input ? 'not_now' : 'unknown';
       }
@@ -88,7 +95,7 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
       return 'ok';
     },
 
-    nextInput({ timeoutMs, verdict } = {}) {
+    nextInput({ timeoutMs, verdict, voice = true } = {}) {
       if (pendingMenu) {
         pendingMenu = false;
         return Promise.resolve({ type: 'menu' });
@@ -112,6 +119,7 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
         };
         const mine = {
           verdict,
+          voice,
           deliver: (input) => {
             clearTimeout(timer);
             resolve(input);

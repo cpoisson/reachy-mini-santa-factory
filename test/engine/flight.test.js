@@ -104,7 +104,7 @@ test("the flight's scheduler copes with a clock that runs late: every thing come
 test("the flight with no clock in the io uses the computer's", { timeout: 15000 }, async () => {
   const content = makeContent();
   const f = content.scenes.find((s) => s.id === "flight");
-  Object.assign(f, { taps: 1, rowMs: [30, 20], etaMs: 40, houseEtaMs: 60, windowMs: 30 });
+  Object.assign(f, { need: 0.5, rowMs: [30, 20], etaMs: 40, houseEtaMs: 60, windowMs: 30 });
   f.solo.houses = 2;
   const fake = createFakeIo({ script: [bot({ menu: "6", stopAfter: "flight_done" })] });
   delete fake.io.now;

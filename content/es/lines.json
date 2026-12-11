@@ -381,20 +381,25 @@
     "Bravo, duendes. Un trineo tan bien cargado es muy raro. Hasta para mí."
   ],
   "flight_intro": [
-    "Papá Noel está listo, puntual por una vez. Pulsen Go todos juntos.",
-    "Para despegar hace falta magia. Pulsen Go, una y otra vez.",
-    "Todos pulsan Go. La magia va a levantar el trineo."
+    "Este es el lanzatrineos. Tiren del trineo hacia atrás y suelten.",
+    "Para despegar, tiren del trineo hacia atrás, como un tirachinas. Luego suelten.",
+    "Agarren el trineo, tiren hacia ustedes, o mantengan Espacio. Luego suelten."
   ],
-  "flight_charge": [
-    "Más, más. La magia sube.",
-    "Más rápido, duendes. El trineo tiembla de ganas.",
-    "Se calienta. Los renos rascan la nieve.",
-    "Casi. Unos pocos Go más."
+  "flight_pull": [
+    "El trineo espera. Tiren de él hacia atrás y suelten.",
+    "El elástico se aburre. Quiere que lo estiren muchísimo.",
+    "Los renos están listos. Solo falta un buen tirón."
+  ],
+  "flight_hop": [
+    "Hop, un saltito de pulga. Tiren más lejos, al elástico le encanta.",
+    "Boing. El trineo dio un salto de conejo. Otra vez, más atrás.",
+    "Qué saltito tan bonito. Los renos ni se enteraron. Tiren más fuerte.",
+    "Casi. El trineo quiere ir más lejos. Ahora un tirón bien grande."
   ],
   "takeoff": [
     "Suena la medianoche. Despegamos, agárrense los gorros.",
     "Dong, medianoche. El trineo sube a la noche.",
-    "El techo se abre, es medianoche en punto. En marcha al reparto.",
+    "El elástico chasquea, es medianoche en punto. En marcha al reparto.",
     "Medianoche. Puntuales, como estaba previsto. Previsto por mí."
   ],
   "duck_ride": [
@@ -404,9 +409,9 @@
     "Micro Duck viene en el viaje. Saluda a cada estrella."
   ],
   "flight_houses": [
-    "Los colores cambian de carril. Go suelta el regalo en la chimenea.",
-    "Atrapen las estrellas con los colores. Go encima de una chimenea.",
-    "Rojo, verde, amarillo para cambiar de carril. Go para entregar en las casas."
+    "Las flechas cambian de carril. Go suelta el regalo en la chimenea.",
+    "Atrapen las estrellas con las flechas. Go encima de una chimenea.",
+    "Izquierda, derecha para cambiar de carril. Go para entregar en las casas."
   ],
   "flight_star": [
     "Una estrella más.",
@@ -425,7 +430,9 @@
     "Justo en la chimenea.",
     "Entregado. Se encienden las ventanas.",
     "Bravo. Un niño sonreirá mañana por la mañana.",
-    "Plof, por la chimenea. Marco la casilla."
+    "Plof, por la chimenea. Marco la casilla.",
+    "Entregado. Todo el pueblo sale a saludar.",
+    "Dentro. El pueblo lanza fuegos artificiales."
   ],
   "flight_miss": [
     "Ese cayó en la nieve. El muñeco de nieve está encantado.",
@@ -483,15 +490,15 @@
     "Micro Duck sale con una carta en el pico. Sello de pata. La guardo."
   ],
   "story_stuck": [
-    "Oh, la barra se atascó casi arriba. Falta una chispa.",
-    "Vaya, la magia ya no sube. Le falta una chispita.",
-    "Casi llena, y de pronto nada. No es culpa de nadie: falta una chispa.",
-    "Falta un escalón chiquitito. La barra se hace la tímida."
+    "Oh, el elástico no quiere estirarse hasta el final. Falta una chispa.",
+    "Vaya, el elástico se para justo antes del final. Le falta una chispita.",
+    "Tiran muy fuerte, bravo. No es culpa de nadie: falta una chispa.",
+    "Falta un trocito de nada. El elástico se hace el tímido."
   ],
   "story_spark": [
     "Cuac. Micro Duck hizo saltar la chispa.",
     "Un cuac mágico. Lo tenía previsto. No, para nada.",
-    "Micro Duck hizo cuac, y puf, una chispa. La barra rebosa de magia.",
+    "Micro Duck hizo cuac, y puf, una chispa. El elástico se estira del todo.",
     "Bravo, Micro Duck. Tu chispita despertó toda la magia."
   ],
   "story_reveal": [

@@ -34,6 +34,25 @@ test("queue: a voice action is judged by the wait's verdict, and only an ok one 
   assert.equal(q.waiting, false);
 });
 
+test("queue: a wait without the voice (a scene with voice: false) keeps the microphone closed and refuses what is said", async () => {
+  const seen = [];
+  const q = createInputQueue({ onWaiting: (on) => seen.push(on) });
+  const waiting = q.nextInput({ timeoutMs: 1000, verdict: () => "ok", voice: false });
+  assert.equal(q.waiting, true);
+  assert.deepEqual(seen, [], "no wait by voice: the microphone is not opened");
+  assert.equal(q.offer({ type: "pick", id: "red" }), "not_now");
+  assert.equal(q.offer({ type: "go" }), "not_now");
+  assert.equal(q.waiting, true, "the wait goes on, for the keys");
+  assert.equal(q.press({ type: "pull", power: 1 }), true);
+  assert.deepEqual(await waiting, { type: "pull", power: 1 });
+  // the next scene asks by voice again: the microphone follows
+  const next = q.nextInput({ timeoutMs: 1000, verdict: () => "ok" });
+  assert.deepEqual(seen, [true]);
+  assert.equal(q.offer({ type: "go" }), "ok");
+  assert.deepEqual(await next, { type: "go" });
+  assert.deepEqual(seen, [true, false]);
+});
+
 test("queue: a key and a voice action never both act on the same wait", async () => {
   const q = createInputQueue();
   const first = q.nextInput({ timeoutMs: 1000, verdict: () => "ok" });

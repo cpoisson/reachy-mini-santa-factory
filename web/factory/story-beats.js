@@ -681,14 +681,18 @@ export function createStoryBeats(env, S) {
     await walk(task, duck, sp.x, sp.z, sp.yaw);
   }
 
-  // flight: one of the four badges lights up on the tray and sends its spark into the magic gauge.
+  // flight: one of the four badges lights up on the tray and sends its spark into the slingshot's
+  // elastic (S.flight.sling), or into the gauge when there is no elastic on screen.
   async function recall(task, badgeId) {
     const at = hud.badgeAt(badgeId);
     hud.lightBadge(badgeId);
     sfx("ding");
     if (duck.group.visible && badgeId === "ribbon") duck.play("wiggle");
-    if (at) await hud.spark(at.x, at.y, 750);
+    const sling = S.flight?.sling;
+    const to = sling?.screenPoint() ?? null;
+    if (at) await hud.spark(at.x, at.y, 750, to);
     else await task.wait(750);
+    if (at && to) sling.spark();
     task.check();
     await task.wait(200);
   }

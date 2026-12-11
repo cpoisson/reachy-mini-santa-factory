@@ -120,7 +120,7 @@ test("nobody plays in a game: three reminders, the scene is cleared, the title s
     const cats = f.cats();
     const at = cats.indexOf("back_to_title");
     assert.ok(at > 0, id);
-    const reminder = id === "wrap" ? "wrap_hint" : "idle"; // in wrap the reminder is the odd parcel's hint
+    const reminder = id === "wrap" ? "wrap_hint" : id === "flight" ? "flight_pull" : "idle"; // the odd parcel's hint, the slingshot's own reminder
     assert.equal(cats.slice(0, at).filter((c) => c === reminder).length, IDLE, id);
     assert.equal(cats[at - 1], reminder, id);
     const t = f.trace();
