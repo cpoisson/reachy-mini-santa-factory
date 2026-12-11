@@ -1,6 +1,9 @@
-// flight: everyone taps Go to take off (the gauge leaks). In the Story the gauge stops one tap short
-// of full, whatever the children do: the magic lacks a spark. Micro Duck quacks one, the gauge
-// fills, midnight strikes and the sleigh takes off.
+// flight: the sleigh is launched like a stone from a slingshot: the children pull it back on its
+// big elastic and let go (see `launch` below). In the Story the elastic stops short of full,
+// whatever the children do: the magic lacks a spark. The four badges and Micro Duck's quack add
+// their strength, the elastic stretches fully, midnight strikes and the sleigh takes off.
+// The whole scene is played with the keyboard and the mouse: nothing is asked by voice
+// (`voice: false` in content/scenes.json).
 // Then the delivery, in three lanes of sky: a pick moves the sleigh to that lane at once. Stars and
 // snow clouds come down the lanes: a star in the sleigh's lane is caught, a cloud bumps it (a laugh,
 // nothing lost). A house comes, announced from afar; when its chimney passes, a short window opens:
@@ -8,11 +11,10 @@
 
 import { recall } from "./thread.js";
 
-const STUCK_TAPS = 3;   // Story: taps on the stuck gauge before Reachy notices...
-const STUCK_MS = 4000;  // ...or this long with no tap
 const AFTER_WINDOW_MS = 400; // nothing arrives until this long after a house's window closes
 const LEAD_MS = 300;         // the first thing appears this long after the flight starts
 const CALM_ROWS = 2;         // the first rows bring stars only
+const TWIN_STARS = 0.5;      // a row with no cloud brings two stars this often
 
 const randIntOf = (random) => (n) => Math.min(n - 1, Math.max(0, Math.floor(random() * n)));
 
@@ -20,8 +22,8 @@ const randIntOf = (random) => (n) => Math.min(n - 1, Math.max(0, Math.floor(rand
  * The sky of one delivery round, always fair: rows of things arriving together, one row every
  * `rowMs` (from `rowMs[0]` down to `rowMs[1]`: the tempo rises). A house row brings only the house,
  * in a lane other than the last house's, and nothing arrives during its window. A sky row brings a
- * star, a cloud, or both in two lanes: never more than one cloud, so two lanes are always free; the
- * first rows bring stars only. The row before a house brings no cloud in the house's lane, and its
+ * star, a cloud, both in two lanes, or two stars: never more than one cloud, so two lanes are always
+ * free; the first rows bring one star only. The row before a house brings no cloud in the house's lane, and its
  * star, if any, leads to it. Houses are announced early (`houseEtaMs`, longer than `etaMs`), three
  * to five rows apart. Deterministic for a given `random`.
  *
@@ -57,8 +59,8 @@ export function flightPattern({ houses = 6, random = Math.random, lanes = ["red"
     const nextHouse = plan[j + 1] === "house" ? houseLanes[house] : null;
     const r = random();
     const calm = sky++ < CALM_ROWS;
-    const withStar = calm || r < 0.35 || r >= 0.65;
-    const withCloud = !calm && r >= 0.35;
+    const withStar = calm || r < 0.4 || r >= 0.6;
+    const withCloud = !calm && r >= 0.4;
     let star = null;
     if (withStar) {
       star = nextHouse ?? pickOf(lanes.filter((l) => l !== lastStar));
@@ -68,6 +70,9 @@ export function flightPattern({ houses = 6, random = Math.random, lanes = ["red"
     if (withCloud) {
       const free = lanes.filter((l) => l !== star && l !== nextHouse);
       objects.push({ kind: "cloud", lane: pickOf(free), at });
+    } else if (star && !nextHouse && !calm && random() < TWIN_STARS) {
+      // no cloud in this row: sometimes a second star, in another lane
+      objects.push({ kind: "star", lane: pickOf(lanes.filter((l) => l !== star)), at });
     }
   }
   const etaOf = (o) => (o.kind === "house" ? houseEtaMs : etaMs);
@@ -81,69 +86,63 @@ export function flightPattern({ houses = 6, random = Math.random, lanes = ["red"
   return { objects, end: lastHouse ? lastHouse.at + windowMs : shift };
 }
 
-export async function playFlight(ctx, cfg) {
-  await ctx.act("goTo", "flight");
-  if (cfg.intro) await ctx.say("flight_intro");
-  const taps = Math.max(1, cfg.taps ?? 20);
-  const leakMs = cfg.leakMs ?? 1500;
+/**
+ * The slingshot launch (docs/specs/contract.md, flight): the children pull the sleigh back on its
+ * elastic (mouse, touch, or Space held) and let go: `{ type: "pull", power }`, power 0..1 of the
+ * elastic's full stretch. Pulled at least `need`, the sleigh flies; less, a little hop
+ * (`flightHop`), and each hop makes the next pull easier: it always flies in the end. In the Story
+ * the elastic stops at STUCK, short of full: the first pull that would launch it sticks there, the
+ * four badges and Micro Duck's quack add their strength, the elastic stretches fully by itself,
+ * midnight strikes, and the children let go (or it lets go by itself after RELEASE_MS).
+ */
+export const PULL = { need: 0.7, step: 0.2, least: 0.15 };
+export const STUCK = 0.8;          // Story: how far the elastic stretches before the badges help
+export const RELEASE_MS = 3500;    // Story: the full elastic lets go by itself after this long
 
-  // The magic gauge: Go adds one step, one step leaks every leakMs with no Go.
+const pullVerdict = (i) => (i.type === "pull" ? "ok" : "not_now");
+
+async function launch(ctx, cfg) {
   const story = cfg.mode === "story";
-  const top = story ? taps - 1 : taps; // the Story's gauge stops one tap short of full
-  let steps = 0;
-  let encouraged = false;
+  const max = story ? STUCK : 1;
+  let need = Math.min(1, Math.max(PULL.least, Number(cfg.need) || PULL.need));
   ctx.fx("setPicks", null);
-  ctx.fx("flightCharge", 0);
-  ctx.fx("setPrompt", "mash");
+  for (;;) {
+    const goal = Math.min(need, max);
+    ctx.fx("flightSling", { max, need: goal });
+    const x = await ctx.awaitInput((i) => i.type === "pull", { verdict: pullVerdict, prompt: "pull", idle: "flight_pull" });
+    const power = Math.min(1, Math.max(0, Number(x.power) || 0));
+    if (power >= goal - 1e-6) break;
+    // a weak pull: a funny little hop, never a failure; the next pull needs less
+    await ctx.act("flightHop", power);
+    await ctx.say("flight_hop");
+    need = Math.max(PULL.least, need - PULL.step);
+  }
+  ctx.fx("flightSling", null);
+  if (!story) return;
+  // the Story: the elastic will not stretch the last bit, however hard they pull
+  await ctx.together(ctx.act("flightStretch", STUCK), ctx.say("story_stuck"));
+  ctx.look("screen");
+  await recall(ctx, cfg); // the four things he learned, the four badges: then his quack
+  await ctx.act("duck", "spark");
+  await ctx.together(ctx.act("flightStretch", 1), ctx.say("story_spark"));
+  ctx.look("front");
+  ctx.fx("setClock", 24); // midnight
+  // the children let go, or it goes by itself
+  await ctx.drain();
+  ctx.fx("setPrompt", "go");
   try {
-    await ctx.drain();
-    while (steps < top) {
-      const x = await ctx.guard(ctx.io.nextInput({
-        timeoutMs: leakMs,
-        verdict: (i) => (i.type === "go" ? "ok" : "not_now"),
-      }));
-      if (!x) {
-        if (steps > 0) {
-          steps--;
-          ctx.fx("flightCharge", steps / taps);
-          if (!encouraged) { encouraged = true; await ctx.say("flight_charge"); }
-        }
-        await ctx.noteSilence(leakMs);
-        continue;
-      }
-      ctx.touch();
-      if (x.type === "menu") throw new ctx.ToMenu();
-      if (x.type === "go") {
-        steps++;
-        ctx.fx("flightCharge", steps / taps);
-      }
-    }
-    // Stuck: more taps are taken but do nothing, and the gauge no longer leaks.
-    if (story) {
-      for (let extra = 0; extra < STUCK_TAPS;) {
-        const x = await ctx.guard(ctx.io.nextInput({
-          timeoutMs: STUCK_MS,
-          verdict: (i) => (i.type === "go" ? "ok" : "not_now"),
-        }));
-        if (!x) break;
-        ctx.touch();
-        if (x.type === "menu") throw new ctx.ToMenu();
-        if (x.type === "go") extra++;
-      }
-    }
+    const x = await ctx.guard(ctx.nextInput({ timeoutMs: RELEASE_MS, verdict: (i) => (i.type === "go" || i.type === "pull" ? "ok" : "not_now") }));
+    if (x) ctx.touch();
+    if (x?.type === "menu") throw new ctx.ToMenu();
   } finally {
     ctx.fx("setPrompt", null);
   }
-  if (story) {
-    await ctx.say("story_stuck");
-    ctx.look("screen");
-    await recall(ctx, cfg); // the four things he learned, the four badges: then his quack
-    await ctx.act("duck", "spark");
-    await ctx.say("story_spark");
-    ctx.look("front");
-    ctx.fx("flightCharge", 1);
-    ctx.fx("setClock", 24); // midnight
-  }
+}
+
+export async function playFlight(ctx, cfg) {
+  await ctx.act("goTo", "flight");
+  if (cfg.intro) await ctx.say("flight_intro");
+  await launch(ctx, cfg);
   await ctx.together(ctx.act("takeoff"), ctx.say("takeoff"));
   ctx.fx("duck", "ride");
   await ctx.say("duck_ride");

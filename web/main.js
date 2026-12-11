@@ -513,6 +513,12 @@ async function main() {
     };
     io.nextInput = async ({ timeoutMs, verdict } = {}) => {
       if (!timeoutMs) return null;
+      // The flight's slingshot: the factory pulls the sleigh back as a child would, sometimes not
+      // far enough (the little hop), and lets go.
+      if (verdict?.({ type: 'pull', power: 1 }) === 'ok' && verdict({ type: 'go' }) !== 'ok') {
+        const power = await factory.pullSling(Math.random() < 0.35 ? 0.3 : 1);
+        return { type: 'pull', power };
+      }
       await sleep(Math.min(timeoutMs, 450));
       const ok = candidates.filter((x) => !verdict || verdict(x) === 'ok');
       return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;

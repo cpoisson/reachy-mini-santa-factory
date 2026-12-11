@@ -189,6 +189,9 @@
 .f-prompt[data-kind="mash"] { animation: go-mash 0.35s ease-in-out infinite; }
 .f-prompt[data-kind="mash"] .f-go-label { background: radial-gradient(circle at 35% 25%, #ffe680, var(--yellow) 55%, #c89200); color: #7a2d12; text-shadow: none; }
 .f-prompt[data-kind="talk"] .f-go-label { background: radial-gradient(circle at 35% 30%, #ff7a8a, #e0245e); }
+.f-prompt[data-kind="pull"] { animation: go-pull 1.1s ease-in-out infinite; }
+.f-prompt[data-kind="pull"] .f-go-label { background: radial-gradient(circle at 35% 25%, #ff8a92, var(--red, #e5343a) 55%, #8f1620); }
+@keyframes go-pull { 0%, 100% { transform: none; } 45% { transform: translateY(calc(var(--u) * 1.6)) scale(1.03, 0.97); } 60% { transform: translateY(calc(var(--u) * -0.6)); } }
 @keyframes go-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.07); } }
 @keyframes go-mash { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(calc(var(--u) * 0.8)) scale(0.95, 1.04); } }
 

@@ -10,6 +10,8 @@ import { workshopIcons } from "./menu-art.js";
 const STORY_PICTURE = new URL("../assets/story.jpg", import.meta.url).href;
 
 const ARROWS = { ArrowLeft: "←", ArrowDown: "↓", ArrowRight: "→", ArrowUp: "↑" };
+// pull back: a hand grabbing, an arrow down (the slingshot of the flight)
+const PULL = `<svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5a1.5 1.5 0 0 1 3 0V8h.5V3.5a1.5 1.5 0 0 1 3 0V9h.5V5.5a1.5 1.5 0 0 1 3 0v7a5.5 5.5 0 0 1-5.5 5.5h-1A5.5 5.5 0 0 1 7 14.6l-2.6-3.7a1.4 1.4 0 0 1 2.2-1.7L9 11.5z"/><path d="M12 19.2l-2.6-2h1.8V15h1.6v2.2h1.8z" transform="translate(0 2.6)"/></svg>`;
 const MIC = `<svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -271,13 +273,13 @@ export function createHud(root, { picks, T, onInput }) {
   }
 
   function setPrompt(kind) {
-    const k = ["go", "next", "mash", "talk"].includes(kind) ? kind : null;
+    const k = ["go", "next", "mash", "talk", "pull"].includes(kind) ? kind : null;
     prompt.hidden = !k;
     prompt.dataset.kind = k ?? "";
     if (!k) return prompt.replaceChildren();
-    const label = k === "go" ? T("go", "Go") : k === "next" ? T("next", "Encore") : k === "mash" ? T("mash", "Tape vite") : T("talk", "Parle");
+    const label = k === "go" ? T("go", "Go") : k === "next" ? T("next", "Encore") : k === "mash" ? T("mash", "Tape vite") : k === "pull" ? T("pull", "Tire") : T("talk", "Parle");
     const key = k === "talk" ? "P" : T("space", "Espace");
-    prompt.innerHTML = `<span class="f-go-label">${k === "talk" ? MIC : ""}${esc(label)}</span><span class="keycap">${esc(key)}</span>`;
+    prompt.innerHTML = `<span class="f-go-label">${k === "talk" ? MIC : k === "pull" ? PULL : ""}${esc(label)}</span><span class="keycap">${esc(key)}</span>`;
     prompt.classList.add("f-go");
   }
 

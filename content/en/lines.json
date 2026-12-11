@@ -318,20 +318,25 @@
   ],
 
   "flight_intro": [
-    "Santa is ready, on time for once. Everyone tap Go to fill the magic.",
-    "To take off, we need magic. Tap Go, again and again.",
-    "Everybody taps Go. The magic will lift the sleigh."
+    "Here is the sleigh launcher. Pull the sleigh back, then let go.",
+    "To take off, pull the sleigh back like a slingshot. Then let go.",
+    "Grab the sleigh, pull it towards you, or hold Space. Then let go."
   ],
-  "flight_charge": [
-    "More, more. The magic is rising.",
-    "Faster, elves. The sleigh is wiggling.",
-    "It is heating up. The reindeer paw the snow.",
-    "Almost. A few more taps on Go."
+  "flight_pull": [
+    "The sleigh is waiting. Pull it back, then let go.",
+    "The elastic is bored. It wants a big, big stretch.",
+    "The reindeer are ready. All we need is one big pull."
+  ],
+  "flight_hop": [
+    "Hop, a tiny flea jump. Pull further, the elastic loves it.",
+    "Boing. The sleigh did a bunny hop. Again, further back.",
+    "A lovely little jump. The reindeer barely noticed. Pull harder.",
+    "Almost. The sleigh wants to go further. One big pull now."
   ],
   "takeoff": [
     "Midnight strikes. Up we go, hold on to your hats.",
     "Dong, midnight. The sleigh climbs into the night.",
-    "The roof opens, it is midnight sharp. Off on the round.",
+    "The elastic snaps, it is midnight sharp. Off on the round.",
     "Midnight. Right on time, as planned. Planned by me."
   ],
   "duck_ride": [
@@ -341,9 +346,9 @@
     "Micro Duck is along for the ride. He waves at every star."
   ],
   "flight_houses": [
-    "The colors switch lanes. Go drops the present down the chimney.",
-    "Catch the stars with the colors. Go above a chimney.",
-    "Red, green, yellow to switch lanes. Go to deliver to the houses."
+    "The arrows switch lanes. Go drops the present down the chimney.",
+    "Catch the stars with the arrows. Go above a chimney.",
+    "Left, right to switch lanes. Go to deliver to the houses."
   ],
   "flight_star": [
     "One more star.",
@@ -362,7 +367,9 @@
     "Right down the chimney.",
     "Delivered. The windows light up.",
     "Hooray. A child will smile tomorrow morning.",
-    "Plop, down the chimney. I tick the box."
+    "Plop, down the chimney. I tick the box.",
+    "Delivered. The whole village comes out to wave.",
+    "Right in. The village sets off fireworks."
   ],
   "flight_miss": [
     "That one landed in the snow. The snowman is delighted.",
@@ -417,15 +424,15 @@
     "Micro Duck climbs out wearing a letter. Duck foot stamp. Keep it for later."
   ],
   "story_stuck": [
-    "Oh, the gauge is stuck near the top. It needs a spark.",
-    "Look, the magic stopped rising. It is missing a little spark.",
-    "Almost full, then nothing. It is not you: a spark is missing.",
-    "Just one tiny notch is missing. The gauge is being shy."
+    "Oh, the elastic will not stretch all the way. It needs a spark.",
+    "Look, the elastic stops just short. It is missing a little spark.",
+    "You are pulling so hard, bravo. It is not you: a spark is missing.",
+    "Just one tiny bit of stretch is missing. The elastic is being shy."
   ],
   "story_spark": [
     "Quack! Micro Duck made the spark jump.",
     "A magic quack. I saw that coming. No, I did not.",
-    "Micro Duck said quack, and poof, a spark. The gauge is bursting with magic.",
+    "Micro Duck said quack, and poof, a spark. The elastic stretches all the way.",
     "Well done, Micro Duck. Your little spark woke up all the magic."
   ],
   "story_reveal": [

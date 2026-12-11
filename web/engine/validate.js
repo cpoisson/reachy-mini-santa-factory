@@ -75,7 +75,10 @@ export function validateContent(content, emotions) {
         if (!Array.isArray(v) || v.length !== 2 || !v.every((x) => x > 0)) add(`scenes.${id}${part === sc ? "" : ".slow"}.${key}: must be [first, last], two positive numbers`);
       }
     };
-    positive("flight", ["taps", "leakMs", "etaMs", "houseEtaMs", "windowMs"]);
+    positive("flight", ["need", "etaMs", "houseEtaMs", "windowMs"]);
+    const fl = scene("flight");
+    if (fl && !(fl.need <= 1)) add("scenes.flight.need: must be at most 1 (the elastic fully stretched)");
+    for (const sc of c.scenes) if ("voice" in sc && typeof sc.voice !== "boolean") add(`scenes.${sc.id}.voice: must be true or false`);
     range("flight", "rowMs");
     range("mail", "swaps");
     range("mail", "stepMs");

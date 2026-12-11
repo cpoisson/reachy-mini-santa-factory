@@ -110,7 +110,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const duckLight = new THREE.SpotLight("#ffe2b8", 0, 24, 0.36, 0.9, 1.2);
   world.scene.add(duckLight, duckLight.target);
   const dw = new THREE.Vector3(), toCam = new THREE.Vector3();
-  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, duck, box, hud, shared: {}, get current() { return current; } };
+  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, duck, box, hud, emit, shared: {}, get current() { return current; } };
 
   const S = {};
   S.outside = buildOutside(env);
@@ -535,12 +535,18 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     sleighLand: method("sleigh", "sleighLand"),
     sleighSpill: method("sleigh", "sleighSpill"),
     sleighReady: method("sleigh", "sleighReady"),
-    flightCharge: safe((ratio) => {
-      hud.setGauge(ratio);
-      S.flight.sync.flightCharge(ratio);
+    flightSling: safe((state) => S.flight.sync.flightSling(state)),
+    flightHop: method("flight", "flightHop"),
+    flightStretch: method("flight", "flightStretch"),
+    // the autoplay and the demo pull the sleigh back as a child would; resolves with the power
+    pullSling: safeP(async (power) => {
+      let out = 0;
+      await tasks.run("scene:flight:pull", async (task) => {
+        out = await S.flight.methods.pullSling(task, power);
+      });
+      return out;
     }),
     takeoff: safeP(() => {
-      hud.setGauge(1);
       return tasks.run("scene:flight:takeoff", async (task) => {
         task.finally(() => hud.setGauge(null));
         await S.flight.methods.takeoff(task);

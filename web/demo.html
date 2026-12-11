@@ -84,7 +84,7 @@
       machine: { slot: 0, chosen: {}, wish: null },
       wrap: { beat: 0, t0: 0, seq: [] },
       sleigh: { swinging: false, lean: 0, period: 2400 },
-      flight: { lane: "green", stream: null, comes: [] },
+      flight: { lane: "green", stream: null, comes: [], up: false, sling: null },
     };
     const SLOTS = ["head", "body", "feet"];
 
@@ -101,7 +101,8 @@
       log.unshift(`input ${JSON.stringify(input)}`);
       log.length = Math.min(log.length, 6);
       if (input?.type === "pick") pick(input.id, false);
-      if (input?.type === "go") action();
+      if (input?.type === "go" && !(scene === "flight" && !G.flight.up)) action();
+      if (input?.type === "pull") slingPulled(input.power);
       render();
     });
 
@@ -206,6 +207,33 @@
       clearInterval(f.stream);
       f.stream = on ? setInterval(() => flightSpawn(), 1300) : null;
     }
+    // the slingshot: drag the sleigh back (mouse, touch) or hold Space, let go
+    function slingArm(story = false) {
+      G.flight.sling = { max: story ? 0.8 : 1, need: 0.7 };
+      factory.flightSling(G.flight.sling);
+      log.unshift(`flightSling ${JSON.stringify(G.flight.sling)}`);
+    }
+    async function slingPulled(power) {
+      const s = G.flight.sling;
+      if (!s || G.flight.up) return;
+      if (power < Math.min(s.need, s.max) - 1e-6) {
+        await track(`flightHop ${power}`, factory.flightHop(power));
+        s.need = Math.max(0.15, s.need - 0.2);
+        return slingArm(s.max < 1);
+      }
+      factory.flightSling(null);
+      if (s.max < 1) {
+        // the Story: stuck short of full, the four badges and the quack, then fully stretched
+        await track("flightStretch 0.8", factory.flightStretch(0.8));
+        for (const b of BADGES) await track(`storyBeat recall ${b}`, factory.storyBeat("recall", b));
+        await track("duck spark", factory.duck("spark"));
+        await track("flightStretch 1", factory.flightStretch(1));
+        factory.setClock(24);
+        await wait(1200);
+      }
+      G.flight.up = true;
+      track("takeoff", factory.takeoff());
+    }
     function flightDrop() {
       const f = G.flight;
       const now = performance.now();
@@ -242,11 +270,7 @@
       else if (scene === "wrap") track("wrapFinish true", factory.wrapFinish(true));
       else if (scene === "sleigh") sleighDrop();
       else if (scene === "flight") {
-        if (gauge < 1) {
-          gauge = Math.min(1, Math.round(gauge * 10 + 1) / 10);
-          factory.flightCharge(gauge);
-          if (gauge >= 1) track("takeoff", factory.takeoff());
-        } else flightDrop();
+        if (G.flight.up) flightDrop();
       } else if (scene === "finale") track("finale", factory.finale("Joyeux Noël"));
     }
 
@@ -257,6 +281,7 @@
       } else if (scene === "machine") machineOrder();
       else if (scene === "wrap") wrapSequence();
       else if (scene === "sleigh") track("sleighReady", factory.sleighReady());
+      else if (scene === "flight" && !G.flight.up) track("pullSling 1", factory.pullSling(1)).then((p) => slingPulled(p));
       else if (scene === "flight") flightStream(!G.flight.stream);
     }
 
@@ -265,7 +290,8 @@
       else if (scene === "sleigh") {
         G.sleigh.period = G.sleigh.period > 1200 ? G.sleigh.period - 600 : 2400;
         log.unshift(`sleigh: one swing every ${G.sleigh.period} ms`);
-      } else if (scene === "flight") flightSpawn("house", G.flight.lane, 3200);
+      } else if (scene === "flight" && !G.flight.up) slingArm(true);
+      else if (scene === "flight") flightSpawn("house", G.flight.lane, 3200);
       else if (scene === "machine") track("machineOrder null", factory.machineOrder(null));
       else if (scene === "mail") track("mailLetter", factory.mailLetter((G.mail.letter = random(ids))));
     }
@@ -281,6 +307,8 @@
         () => factory.sleighSpill(), () => factory.sleighReady(),
         () => factory.flightLane(random(ids)), () => factory.flightSpawn(random(["cloud", "star", "house"]), random(ids), 800), () => factory.flightHit(random(["star", "cloud", "miss"]), random(ids)),
         () => factory.flightDrop(Math.random() < 0.5), () => factory.takeoff(),
+        () => factory.flightSling({ max: random([0.8, 1]), need: 0.7 }), () => factory.flightHop(Math.random()), () => factory.flightStretch(random([0.8, 1])),
+        () => factory.pullSling(Math.random()), () => factory.flightSling(null),
         () => factory.duck(random(Object.values(GAGS))), () => factory.host(random(MOODS)), () => factory.celebrate(),
         () => factory.duckHat(Math.random() < 0.5), () => factory.duck("letter"), () => factory.duck("spark"),
         () => factory.setStory(Math.random() < 0.3 ? null : { letter: Math.random() < 0.7, badges: BADGES.slice(0, Math.floor(Math.random() * 5)) }),
@@ -308,7 +336,7 @@
         scene = SCENES[Number(k) - 1];
         gauge = 0;
         stopLoops();
-        track(`goTo ${scene}`, factory.goTo(scene));
+        track(`goTo ${scene}`, factory.goTo(scene)).then(() => scene === "flight" && slingArm(e.shiftKey));
       } else if (k === " ") action();
       else if (k === "n") second();
       else if (k === ".") third();
@@ -361,6 +389,8 @@
     function stopLoops() {
       flightStream(false);
       G.flight.comes = [];
+      G.flight.up = false;
+      G.flight.sling = null;
       G.flight.lane = "green";
       G.mail.letter = null;
       G.mail.busy = false;
@@ -391,7 +421,7 @@
       machine: "<b>n</b> nouvelle commande (lettre + trémies)\n<b>r v j</b> choisir la pièce (tête, corps, pieds)\n<b>Espace</b> levier : le jouet sort\n<b>.</b> effacer la commande",
       wrap: "<b>.</b> battement marche / arrêt\n<b>n</b> montrer une suite de trois\n<b>r v j</b> bande de papier (étoile si en rythme)\n<b>Maj+choix</b> montrer ce rouleau\n<b>Espace</b> nœud  <b>s</b> raté",
       sleigh: "<b>Espace</b> balancer / lâcher le cadeau\n<b>.</b> balancier plus rapide  <b>s</b> renverser\n<b>n</b> prêt : corde, rennes, grelots",
-      flight: "<b>Espace</b> jauge → envol, puis lâcher\n<b>r v j</b> changer de couloir\n<b>n</b> flot de nuages, étoiles, maisons\n<b>.</b> une maison dans mon couloir",
+      flight: "<b>souris</b> tirer le traîneau en arrière, lâcher\n<b>Espace</b> tenu : tirer ; relâché : lâcher\n<b>n</b> tirer tout seul  <b>.</b> l'élastique bloqué (histoire)\nen vol : <b>Espace</b> lâcher le cadeau\n<b>r v j</b> couloir  <b>n</b> flot  <b>.</b> une maison",
       finale: "<b>Espace</b> finale",
     };
     function render() {

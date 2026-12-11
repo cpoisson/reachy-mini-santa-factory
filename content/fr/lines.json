@@ -313,20 +313,25 @@
     "Bravo, les lutins. Un traîneau aussi bien rangé, c'est rare. Même chez moi."
   ],
   "flight_intro": [
-    "Le Père Noël est prêt, à l'heure pour une fois. Tapez tous sur Go.",
-    "Pour décoller, il faut de la magie. Tapez sur Go, encore et encore.",
-    "Tout le monde tape sur Go. La magie va soulever le traîneau."
+    "Voici le lance-traîneau. Tirez le traîneau en arrière, puis lâchez tout.",
+    "Pour décoller, tirez le traîneau en arrière, comme un lance-pierre. Puis lâchez.",
+    "Attrapez le traîneau, tirez-le vers vous, ou tenez Espace. Puis lâchez."
   ],
-  "flight_charge": [
-    "Encore, encore. La magie monte.",
-    "Plus vite, les lutins. Le traîneau frétille.",
-    "Ça chauffe. Les rennes grattent la neige.",
-    "Presque. Encore quelques petits coups de Go."
+  "flight_pull": [
+    "Le traîneau attend. Tirez-le en arrière, puis lâchez.",
+    "L'élastique s'ennuie. Il veut qu'on le tire très fort.",
+    "Les rennes sont prêts. Il manque juste un grand coup d'élastique."
+  ],
+  "flight_hop": [
+    "Hop, un petit saut de puce. Tirez plus loin, l'élastique adore ça.",
+    "Boing. Le traîneau a fait un bond de lapin. Encore, plus loin.",
+    "Joli petit saut. Les rennes ont à peine bougé. Tirez plus fort.",
+    "Presque. Le traîneau veut aller plus loin. Encore un grand coup."
   ],
   "takeoff": [
     "Minuit sonne. On s'envole, accrochez vos bonnets.",
     "Dong, minuit. Le traîneau monte dans la nuit.",
-    "Le toit s'ouvre, il est minuit pile. En route pour la tournée.",
+    "L'élastique claque, il est minuit pile. En route pour la tournée.",
     "Minuit. Pile à l'heure, comme prévu. Prévu par moi."
   ],
   "duck_ride": [
@@ -336,9 +341,9 @@
     "Micro Duck est du voyage. Il fait coucou à chaque étoile."
   ],
   "flight_houses": [
-    "Les couleurs changent de couloir. Go lâche le cadeau sur la cheminée.",
-    "Attrapez les étoiles avec les couleurs. Go au-dessus d'une cheminée.",
-    "Rouge, vert, jaune pour changer de couloir. Go pour livrer les maisons."
+    "Les flèches changent de couloir. Go lâche le cadeau sur la cheminée.",
+    "Attrapez les étoiles avec les flèches. Go au-dessus d'une cheminée.",
+    "Gauche, droite pour changer de couloir. Go pour livrer les maisons."
   ],
   "flight_star": [
     "Une étoile de plus.",
@@ -357,7 +362,9 @@
     "Pile dans la cheminée.",
     "Livré. Les fenêtres s'allument.",
     "Bravo. Un enfant va sourire demain matin.",
-    "Plouf, dans la cheminée. Je coche la case."
+    "Plouf, dans la cheminée. Je coche la case.",
+    "Livré. Tout le village sort faire coucou.",
+    "Pile dedans. Le village tire un feu d'artifice."
   ],
   "flight_miss": [
     "Celui-là est tombé dans la neige. Le bonhomme de neige est ravi.",
@@ -410,15 +417,15 @@
     "Micro Duck ressort coiffé d'une lettre. Tampon patte de canard. Gardons-la pour plus tard."
   ],
   "story_stuck": [
-    "Oh, la jauge est bloquée tout près du haut. Il manque une étincelle.",
-    "Tiens, la magie ne monte plus. Il lui manque une petite étincelle.",
-    "Presque plein, puis plus rien. Ce n'est pas vous : il manque une étincelle.",
-    "Il manque un tout petit cran. La jauge fait sa timide."
+    "Oh, l'élastique ne veut pas s'étirer jusqu'au bout. Il manque une étincelle.",
+    "Tiens, l'élastique bloque tout près du bout. Il lui manque une petite étincelle.",
+    "Vous tirez très fort, bravo. Ce n'est pas vous : il manque une étincelle.",
+    "Il manque un tout petit bout d'élastique. Il fait son timide."
   ],
   "story_spark": [
     "Coin ! Micro Duck a fait jaillir l'étincelle.",
     "Un coin-coin magique. Je l'avais prévu. Non, pas du tout.",
-    "Micro Duck a fait coin, et pouf, une étincelle. La jauge déborde de magie.",
+    "Micro Duck a fait coin, et pouf, une étincelle. L'élastique s'étire jusqu'au bout.",
     "Bravo, Micro Duck. Ta petite étincelle a réveillé toute la magie."
   ],
   "story_reveal": [
