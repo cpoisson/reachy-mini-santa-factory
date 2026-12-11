@@ -1,7 +1,7 @@
 {
   "title": [
     "Olá, eu sou o chefe da oficina da fábrica do Pai Natal.",
-    "A minha fábrica é uma grande caixa de brinquedos. Sorri o tempo todo.",
+    "Esta é a minha fábrica. As janelas brilham como rebuçados.",
     "É a noite de Natal. O trenó parte à meia-noite em ponto.",
     "Hoje é a grande noite. Tudo tem de estar pronto à meia-noite.",
     "O Micro Duck procura um gorro de duende. Só achou uma meia.",
@@ -22,7 +22,7 @@
     "Cada oficina tem o seu número. O um visita a fábrica toda."
   ],
   "idle": [
-    "A caixa de brinquedos boceja. Está à espera dos presentes.",
+    "As chaminés fumegam devagarinho. A fábrica espera os presentes.",
     "O Micro Duck conta flocos de neve. Já vai em três.",
     "Vou dando brilho aos meus parafusos. Sem pressa, com calma.",
     "Os brinquedos estão muito quietinhos. Esperam por um duende.",
@@ -51,8 +51,8 @@
   ],
 
   "arrival": [
-    "Aqui estamos, diante da fábrica, na noite de Natal. Vejam como sorri.",
-    "É a noite de Natal. Esta é a minha fábrica, a grande caixa amarela.",
+    "Aqui estamos, diante da fábrica, na noite de Natal. Vejam as janelas a brilhar.",
+    "É noite de Natal. Esta é a minha fábrica, a casa dos telhados nevados.",
     "Bem-vindos, é noite de Natal. O pequenino que escorrega é o Micro Duck.",
     "Na noite de Natal, a fábrica brilha. Lá vai o Micro Duck a escorregar."
   ],
@@ -77,7 +77,7 @@
     "Oh, vejam esta luz. Bem-vindos à minha fábrica.",
     "A porta abriu. Cheira a chocolate quente e a purpurina.",
     "Entrem, entrem. Está tão quentinho aqui dentro.",
-    "Pronto. A caixa de brinquedos oferece-vos o seu melhor sorriso."
+    "Pronto. A grande porta com coroa dá-vos as boas-vindas, toda luminosa."
   ],
 
   "mail_intro": [
@@ -165,7 +165,7 @@
     "Tcharam, {jouet}. Uma criança vai saltar de alegria.",
     "A máquina fabricou {jouet}. Que modelo lindo.",
     "Puf, sai {jouet} da máquina. Mais um modelo conseguido.",
-    "Aqui vem {jouet}, a caminho da grande caixa de brinquedos."
+    "Aqui vem {jouet}, a caminho da grande porta da fábrica."
   ],
   "duck_lever": [
     "Oh não, o Micro Duck puxou a alavanca sozinho.",
@@ -183,7 +183,7 @@
   "machine_done": [
     "Bravo, todas as encomendas estão prontas. A máquina faz uma sestinha.",
     "Já não há encomendas. O Parafuso guarda a chave de fendas a assobiar.",
-    "Que trabalho. A grande caixa de brinquedos tem modelos novos.",
+    "Que trabalho. As prateleiras da fábrica têm modelos novos.",
     "A máquina solta uma nuvenzinha em forma de coração. Está contente."
   ],
 

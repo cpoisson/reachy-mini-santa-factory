@@ -1,7 +1,7 @@
 {
   "title": [
     "Bonjour, je suis le chef d'atelier de la fabrique du Père Noël.",
-    "Ma fabrique est une grande boîte à jouets. Elle sourit tout le temps.",
+    "Voici ma fabrique. Ses fenêtres brillent comme des bonbons.",
     "C'est le soir de Noël. Le traîneau part à minuit pile.",
     "Ce soir, c'est le grand soir. Tous les jouets doivent être prêts pour minuit.",
     "Micro Duck cherche un bonnet de lutin partout. Il a trouvé une chaussette.",
@@ -22,7 +22,7 @@
     "Chaque atelier a son numéro. Le un fait visiter toute la fabrique."
   ],
   "idle": [
-    "La boîte à jouets bâille. Elle attend vos cadeaux.",
+    "Les cheminées fument doucement. La fabrique attend vos cadeaux.",
     "Micro Duck compte les flocons. Il en est à trois.",
     "Je fais briller mes boulons en attendant. Prenez votre temps.",
     "Les jouets se tiennent sages. Ils attendent un lutin.",
@@ -51,8 +51,8 @@
   ],
 
   "arrival": [
-    "Nous voici devant la fabrique, le soir de Noël. Regardez comme elle sourit.",
-    "C'est le soir de Noël. Voici ma fabrique, la grande boîte à jouets jaune.",
+    "Nous voici devant la fabrique, le soir de Noël. Regardez ses fenêtres briller.",
+    "C'est le soir de Noël. Voici ma fabrique, la maison aux toits tout blancs.",
     "Bienvenue, c'est le soir de Noël. Le petit qui glisse, c'est Micro Duck.",
     "Le soir de Noël, la fabrique brille. Et voici Micro Duck, en glissade."
   ],
@@ -77,7 +77,7 @@
     "Oh, regardez cette lumière. Bienvenue dans ma fabrique.",
     "La porte est ouverte. Ça sent le chocolat chaud et les paillettes.",
     "Entrez, entrez. Il fait tout chaud là-dedans.",
-    "Et voilà. La boîte à jouets vous fait son plus beau sourire."
+    "Et voilà. La grande porte à couronne vous accueille, toute lumineuse."
   ],
 
   "mail_intro": [
@@ -165,7 +165,7 @@
     "Tadam, {jouet}. Un enfant va sauter de joie.",
     "La machine a fabriqué {jouet}. Quel beau modèle.",
     "Pouf, {jouet} sort de la machine. Encore un modèle réussi.",
-    "Voici {jouet}, direction la grande boîte à jouets."
+    "Voici {jouet}, direction la grande porte de la fabrique."
   ],
   "duck_lever": [
     "Oh non, Micro Duck a tiré la manette tout seul.",
@@ -183,7 +183,7 @@
   "machine_done": [
     "Bravo, toutes les commandes sont prêtes. La machine fait une petite sieste.",
     "Plus aucune commande. Boulon range son tournevis en sifflant.",
-    "Quel travail. La grande boîte à jouets a de nouveaux modèles.",
+    "Quel travail. Les étagères de la fabrique ont de nouveaux modèles.",
     "La machine souffle un petit nuage en forme de cœur. Elle est contente."
   ],
 
