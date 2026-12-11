@@ -906,7 +906,7 @@ export function buildSleighScene(env) {
   }
 
   const hall = buildHall(env, g, { WALL_Z, ARCH });
-  env.shared.sleigh = { sl, stage, santa, deer, sack, yard, crane, setHarness, aimReins, get harnessed() { return harnessed; } };
+  env.shared.sleigh = { sl, stage, santa, deer, sack, yard, crane, host, setHarness, aimReins, get harnessed() { return harnessed; } };
 
   return {
     id: "sleigh",
@@ -940,6 +940,8 @@ export function buildSleighScene(env) {
       host.group.rotation.set(0, POST.yaw, 0);
     },
     enter() {
+      host.group.position.copy(POST.p); // back from where the slingshot sent her (sling.js)
+      host.group.rotation.set(0, POST.yaw, 0);
       santa.group.visible = false;
       crane.visible = true;
       clearBay();

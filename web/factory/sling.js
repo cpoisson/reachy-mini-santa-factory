@@ -19,6 +19,7 @@ import { ease } from "./tasks.js";
 
 export const PULL_Z = 4.4; // how far back the sleigh goes at full stretch
 const POST = { x: 3.7, z: 1.9, h: 3.4 };
+const HOST_ASIDE = new THREE.Vector3(4.9, 0, -1.6); // beside the launch path, behind the right post
 const TIE_Y = POST.h * 0.74; // where the elastic is tied on each post
 const POUCH = new THREE.Vector3(0, 1.3, 2.62); // the pouch, in the sleigh's frame (its back)
 const POUCH_HW = 1.78; // half its width: where the elastic is tied on it
@@ -494,6 +495,8 @@ export function buildSling(env) {
         if (root.visible) root.visible = false;
         return;
       }
+      // Comète stands where the right post goes: she steps back while the slingshot is up
+      if (root.visible && S.host) S.host.group.position.lerp(HOST_ASIDE, Math.min(1, dt * 3));
       spring(dt);
       if (env.shared.flying) {
         if (st.free && root.visible) drawElastic(t);
