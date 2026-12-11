@@ -277,6 +277,7 @@ export function createHud(root, { picks, T, onInput }) {
     prompt.hidden = !k;
     prompt.dataset.kind = k ?? "";
     if (!k) return prompt.replaceChildren();
+    const label = typeof text === "string" && text.trim() ? text
       : k === "go" ? T("go", "Go") : k === "next" ? T("next", "Encore") : k === "mash" ? T("mash", "Tape vite") : k === "pull" ? T("pull", "Tire") : T("talk", "Parle");
     const key = k === "talk" ? "P" : T("space", "Espace");
     prompt.innerHTML = `<span class="f-go-label">${k === "talk" ? MIC : k === "pull" ? PULL : ""}${esc(label)}</span><span class="keycap">${esc(key)}</span>`;
