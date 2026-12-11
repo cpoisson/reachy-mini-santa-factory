@@ -2,14 +2,15 @@
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
-import { mat, mesh, group, G } from "./mats.js";
-import { createTampon, createBoulon, createPenguins, createComete } from "./hosts.js";
+import { mat, mesh, group, G, white } from "./mats.js";
+import { createTampon, createBoulon, createPenguins, createComete, createSanta } from "./hosts.js";
+import { loadReachy, setJoint } from "./models.js";
 import { ease } from "./tasks.js";
 
 export function buildFinale(env) {
   const { world, picks } = env;
   const stage = makeStage(world.scene, "finale", [0, 0, 17.5], 0);
-  stage.cam = { pos: new THREE.Vector3(0, 7.5, 39), look: new THREE.Vector3(0, 10.5, 8) };
+  stage.cam = { pos: new THREE.Vector3(0, 6.0, 41), look: new THREE.Vector3(0, 9.0, 8) }; // the whole cast, feet included, and the sky
   const g = stage.group;
 
   const cast = [];
@@ -21,18 +22,58 @@ export function buildFinale(env) {
     cast.push(host);
     return host;
   };
-  add(createTampon(), -7.6, 0, 0.35);
-  add(createBoulon(), -4.2, 1.2, 0.2, 1.1);
+  add(createTampon(), -8.4, 0, 0.4);
+  add(createBoulon(), -5.4, 1.2, 0.25, 1.1);
+  // Santa in the middle of everyone, the tallest: he reads Micro Duck's letter and gives the hat
+  const santa = add(createSanta(), -2.3, 0.2, 0.25, 1.3);
   const peng = createPenguins(picks.map((p) => p.color));
   peng.list.forEach((p, i) => {
-    p.group.position.set(1.4 + i * 1.5, 0, 1.4 + (i % 2) * 0.5);
+    p.group.position.set(2.2 + i * 1.5, 0, 1.4 + (i % 2) * 0.5);
     p.group.scale.setScalar(0.95);
     peng.group.add(p.group);
   });
   g.add(peng.group);
   cast.push(peng);
-  add(createComete(), 7.6, 0.4, -0.5, 1.2);
+  add(createComete(), 9.2, 0.4, -0.5, 1.2);
   g.visible = true;
+
+  // a small Reachy Mini in the crowd, with a Santa hat: he turns and waves his antennas
+  const reachy = { group: group(g, { p: [7.0, 0, 2.6], r: [0, -0.3, 0] }), model: null };
+  loadReachy()
+    .then((m) => {
+      if (!m) return;
+      m.group.traverse((o) => {
+        if (o.isMesh) o.castShadow = true;
+      });
+      const k = 2.0 / m.height; // about 2 units tall, like a penguin with its hat
+      m.group.scale.setScalar(k);
+      m.group.updateMatrixWorld(true);
+      const top = new THREE.Box3().setFromObject(m.group).max.y;
+      const body = m.joints.yaw_body ?? m.group;
+      const hat = new THREE.Group();
+      const q = body.getWorldQuaternion(new THREE.Quaternion()).invert();
+      hat.position.copy(body.worldToLocal(new THREE.Vector3(0, top - 0.12, 0)));
+      hat.quaternion.copy(q);
+      hat.scale.setScalar(1 / body.getWorldScale(new THREE.Vector3()).x);
+      body.add(hat);
+      const tip = group(hat, { r: [0.35, 0, -0.15] });
+      mesh(G.cone(16), mat("#c8202c", { roughness: 0.6 }), { p: [0, 0.38, 0], s: [0.46, 0.75, 0.46], parent: tip });
+      mesh(G.torus(0.4, Math.PI * 2, 16), white(), { p: [0, 0.02, 0], s: [0.5, 0.5, 0.45], r: [Math.PI / 2, 0, 0], parent: tip });
+      mesh(G.sphere(10), white(), { p: [0, 0.8, 0], s: 0.13, parent: tip });
+      reachy.group.add(m.group);
+      reachy.model = m;
+    })
+    .catch(() => {});
+  cast.push({
+    play: (mood, task) => task.wait(900),
+    update: (dt, t) => {
+      const m = reachy.model;
+      if (!m) return;
+      setJoint(m, "yaw_body", Math.sin(t * 0.9) * 0.45);
+      setJoint(m, "right_antenna", Math.sin(t * 6) * 0.5);
+      setJoint(m, "left_antenna", -Math.sin(t * 6 + 0.8) * 0.5);
+    },
+  });
 
   // the sleigh's silhouette crossing the sky in front of the moon
   const sil = group(world.scene, { name: "silhouette" });
@@ -96,9 +137,10 @@ export function buildFinale(env) {
       update: (dt, t) => cast.forEach((c) => c.update(dt, t)),
     },
     duckSpot: { x: 0, z: 4.2, yaw: 0 },
-    duckScale: 1.4,
+    duckScale: 1.15,
     pickables: [],
     highlight() {},
+    santa,
     clear() {
       sil.visible = false;
     },

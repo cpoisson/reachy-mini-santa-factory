@@ -4,6 +4,11 @@
 //
 //   createDuck() → { group, play(motion) → Promise, update(dt), head, hat, setHat(on) }
 //
+// The real Micro Duck (web/assets/microduck.glb, through models.js) is loaded at once and swapped
+// in when ready; his gags are played with his joints. The primitive duck stays as the fallback
+// when the model cannot be loaded. `head` is an anchor at the centre of the head, in the same
+// units for both ducks: the hat and anything stuck on his head (the letter) live there.
+//
 // play() animates the body only (the factory moves `group` around the scene). Motions:
 // idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack; the gag names of the
 // contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever, wrapped,
@@ -12,6 +17,9 @@
 
 import * as THREE from "three";
 import { mat, mesh, group, G, white, addFace, blinker } from "./mats.js";
+import { loadDuck, setJoint } from "./models.js";
+
+const REAL_SCALE = 9.2; // the real duck is 0.264 m tall: about 2.4 units, to read well on a big screen
 
 const ALIAS = {
   waddle: "walk",
@@ -38,6 +46,7 @@ export function createDuck() {
   mesh(G.rbox(0.2), grey, { p: [0, 0.26, 0.33], s: [0.3, 0.24, 0.06], parent: body });
   const light = mesh(G.sphere(8), mat("#ff4a4a", { emissive: "#ff2020", emissiveIntensity: 1.2 }), { p: [0, 0.28, 0.37], s: 0.045, parent: body, shadow: false });
   const head = group(body, { p: [0, 0.86, 0.02] });
+  const crown = group(head, { name: "duck-crown" });
   mesh(G.sphere(20), yellow, { s: 0.33, parent: head });
   const face = addFace(head, 0.33, { eyeY: 0.18, spread: 0.36, eyeSize: 0.16, smile: 0.0001, cheeks: true });
   face.smile.visible = false;
@@ -46,7 +55,7 @@ export function createDuck() {
   const jaw = mesh(G.sphere(12), orange, { p: [0, -0.04, 0.04], s: [0.14, 0.04, 0.11], parent: beak });
   // elf hat: a green cone with a bent tip, a red cuff and a little golden bell
   const HAT_REST = { p: new THREE.Vector3(0, 0.22, -0.02), r: new THREE.Euler(-0.25, 0, 0.12) };
-  const hat = group(head, { p: HAT_REST.p.toArray(), r: [HAT_REST.r.x, HAT_REST.r.y, HAT_REST.r.z] });
+  const hat = group(crown, { p: HAT_REST.p.toArray(), r: [HAT_REST.r.x, HAT_REST.r.y, HAT_REST.r.z] });
   const elf = mat("#2fa35a", { roughness: 0.6 });
   mesh(G.cyl(16, 0.55), elf, { p: [0, 0.16, 0], s: [0.25, 0.3, 0.25], parent: hat });
   const tip = group(hat, { p: [0, 0.3, 0], r: [0, 0, -0.7] });
@@ -216,16 +225,20 @@ export function createDuck() {
         break;
       }
     }
-    tip.rotation.z = -0.7 + Math.sin(t * 3) * 0.08;
-    pom.position.x = Math.sin(t * 3) * 0.015;
     tail.rotation.z = 0.3 + Math.sin(t * 2.5) * 0.1;
   }
 
   function update(dt) {
     e += dt;
-    blink.update(dt);
-    pose(mode, e);
-    light.material.emissiveIntensity = 0.8 + Math.sin(e * 4) * 0.4;
+    clock += dt;
+    if (real) real.pose(mode, e, clock);
+    else {
+      blink.update(dt);
+      pose(mode, e);
+      light.material.emissiveIntensity = 0.8 + Math.sin(e * 4) * 0.4;
+    }
+    tip.rotation.z = -0.7 + Math.sin(clock * 3) * 0.08;
+    pom.position.x = Math.sin(clock * 3) * 0.015;
   }
 
   function play(name) {
@@ -249,6 +262,17 @@ export function createDuck() {
   }
 
   pose("idle", 0);
+  let clock = 0, real = null;
+  loadDuck()
+    .then((model) => {
+      if (!model) return;
+      real = realDuck(model, crown, scarf);
+      root.add(real.group);
+      hop.visible = false;
+      real.pose(mode, e, clock);
+    })
+    .catch((err) => console.warn("[factory] Micro Duck model:", err)); // the primitive duck stays
+
   function setHat(on) {
     hat.visible = !!on;
     hat.position.copy(HAT_REST.p);
@@ -256,5 +280,209 @@ export function createDuck() {
     hat.scale.setScalar(1);
   }
 
-  return { group: root, play, update, height: 1.75, head, hat, hatRest: HAT_REST, setHat };
+  return {
+    group: root, play, update, hat, hatRest: HAT_REST, setHat,
+    head: crown,
+    get height() {
+      return real ? real.height : 1.75;
+    },
+    get model() {
+      return real?.model ?? null;
+    },
+  };
 }
+
+// ---- the real Micro Duck -------------------------------------------------------------------------
+// Joint signs, measured on the model: hip_pitch, knee and ankle turn about ±x (left and right
+// mirrored), so the legs are driven in "about +x" angles: hx > 0 swings the thigh back, kx > 0 the
+// shin back, and the ankle keeps the foot flat. Head: head_pitch > 0 nods down, neck_pitch > 0
+// leans back, head_yaw > 0 turns to his left (+x), head_roll > 0 tilts his head to his left.
+function realDuck(model, crown, scarfMat) {
+  const S = REAL_SCALE;
+  const J = model.joints;
+  const root = new THREE.Group();
+  root.name = "micro-duck-real";
+  const hop = new THREE.Group();
+  root.add(hop);
+  const body = new THREE.Group();
+  hop.add(body);
+  model.group.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+
+  // anchors in model space (metres), measured before the model is scaled
+  model.group.updateMatrixWorld(true);
+  const q = new THREE.Quaternion();
+  const anchor = (node, at, scale) => {
+    const g = new THREE.Group();
+    g.position.copy(node.worldToLocal(at.clone()));
+    g.quaternion.copy(node.getWorldQuaternion(q).invert());
+    g.scale.setScalar(scale);
+    node.add(g);
+    return g;
+  };
+  const ownBox = (node) => {
+    const b = new THREE.Box3();
+    for (const c of node.children) if (c.isMesh) b.expandByObject(c);
+    return b;
+  };
+  const headBox = new THREE.Box3().setFromObject(J.head_roll);
+  const headCentre = headBox.getCenter(new THREE.Vector3());
+  // the crown (hat, letter) in the primitive duck's units, a bit larger for the box head
+  const crownAt = anchor(J.head_roll, headCentre, 1.0 / S);
+  crownAt.add(crown);
+  crown.position.set(0, 0, 0);
+  // a red scarf round the bottom of the neck, its tail flying behind
+  const neck = ownBox(J.neck_pitch);
+  const nc = neck.getCenter(new THREE.Vector3());
+  const scarf = anchor(J.neck_pitch, new THREE.Vector3(nc.x, neck.min.y + 0.012, nc.z), 1);
+  const nr = Math.max(neck.max.x - neck.min.x, neck.max.z - neck.min.z) / 2 + 0.008;
+  mesh(G.torus(0.42, Math.PI * 2, 16), scarfMat, { s: [nr, nr, nr * 1.2], r: [Math.PI / 2, 0, 0], parent: scarf });
+  const tail = group(scarf, { p: [nr * 0.5, -0.004, -nr * 0.9], r: [0.5, 0, 0.35] });
+  mesh(G.rbox(0.2), scarfMat, { p: [0, -0.02, 0], s: [0.016, 0.045, 0.006], parent: tail });
+  mesh(G.box(), white(), { p: [0, -0.034, 0], s: [0.0165, 0.007, 0.0065], parent: tail, shadow: false });
+
+  body.add(model.group);
+  body.scale.setScalar(S);
+  const height = model.height * S;
+
+  const sj = (name, v) => setJoint(model, name, v);
+  function leg(side, hx, kx, roll = 0, foot = 0, yaw = 0) {
+    const p = side > 0 ? "left_" : "right_";
+    sj(p + "hip_pitch", side * hx);
+    sj(p + "knee", -side * kx);
+    sj(p + "ankle", side * (foot - hx - kx));
+    sj(p + "hip_roll", side * roll);
+    sj(p + "hip_yaw", side * yaw);
+  }
+  function look(nod = 0, yaw = 0, roll = 0, neck = 0) {
+    sj("neck_pitch", neck);
+    sj("head_pitch", nod);
+    sj("head_yaw", yaw);
+    sj("head_roll", roll);
+  }
+
+  function pose(m, t, clock) {
+    hop.position.set(0, 0, 0);
+    hop.rotation.set(0, 0, 0);
+    hop.scale.setScalar(1);
+    tail.rotation.set(0.5 + Math.sin(clock * 5) * 0.15, 0, 0.35 + Math.sin(clock * 3.3) * 0.1);
+    switch (m) {
+      case "idle": {
+        const b = Math.sin(t * 2.4);
+        leg(1, 0, 0.05 + b * 0.03);
+        leg(-1, 0, 0.05 + b * 0.03);
+        hop.position.y = -b * 0.01;
+        // looks around now and then, with a curious tilt
+        const peek = Math.sin(t * 0.7) > 0.6 ? Math.sin(t * 1.4) : 0;
+        look(Math.sin(t * 1.1) * 0.08, Math.sin(t * 0.5) * 0.35 + peek * 0.3, Math.sin(t * 0.8) * 0.18);
+        break;
+      }
+      case "walk": {
+        const ph = t * 11, s = Math.sin(ph), c = Math.cos(ph);
+        leg(1, -0.38 * s, 0.6 * Math.max(0, c), 0.08);
+        leg(-1, 0.38 * s, 0.6 * Math.max(0, -c), 0.08);
+        hop.rotation.z = s * 0.16; // the waddle
+        hop.position.y = Math.abs(c) * 0.07;
+        look(-0.1, -s * 0.12, -s * 0.22);
+        break;
+      }
+      case "slide": {
+        leg(1, 0.35, 0.55, 0.25);
+        leg(-1, 0.35, 0.55, 0.25);
+        hop.position.y = -0.18;
+        hop.rotation.x = -0.18;
+        hop.rotation.z = Math.sin(t * 5) * 0.14;
+        look(-0.25, Math.sin(t * 3) * 0.2, Math.sin(t * 6) * 0.2, 0.1);
+        break;
+      }
+      case "fall": {
+        const k = Math.min(1, t / 0.45);
+        hop.rotation.x = k * 1.5;
+        hop.position.y = Math.sin(k * Math.PI) * 0.3;
+        leg(1, -0.5 + Math.sin(t * 25) * 0.6 * k, 0.4, 0.3);
+        leg(-1, -0.5 - Math.sin(t * 25) * 0.6 * k, 0.4, 0.3);
+        look(-0.6 * k, 0, Math.sin(t * 20) * 0.2, 0.4 * k);
+        break;
+      }
+      case "hang": {
+        leg(1, Math.sin(t * 12) * 0.6, 0.5 + Math.sin(t * 12) * 0.3, 0.15);
+        leg(-1, -Math.sin(t * 12) * 0.6, 0.5 - Math.sin(t * 12) * 0.3, 0.15);
+        hop.rotation.z = Math.sin(t * 4) * 0.12;
+        look(-0.3, Math.sin(t * 3) * 0.3, Math.sin(t * 4) * 0.2, 0.1);
+        break;
+      }
+      case "hide": {
+        leg(1, 0.5, 0.9, 0.2);
+        leg(-1, 0.5, 0.9, 0.2);
+        hop.position.y = -0.35;
+        look(0.15, Math.sin(t * 2) * 0.7, 0);
+        break;
+      }
+      case "ride": {
+        leg(1, -1.2, 1.25, 0.1);
+        leg(-1, -1.2, 1.25, 0.1);
+        hop.position.y = -0.45;
+        look(-0.15 + Math.sin(t * 3) * 0.08, Math.sin(t * 1.3) * 0.3, Math.sin(t * 1.5) * 0.15);
+        break;
+      }
+      case "climb": {
+        const s = Math.sin(t * 10);
+        leg(1, -0.5 + s * 0.5, 0.8 + s * 0.4, 0.15);
+        leg(-1, -0.5 - s * 0.5, 0.8 - s * 0.4, 0.15);
+        hop.rotation.z = s * 0.1;
+        look(-0.28, s * 0.1, s * 0.12, 0.05);
+        break;
+      }
+      case "wave": {
+        // no wings on the real one: he waves a foot, head tilted, very proud
+        const up = Math.min(1, t * 4, (1.5 - t) * 4);
+        leg(1, -0.7 * up, 0.25 * up, 0.25 * up, Math.sin(t * 16) * 0.5 * up);
+        leg(-1, 0, 0.05, -0.05 * up);
+        hop.rotation.z = -0.14 * up;
+        look(-0.15 * up, 0.2 * up, -0.35 * up + Math.sin(t * 8) * 0.08 * up);
+        break;
+      }
+      case "wiggle": {
+        const env = Math.sin(Math.min(1, t / 1.4) * Math.PI);
+        hop.rotation.z = Math.sin(t * 30) * 0.2 * env;
+        hop.scale.set(1 + Math.sin(t * 22) * 0.05 * env, 1 - Math.sin(t * 22) * 0.05 * env, 1);
+        leg(1, Math.sin(t * 20) * 0.3 * env, 0.3, 0.2 * env);
+        leg(-1, -Math.sin(t * 20) * 0.3 * env, 0.3, 0.2 * env);
+        look(0, Math.sin(t * 14) * 0.5 * env, Math.sin(t * 9) * 0.3 * env);
+        break;
+      }
+      case "jump": {
+        const k = Math.min(1, t / 0.65), a = Math.sin(k * Math.PI);
+        const crouch = k < 0.2 ? Math.sin((k / 0.2) * Math.PI) : 0;
+        hop.position.y = a * 0.6 - crouch * 0.15;
+        leg(1, 0.4 * a + 0.3 * crouch, 0.3 * a + 0.6 * crouch, 0.2 * a);
+        leg(-1, 0.4 * a + 0.3 * crouch, 0.3 * a + 0.6 * crouch, 0.2 * a);
+        look(-0.2 * a, 0, 0, 0.05 * a);
+        break;
+      }
+      case "cheer": {
+        const b = Math.abs(Math.sin(t * 7));
+        hop.position.y = b * 0.4;
+        leg(1, 0.2 * b, 0.4 * (1 - b), 0.35 * b);
+        leg(-1, 0.2 * b, 0.4 * (1 - b), 0.35 * b);
+        hop.rotation.z = Math.sin(t * 7) * 0.08;
+        look(-0.22, Math.sin(t * 3.5) * 0.3, Math.sin(t * 7) * 0.3, 0.05);
+        break;
+      }
+      case "quack": {
+        const env = Math.sin(Math.min(1, t / 0.9) * Math.PI);
+        const shake = Math.sin(t * 40) * env;
+        hop.position.y = env * 0.14;
+        hop.scale.set(1 - env * 0.04, 1 + env * 0.06, 1 - env * 0.04);
+        leg(1, 0, 0.15 * (1 - env), 0.1 * env);
+        leg(-1, 0, 0.15 * (1 - env), 0.1 * env);
+        look(-0.38 * env, shake * 0.08, shake * 0.14, 0.12 * env);
+        break;
+      }
+    }
+  }
+
+  return { group: root, pose, height, model };
+}
+

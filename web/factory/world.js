@@ -40,8 +40,8 @@ export function insideness(p) {
   return kz * ky * kx * kb;
 }
 
-function createSnow(count = 4500) {
-  const size = new THREE.Vector3(80, 40, 80);
+function createSnow(count = 11000) {
+  const size = new THREE.Vector3(120, 46, 120);
   const pos = new Float32Array(count * 3);
   const rnd = new Float32Array(count * 2);
   for (let i = 0; i < count; i++) {
@@ -79,8 +79,8 @@ function createSnow(count = 4500) {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         bool inBox = all(greaterThan(p, uBoxMin)) && all(lessThan(p, uBoxMax));
         float d = -mv.z;
-        vAlpha = inBox ? 0.0 : smoothstep(0.5, 3.0, d) * (1.0 - smoothstep(30.0, 42.0, d));
-        gl_PointSize = inBox ? 0.0 : uScale * (0.05 + 0.05 * aRnd.x) / max(d, 0.1);
+        vAlpha = inBox ? 0.0 : smoothstep(0.5, 3.0, d) * (1.0 - smoothstep(48.0, 60.0, d));
+        gl_PointSize = inBox ? 0.0 : uScale * (0.07 + 0.07 * aRnd.x) / max(d, 0.1) + 1.8 * aRnd.x;
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `

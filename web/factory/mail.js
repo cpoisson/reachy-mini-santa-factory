@@ -172,7 +172,7 @@ export function buildMail(env) {
   }
 
   // ---- the duck falls into the bag ---------------------------------------------------------------
-  const duckSpot = { x: -5.8, z: 4.2, yaw: 0.4 };
+  const duckSpot = { x: -5.2, z: 3.8, yaw: 0.45 };
   async function fallInBag(task, duck) {
     const mid = bags.get(picks[1]?.id) ?? [...bags.values()][0];
     const d = duck.group;
@@ -231,7 +231,8 @@ export function buildMail(env) {
     });
     // hidden at the bottom of the bag, the letter already on his head
     stickLetter(duck);
-    d.position.set(mid.x, 0.45, 1.6);
+    const low = Math.min(0.45, 2.5 - duck.height); // all of him inside the bag
+    d.position.set(mid.x, low, 1.6);
     d.rotation.set(0, 0, 0);
     duck.play("climb");
     env.sfx("paper");
@@ -239,7 +240,7 @@ export function buildMail(env) {
     env.sfx("boing");
     mid.pulse.trigger("hint");
     await task.tween(900, (k) => {
-      d.position.y = 0.45 + 2.1 * k;
+      d.position.y = low + (2.55 - low) * k;
       mid.inner.rotation.z = Math.sin(k * Math.PI * 6) * 0.05;
     }, ease.outBack);
     env.fx.sparkle(stage.world(mid.x, 4.4, 1.8), { count: 24, colors: ["#fff6c8", "#ffd21e", "#e5343a"], speed: 2.5, life: 1 });

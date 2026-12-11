@@ -12,6 +12,7 @@ import { createRail } from "./rail.js";
 import { createHud } from "./hud.js";
 import { createDuck } from "./duck.js";
 import { buildToyBox, buildBaubles, buildGarland } from "./props.js";
+import { labelTexture } from "./textures.js";
 import { blinker } from "./mats.js";
 import { walk } from "./kit.js";
 import { buildOutside } from "./outside.js";
@@ -103,6 +104,24 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const fx = createFx(world);
   const hud = createHud(rootEl, { picks: pickList, T, onInput: emit });
   const box = buildToyBox(world.scene);
+  // the toy box is the Hub: its name on a big golden-framed plaque above the eyes
+  {
+    const plaque = new THREE.Group();
+    plaque.position.set(0, 18.2, BOX.front + 0.35);
+    plaque.scale.setScalar(1.35);
+    world.scene.add(plaque);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.5, 0.4), new THREE.MeshStandardMaterial({ color: "#ffd21e", metalness: 0.55, roughness: 0.3 }));
+    plaque.add(frame);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.1), new THREE.MeshStandardMaterial({ map: labelTexture(T("decorHub", "Hub"), { w: 512, h: 160, bg: "#e5343a", fg: "#fff8e6", border: "#fff6c8", size: 0.62 }), roughness: 0.5, emissive: "#ffffff", emissiveIntensity: 0.45, emissiveMap: null }));
+    sign.material.emissiveMap = sign.material.map;
+    sign.position.z = 0.21;
+    plaque.add(sign);
+    for (const x of [-3.9, 3.9]) {
+      const st = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), new THREE.MeshStandardMaterial({ color: "#2fa35a", roughness: 0.5 }));
+      st.position.set(x, 0, 0.1);
+      plaque.add(st);
+    }
+  }
   const duck = createDuck();
   const env = { world, tasks, fx, picks: pickList, pickById, T, toys: toyList, sfx, duck, box, hud, shared: {} };
 
@@ -114,7 +133,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   S.sleigh = buildSleighScene(env);
   S.flight = buildFlight(env);
   S.finale = buildFinale(env);
-  S.outside.duckScale = 1.5;
+  S.outside.duckScale = 1.2;
 
   // hall decor: smiling baubles at every depth along the aisle, garlands across
   const hall = new THREE.Group();
@@ -358,20 +377,41 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   }
 
   // ---- Micro Duck's wish: his elf hat, the clock, his letter ---------------------------------------------
+  // the hat state wanted last: an interrupted ceremony ends on it, never on its own idea
+  let hatOn = true;
   function duckHat(on) {
+    hatOn = !!on;
+    const wasOn = duck.hat.visible;
     tasks.abort("hat");
+    duck.setHat(hatOn && wasOn); // at once, even when a ceremony or a gag is running
     return tasks.run("hat", async (task) => {
       if (!on) {
-        if (duck.hat.visible) {
+        if (wasOn) {
           fx.puff(duck.hat.getWorldPosition(new THREE.Vector3()), { count: 4, size: 0.3, rise: 0.6, life: 0.8 });
           sfx("pop");
         }
         duck.setHat(false);
         return;
       }
-      // the ceremony: the hat comes down from the sky, spinning, onto his head
+      // the ceremony: the hat comes down from the sky, spinning, onto his head. In the finale the
+      // camera comes close first, and Santa cheers.
       const h = duck.hat, rest = duck.hatRest;
-      task.finally(() => duck.setHat(true));
+      task.finally(() => duck.setHat(hatOn));
+      if (current === "finale" && duck.group.visible) {
+        const d = duck.group.getWorldPosition(new THREE.Vector3());
+        const tall = duck.height * duck.group.scale.y;
+        const from = { pos: world.camera.position.clone(), look: world.look.clone() };
+        const to = { pos: d.clone().add(new THREE.Vector3(0, tall * 1.1, tall * 3.4)), look: d.clone().add(new THREE.Vector3(0, tall * 0.8, 0)) };
+        task.finally(() => {
+          if (current === "finale" && ![...tasks.live].some((t) => t.tag === "ride")) cameraTo(S.finale.stage.cam, 1100);
+        });
+        tasks.run("santa:hat", (t) => S.finale.host.play("cheer", t)); // everyone cheers with Santa
+        duck.setHat(false);
+        await task.tween(1000, (k) => {
+          world.camera.position.lerpVectors(from.pos, to.pos, k);
+          world.look.lerpVectors(from.look, to.look, k);
+        }, ease.inOut);
+      }
       duck.setHat(true);
       sfx("whoosh");
       await task.tween(1000, (k, raw) => {
@@ -384,8 +424,25 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       const top = duck.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.4, 0));
       fx.sparkle(top, { count: 70, colors: ["#ffd21e", "#fff6c8", "#2fa35a", "#e5343a"], speed: 3.5, up: 1.5, life: 1.3 });
       fx.confetti(top, { count: 50, speed: 4, life: 1.6, scale: 0.6 });
+      if (current === "finale") for (const x of [-4, 4]) fx.confetti(top.clone().add(new THREE.Vector3(x, 2, -1)), { count: 90, speed: 6, life: 2 });
       if (duck.group.visible) duck.play("cheer");
       await task.wait(1300);
+    });
+  }
+
+  // a short camera move outside the rail (the close-up of the hat), back to a stage's view
+  function cameraTo(view, ms) {
+    return tasks.run("cam:back", async (task) => {
+      const p0 = world.camera.position.clone(), l0 = world.look.clone();
+      task.finally(() => {
+        if ([...tasks.live].some((t) => t.tag === "ride")) return; // a ride takes the camera from here
+        world.camera.position.copy(view.pos);
+        world.look.copy(view.look);
+      });
+      await task.tween(ms, (k) => {
+        world.camera.position.lerpVectors(p0, view.pos, k);
+        world.look.lerpVectors(l0, view.look, k);
+      }, ease.inOut);
     });
   }
 
@@ -401,6 +458,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   function showLetter(text) {
     const show = text != null && text !== "";
     if (show) sfx("paper");
+    if (show && current === "finale" && S.finale.santa) tasks.run("santa:letter", (t) => S.finale.santa.play("think", t));
     hud.setLetter(show ? String(text) : null);
     return new Promise((r) => setTimeout(r, show ? 1000 : 450));
   }
@@ -474,6 +532,6 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       return current;
     },
   };
-  Object.defineProperty(factory, "_debug", { value: { world, scenes: S, tasks } }); // for the demo and tests
+  Object.defineProperty(factory, "_debug", { value: { world, scenes: S, tasks, duck } }); // for the demo and tests
   return factory;
 }

@@ -478,6 +478,19 @@ function fan(parent, p, r) {
   return blades;
 }
 
+// A happy face on a flat front (eyes with a shine, rosy cheeks, a big smile), `size` ≈ face width.
+export function flatFace(parent, p, size = 1) {
+  const f = group(parent, { p, s: size });
+  for (const side of [-1, 1]) {
+    const e = group(f, { p: [side * 0.26, 0.12, 0] });
+    mesh(G.sphere(12), mat("#1d1d2b"), { s: [0.1, 0.13, 0.05], parent: e, shadow: false });
+    mesh(G.sphere(8), mat("#ffffff", { basic: true }), { p: [0.035, 0.05, 0.04], s: 0.035, parent: e, shadow: false });
+    mesh(G.sphere(10), mat("#ff8f8f", { roughness: 0.8 }), { p: [side * 0.42, -0.06, 0], s: [0.1, 0.06, 0.02], parent: f, shadow: false });
+  }
+  mesh(G.torus(0.22, Math.PI, 16), mat("#1d1d2b"), { p: [0, -0.02, 0], s: [0.2, 0.17, 0.06], r: [0, 0, Math.PI], parent: f, shadow: false });
+  return f;
+}
+
 export function buildGpu(parent, p, r = 0) {
   const g = group(parent, { p, r: [0, r, 0] });
   mesh(G.rbox(0.06), mat("#3a3f48", { metalness: 0.3, roughness: 0.4 }), { s: [3.2, 1.1, 0.6], parent: g });
@@ -488,6 +501,11 @@ export function buildGpu(parent, p, r = 0) {
   mesh(G.box(), red, { p: [0, 0, 0], s: [0.18, 1.16, 0.66], parent: g });
   mesh(G.box(), red, { p: [0, 0, 0], s: [3.26, 0.16, 0.66], parent: g });
   bow("#e5343a", 0.9, g, [0, 0.72, 0.05]);
+  // a friendly face between the fans, and green tinsel along the top
+  const plate = mesh(G.rbox(0.2), mat("#fff3d6", { roughness: 0.6 }), { p: [0, 0.18, 0.34], s: [0.62, 0.5, 0.05], parent: g, shadow: false });
+  void plate;
+  flatFace(g, [0, 0.18, 0.37], 0.62);
+  mesh(G.torus(0.2, Math.PI * 2, 10), mat("#3fd06a", { metalness: 0.5, roughness: 0.3, emissive: "#0f6a30", emissiveIntensity: 0.4 }), { p: [0, 0.62, 0.25], s: [1.55, 0.12, 0.12], r: [0, Math.PI / 2, 0], parent: g, shadow: false });
   return { group: g, blades };
 }
 
@@ -501,6 +519,10 @@ export function buildSpark(parent, p, r = 0) {
   g.add(front);
   const led = mesh(G.sphere(8), mat("#7dffb0", { emissive: "#3fe080", emissiveIntensity: 2 }), { p: [0.55, -0.12, 0.78], s: 0.045, parent: g, shadow: false });
   ribbonBox(g, 1.5, 0.55, 1.5, "#e5343a", 0.8);
+  flatFace(g, [-0.36, 0.02, 0.79], 0.5);
+  // two small bows on the front corners, like a present
+  bow("#e5343a", 0.35, g, [0.62, 0.3, 0.72]);
+  bow("#2fa35a", 0.3, g, [-0.66, 0.3, 0.72]);
   return { group: g, led };
 }
 
@@ -847,6 +869,9 @@ export function buildHouse(pick) {
   mesh(G.box(), mat("#f6faff"), { p: [0, 2.2, 0], s: [2.0, 0.35, 2.0], parent: chimney, shadow: false });
   mesh(G.box(), mat("#2a1a14", { roughness: 1 }), { p: [0, 2.38, 0], s: [1.3, 0.05, 1.3], parent: chimney, shadow: false });
   badge(pick, 1.35, chimney, [0, 0.6, 0.87]);
+  // the same seal, big, floating over the chimney and tilted up to the sleigh: easy to read from the sky
+  const sky = badge(pick, 2.4, chimney, [0, 4.3, 0.4], [-0.75, 0, 0]);
+  sky.name = "sky-seal";
   const top = badge(pick, 1.1, chimney, [0, 2.42, 0], [-Math.PI / 2, 0, 0]);
   void top;
   chimney.userData.pick = pick.id;
