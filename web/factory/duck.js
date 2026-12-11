@@ -427,6 +427,47 @@ function realDuck(model, crown, scarfMat) {
     sj("head_roll", roll);
   }
 
+  // ---- standing with both feet planted, for the idle ---------------------------------------------------
+  // The trunk rolls, pitches and turns about the middle of the hips and sinks by `crouch` (metres);
+  // each leg is solved so that its foot stays flat where it stands (the legs have no ankle roll, so
+  // a roll keeps them vertical and bends one knee more: the real robot's weight shift).
+  const L = legGeometry(model, root, ownBox);
+  const piv = new THREE.Vector3(), pq = new THREE.Quaternion(), pe = new THREE.Euler(0, 0, 0, "YXZ");
+  const clampJ = (v, a) => Math.max(-a, Math.min(a, v));
+  function stand(P) {
+    const toeRise = P.toe ? L.tiptoe(P.toe) : null;
+    const crouch = P.crouch - (toeRise ? toeRise.y : 0);
+    pe.set(P.pitch, P.turn, P.roll);
+    pq.setFromEuler(pe);
+    hop.quaternion.copy(pq);
+    piv.set(0, (L.hipY + model.group.position.y) * S, L.hipZ * S);
+    hop.position.copy(piv).applyQuaternion(pq).negate().add(piv);
+    hop.position.y -= crouch * S;
+    for (const side of [1, -1]) {
+      const i = side > 0 ? 0 : 1;
+      const drop = crouch - side * L.hipX * Math.sin(P.roll);
+      const dy = drop + P.lift[i] + (toeRise ? toeRise.y : 0);
+      const dz = P.fwd[i] + (toeRise ? toeRise.z : 0) + side * L.hipX * Math.sin(P.turn);
+      // into the trunk's pitched frame
+      const c = Math.cos(-P.pitch), s = Math.sin(-P.pitch);
+      const wy = L.P0y + dy, wz = L.P0z + dz;
+      const { hx, kx } = L.solve(wy * c - wz * s, wy * s + wz * c);
+      leg(side, clampJ(hx, 1.2), clampJ(kx, 1.4), clampJ(-P.roll * side, 0.36), (P.toe || 0) + P.foot[i] - P.pitch, clampJ(P.turn * side, 0.42));
+    }
+    look(clampJ(P.nod, 0.8), clampJ(P.yaw, 1.45), clampJ(P.hroll, 0.42), Math.max(-0.6, Math.min(0.9, P.neck)));
+  }
+  const brain = idleBrain();
+  const aimAt = new THREE.Vector3();
+  // where "the action" (the middle of the stage) and the camera are, as a head yaw and pitch
+  function aim(kind) {
+    const stage = root.parent?.parent;
+    if (!stage) return null;
+    aimAt.set(0, kind === "camera" ? 5.5 : 2.0, kind === "camera" ? 12.5 : 0);
+    stage.localToWorld(aimAt);
+    root.worldToLocal(aimAt);
+    return { yaw: Math.atan2(aimAt.x, aimAt.z), pitch: Math.atan2(aimAt.y - height * 0.8, Math.hypot(aimAt.x, aimAt.z)) };
+  }
+
   function pose(m, t, clock) {
     hop.position.set(0, 0, 0);
     hop.rotation.set(0, 0, 0);
@@ -436,13 +477,8 @@ function realDuck(model, crown, scarfMat) {
     else tail.rotation.set(0.5 + Math.sin(clock * 5) * 0.15, 0, 0.35 + Math.sin(clock * 3.3) * 0.1);
     switch (m) {
       case "idle": {
-        const b = Math.sin(t * 2.4);
-        leg(1, 0, 0.05 + b * 0.03);
-        leg(-1, 0, 0.05 + b * 0.03);
-        hop.position.y = -b * 0.01;
-        // looks around now and then, with a curious tilt
-        const peek = Math.sin(t * 0.7) > 0.6 ? Math.sin(t * 1.4) : 0;
-        look(Math.sin(t * 1.1) * 0.08, Math.sin(t * 0.5) * 0.35 + peek * 0.3, Math.sin(t * 0.8) * 0.18);
+        // never quite still: small behaviours picked at random, feet planted (idleBrain below)
+        stand(brain.pose(t, skates[0].visible, aim));
         break;
       }
       case "walk": {
@@ -619,3 +655,248 @@ function realDuck(model, crown, scarfMat) {
   return { group: root, pose, height, model, setSkates, lift: () => Math.max(0, Math.min(1, hop.position.y / 0.6)) };
 }
 
+// ---- the legs of the real Micro Duck, measured on the model at rest -------------------------------------
+// In the model frame (metres, y up, facing +z): the hips' pivots, and a two-bone solver in the
+// sagittal plane (angles measured as atan2(z, y), so a turn about +x adds to them) that gives the
+// hip pitch and the knee (the "about +x" angles of leg()) putting the ankle at (y, z) from the hip.
+function legGeometry(model, root, ownBox) {
+  const J = model.joints;
+  root.updateMatrixWorld(true);
+  const at = (node) => model.group.worldToLocal(node.getWorldPosition(new THREE.Vector3()));
+  const hip = at(J.left_hip_pitch), knee = at(J.left_knee), ankle = at(J.left_ankle), roll = at(J.left_hip_roll);
+  const foot = ownBox(J.left_ankle).applyMatrix4(new THREE.Matrix4().copy(model.group.matrixWorld).invert());
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const ty = knee.y - hip.y, tz = knee.z - hip.z, sy = ankle.y - knee.y, sz = ankle.z - knee.z;
+  const l1 = Math.hypot(ty, tz), l2 = Math.hypot(sy, sz);
+  const aT0 = Math.atan2(tz, ty), aS0 = Math.atan2(sz, sy);
+  const P0y = ankle.y - hip.y, P0z = ankle.z - hip.z;
+  const bend = Math.sign(wrap(aT0 - Math.atan2(P0z, P0y))) || 1; // which way the knee folds
+  // from the toe tip to the ankle: on tiptoe the foot turns about the toe
+  const vy = ankle.y - foot.min.y, vz = ankle.z - foot.max.z;
+  return {
+    hipX: Math.abs(roll.x), hipY: hip.y, hipZ: hip.z, P0y, P0z,
+    solve(y, z) {
+      const d = Math.max(Math.abs(l1 - l2) + 1e-4, Math.min(l1 + l2 - 1e-4, Math.hypot(y, z)));
+      const b = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+      const aT = Math.atan2(z, y) + bend * b;
+      const aS = Math.atan2(z - l1 * Math.sin(aT), y - l1 * Math.cos(aT));
+      const hx = wrap(aT - aT0);
+      return { hx, kx: wrap(aS - aS0) - hx };
+    },
+    // how far the ankle rises (y) and moves (z) when the heel lifts by `a` (toes down)
+    tiptoe(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return { y: vy * c - vz * s - vy, z: vy * s + vz * c - vz };
+    },
+  };
+}
+
+// ---- Micro Duck's idle brain -----------------------------------------------------------------------------
+// He is never quite still: after a pause he picks one small behaviour at random (never the same
+// twice in a row), plays it, pauses again for 1.2 to 3.4 s, and so on. Every behaviour starts and
+// ends at rest, so they blend in and out; any other motion takes over at once, and the next idle
+// starts again from rest. Deterministic: its own seeded random, on the duck's own clock.
+//
+// Drawn from how the real Micro Duck moves under its policies (the motion only, no code or data):
+// the standing policy's body commands (a roll as a weight shift, a small crouch, the trunk tilted a
+// few degrees) and its head commands held for two to five seconds; the walk's short steps (a foot
+// in the air for 0.12 to 0.3 s, about 2 cm high, with a waddle); the quack dance's beat timeline (a
+// sway that peaks on each beat with half-beat ramps, a head dip on the beat or every other beat, a
+// small dip of the body, head roll following the sway) and its still pauses between dances.
+const sm = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const bell = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
+const clip = (v, a, b) => Math.max(a, Math.min(b, v));
+// smooth steps through [[time, value], ...]
+function keys(u, k) {
+  if (u <= k[0][0]) return k[0][1];
+  for (let i = 1; i < k.length; i++) {
+    if (u <= k[i][0]) {
+      const [t0, v0] = k[i - 1], [t1, v1] = k[i];
+      return v0 + (v1 - v0) * sm((u - t0) / (t1 - t0));
+    }
+  }
+  return k[k.length - 1][1];
+}
+const TAU = Math.PI * 2;
+
+// Each behaviour: weight, and make(rnd, aim) → { D (seconds), run(u, P) } adding to the pose P:
+// roll (> 0 leans to his right), pitch (> 0 forward), turn (the trunk, > 0 to his left), crouch
+// and lift (metres, on the real robot's scale), fwd (a foot forward), toe (on tiptoe), and the
+// head: nod (> 0 down), yaw (> 0 to his left), hroll (> 0 to his left), neck (> 0 back).
+const IDLE = {
+  // the weight goes onto one foot, then the other, the head tilting with it
+  shift: { w: 3, make(rnd) {
+    const sd = rnd() < 0.5 ? 1 : -1, A = 0.06 + rnd() * 0.04, D = 2.8 + rnd() * 1.2;
+    return { D, run(u, P) {
+      const k = keys(u, [[0, 0], [0.7, 1], [D * 0.42, 1], [D * 0.62, -0.75], [D - 0.55, -0.75], [D, 0]]);
+      P.roll += sd * A * k;
+      P.hroll -= sd * 0.12 * k;
+      P.yaw += sd * 0.1 * k;
+      P.crouch += 0.004 * Math.abs(k);
+    } };
+  } },
+  // two to four small steps in place, a little waddle with each
+  steps: { w: 3, make(rnd) {
+    const n = 2 + Math.floor(rnd() * 3), T = 0.55 + rnd() * 0.15, first = rnd() < 0.5 ? 1 : -1, D = n * T;
+    return { D, run(u, P) {
+      const k = Math.min(n - 1, Math.floor(u / T)), ph = u / T - k;
+      const st = k % 2 ? -first : first; // the stance foot: 1 left, -1 right
+      const lean = bell(ph), lift = bell((ph - 0.18) / 0.64), sw = st > 0 ? 1 : 0;
+      P.roll -= st * 0.065 * lean;
+      P.turn -= st * 0.05 * lean;
+      P.hroll += st * 0.07 * lean;
+      P.crouch += 0.003 * lean;
+      P.lift[sw] += 0.017 * lift;
+      P.fwd[sw] += 0.003 * lift;
+      P.foot[sw] -= 0.1 * lift;
+      P.nod += 0.05 * lift;
+    } };
+  } },
+  // looks to one side, a curious tilt, then the other side
+  look: { w: 3, make(rnd) {
+    const sd = rnd() < 0.5 ? 1 : -1, Y = 0.6 + rnd() * 0.4, D = 3.6 + rnd() * 1.2;
+    return { D, run(u, P) {
+      const y = keys(u, [[0, 0], [0.6, sd * Y], [1.7, sd * Y], [2.3, -sd * Y * 0.7], [D - 0.7, -sd * Y * 0.7], [D, 0]]);
+      P.yaw += y;
+      P.turn += y * 0.18;
+      P.hroll += keys(u, [[0.8, 0], [1.1, sd * 0.32], [1.6, sd * 0.32], [1.95, 0]]);
+      P.nod -= 0.05 * Math.abs(y);
+    } };
+  } },
+  // looks at the action (the middle of the stage), then back at the children, with a little nod
+  action: { w: 3, make(rnd, aim) {
+    const a = aim?.("action"), c = aim?.("camera");
+    if (!a || !c) return null;
+    const ay = clip(a.yaw, -1.75, 1.75), cy = clip(c.yaw, -0.9, 0.9);
+    const ap = clip(a.pitch, -0.3, 0.35), cp = clip(c.pitch, -0.3, 0.35), D = 4.4 + rnd() * 0.8;
+    return { D, run(u, P) {
+      const y = keys(u, [[0, 0], [0.7, ay], [2.3, ay], [2.9, cy], [D - 0.6, cy], [D, 0]]);
+      const p = keys(u, [[0, 0], [0.7, ap], [2.3, ap], [2.9, cp], [D - 0.6, cp], [D, 0]]);
+      const body = clip(y * 0.25, -0.36, 0.36);
+      P.turn += body;
+      P.yaw += y - body;
+      P.nod += -p + 0.14 * bell((u - 3.0) / 0.45);
+    } };
+  } },
+  // a few quick bounces at the knees, head bobbing
+  bob: { w: 1.5, make(rnd) {
+    const n = 2 + Math.floor(rnd() * 2), T = 0.42, D = n * T;
+    return { D, run(u, P) {
+      const d = 0.5 - 0.5 * Math.cos((TAU * u) / T);
+      P.crouch += 0.012 * d;
+      P.nod += 0.12 * d;
+      P.neck += 0.05 * d;
+      P.hroll += 0.08 * Math.sin((Math.PI * u) / T) * sm(u / 0.2) * sm((D - u) / 0.2);
+    } };
+  } },
+  // the quack: the head thrust forward, chin up, two quick snaps of the beak
+  quack: { w: 1.5, make() {
+    const D = 1.4;
+    return { D, run(u, P) {
+      const k = keys(u, [[0, 0], [0.25, 1], [0.95, 1], [D, 0]]);
+      const q = u > 0.3 && u < 0.9 ? Math.max(0, Math.sin((TAU * (u - 0.3)) / 0.3)) : 0;
+      P.neck -= 0.35 * k;
+      P.nod += -0.3 * k + 0.16 * q;
+      P.pitch += 0.05 * k;
+      P.crouch -= 0.003 * k;
+    } };
+  } },
+  // a quick shake, as if snow fell on his head
+  shake: { w: 1, make() {
+    const D = 1.1;
+    return { D, run(u, P) {
+      const k = sm(u / 0.12) * (1 - u / D) ** 1.2, w = Math.sin(u * TAU * 7);
+      P.hroll += 0.32 * w * k;
+      P.yaw += 0.18 * Math.sin(u * TAU * 7 + 1.2) * k;
+      P.roll += 0.03 * w * k;
+      P.nod += 0.08 * k;
+    } };
+  } },
+  // a stretch on tiptoe, chin up (not on skates)
+  stretch: { w: 1, noSkates: true, make() {
+    const D = 2.6;
+    return { D, run(u, P) {
+      const k = keys(u, [[0, 0], [0.7, 1], [1.6, 1], [D, 0]]);
+      P.toe += 0.3 * k;
+      P.neck += 0.28 * k;
+      P.nod -= 0.35 * k;
+      P.pitch -= 0.04 * k;
+    } };
+  } },
+  // a happy wiggle of the tail end
+  wiggle: { w: 1.5, make() {
+    const D = 1.3;
+    return { D, run(u, P) {
+      const k = sm(u / 0.25) * sm((D - u) / 0.25), w = Math.sin(u * TAU * 3.2);
+      P.roll += 0.05 * w * k;
+      P.turn += 0.1 * Math.cos(u * TAU * 3.2) * k;
+      P.hroll -= 0.12 * w * k;
+      P.crouch += 0.006 * k;
+    } };
+  } },
+  // a few beats of the quack dance: sway on the beat, head dip, the free foot tapping
+  dance: { w: 1, make(rnd) {
+    const T = 0.42 + rnd() * 0.16, n = rnd() < 0.5 ? 4 : 6, sd = rnd() < 0.5 ? 1 : -1;
+    const every = rnd() < 0.5 ? 1 : 2, hy = (rnd() - 0.5) * 0.5, D = n * T;
+    return { D, run(u, P) {
+      const e = clip(u / (T / 2), 0, 1) * clip((D - u) / (T / 2), 0, 1);
+      const sway = Math.cos((Math.PI * u) / T) * sd, ph = (u / T) % 1;
+      const pulse = Math.floor(u / T + 0.5) % every ? 0 : (0.5 + 0.5 * Math.cos(TAU * ph)) ** 2;
+      P.roll += 0.1 * sway * e;
+      P.hroll -= 0.18 * sway * e;
+      P.yaw += hy * e;
+      P.crouch += 0.01 * pulse * e;
+      P.nod += 0.28 * pulse * e;
+      P.neck += 0.12 * pulse * e;
+      P.lift[sway > 0 ? 0 : 1] += 0.012 * Math.abs(sway) ** 3 * e;
+    } };
+  } },
+};
+
+function idleBrain() {
+  let seed = 7, runs = 0, cur = null, nextAt = 0, prevT = Infinity, lastKind = null;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = { lift: [0, 0], fwd: [0, 0], foot: [0, 0] };
+  function pick(t, onSkates, aim) {
+    const list = Object.entries(IDLE).filter(([k, b]) => k !== lastKind && !(onSkates && b.noSkates));
+    let r = rnd() * list.reduce((a, [, b]) => a + b.w, 0);
+    for (const [k, b] of list) {
+      if ((r -= b.w) > 0) continue;
+      const m = b.make(rnd, aim);
+      if (!m) return null;
+      lastKind = k;
+      return { ...m, t0: t };
+    }
+    return null;
+  }
+  return {
+    // t: seconds since the idle started (a smaller t than last time is a new idle)
+    pose(t, onSkates, aim) {
+      if (t < prevT) {
+        runs++;
+        seed = 7 + runs * 101;
+        cur = null;
+        nextAt = 0.6 + rnd() * 1.2;
+      }
+      prevT = t;
+      // always: a slow breath and the head drifting a little
+      const k = sm(t / 0.6);
+      P.roll = P.pitch = P.turn = P.toe = P.neck = 0;
+      P.lift[0] = P.lift[1] = P.fwd[0] = P.fwd[1] = P.foot[0] = P.foot[1] = 0;
+      P.crouch = 0.0025 * (0.5 - 0.5 * Math.cos(t * 2.2));
+      P.yaw = (0.12 * Math.sin(t * 0.37) + 0.05 * Math.sin(t * 0.93 + 1)) * k;
+      P.nod = 0.04 * Math.sin(t * 0.61) * k;
+      P.hroll = 0.05 * Math.sin(t * 0.45 + 2) * k;
+      if (cur && t >= cur.t0 + cur.D) {
+        cur = null;
+        nextAt = t + 1.2 + rnd() * 2.2;
+      }
+      if (!cur && t >= nextAt) {
+        cur = pick(t, onSkates, aim);
+        if (!cur) nextAt = t + 1;
+      }
+      if (cur) cur.run(t - cur.t0, P);
+      return P;
+    },
+  };
+}
