@@ -10,3 +10,4 @@
 * French pack of the factory (`content/fr/`: pack, lines, guide, persona); personality of the foreman and translators' guide rewritten; the potion content and the other language packs removed until their own ticket (#4).
 * The promo video (`video/`): 45 s in French, fframes, real footage of the game filmed on a virtual clock, music rendered offline from the game's own tunes (#13).
 * The factory is a Christmas factory-house (snowy roofs, glowing windows, arched door with a wreath), no longer a toy box: texts in the five languages, contract and personality (#23).
+- 2026-12-11: contract: five new game mechanics (shell game, toy inventor, rhythm memory, crane, three-lane flight), #27.

@@ -33,11 +33,11 @@ child's fault. Warm colours, smiling faces, every scene ends with a small party.
 | id | Workshop | Host on screen | Game |
 |---|---|---|---|
 | `outside` | Arrival in the snow, the factory door | (Reachy speaks) | Go opens the door |
-| `mail` | Mail sorting | Madame Tampon, a postal robot with six arms | each letter has a seal (heart, tree, star): send it to the bag with the same seal |
-| `machine` | The present machine | Boulon, the elf engineer | a toy needs three parts in order; then Go pulls the lever |
-| `wrap` | Wrapping | the penguin wrappers | memory: a sequence of paper colours to repeat; it grows |
-| `sleigh` | Loading the sleigh | Comète, the reindeer in charge of loading | presents of size 1, 2 or 3 go left or right; keep the sleigh level |
-| `flight` | Take-off and delivery | Santa (a silhouette) | everyone taps Go to take off; then drop each present into the chimney of its colour |
+| `mail` | Mail sorting | Madame Tampon, a postal robot with six arms | the shell game: the golden letter drops into one of three sacks, she shuffles them faster and faster, find the sack |
+| `machine` | The present machine | Boulon, the elf engineer | the toy inventor: choose a head, a body and feet (three choices each), Go pulls the lever, one of 27 toys comes out; the order letter wishes one part, the rest is free; no wrong toy |
+| `wrap` | Wrapping | the penguin wrappers | memory in rhythm: the penguins tap a sequence of papers on the beat, repeat it; in time earns stars; it grows |
+| `sleigh` | Loading the sleigh | Comète, the reindeer in charge of loading | the crane: a present swings over the sleigh, Go drops it; pile them straight, as high as possible |
+| `flight` | Take-off and delivery | Santa | everyone taps Go to take off; then three lanes in the sky: the picks change lane, dodge clouds, catch stars, Go drops the present when a chimney passes under |
 | `finale` | Merry Christmas | everyone | fireworks; nothing to do |
 
 ### The three picks and Go
@@ -143,22 +143,35 @@ its Promise resolves. None rejects.
 | Scene | Method | Role |
 |---|---|---|
 | outside | `openDoor()` → | the big arched door of the factory opens, warm light comes out |
-| mail | `mailLetter(pickId)` → | a letter with that seal arrives on the belt and waits |
-| mail | `mailSort(pickId, ok)` → | the waiting letter flies into that bag (`ok`), or bounces off it back to the belt (`!ok`) |
-| machine | `machineOrder(toyId \| null)` → | the letter of the order shows the toy wanted |
-| machine | `machineFeed(pickId)` → | a part of that colour drops into its hopper |
-| machine | `machineRun(toyId)` → | the lever goes down, the machine shakes and puffs, the toy comes out (any id of `toys.json`, funny ones too) |
-| wrap | `wrapShow(pickId)` → | a penguin lifts that roll of paper (0.6 s) |
-| wrap | `wrapAdd(pickId)` → | a strip of that paper goes on the present |
+| mail | `mailLetter(pickId)` → | the three sacks are identical; each stands on a place marked with a seal (left heart, middle tree, right star). The golden letter drops into the sack standing on that place |
+| mail | `mailShuffle(swaps, stepMs)` → | Madame Tampon swaps sacks: `swaps` is a list of `[placeA, placeB]` (pick ids), one swap every `stepMs`; resolves when the sacks stand still |
+| mail | `mailOpen(pickId, found)` → | the sack on that place opens: the golden letter flies out to the belt (`found`), or something funny pops out (a sock, a spring, a snowball) and the sack closes |
+| mail | `mailReveal(pickId)` → | hint: the sack on that place wiggles and glows a little |
+| machine | `machineOrder(wish \| null)` → | the order letter shows one wished part: `{ slot, pickId }` drawn as that part's picture; `null` clears it |
+| machine | `machineStage(slot \| null)` → | the three hoppers show the three parts of that slot (`"head"`, `"body"`, `"feet"`), each on its pick's colour; `null` empties them |
+| machine | `machineFeed(slot, pickId)` → | that part drops into the machine; a small window shows the toy growing |
+| machine | `machineRun(toy)` → | the lever goes down, the machine shakes and puffs, the toy `{ head, body, feet }` (pick ids) comes out assembled and shows off (rolls, hops, flies a little) |
+| wrap | `wrapBeat(beatMs \| null)` | the penguins bob on that beat and a soft tick marks it; `null` stops |
+| wrap | `wrapShow(pickId)` → | a penguin lifts that roll of paper, on the beat (resolves after one beat) |
+| wrap | `wrapAdd(pickId, onBeat)` → | a strip of that paper goes on the present; `onBeat` adds a sparkle and a little star on the present |
 | wrap | `wrapFinish(ok)` → | the present gets its bow (`ok`), or the paper pops into confetti and a penguin ends up wearing it |
-| sleigh | `sleighOffer(size)` → | a present of size 1, 2 or 3 arrives, its size shown as dots |
-| sleigh | `sleighLoad(side, diff)` → | it goes `"left"` or `"right"`; the sleigh then leans by `diff` (right minus left, in size units) |
-| sleigh | `sleighSpill()` → | the sleigh leans too far: the last present slides off into the snow, softly |
-| sleigh | `sleighReady()` → | the reindeer are harnessed, bells |
+| sleigh | `sleighSwing(size, periodMs)` → | a present of size 1, 2 or 3 hangs from Comète's crane and swings left-right over the sleigh, one full swing every `periodMs`; resolves once it swings |
+| sleigh | `sleighDrop()` → `{ offset }` | the crane lets go now; resolves at once with where the present was, from -1 (far left) to 1 (far right), 0 above the middle of the pile |
+| sleigh | `sleighLand(kind, lean)` → | the present lands: `"perfect"` (square on the pile, sparkle), `"ok"` (on the pile, off-centre), `"slip"` (beside the sleigh, softly into the snow drift; Comète puts it back on the belt). The pile then leans by `lean` (-1 to 1) and sways |
+| sleigh | `sleighSpill()` → | the pile leans too far: the top present slides off into the snow, softly, and the pile straightens |
+| sleigh | `sleighReady()` → | the pile is roped, the reindeer are harnessed, bells |
 | flight | `flightCharge(ratio)` | the magic gauge, 0 to 1 |
-| flight | `takeoff()` → | the roof opens, the sleigh rises into the night |
-| flight | `flightHouse(pickId, windowMs)` → | a house whose chimney has that colour comes under the sleigh; resolves after `windowMs`, when it is gone |
-| flight | `flightDrop(pickId, ok)` → | a present of that colour falls: into the chimney (`ok`, the windows light up) or on the roof into the snow |
+| flight | `takeoff()` → | the sleigh leaves through the big arch and rises into the night |
+| flight | `flightLane(pickId)` → | the sleigh glides to that lane (left, middle, right; 0.25 s) |
+| flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
+| flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
+| flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or onto a roof or a snowman (`!ok`, a puff of snow) |
+| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone waves; resolves after about 12 s |
+
+Timing games (sleigh, flight): the factory owns the motion, the engine owns the rules. The engine never
+guesses a position: it asks (`sleighDrop`) or decides lanes itself (`flightLane`, `flightSpawn`).
+Toy parts: `content/toys.json` is `{ slots: ["head","body","feet"], parts: { head: { red: "bear", green: "rabbit", yellow: "dragon" }, body: { red: "spots", green: "stripes", yellow: "spring" }, feet: { red: "wheels", green: "rocket", yellow: "flippers" } } }`;
+the factory draws the nine parts by those ids, the packs name them.
 | finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone waves; resolves after about 12 s |
 
 `web/demo.html` mounts the factory alone and triggers everything from the keyboard, with no server
