@@ -218,6 +218,7 @@ export function checkLanguage(dir, data, reference = null) {
     if (pack.macVoice != null && !isText(pack.macVoice)) problem(`${file}: « macVoice » doit être le nom d'une voix du Mac`);
 
     const keys = new Map();
+    const said = new Map(); // a word a child may say → the pick it names
     for (const id of pickIds) {
       const p = pack.picks?.[id];
       const where = `${file}: pick « ${id} »`;
@@ -227,6 +228,15 @@ export function checkLanguage(dir, data, reference = null) {
       }
       if (!isText(p.label)) problem(`${where}: « label » (nom à l'écran) manquant`);
       checkSpeech(problem, p.spoken, `${where} (spoken)`);
+      // The words a child may say for this pick in voice play, besides its colour: its seal, its place.
+      if (!Array.isArray(p.words) || !p.words.length || !p.words.every(isText)) {
+        problem(`${where}: « words » doit donner les mots dits à la voix pour cette couleur : son symbole, sa place (gauche, milieu, droite)`);
+      } else {
+        for (const word of [p.spoken, p.label, ...p.words].filter(isText).map(plain)) {
+          if (said.has(word) && said.get(word) !== id) problem(`${where}: le mot « ${word} » désigne déjà « ${said.get(word)} »`);
+          else said.set(word, id);
+        }
+      }
       const key = String(p.key ?? '');
       if (!/^\p{Ll}$/u.test(key)) problem(`${where}: la touche doit être une seule lettre minuscule (« ${key} »)`);
       else if (RESERVED_KEYS.includes(key)) problem(`${where}: la touche « ${key} » est réservée (micro)`);
@@ -241,7 +251,7 @@ export function checkLanguage(dir, data, reference = null) {
     }
     for (const id of modes) {
       const mode = pack.modes?.[id];
-      if (!isText(mode?.label) || !isText(mode?.hint)) problem(`${file}: jeu « modes.${id} » sans « label » ou sans « hint »`);
+      if (!isText(mode?.label) || (id !== 'story' && !isText(mode?.hint))) problem(`${file}: jeu « modes.${id} » sans « label » ou sans « hint »`);
     }
     for (const id of Object.keys(pack.modes ?? {})) if (!modes.includes(id)) problem(`${file}: jeu « modes.${id} » inconnu`);
 
