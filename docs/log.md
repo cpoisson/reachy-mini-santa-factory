@@ -18,3 +18,4 @@
 - 2026-12-11: content: the foreman gets his sass back, in the five languages: lines, greeting, persona and its situations rewritten; tone rule of `AGENTS.md`, personality and translators' guide updated, #42.
 - 2026-12-11: voice play: a pick may be named by its place (left, middle, right) in the five languages, `words` in each pack, the guide's voice rules and the mail situations say so; Micro Duck's bag gag once per mail game, after the last letter; the machine makes three toys at most, #40.
 - 2026-12-11: contract: the story mode of the menu has a label and no hint; its book shows a capture of the game, #36.
+- 2026-12-11: contract: the music also steps back while the microphone is open; the duck level follows the new music, #39.
