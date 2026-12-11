@@ -199,7 +199,7 @@ export function buildFlight(env) {
   }
 
   // ---- the duck rides along --------------------------------------------------------------------
-  const duckSpot = { x: -4.4, z: 4.2, yaw: 0.5 };
+  const duckSpot = { x: -4.6, z: 2.4, yaw: 0.5 };
   async function ride(task, duck) {
     const d = duck.group;
     duck.play("jump");

@@ -231,7 +231,7 @@ export function buildSleighScene(env) {
   }
 
   // ---- the duck hides in the sack ----------------------------------------------------------------
-  const duckSpot = { x: -4.4, z: 4.2, yaw: 0.5 };
+  const duckSpot = { x: -4.6, z: 2.4, yaw: 0.5 };
   async function hideInSack(task, duck) {
     const d = duck.group;
     await walk(task, duck, -2.4, 1.2, Math.PI / 2);
