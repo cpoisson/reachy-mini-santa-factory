@@ -1,20 +1,24 @@
-// Mail sorting with Madame Tampon: the shell game. Three identical mail sacks stand on three
+// Mail sorting with Madame Stamp: the shell game. Three identical mail sacks stand on three
 // places marked with a seal (left heart, middle tree, right star). The golden letter drops into one
-// sack, Madame Tampon shuffles them (pointing with her six arms, the sacks leapfrog each other),
+// sack, Madame Stamp shuffles them (pointing with her six arms, the sacks leapfrog each other),
 // then a sack opens: the golden letter flies out, or something funny pops out.
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
 import { mat, mesh, group, G, lathe, roundedBox, contactShadow } from "./mats.js";
-import { badge, buildShelves, buildDatasetPile, buildHubBoard, buildBaubles, hangingSign, glowSprite } from "./props.js";
+import { badge, buildShelves, buildSackPile, buildHubBoard, buildBaubles, hangingSign, glowSprite } from "./props.js";
 import { envelopeTexture, canvasTexture, duckLetterTexture, stripesTexture } from "./textures.js";
 import { sealGeometry } from "./seals.js";
 import { createTampon } from "./hosts.js";
+import { holdInBeak, BEAK_LETTER } from "./duck.js";
 import { ease } from "./tasks.js";
 import { arc, walk, pulser, drop } from "./kit.js";
 
 const BELT_Y = 3.3, BELT_Z = -3.7;
-const WAIT_X = -6.6; // where the letter stops on the belt before it jumps into a sack
+const WAIT_X = -5.5; // where the letter stops on the belt before it jumps into a sack
+// the inner face of the house's front wall, in this stage, where the belt comes in through a hatch;
+// and the opening of the post box on the right, where the found letters leave
+const HATCH_IN = -7.18 + 0.75, HATCH_OUT = 9.3;
 const PLACE_Z = 1.3, PLACE_DX = 3.9, PED_H = 0.34;
 const SACK_TOP = 2.55; // the mouth of a sack, above its pedestal
 const DAIS_H = 1.0;
@@ -29,12 +33,12 @@ export function buildMail(env) {
   const shelfLabels = [1, 2, 3, 4, 5, 6].map((i) => T(`shelf${i}`, ["Modèle ourson", "Modèle fusée", "Modèle petit train", "Modèle canard géant", "Petits modèles", "Très grands modèles"][i - 1]));
   buildShelves(g, shelfLabels, { p: [-4.4, 0, -8.15], w: 7, rows: 3 });
   buildHubBoard(g, T("decorHub", "Hub"), T("decorHubBoard", "Livraisons de la nuit"), picks, [4.6, 5.2, -8.7]);
-  buildDatasetPile(g, T("decorDatasets", "Datasets"), [-9.4, 0, -5.4], 0.5);
-  buildDatasetPile(g, T("decorDatasets", "Datasets"), [9.6, 0, -6.0], -0.4);
+  buildSackPile(g, T("decorSacks", "Lettres"), [-9.4, 0, -5.4], 0.5);
+  buildSackPile(g, T("decorSacks", "Lettres"), [9.6, 0, -6.0], -0.4);
   buildBaubles(g, [[-2.5, 9.2, -6, 0, 0.5], [1.0, 9.8, -7, 1, 0.55], [8, 9.4, -4, 2, 0.5]], 14.3);
   hangingSign(g, T("decorMail", "Courrier"), { p: [-4.4, 7.3, -7.95], w: 3.6, h: 0.85 });
 
-  // the sorting belt runs right across the room, behind Madame Tampon: letters come in from the
+  // the sorting belt runs right across the room, behind Madame Stamp: letters come in from the
   // left, the found ones leave on the right
   const beltTex = canvasTexture(64, 64, (c, w, h) => {
     c.fillStyle = "#3a3436";
@@ -42,7 +46,7 @@ export function buildMail(env) {
     c.fillStyle = "#4a4446";
     c.fillRect(0, 0, w / 2, h);
   }, { repeat: [36, 1] });
-  const BX0 = -12.5, BX1 = 12.5, BL = BX1 - BX0, BC = (BX0 + BX1) / 2;
+  const BX0 = HATCH_IN - 0.7, BX1 = HATCH_OUT + 1.5, BL = BX1 - BX0, BC = (BX0 + BX1) / 2;
   mesh(G.box(), [mat("#2a2628"), mat("#2a2628"), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.75 }), mat("#2a2628"), mat("#2a2628"), mat("#2a2628")], {
     p: [BC, BELT_Y - 0.12, BELT_Z], s: [BL, 0.24, 1.5], parent: g, receive: true,
   });
@@ -52,7 +56,126 @@ export function buildMail(env) {
     mesh(roundedBox(BL + 0.4, 0.42, 0.22, 0.08), frameM, { p: [BC, BELT_Y - 0.16, BELT_Z + z], parent: g });
     mesh(G.cyl(8), brassM, { p: [BC, BELT_Y + 0.08, BELT_Z + z], s: [0.05, BL + 0.4, 0.05], r: [0, 0, Math.PI / 2], parent: g, shadow: false });
   }
-  for (const x of [-11.4, -6.6, -2, 2, 6.6, 11.4]) for (const z of [-0.7, 0.7]) mesh(G.cyl(8), mat("#2b2522", { metalness: 0.4, roughness: 0.5 }), { p: [x, (BELT_Y - 0.3) / 2, BELT_Z + z], s: [0.1, BELT_Y - 0.3, 0.1], parent: g });
+  for (const x of [-5.4, -2, 2, 6.2]) for (const z of [-0.7, 0.7]) mesh(G.cyl(8), mat("#2b2522", { metalness: 0.4, roughness: 0.5 }), { p: [x, (BELT_Y - 0.3) / 2, BELT_Z + z], s: [0.1, BELT_Y - 0.3, 0.1], parent: g });
+
+  // ---- the hatches: the belt comes in through the front wall, under an arch with a dark tunnel and
+  // rubber flaps, and leaves into a red post box on the right. The flaps swing when a letter goes
+  // through, and the lamp over the arch lights up: no letter ever appears out of nothing.
+  const hatches = [];
+  const hatchWood = mat("#7a3b22", { roughness: 0.7 });
+  const postRed = mat("#c8262e", { roughness: 0.45, metalness: 0.05 });
+  const tunnelM = new THREE.MeshStandardMaterial({ color: "#0d0a0b", roughness: 1, side: THREE.BackSide });
+  const flapM = mat("#2c2a30", { roughness: 0.55, metalness: 0.1 });
+  const noFace = new THREE.MeshBasicMaterial({ visible: false }); // the housing's front: the arch shows its inside
+  const plaqueTex = canvasTexture(128, 96, (c, w, h) => {
+    c.fillStyle = "#fff3d6";
+    c.beginPath();
+    c.roundRect(4, 4, w - 8, h - 8, 14);
+    c.fill();
+    c.strokeStyle = "#c9973f";
+    c.lineWidth = 6;
+    c.stroke();
+    c.strokeStyle = "#c42a33";
+    c.lineWidth = 7;
+    c.lineJoin = "round";
+    c.strokeRect(30, 26, 68, 46);
+    c.beginPath();
+    c.moveTo(30, 28);
+    c.lineTo(64, 54);
+    c.lineTo(98, 28);
+    c.stroke();
+  });
+  const OPEN_W = 2.1, OPEN_Y0 = BELT_Y - 0.02, OPEN_Y1 = BELT_Y + 1.3, ARCH_R = OPEN_W / 2;
+  // `x`: where the opening is on the belt; `dir`: +1 opens towards +x (the wall on the left), -1
+  // towards -x (the post box on the right); `depth`: how far the housing goes back; `floor`: it
+  // stands on the floor (a post box) instead of hanging on the wall
+  function buildHatch(x, dir, depth, floor) {
+    const h = group(g, { p: [x, 0, BELT_Z], r: [0, dir > 0 ? 0 : Math.PI, 0], name: "mail-hatch" });
+    const top = OPEN_Y1 + ARCH_R + 0.35, bottom = floor ? 0 : OPEN_Y0 - 0.55, W = OPEN_W + 0.7;
+    // the housing, and its dark inside seen through the arch
+    const shell = floor ? postRed : hatchWood;
+    mesh(G.box(), [noFace, shell, shell, shell, shell, shell], { p: [-depth / 2 - 0.02, (top + bottom) / 2, 0], s: [depth, top - bottom, W], parent: h });
+    mesh(G.box(), tunnelM, { p: [-depth / 2 + 0.05, (OPEN_Y0 + top) / 2, 0], s: [depth + 0.08, top - OPEN_Y0 - 0.1, OPEN_W + 0.02], parent: h, shadow: false });
+    // the front: a frame with an arched hole, a brass trim round the arch
+    const shape = new THREE.Shape();
+    shape.moveTo(-W / 2, bottom);
+    shape.lineTo(W / 2, bottom);
+    shape.lineTo(W / 2, top + 0.25);
+    shape.lineTo(-W / 2, top + 0.25);
+    shape.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(-OPEN_W / 2, OPEN_Y0 - 0.3);
+    hole.lineTo(OPEN_W / 2, OPEN_Y0 - 0.3);
+    hole.lineTo(OPEN_W / 2, OPEN_Y1);
+    hole.absarc(0, OPEN_Y1, ARCH_R, 0, Math.PI, false);
+    hole.lineTo(-OPEN_W / 2, OPEN_Y0 - 0.3);
+    shape.holes.push(hole);
+    const frameGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2, curveSegments: 24 });
+    mesh(frameGeo, floor ? postRed : frameM, { r: [0, Math.PI / 2, 0], p: [-0.08, 0, 0], parent: h });
+    mesh(G.torus(0.07, Math.PI, 28), brassM, { p: [0.2, OPEN_Y1, 0], s: ARCH_R + 0.06, r: [0, Math.PI / 2, 0], parent: h, shadow: false });
+    for (const z of [-1, 1]) mesh(G.box(), brassM, { p: [0.2, (OPEN_Y0 + OPEN_Y1) / 2, z * (OPEN_W / 2 + 0.06)], s: [0.08, OPEN_Y1 - OPEN_Y0, 0.08], parent: h, shadow: false });
+    // the rubber flaps, hanging from a rail at the top of the straight part
+    mesh(G.cyl(8), brassM, { p: [0.12, OPEN_Y1, 0], s: [0.05, OPEN_W, 0.05], r: [Math.PI / 2, 0, 0], parent: h, shadow: false });
+    const flaps = [];
+    const N = 5, fw = OPEN_W / N, len = OPEN_Y1 - OPEN_Y0 - 0.04;
+    for (let i = 0; i < N; i++) {
+      const z = -OPEN_W / 2 + fw * (i + 0.5);
+      const pivot = group(h, { p: [0.1, OPEN_Y1, z] });
+      mesh(G.box(), flapM, { p: [0, -len / 2, 0], s: [0.035, len, fw - 0.025], parent: pivot });
+      flaps.push({ pivot, z, a: 0, v: 0 });
+    }
+    // the lamp over the arch, and a plaque with an envelope
+    const bulbM = mat("#ffe2a0", { emissive: "#ffb648", emissiveIntensity: 0.4, roughness: 0.3 });
+    mesh(G.sphere(14), bulbM, { p: [0.25, top + 0.55, 0], s: [0.26, 0.2, 0.26], parent: h, shadow: false });
+    mesh(G.cyl(12), brassM, { p: [0.25, top + 0.38, 0], s: [0.3, 0.1, 0.3], parent: h, shadow: false });
+    const glow = glowSprite("#ffc46e", 2.2, 0.1);
+    glow.position.set(0.3, top + 0.55, 0);
+    h.add(glow);
+    const plaque = mesh(G.plane(), new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.6 }), { p: [0.24, top - 0.05, 0], s: [0.85, 0.64, 1], r: [0, Math.PI / 2, 0], parent: h, shadow: false });
+    void plaque;
+    if (floor) {
+      // a post box: a rounded cap and a golden band
+      mesh(G.cyl(24, 1), postRed, { p: [-depth / 2 - 0.02, top + 0.32, 0], s: [W * 0.55, 0.12, W * 0.55], parent: h });
+      mesh(G.box(), brassM, { p: [-depth / 2 - 0.02, 1.0, 0], s: [depth + 0.04, 0.12, W + 0.04], parent: h, shadow: false });
+    }
+    hatches.push({ group: h, flaps, bulbM, glow, light: 0 });
+  }
+  buildHatch(HATCH_IN, 1, 0.75, false);
+  buildHatch(HATCH_OUT, -1, 1.7, true);
+  const hv = new THREE.Vector3();
+  // the flaps follow the letters going through, on a spring; the lamp lights while one is near
+  function driveHatches(dt) {
+    for (const hh of hatches) {
+      let near = 0;
+      hh.group.updateWorldMatrix(true, false);
+      const inside = [];
+      for (const L of letters) {
+        hv.copy(L.position);
+        g.localToWorld(hv);
+        hh.group.worldToLocal(hv);
+        const prev = L.userData.hatchX?.get(hh) ?? hv.x;
+        (L.userData.hatchX ??= new Map()).set(hh, hv.x);
+        if (Math.abs(hv.y - (OPEN_Y0 + 0.6)) > 1.4 || Math.abs(hv.z) > OPEN_W) continue;
+        near = Math.max(near, 1 - Math.min(1, Math.abs(hv.x) / 2.4));
+        inside.push({ x: hv.x, z: hv.z, dir: Math.sign(hv.x - prev) || 1 });
+      }
+      for (const f of hh.flaps) {
+        let want = 0;
+        for (const l of inside) {
+          if (Math.abs(l.z - f.z) > 0.85) continue;
+          const k = 1 - Math.min(1, Math.abs(l.x) / 0.95); // the letter is 1.5 long: it pushes them on its whole way through
+          want = l.dir * 1.15 * Math.sqrt(k);
+        }
+        f.v += ((want - f.a) * 70 - f.v * 7) * dt;
+        f.a += f.v * dt;
+        f.a = Math.max(-1.3, Math.min(1.3, f.a));
+        f.pivot.rotation.z = f.a;
+      }
+      hh.light += (near - hh.light) * Math.min(1, dt * 6);
+      hh.bulbM.emissiveIntensity = 0.4 + hh.light * 3.2;
+      hh.glow.material.opacity = 0.1 + hh.light * 0.7;
+    }
+  }
 
   // ---- the three places ---------------------------------------------------------------------
   // a round painted pedestal in the colour of the pick, a golden rim, and a slanted plaque with
@@ -211,7 +334,7 @@ export function buildMail(env) {
   }
   resetSacks();
 
-  // ---- Madame Tampon, on a little dais behind the middle sack -----------------------------------
+  // ---- Madame Stamp, on a little dais behind the middle sack -----------------------------------
   const dais = group(g, { p: [0, 0, -1.9] });
   contactShadow(dais, 3.2, 2.6, 0.5);
   mesh(lathe([[0, 0], [1.15, 0], [1.2, 0.1], [1.05, 0.2], [1.0, DAIS_H - 0.12], [1.12, DAIS_H - 0.06], [1.12, DAIS_H], [0, DAIS_H]], 32), mat("#6b4129", { roughness: 0.7 }), { parent: dais, receive: true });
@@ -271,6 +394,10 @@ export function buildMail(env) {
 
   // ---- the golden letter ------------------------------------------------------------------------
   const letters = new Set();
+  // a letter starts in the tunnel behind the wall and ends in the post box: hidden at both ends
+  const LETTER_FROM = HATCH_IN - 1.4, LETTER_TO = HATCH_OUT + 0.95;
+  // its glow and its trail only in the room, never through the wall or the post box
+  const inRoom = (L) => THREE.MathUtils.smoothstep(L.position.x, HATCH_IN - 0.6, HATCH_IN + 0.6) * (1 - THREE.MathUtils.smoothstep(L.position.x, HATCH_OUT - 0.6, HATCH_OUT + 0.6));
   const goldPaper = new THREE.MeshStandardMaterial({ map: envelopeTexture(), color: "#ffe08a", emissive: "#ffb21e", emissiveIntensity: 0.45, metalness: 0.35, roughness: 0.35 });
   const goldEdge = mat("#f2c14e", { metalness: 0.6, roughness: 0.3, emissive: "#a86a00", emissiveIntensity: 0.3 });
   const heartGeo = sealGeometry("heart", 1, 0.08);
@@ -306,7 +433,7 @@ export function buildMail(env) {
     for (const L of [...letters]) removeLetter(L);
     letterSack = null;
     const L = makeLetter();
-    L.position.set(-12.5, BELT_Y + 0.62, BELT_Z);
+    L.position.set(LETTER_FROM, BELT_Y + 0.62, BELT_Z);
     L.rotation.set(-0.3, 0, 0);
     trailing.add(L);
     task.finally(() => {
@@ -315,11 +442,11 @@ export function buildMail(env) {
       sack.squash.scale.set(1, 1, 1);
     });
     env.sfx("whoosh");
-    await task.tween(1000, (k) => {
-      L.position.x = -12.5 + (WAIT_X + 12.5) * k;
+    await task.tween(1300, (k) => {
+      L.position.x = LETTER_FROM + (WAIT_X - LETTER_FROM) * k;
       L.position.y = BELT_Y + 0.62 + Math.abs(Math.sin(k * 12)) * 0.06;
       beltTex.offset.x -= 0.012;
-    }, ease.out);
+    }, ease.inOut);
     env.sfx("ding");
     env.fx.sparkle(stage.world(WAIT_X, BELT_Y + 1, BELT_Z), { count: 30, colors: ["#ffd21e", "#fff6c8"], speed: 2.5, life: 0.9 });
     await task.wait(220);
@@ -390,7 +517,7 @@ export function buildMail(env) {
       await task.tween(dur, (k, raw) => {
         const lift = Math.sin(Math.PI * k);
         // sa goes from a to b in front and low, sb leaps from b to a over it, high and only a little
-        // back, so that it never touches Madame Tampon behind
+        // back, so that it never touches Madame Stamp behind
         sa.bag.position.set(fromA + (fromB - fromA) * k, PED_H + lift * (far ? 0.9 : 0.6), PLACE_Z + lift * 1.8);
         sb.bag.position.set(fromB + (fromA - fromB) * k, PED_H + lift * (far ? 2.5 : 2.2), PLACE_Z - lift * 0.6);
         sa.bag.rotation.z = -Math.sign(fromB - fromA) * lift * 0.22;
@@ -508,7 +635,7 @@ export function buildMail(env) {
       env.sfx("stamp");
       env.tasks.run("mail:stamp", (t) => host.stamp(t, 1));
       await task.tween(800, (k) => {
-        L.position.x = 4.2 + k * 9;
+        L.position.x = 4.2 + k * (LETTER_TO - 4.2);
         beltTex.offset.x -= 0.012;
       }, ease.in);
       return;
@@ -608,13 +735,14 @@ export function buildMail(env) {
   }
 
   // ---- story gag: Micro Duck trips head first into a bag, and climbs out with a mystery letter
-  // stuck on his head ---------------------------------------------------------------------------------
+  // in his beak ------------------------------------------------------------------------------------
   let stuck = null;
   function stickLetter(duck) {
     if (stuck) return;
     const paper = mat("#fff3d6", { roughness: 0.8 });
     const front = new THREE.MeshStandardMaterial({ map: duckLetterTexture(), roughness: 0.75 });
-    stuck = mesh(G.box(), [paper, paper, paper, paper, front, paper], { p: [0.04, 0.3, 0.24], s: [0.8, 0.56, 0.02], r: [-0.7, 0, 0.3], parent: duck.head, name: "duck-letter" });
+    stuck = mesh(G.box(), [paper, paper, paper, paper, front, paper], { s: [BEAK_LETTER.w, BEAK_LETTER.h, BEAK_LETTER.d], name: "duck-letter" });
+    holdInBeak(duck, stuck);
   }
   function unstickLetter() {
     if (!stuck) return;
@@ -700,11 +828,12 @@ export function buildMail(env) {
       for (const s of sacks) s.pulse.update(dt);
       for (const p of places.values()) p.pulse.update(dt);
       driveArms(dt);
-      for (const L of letters) L.userData.glow.material.opacity = 0.6 + Math.sin(t * 6) * 0.15;
+      for (const L of letters) L.userData.glow.material.opacity = (0.6 + Math.sin(t * 6) * 0.15) * inRoom(L);
+      driveHatches(dt);
       trailAcc += dt;
       if (trailing.size && trailAcc > 0.05) {
         trailAcc = 0;
-        for (const L of trailing) env.fx.sparkle(L.getWorldPosition(vA), { count: 2, colors: ["#ffd21e", "#fff6c8"], speed: 0.6, life: 0.8, size: 0.3 });
+        for (const L of trailing) if (inRoom(L) > 0.5) env.fx.sparkle(L.getWorldPosition(vA), { count: 2, colors: ["#ffd21e", "#fff6c8"], speed: 0.6, life: 0.8, size: 0.3 });
       }
     },
     // where the letter is now (for the demo)

@@ -2,12 +2,12 @@
 // once he has earned it, a green elf hat. Built from primitives for now. The interface stays
 // small so that a real model can replace it later:
 //
-//   createDuck() → { group, play(motion) → Promise, update(dt), head, hat, setHat(on) }
+//   createDuck() → { group, play(motion) → Promise, update(dt), head, beak, hat, setHat(on) }
 //
 // The real Micro Duck (web/assets/microduck.glb, through models.js) is loaded at once and swapped
 // in when ready; his gags are played with his joints. The primitive duck stays as the fallback
 // when the model cannot be loaded. `head` is an anchor at the centre of the head, in the same
-// units for both ducks: the hat and anything stuck on his head (the letter) live there.
+// units for both ducks: the hat lives there. `beak` is where he holds the mystery letter.
 //
 // play() animates the body only (the factory moves `group` around the scene). Motions:
 // idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack, and on the ice
@@ -19,6 +19,20 @@
 import * as THREE from "three";
 import { mat, mesh, group, G, white, addFace, blinker, addRim, contactShadow, roundedBox } from "./mats.js";
 import { loadDuck, setJoint } from "./models.js";
+
+// The mystery letter of the Story, held in his beak by its top edge: a small card, its face (the
+// duck-foot seal) turned up towards the cameras, which look down on him, and hanging below his eye,
+// in front of his scarf. `grip`: how much of it is inside the beak.
+export const BEAK_LETTER = { w: 0.74, h: 0.52, d: 0.02, tilt: -0.62, roll: 0.12, grip: 0.05 };
+/** Puts `obj` (a box of BEAK_LETTER's size, or any child) in his beak: it follows every head move. */
+export function holdInBeak(duck, obj) {
+  const { h, tilt, roll, grip } = BEAK_LETTER;
+  duck.beak.add(obj);
+  obj.rotation.set(tilt, 0, roll);
+  // its top edge in the beak: the centre hangs half a card below, along the card's own down
+  obj.position.set(0, -(h / 2 - grip), 0).applyEuler(obj.rotation);
+  return obj;
+}
 
 const REAL_SCALE = 10.2; // the real duck is 0.264 m tall: about 2.7 units, to read well on a big screen
 
@@ -55,6 +69,8 @@ export function createDuck() {
   const face = addFace(head, 0.33, { eyeY: 0.18, spread: 0.36, eyeSize: 0.16, smile: 0.0001, cheeks: true });
   face.smile.visible = false;
   const beak = group(head, { p: [0, -0.04, 0.3] });
+  // where he holds something in his beak, in the crown's frame (the real duck moves it to his own)
+  const holdAt = group(crown, { p: [0, -0.06, 0.38], name: "duck-beak" });
   mesh(G.sphere(12), orange, { p: [0, 0.02, 0.06], s: [0.17, 0.05, 0.14], parent: beak });
   const jaw = mesh(G.sphere(12), orange, { p: [0, -0.04, 0.04], s: [0.14, 0.04, 0.11], parent: beak });
   // elf hat: a green cone with a bent tip, a red cuff and a little golden bell
@@ -274,7 +290,7 @@ export function createDuck() {
   loadDuck()
     .then((model) => {
       if (!model) return;
-      real = realDuck(model, crown, scarf);
+      real = realDuck(model, crown, scarf, holdAt);
       real.setSkates(skatesOn);
       root.add(real.group);
       hop.visible = false;
@@ -296,7 +312,7 @@ export function createDuck() {
   }
 
   return {
-    group: root, play, update, hat, hatRest: HAT_REST, setHat, setSkates,
+    group: root, play, update, hat, hatRest: HAT_REST, setHat, setSkates, beak: holdAt,
     get mode() {
       return mode;
     },
@@ -315,7 +331,7 @@ export function createDuck() {
 // mirrored), so the legs are driven in "about +x" angles: hx > 0 swings the thigh back, kx > 0 the
 // shin back, and the ankle keeps the foot flat. Head: head_pitch > 0 nods down, neck_pitch > 0
 // leans back, head_yaw > 0 turns to his left (+x), head_roll > 0 tilts his head to his left.
-function realDuck(model, crown, scarfMat) {
+function realDuck(model, crown, scarfMat, holdAt) {
   const S = REAL_SCALE;
   const J = model.joints;
   const root = new THREE.Group();
@@ -368,6 +384,10 @@ function realDuck(model, crown, scarfMat) {
   const crownAt = anchor(J.head_roll, headCentre, 1.0 / S);
   crownAt.add(crown);
   crown.position.set(0, 0, 0);
+  // his beak: the head is a rounded box (±0.47 wide, ±0.3 high, ±0.63 deep in the crown's frame)
+  // with one round eye in the middle of its front (y −0.12…0.19); the seam of its lower shell, at
+  // the front under the eye, is his mouth. Measured on the GLB, as the hat's top of the head.
+  holdAt.position.set(0, -0.2, 0.55);
   // a red scarf round the bottom of the neck, its tail flying behind
   const neck = ownBox(J.neck_pitch);
   const nc = neck.getCenter(new THREE.Vector3());

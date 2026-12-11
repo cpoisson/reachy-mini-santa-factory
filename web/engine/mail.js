@@ -1,5 +1,5 @@
 // mail: the shell game. The golden letter drops into the sack on one place (heart, tree, star);
-// Madame Tampon swaps the sacks, more and faster letter after letter; find the sack. A wrong sack
+// Madame Stamp swaps the sacks, more and faster letter after letter; find the sack. A wrong sack
 // lets something funny pop out: pick again among the others; after two, the right sack wiggles.
 
 import { worry, carry, badge } from "./thread.js";
@@ -15,16 +15,16 @@ export function followSack(place, swaps) {
 }
 
 /**
- * The shuffle of letter `i` (0 for the first): `count` swaps, one every `stepMs`. Two slow swaps
- * first, then one more swap every two letters and a little faster each time, up to `cfg.swaps[1]`
- * swaps and `cfg.stepMs[1]` ms.
+ * The shuffle of letter `i` (0 for the first): `count` swaps, one every `stepMs`. Three letters
+ * make a game: the first is easy (`cfg.swaps[0]` slow swaps), the second is faster, the third has
+ * more swaps and is faster still (`cfg.swaps[1]` swaps, `cfg.stepMs[1]` ms).
  */
 export function mailLevel(i, cfg = {}) {
-  const [fewest, most] = cfg.swaps ?? [2, 7];
-  const [slowest, fastest] = cfg.stepMs ?? [1000, 420];
+  const [fewest, most] = cfg.swaps ?? [2, 4];
+  const [slowest, fastest] = cfg.stepMs ?? [1000, 700];
   return {
-    count: Math.min(most, fewest + Math.floor(i / 2)),
-    stepMs: Math.round(Math.max(fastest, slowest - (i * (slowest - fastest)) / 9)),
+    count: Math.min(most, fewest + Math.max(0, i - 1) * 2),
+    stepMs: Math.round(Math.max(fastest, slowest - (i * (slowest - fastest)) / 2)),
   };
 }
 
@@ -54,19 +54,20 @@ export function makeSwaps(count, place, places, randInt) {
 
 export async function playMail(ctx, cfg) {
   await ctx.act("goTo", "mail");
-  await worry(ctx, cfg, "mail"); // Madame Tampon has lost a letter
+  await worry(ctx, cfg, "mail"); // Madame Stamp has lost a letter
   if (cfg.intro) await ctx.say("mail_intro");
   const letters = cfg.letters;
   const places = ctx.pickIds;
   let found = 0;
-  let lastCount = 0;
+  let lastCount = 0, lastStep = Infinity;
   ctx.fx("setCount", { n: 0, total: letters });
   for (let i = 0; i < letters; i++) {
     await ctx.turn.begin();
     const { count, stepMs } = mailLevel(i, cfg);
     if (i === 0) await ctx.say("mail_watch");
-    else if (count > lastCount) await ctx.say("mail_faster");
+    else if (count > lastCount || stepMs < lastStep) await ctx.say("mail_faster");
     lastCount = count;
+    lastStep = stepMs;
     const start = ctx.randomItem(places);
     ctx.fx("setPicks", null);
     await ctx.act("mailLetter", start);
@@ -107,10 +108,10 @@ export async function playMail(ctx, cfg) {
   if (cfg.intro) {
     ctx.look("screen");
     if (cfg.mode === "story") {
-      // The Story: he climbs out of the bag with a letter stuck on his head, a duck-foot seal. Kept for later.
+      // The Story: he climbs out of the bag with a letter in his beak, a duck-foot seal. Kept for later.
       await ctx.together(ctx.say("duck_bag"), ctx.act("duck", "letter"));
       await ctx.say("story_letter");
-      carry(ctx, cfg, true); // it was the lost letter: he carries it from now on, on his head
+      carry(ctx, cfg, true); // it was the lost letter: he carries it from now on, in his beak
       await badge(ctx, cfg, "mail");
     } else {
       await ctx.together(ctx.say("duck_bag"), ctx.act("duck", "fall_in_bag"));

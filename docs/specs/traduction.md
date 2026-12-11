@@ -55,8 +55,8 @@ pas.
   `playKeysHint` disent en une ligne à un parent ce que fait chaque façon de jouer, et quand le micro du
   robot est ouvert. `playersNote` dit où vont les noms, et que d'autres applications du robot ouvertes
   dans ce navigateur peuvent les lire.
-- Les textes du décor (`decorHub`, `decorDatasets`, `decorModels`...) sont des clins d'œil : « Hub »
-  et « Datasets » peuvent rester tels quels.
+- Les textes du décor (`decorHub`, `decorSacks`, `decorModels`...) : « Hub » est un clin d'œil et peut
+  rester tel quel ; `decorSacks` est l'étiquette des sacs de lettres, en mots simples de Noël.
 
 ## Le ton
 

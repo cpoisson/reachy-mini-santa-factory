@@ -103,7 +103,7 @@ test("outside: nothing but Go opens the door", T, async () => {
 // ---- mail: the shell game ---------------------------------------------------------------------
 
 test("mail: the letter drops in a sack, the sacks are swapped, the child finds it; Story and solo numbers", T, async () => {
-  for (const [f, letters] of [[await story(), 5], [await solo("mail"), 10]]) {
+  for (const [f, letters] of [[await story(), 3], [await solo("mail"), 3]]) {
     const dropped = f.calls("mailLetter").map(([p]) => p);
     const shuffles = f.calls("mailShuffle");
     const opened = f.calls("mailOpen");
@@ -129,9 +129,10 @@ test("mail: followSack follows the sack through every swap", () => {
   assert.equal(followSack("red", [["red", "green"], ["yellow", "green"], ["red", "yellow"]]), "red");
 });
 
-test("mail: the ramp starts with two slow swaps and gets faster, with more swaps; the first swap moves the letter", T, async () => {
-  assert.deepEqual(mailLevel(0, { swaps: [2, 7], stepMs: [1000, 420] }), { count: 2, stepMs: 1000 });
-  assert.deepEqual(mailLevel(30, { swaps: [2, 7], stepMs: [1000, 420] }), { count: 7, stepMs: 420 });
+test("mail: three letters, one easy, one faster, one with more swaps; the first swap moves the letter", T, async () => {
+  const cfg = { swaps: [2, 4], stepMs: [1000, 700] };
+  assert.deepEqual([0, 1, 2].map((i) => mailLevel(i, cfg)), [{ count: 2, stepMs: 1000 }, { count: 2, stepMs: 850 }, { count: 4, stepMs: 700 }]);
+  assert.deepEqual(mailLevel(30, cfg), { count: 4, stepMs: 700 });
   const f = await solo("mail");
   const shuffles = before(f, "mailShuffle", "mail_done");
   const counts = shuffles.map(([s]) => s.length);
@@ -140,14 +141,15 @@ test("mail: the ramp starts with two slow swaps and gets faster, with more swaps
   assert.equal(steps[0], 1000);
   assert.ok(counts.every((n, i) => i === 0 || n >= counts[i - 1]));
   assert.ok(steps.every((n, i) => i === 0 || n <= steps[i - 1]));
-  assert.ok(counts.at(-1) >= 6 && steps.at(-1) < 500);
+  assert.deepEqual(counts, [2, 2, 4]);
+  assert.deepEqual(steps, [1000, 850, 700]);
   const dropped = f.calls("mailLetter").map(([p]) => p);
   shuffles.forEach(([swaps], i) => {
     assert.ok(swaps[0].includes(dropped[i]), "the first swap moves the letter's sack");
     assert.ok(swaps.every(([a, b]) => a !== b));
     assert.ok(swaps.every((s, k) => k === 0 || [...s].sort().join() !== [...swaps[k - 1]].sort().join()), "never the same swap twice in a row");
   });
-  // Story is shorter and easier; Madame Tampon speeds up out loud
+  // the Story plays the same three letters; Madame Stamp speeds up out loud
   const s = await story();
   assert.ok(s.calls("mailShuffle").every(([swaps]) => swaps.length <= 4));
   assert.ok(f.cats().includes("mail_faster"));
@@ -208,7 +210,7 @@ test("mail: played by voice, the shell game is the same", T, async () => {
   const voiced = await solo("mail", { io: { random: seeded(3) } }, voice());
   const ramp = (f) => before(f, "mailShuffle", "mail_done").map(([swaps, ms]) => [swaps.length, ms]);
   assert.deepEqual(ramp(voiced), ramp(keys));
-  assert.equal(count(voiced.cats(), "mail_find"), 10 + 1); // said at every letter, by voice
+  assert.equal(count(voiced.cats(), "mail_find"), 3 + 1); // said at every letter, by voice (and the next pass starts)
 });
 
 // ---- machine: the toy inventor ------------------------------------------------------------------

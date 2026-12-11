@@ -190,9 +190,9 @@ test("several players: the sleigh, the machine (each slot) and the wrap pass the
     assert.ok(lines.every((x, i) => x === (i % 2 === 0 ? "one" : "two")), id);
   }
   const f = await play({ script: [bot({ menu: "1", stopAfter: "wrap_done" })] }, makeContent({ players: 2 }));
-  // mail 5, machine 2 toys of three slots, wrap 3: fourteen children in a row
-  assert.ok(turnLines(f).length >= 14);
-  assert.deepEqual(turnLines(f).slice(0, 14), Array.from({ length: 14 }, (_, i) => (i % 2 === 0 ? "one" : "two")));
+  // mail 3, machine 2 toys of three slots, wrap 3: twelve children in a row
+  assert.ok(turnLines(f).length >= 12);
+  assert.deepEqual(turnLines(f).slice(0, 12), Array.from({ length: 12 }, (_, i) => (i % 2 === 0 ? "one" : "two")));
 });
 
 test("several players: the flight is for everyone, no turn", T, async () => {
@@ -203,7 +203,7 @@ test("several players: the flight is for everyone, no turn", T, async () => {
 test("several players in Story: the turn goes on from one scene to the next", T, async () => {
   const f = await play({ script: [bot({ menu: "1", stopAfter: "bye" })] }, makeContent({ players: 2 }));
   const lines = turnLines(f);
-  assert.ok(lines.length >= 6 + 2 + 3 + 6);
+  assert.ok(lines.length >= 4 + 2 + 3 + 6); // three letters at the mail
   assert.ok(lines.every((x, i) => x === (i % 2 === 0 ? "one" : "two")));
 });
 
@@ -255,7 +255,7 @@ test("a failing animation does not block the Story", T, async () => {
     },
   });
   assert.ok(f.cats().includes("bye"));
-  assert.equal(f.calls("mailOpen").filter(([, ok]) => ok).length, 5);
+  assert.equal(f.calls("mailOpen").filter(([, ok]) => ok).length, 3);
 });
 
 test("a failing store, gesture or look does not block the game", T, async () => {

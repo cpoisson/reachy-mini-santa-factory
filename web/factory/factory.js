@@ -154,9 +154,25 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   rail.place(world, "outside");
 
   let current = "outside";
-  function placeDuck(id = current) {
+  // Puts Micro Duck on his spot in scene `id`. A stage with `keepDuck` (the rink) keeps him where
+  // he already is on it: he gets up there and its own idle takes him on, with no jump. While the
+  // camera leaves the rink (`pendingDuck`), he stays on the ice until it can no longer see him.
+  let pendingDuck = null;
+  function placeDuck(id = current, force = false) {
     const s = S[id];
     if (!s) return;
+    if (pendingDuck && !force) {
+      if (pendingDuck === id) return;
+      pendingDuck = null;
+    }
+    if (force) pendingDuck = null;
+    if (s.keepDuck && duck.group.parent === s.stage.group && duck.group.visible) {
+      duck.group.rotation.x = duck.group.rotation.z = 0;
+      duck.group.position.y = 0;
+      duck.setSkates(id === "outside");
+      duck.play("idle");
+      return;
+    }
     s.stage.group.add(duck.group);
     const sp = s.duckSpot;
     duck.group.position.set(sp.x, 0, sp.z);
@@ -176,7 +192,22 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   // ---- frame ------------------------------------------------------------------------------------
   const camPos = world.camera.position;
   const near = (s, d = 46) => s.stage.group.position.distanceTo(camPos) < d;
+  const frustum = new THREE.Frustum(), viewM = new THREE.Matrix4(), seen = new THREE.Sphere();
+  function duckInView() {
+    const cam = world.camera;
+    cam.updateMatrixWorld();
+    viewM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(viewM);
+    duck.group.getWorldPosition(seen.center).y += 1.2;
+    seen.radius = 2;
+    return frustum.intersectsSphere(seen);
+  }
   world.onFrame((dt, t) => {
+    if (pendingDuck && (pendingDuck !== current || !duckInView())) {
+      const id = pendingDuck;
+      pendingDuck = null;
+      if (id === current) placeDuck(id, true);
+    }
     duck.update(dt);
     beats.update(dt, t);
     box.update(dt, t);
@@ -265,8 +296,12 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     return tasks.run("ride", async (task) => {
       task.finally(() => {
         if (prev === "flight" && id !== "flight") S.flight.leave();
+        if (pendingDuck === id && current === id) placeDuck(id, true);
       });
-      placeDuck(id);
+      // leaving the rink, Micro Duck stays on the ice until the camera has left him behind
+      const onRink = prev === "outside" && id !== "outside" && duck.group.parent === S.outside.stage.group && duck.group.visible;
+      if (onRink) pendingDuck = id;
+      else placeDuck(id, true);
       s.enter?.();
       let extra = [];
       if (prev === "flight" && wasAirborne) {
@@ -357,14 +392,17 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       let name = String(gag);
       if (GAG_SCENE[name] && GAG_SCENE[name] !== current) name = "waddle";
       if (!GAG_SCENE[name] && !["waddle", "wave", "idle"].includes(name)) name = "waddle";
-      let stay = false;
+      let stay = false, done = false;
+      // cut short, he goes back to his spot; at the end of a gag he stays where it left him, on
+      // the floor of the stage (the slide on the rink ends by the snowman)
       task.finally(() => {
-        if (!stay && me === duckTask && task.aborted) placeDuck(current);
+        if (stay || me !== duckTask) return;
+        if (!done || duck.group.parent !== s.stage.group || !duck.group.visible) placeDuck(current);
       });
       // the duck starts from its spot, on the floor of the current stage (the spark can also
       // come from the sleigh, where he rides)
       const inSleigh = name === "spark" && duck.group.visible && duck.group.parent && duck.group.parent !== world.scene;
-      if (!inSleigh && (duck.group.parent !== s.stage.group || !duck.group.visible)) placeDuck(current);
+      if (!inSleigh && (duck.group.parent !== s.stage.group || !duck.group.visible)) placeDuck(current, true);
       duck.group.rotation.x = duck.group.rotation.z = 0;
       if (s.gags[name]) {
         stay = (await s.gags[name](task, duck)) === "stay";
@@ -378,7 +416,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
         if (name === "wave") env.sfx("quack");
         await duck.play(name);
       }
-      stay = stay || false;
+      done = true;
     });
   }
 
@@ -394,12 +432,15 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     const me = ++duckTask;
     return tasks.run("duck:story", async (task) => {
       const s = S[current];
+      let done = false;
       task.finally(() => {
-        if (me === duckTask && task.aborted) placeDuck(current);
+        if (me !== duckTask) return;
+        if (!done || duck.group.parent !== s.stage.group || !duck.group.visible) placeDuck(current);
       });
-      if (duck.group.parent !== s.stage.group || !duck.group.visible) placeDuck(current);
+      if (duck.group.parent !== s.stage.group || !duck.group.visible) placeDuck(current, true);
       duck.group.rotation.x = duck.group.rotation.z = 0;
       await beat.run(task, current, arg);
+      done = true;
     });
   }
 

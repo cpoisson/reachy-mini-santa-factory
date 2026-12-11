@@ -21,8 +21,8 @@ letter, no badge, no tray, and Micro Duck already wears his hat.
 
 Three threads, tied together at the end.
 
-1. **The mystery letter.** At the mail, Micro Duck comes out of a bag with a letter stuck on his
-   head, sealed with a duck foot. It stays on his head all evening and every workshop tries
+1. **The mystery letter.** At the mail, Micro Duck comes out of a bag with a letter in his beak,
+   sealed with a duck foot. He holds it in his beak all evening and every workshop tries
    something with it: the machine reads it and makes no toy, the penguins wrap it by mistake, Comète
    weighs it. Nobody guesses whose it is, and the foreman never says it. Santa opens it at the end:
    it is Micro Duck's own, and he wishes to be a real elf.
@@ -36,17 +36,17 @@ quotes (the hosts do not speak).
 
 | Workshop | Host | Worry | The children solve it by | Voice trait, quoted by the foreman |
 |---|---|---|---|---|
-| mail | Madame Tampon | A letter is missing from her count | finding the letters in the sacks; the missing one is the mystery letter | ends her sentences with her stamp: « tchac » (thunk, zack, zas, zás) |
+| mail | Madame Stamp | A letter is missing from her count | finding the letters in the sacks; the missing one is the mystery letter | ends her sentences with her stamp: « tchac » (thunk, zack, zas, zás) |
 | machine | Boulon | His machine coughed; he doubts it tonight | making toys that work | « normalement » in every sentence (in theory, eigentlich, en teoría, em princípio) |
 | wrap | the three penguins | They bicker about the beat: too fast, too slow, the third one sulks | playing the rhythm together | all three talk at once: yes, no, maybe |
 | sleigh | Comète | She fears the sleigh will leave late | loading the sleigh | says and counts everything twice |
 
 | Badge | Given by | What Micro Duck learned | Seen in |
 |---|---|---|---|
-| stamp | Madame Tampon | keep your eyes open | he is the one who found the lost letter |
+| stamp | Madame Stamp | keep your eyes open | he is the one who found the lost letter |
 | golden bolt | Boulon | wait for the right moment | he waits by the lever for Boulon's signal |
 | ribbon | the penguins | follow the beat | he hops on three parcels, one, two, three |
-| bell | Comète | do it gently | he catches the falling letter on his head, softly |
+| bell | Comète | do it gently | he catches the falling letter in his beak, softly |
 
 **The ending.** At the take-off the gauge sticks one tap short. The four badges light up one after
 the other, each sending a spark into the gauge, while the foreman says the four lessons; then the
@@ -63,25 +63,25 @@ French variant of each category. Durations are the longer of the line and what t
 |---|---|---|---|---|---|
 | 1 | outside | Christmas Eve | The clock shows seven; Micro Duck slides in on the ice, no hat | `story_eve` | |
 | 2 | outside | **new** The foreman's goal | (the slide has just happened) | `story_goal` « Mon objectif ce soir : zéro incident. Enfin, à partir de maintenant. » | 5 s |
-| 3 | mail | **new** Madame Tampon's worry | Thought bubble over her: a letter and a question mark. The tray appears: an empty envelope, four empty places | `story_mail_worry` « Madame Tampon a perdu une lettre. Elle dit : cherchez dans les sacs, tchac. » | 5 s |
-| 4 | mail | The game, then the bag gag (incident one) | Micro Duck climbs out of a bag, the letter on his head | `duck_bag`, `story_letter` | |
+| 3 | mail | **new** Madame Stamp's worry | Thought bubble over her: a letter and a question mark. The tray appears: an empty envelope, four empty places | `story_mail_worry` « Madame Stamp a perdu une lettre. Elle dit : cherchez dans les sacs, tchac. » | 5 s |
+| 4 | mail | The game (three letters), then the bag gag (incident one) | Micro Duck climbs out of a bag, the letter in his beak | `duck_bag`, `story_letter` | |
 | 5 | mail | **new** First badge | The envelope of the tray lights. Her bubble comes back ticked; a stamp pops over her, hops to Micro Duck, lands on the tray | `story_mail_badge` « C'était la lettre perdue, tchac. Un timbre pour Micro Duck : il a ouvert l'œil. » | 6 s |
 | 6 | machine | **new** Boulon's worry | Bubble: a cog that coughs, a question mark | `story_machine_worry` « Boulon doute de sa machine ce soir. Il répète : normalement, elle marche. » | 5 s |
 | 7 | machine | The game, with the lever gag (incident two) | | `duck_lever` | |
-| 8 | machine | **new** The machine reads the letter | The letter flies from his head into the machine. Micro Duck walks to the lever and waits; Boulon waves; the machine puffs and sparkles; no toy: a heart of smoke rises from the hatch; the letter pops back on his head | `story_machine_letter` « La machine lit la lettre mystère. Rien : ce vœu n'est pas un jouet. » | 9 s |
+| 8 | machine | **new** The machine reads the letter | The letter flies from his beak into the machine. Micro Duck walks to the lever and waits; Boulon waves; the machine puffs and sparkles; no toy: a heart of smoke rises from the hatch; the letter pops back into his beak | `story_machine_letter` « La machine lit la lettre mystère. Rien : ce vœu n'est pas un jouet. » | 9 s |
 | 9 | machine | **new** Second badge | Ticked bubble; the golden bolt goes to the tray | `story_machine_badge` « La machine marche, Boulon respire. Un boulon doré pour Micro Duck, qui a attendu. » | 6 s |
 | 10 | wrap | **new** The penguins' worry | Bubble: a red note and a green note upside down, a zigzag between them | `story_wrap_worry` « Les pingouins se chamaillent. Trop vite, trop lent, et le troisième boude. » | 5 s |
 | 11 | wrap | The game, with the wrapped gag (incident three) | | `duck_wrapped` | |
-| 12 | wrap | **new** The letter is wrapped | The letter flies to the penguins, sparkles, and three parcels land on the floor, one of them flat. Micro Duck hops on them on the beat; the third one pops in confetti: the letter, back on his head | `story_wrap_letter` « Oups, les pingouins ont emballé la lettre mystère. Micro Duck la cherche en rythme. » | 9 s |
+| 12 | wrap | **new** The letter is wrapped | The letter flies to the penguins, sparkles, and three parcels land on the floor, one of them flat. Micro Duck hops on them on the beat; the third one pops in confetti: the letter, back in his beak | `story_wrap_letter` « Oups, les pingouins ont emballé la lettre mystère. Micro Duck la cherche en rythme. » | 9 s |
 | 13 | wrap | **new** Third badge | Ticked bubble; the ribbon goes to the tray | `story_wrap_badge` « Les pingouins sont enfin d'accord. Un ruban pour Micro Duck, roi du rythme. » | 6 s |
 | 14 | sleigh | **new** Comète's worry | Bubble: a clock at five to midnight, an exclamation mark | `story_sleigh_worry` « Comète a peur d'être en retard. Elle compte tout deux fois, deux fois. » | 5 s |
 | 15 | sleigh | The game, with the sack gag (incident four) | | `duck_sack` | |
-| 16 | sleigh | **new** The letter is weighed | A golden balance with a feather. The letter lands on the other pan and goes up, lighter than the feather; then the pan slams down, the feather flies. The letter is tossed high; Micro Duck runs under it and it lands softly on his head | `story_sleigh_letter` « Comète pèse la lettre. Légère comme une plume, lourde comme un grand vœu. » | 10 s |
+| 16 | sleigh | **new** The letter is weighed | A golden balance with a feather. The letter lands on the other pan and goes up, lighter than the feather; then the pan slams down, the feather flies. The letter is tossed high; Micro Duck runs under it and catches it softly in his beak | `story_sleigh_letter` « Comète pèse la lettre. Légère comme une plume, lourde comme un grand vœu. » | 10 s |
 | 17 | sleigh | **new** Fourth badge | Ticked bubble; the bell goes to the tray: four badges | `story_sleigh_badge` « À l'heure, à l'heure, dit Comète. Un grelot pour Micro Duck, tout en douceur. » | 6 s |
 | 18 | flight | The gauge sticks | One tap short of full, whatever the children do | `story_stuck` | |
 | 19 | flight | **new** The four lessons | The stamp, then the bolt, light up on the tray; each sends a spark into the gauge. Then the ribbon and the bell | `story_recall_a` « Micro Duck ouvre l'œil et voit où ça coince. Il attend le bon moment. » then `story_recall_b` « Puis en rythme, comme les pingouins. Et tout doux, comme chez Comète. » | 10 s |
 | 20 | flight | The quack | The last spark; the gauge fills; take-off at midnight | `story_spark`, `takeoff` | |
-| 21 | finale | Santa reads the letter | The letter leaves Micro Duck's head and the tray, and opens big on screen | `story_reveal` | |
+| 21 | finale | Santa reads the letter | The letter leaves Micro Duck's beak and the tray, and opens big on screen | `story_reveal` | |
 | 22 | finale | **new** The hat is earned | The four badges light one by one and send a spark to Micro Duck; Santa cheers | `story_earned` « Le Père Noël compte quatre insignes. Micro Duck fait déjà un travail de lutin. » | 5 s |
 | 23 | finale | The hat (the tender moment) | The hat comes down on his head | `story_hat` | |
 | 24 | finale | **new** The foreman's report | Micro Duck in his hat, the four badges lit | `story_report` « Mon rapport de la soirée : quatre incidents, un nouveau lutin. Bilan parfait. » | 5 s |

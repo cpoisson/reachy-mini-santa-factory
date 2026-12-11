@@ -117,7 +117,7 @@
     "Madame Stamp makes the right bag wiggle. She is far too kind."
   ],
   "mail_done": [
-    "Every letter is found. The datasets are stuffed full.",
+    "Every letter is found. The mail sacks are stuffed full.",
     "Hooray, the mail is done. Madame Stamp dances with six arms.",
     "No letter left hiding. Into my logbook it goes, in big letters.",
     "Mail finished. Madame Stamp stamps you a big thank you."
@@ -411,10 +411,10 @@
     "See the clock: we leave at midnight. Micro Duck has no elf hat yet."
   ],
   "story_letter": [
-    "A letter on his head, with a duck foot stamp. Mystery. I keep it.",
+    "A letter in his beak, with a duck foot stamp. Mystery. I keep it.",
     "A letter with a duck foot stamp. It goes in my mystery file.",
     "Nobody knows whose duck foot letter this is. I will keep it warm.",
-    "Micro Duck climbs out wearing a letter. Duck foot stamp. Keep it for later."
+    "Micro Duck climbs out, a letter in his beak. Duck foot stamp. Later."
   ],
   "story_stuck": [
     "Oh, the gauge is stuck near the top. It needs a spark.",
