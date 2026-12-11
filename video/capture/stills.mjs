@@ -24,6 +24,8 @@ const F = "SHOT.F";
 const story = (scene, clock) => [[0, `${F}.goTo("${scene}")`], [0, `${F}.setClock(${clock})`]];
 const ODDITIES = ["penguin", "reindeer", "snowman", "teapot", "teddy", "spring", "cat", "elf", "flippers"];
 const PLACES = ["red", "green", "yellow"];
+// the finale of the Story: midnight, the four badges on the tray, Micro Duck with or without his hat
+const ending = (hat = true) => [...story("finale", 24), [0, `${F}.setStory({ letter: false, badges: ["stamp", "bolt", "ribbon", "bell"] })`], [500, `${F}.duckHat(${hat})`]];
 const picks = (on = true) => [0, `${F}.setPicks(${on ? '["red","green","yellow"]' : "null"})`];
 
 // The sleigh puzzle, scripted: `moves` are [shape, pick] (pick null: the present is left waiting;
@@ -128,15 +130,28 @@ export const STILLS = [
   ["flight-3", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightSpawn("star", "green", 1500)`], [13500, `${F}.flightHit("star", "green")`], [12200, `${F}.flightSpawn("star", "green", 2200)`], [14400, `${F}.flightHit("star", "green")`], [12300, `${F}.flightSpawn("star", "green", 2900)`], [15200, `${F}.flightHit("star", "green")`], [12400, `${F}.flightSpawn("house", "green", 4200)`], [16300, `${F}.flightDrop(true)`]], 17500, { from: 15600 }],
   ["flight-lane", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightSpawn("house", "red", 3000)`], [12000, `${F}.flightSpawn("star", "yellow", 2600)`], [13000, `${F}.flightLane("red")`], [14600, `${F}.flightHit("miss", "yellow")`], [14700, `${F}.flightDrop(true)`]], 16400, { from: 12600 }],
   ["flight-cloud", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightSpawn("cloud", "green", 2000)`], [14000, `${F}.flightHit("cloud", "green")`]], 14700, { from: 13000 }],
-  ["finale", [...story("finale", 24), [500, `${F}.duckHat(true)`], [9000, `${F}.finale("Joyeux Noël")`]], 12500],
-  ["finale-de", [...story("finale", 24), [500, `${F}.duckHat(true)`], [9000, `${F}.finale("Frohe Weihnachten")`]], 12500],
+  // the ending (#59): the letter, Micro Duck alone, the sack, the ducks, the hug, the dance, the picture
+  ["finale-letter", [...ending(false), [7000, `${F}.showLetter(SHOT.screen.duckLetter)`]], 9000],
+  ["finale-alone", [...ending(false), [7000, `${F}.flock("alone")`]], 13200, { from: 7000 }],
+  ["finale-hat", [...ending(false), [7000, `${F}.storyBeat("honor")`], [10200, `${F}.duckHat(true)`]], 13800, { from: 7000 }],
+  ["finale-sack", [...ending(), [7000, `${F}.flock("sack")`]], 11800, { from: 7000 }],
+  ["finale-arrive", [...ending(), [7000, `${F}.flock("sack")`], [11800, `${F}.flock("arrive")`]], 24000, { from: 11800 }],
+  ["finale-meet", [...ending(), [7000, `${F}.flock("meet")`]], 17000, { from: 7000 }],
+  ["finale-dance", [...ending(), [7000, `${F}.flock("dance")`]], 16500, { from: 7000 }],
+  ["finale-photo", [...ending(), [7000, `${F}.flock("meet")`], [7200, `${F}.flock("photo")`], [7300, `${F}.setSubtitle("Photo de famille. Serrez-vous bien. Même les canards, oui.")`]], 12600, { from: 7200 }],
+  ["finale", [...ending(), [7000, `${F}.flock("meet")`], [7200, `${F}.flock("photo")`], [13000, `${F}.finale("Joyeux Noël")`]], 18500, { from: 13000 }],
+  ["finale-de", [...ending(), [7000, `${F}.flock("meet")`], [7200, `${F}.flock("photo")`], [13000, `${F}.finale("Frohe Weihnachten")`]], 18500],
+  // without the Story's beats (no friend came): the cast, the picture, the fireworks
+  ["finale-plain", [...story("finale", 24), [500, `${F}.duckHat(true)`], [7000, `${F}.flock("photo")`], [12500, `${F}.finale("Joyeux Noël")`]], 17000, { from: 7000 }],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const todo = names.length ? STILLS.filter(([n]) => names.includes(n)) : STILLS;
 if (!todo.length) throw new Error(`no still named ${names.join(", ")}`);
 
-const page = await openPage({ port: Number(process.env.CDP_PORT) || 9333 }); // CDP_PORT: another capture may run at the same time
+// SIZE=1440x1080 for another screen shape; CDP_PORT when another capture is running
+const [width, height] = (process.env.SIZE ?? "1920x1080").split("x").map(Number);
+const page = await openPage({ width, height, port: Number(process.env.CDP_PORT) || 9333 });
 try {
   for (const [name, steps, ms, opt] of todo) {
     await page.goto(URL_);

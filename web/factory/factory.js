@@ -60,9 +60,9 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     const v = texts?.[key];
     return typeof v === "string" && v ? v : fallback;
   };
-  const sfx = (name) => {
+  const sfx = (name, opts) => {
     try {
-      sound?.sfx?.play?.(name);
+      sound?.sfx?.play?.(name, opts);
     } catch (e) {
       console.warn("[factory] sfx", e);
     }
@@ -227,7 +227,11 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     return inView(duck.group.getWorldPosition(dw));
   }
   // the cast stands in a row from Madame Stamp (x -8.4) to Comet (x 9.2), hats included
-  const CAST_AT = [-8.4, -5.4, -2.3, 0.8, 3.6, 6.4, 9.2].map((x) => S.finale.stage.world(x, 2.0, 1.4));
+  // and Micro Duck's friends in front of it, up to the rink
+  const CAST_AT = [
+    ...[-8.4, -5.4, -2.3, 0.8, 3.6, 6.4, 9.2].map((x) => S.finale.stage.world(x, 2.0, 1.4)),
+    ...[5.2, 8.8].flatMap((z) => [-9, -4.5, 0, 4.5, 9].map((x) => S.finale.stage.world(x, 1.0, z))),
+  ];
   function finaleInView() {
     const cam = world.camera;
     cam.updateMatrixWorld();
@@ -728,6 +732,8 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     flightSpawn: method("flight", "flightSpawn"),
     flightHit: method("flight", "flightHit"),
     flightDrop: method("flight", "flightDrop"),
+    // the answer to Micro Duck's wish, one beat at a time: "alone", "sack", "arrive", "meet", "dance", "photo"
+    flock: safeP((step) => (current === "finale" ? tasks.run("scene:finale:flock", (task) => S.finale.methods.flock(task, String(step))) : Promise.resolve())),
     finale: safeP((text) => tasks.run("scene:finale:finale", (task) => S.finale.methods.finale(task, text || T("finale", "Joyeux Noël")))),
     onInput(cb) {
       if (typeof cb !== "function") return () => {};

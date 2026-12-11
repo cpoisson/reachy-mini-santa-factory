@@ -25,11 +25,12 @@ Three threads, tied together at the end.
    sealed with a duck foot. He holds it in his beak all evening and every workshop tries
    something with it: the machine reads it and makes no toy, the penguins wrap it by mistake, Comète
    weighs it. Nobody guesses whose it is, and the foreman never says it. Santa opens it at the end:
-   it is Micro Duck's own, and he wishes to be a real elf.
+   it is Micro Duck's own, in a child's words: « Cher Père Noël, je voudrais des copains ». He is the
+   only duck at the factory.
 2. **Micro Duck grows.** In each workshop he blunders first (the gags), then does one thing right
    with the letter, and the host gives him a badge for it. The badges add up on a tray on screen.
 3. **The foreman's report.** The foreman wants "zero incidents tonight". Micro Duck gives him four.
-   His report at the end: four incidents, one new elf, a perfect evening.
+   His report at the end: four incidents, one elf, ten more ducks, and not enough pages.
 
 Each host has a worry that the children solve by playing, and one way of talking that the foreman
 quotes (the hosts do not speak).
@@ -50,9 +51,18 @@ quotes (the hosts do not speak).
 
 **The ending.** At the take-off the gauge sticks one tap short. The four badges light up one after
 the other, each sending a spark into the gauge, while the foreman says the four lessons; then the
-quack gives the last spark. In front of Santa, after the letter is read, Santa counts the four
-badges: Micro Duck has done an elf's work all evening, so the hat is earned, not given. Last image:
-Micro Duck with his hat among the whole factory, four lit badges, and the foreman's report.
+quack gives the last spark. In front of Santa the letter is read: Micro Duck wishes for friends. A
+quiet beat shows why: he quacks, and nobody answers. Santa counts the four badges: a duck who helped
+everyone all evening deserves his elf hat and his wish. The hat comes down, then Santa's sack lands
+in the snow and ten Micro Ducks come out of it and in over the rink, each with its own paint, scarf,
+hat and manner (a shy one, a tiny one, twins, a dancer, one who goes the wrong way, a very fast one,
+a skater, one who falls over exactly like him, a big sleepy one). He quacks, ten quacks answer, they
+hug him clumsily and dance in a line while the foreman gives his report. Last images: the group
+picture, everyone squeezed in front of the door, a flash, the picture in its frame; then Merry
+Christmas and the fireworks.
+
+The foreman is the robot on the desk: he is never drawn on the screen, in the finale or anywhere
+else.
 
 ## Beat sheet
 
@@ -81,11 +91,16 @@ French variant of each category. Durations are the longer of the line and what t
 | 18 | flight | The gauge sticks | One tap short of full, whatever the children do | `story_stuck` | |
 | 19 | flight | **new** The four lessons | The stamp, then the bolt, light up on the tray; each sends a spark into the gauge. Then the ribbon and the bell | `story_recall_a` « Micro Duck ouvre l'œil et voit où ça coince. Il attend le bon moment. » then `story_recall_b` « Une chose à la fois, comme chez les pingouins. Et tout doux, comme Comète. » | 10 s |
 | 20 | flight | The quack | The last spark; the gauge fills; take-off at midnight | `story_spark`, `takeoff` | |
-| 21 | finale | Santa reads the letter | The letter leaves Micro Duck's beak and the tray, and opens big on screen | `story_reveal` | |
-| 22 | finale | **new** The hat is earned | The four badges light one by one and send a spark to Micro Duck; Santa cheers | `story_earned` « Le Père Noël compte quatre insignes. Micro Duck fait déjà un travail de lutin. » | 5 s |
-| 23 | finale | The hat (the tender moment) | The hat comes down on his head | `story_hat` | |
-| 24 | finale | **new** The foreman's report | Micro Duck in his hat, the four badges lit | `story_report` « Mon rapport de la soirée : quatre incidents, un nouveau lutin. Bilan parfait. » | 5 s |
-| 25 | finale | Merry Christmas | Fireworks | `merry_christmas` | |
+| 21 | finale | Santa reads the letter | The letter leaves Micro Duck's beak and the tray, and opens big on screen; it stays while both lines are said | `story_reveal`, then `story_wish` « Il a écrit : Cher Père Noël, je voudrais des copains. » | |
+| 21b | finale | **new** The only duck (the tender moment) | Close on Micro Duck: he quacks, looks left, looks right, nobody answers; his head goes down | `story_alone` « C'est vrai. Micro Duck est le seul canard de toute la fabrique. » | 6 s |
+| 22 | finale | **new** The hat is earned | The four badges light one by one and send a spark to Micro Duck; Santa cheers | `story_earned` « Le Père Noël compte quatre insignes. Micro Duck a aidé tout le monde. » | 5 s |
+| 23 | finale | The hat | The hat comes down on his head | `story_hat` « Un canard qui aide comme ça mérite son bonnet. Micro Duck est lutin ! » | |
+| 23b | finale | **new** The wish too | Santa's red sack lands in the snow and wriggles, quacks inside; Micro Duck walks up to it | `story_sack` « Et son vœu, dit le Père Noël. Il ouvre son grand sac. » | 5 s |
+| 23c | finale | **new** The friends arrive | Ten ducks of ten colours, one after the other: out of the sack, sliding on the rink, the wrong way, too fast, on skates, flat on the belly | `story_friends` « Des canards. Plein de canards, de toutes les couleurs. Je n'ai rien commandé. » | 11 s |
+| 23d | finale | **new** The quack answered | He quacks; ten quacks answer, each at its own pitch, then all at once; a clumsy group hug, hearts | `story_quack` « Micro Duck fait coin. Dix copains répondent coin. Il n'en revient pas. » | 9 s |
+| 24 | finale | The foreman's report | The ducks dance in a line, Micro Duck in the middle; one is always a beat late | `story_report` « Rapport : quatre incidents, un lutin, dix canards de plus. Je vais manquer de pages. » | 7 s |
+| 24b | finale | **new** The group picture | Everyone squeezes in front of the door, the camera pulls back, a flash, the picture freezes in a frame | `photo` « Photo de famille. Serrez-vous bien. Même les canards, oui. » | 7 s |
+| 25 | finale | Merry Christmas | Fireworks; everyone dances, the ducks too | `merry_christmas` | 12 s |
 
 The new beats add about ninety-five seconds to a Story of about fifteen minutes.
 

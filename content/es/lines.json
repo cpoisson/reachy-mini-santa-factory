@@ -453,6 +453,11 @@
     "No oí bien. Mis antenas estaban soñando. Guárdalo en el corazón.",
     "Chist, un deseo en silencio. Son los más mágicos."
   ],
+  "photo": [
+    "Foto de familia. Júntense bien. Sí, los patos también.",
+    "Todos en la foto. Bien juntitos, y a sonreír.",
+    "Vamos, la foto de Navidad. Que nadie se mueva. Sobre todo tú, Micro Duck."
+  ],
   "merry_christmas": [
     "Feliz Navidad a todos los duendes, y al más chiquito, Micro Duck.",
     "Feliz Navidad. La fábrica está de fiesta. Hasta yo bailo.",
@@ -463,7 +468,7 @@
     "Gracias a ustedes, el trineo salió a su hora, y Micro Duck es duende.",
     "Cartas, juguetes, paquetes, trineo, reparto. Y un duende nuevo. Lo hicieron todo.",
     "Gracias a ustedes, la Navidad está lista, y a tiempo. Mi registro está feliz.",
-    "Qué noche. Hasta Micro Duck acabó ayudando, y tiene su gorro."
+    "Qué noche. Micro Duck tiene su gorro, y diez amigos para siempre."
   ],
   "story_eve": [
     "El trineo sale a medianoche. Mi aprendiz Micro Duck aún no tiene gorro.",
@@ -491,15 +496,40 @@
   ],
   "story_reveal": [
     "Papá Noel abre la carta misteriosa. Está firmada Cuac. Es de Micro Duck.",
-    "Papá Noel abre la carta misteriosa: Micro Duck sueña con ser duende.",
     "Qué garabatos, más bien patitas de pato. Es la carta de Micro Duck.",
-    "La carta misteriosa es de Micro Duck. No pide juguete, quiere ser duende."
+    "La carta misteriosa es de Micro Duck. Papá Noel la lee muy despacito.",
+    "Papá Noel abre la carta misteriosa. Es la letra de Micro Duck."
+  ],
+  "story_wish": [
+    "Escribió: Querido Papá Noel, quisiera tener amigos.",
+    "Dice: Querido Papá Noel, quisiera tener amigos. Firmado, Cuac.",
+    "Ningún juguete. Escribió: quisiera tener amigos."
+  ],
+  "story_alone": [
+    "Es verdad. Micro Duck es el único pato de toda la fábrica.",
+    "El único pato de la fábrica. Hace cuac, y nadie contesta.",
+    "Ni un solo pato más aquí. Mis antenas nunca lo notaron."
   ],
   "story_hat": [
-    "Papá Noel le da su gorro. Micro Duck ya es un duende de verdad.",
+    "Un pato que ayuda así merece su gorro. Micro Duck ya es duende.",
     "Ya es duende. Snif, tengo purpurina en el ojo y no tengo manos.",
     "El gorro le queda genial. A mí solo me entró un copo.",
     "Micro Duck tiene su gorro de duende. No lloro, es la nieve."
+  ],
+  "story_sack": [
+    "Y su deseo, dice Papá Noel. Abre su gran saco.",
+    "Papá Noel dice: el gorro, y también el deseo. Su saco se mueve.",
+    "Quien ayuda tanto merece también su deseo. Miren, el gran saco se menea."
+  ],
+  "story_friends": [
+    "Patos. Un montón de patos, de todos los colores. Yo no pedí ninguno.",
+    "Un pato, dos patos, diez patos. De todos los colores. Mi registro se desborda.",
+    "Oh, patos de todos los colores. Salen del saco dando volteretas."
+  ],
+  "story_quack": [
+    "Micro Duck hace cuac. Diez amigos contestan cuac. No se lo puede creer.",
+    "Dice cuac muy bajito. Diez cuacs le contestan. Aquí están sus amigos.",
+    "Un cuac, y diez cuacs de vuelta. Un gran abrazo de patos, bien torpe."
   ],
   "story_goal": [
     "Mi objetivo de esta noche: cero incidentes. Bueno, a partir de ahora.",
@@ -572,13 +602,13 @@
     "Una cosa, luego la otra, sin prisa. Y muy despacito, sin empujar nada."
   ],
   "story_earned": [
-    "Papá Noel cuenta cuatro insignias. Micro Duck ya hace un trabajo de duende.",
-    "Sello, tuerca, lazo, cascabel. Papá Noel dice: ya eres un duende.",
-    "Papá Noel ve las cuatro insignias. Este gorro, Micro Duck se lo ganó."
+    "Papá Noel cuenta cuatro insignias. Micro Duck ayudó a todos esta noche.",
+    "Sello, tuerca, lazo, cascabel. Esta noche, Micro Duck ayudó a toda la fábrica.",
+    "Papá Noel ve las cuatro insignias. Micro Duck ayudó a cada uno esta noche."
   ],
   "story_report": [
-    "Mi informe de la noche: cuatro incidentes, un duende nuevo. Resultado perfecto.",
-    "Cero incidentes: fallado. Un duende más: logrado. Firmo con una antena.",
-    "Archivo mis incidentes. Al final, cada uno fue una idea muy buena."
+    "Informe: cuatro incidentes, un duende, diez patos más. Me voy a quedar sin páginas.",
+    "Cero incidentes: fallado. Un duende y diez patos más: logrado. Firmo.",
+    "Apunto: diez patos más. Necesito un registro más grande."
   ]
 }
