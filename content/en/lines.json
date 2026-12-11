@@ -7,7 +7,7 @@
     "Micro Duck is hunting for an elf hat. So far he found a sock.",
     "The elves are coming. I can tell, my bolts are wiggling.",
     "When you are ready, press Go. The door is waiting for you.",
-    "One little Go, and we step into the cozy factory."
+    "One little Go, and we step into the cosy factory."
   ],
   "welcome": [
     "Hello, elves. Welcome to Santa's toy factory.",
@@ -47,7 +47,7 @@
     "Goodbye, elves. The factory will keep your smiles nice and warm.",
     "Thank you, elves. Come back anytime, the door stays open.",
     "See you soon. Micro Duck waves with his brand new hat.",
-    "Merry Christmas night, dear elves. Micro Duck says thank you too."
+    "Have a merry Christmas night, dear elves. Micro Duck says thank you too."
   ],
   "arrival": [
     "Here we are at the factory on Christmas Eve. See its windows glow.",
@@ -167,7 +167,7 @@
     "Click, the part is in place.",
     "It hums, it purrs.",
     "Perfect. Bolt raises his screwdriver.",
-    "The machine goes yum. It loves that part.",
+    "The machine says yum. It loves that part.",
     "Nice one. Another little bit of magic.",
     "Ding. Bolt is so proud."
   ],
@@ -193,7 +193,7 @@
     "Oh, {jouet}. Not planned, but even better.",
     "Surprise, {jouet}. The letter will love it.",
     "Here is {jouet}. A surprise is even lovelier.",
-    "Well, {jouet}. Bolt is amazed, it is brilliant."
+    "Look, {jouet}. Bolt cannot believe it. How wonderful."
   ],
   "duck_lever": [
     "Oh no, Micro Duck pulled the lever all by himself.",
@@ -240,7 +240,7 @@
   "wrap_rhythm": [
     "Right on the beat. The penguins dance for joy.",
     "What rhythm. A star on every paper.",
-    "All in tune. The parcel sparkles with stars.",
+    "Right with the music. The parcel sparkles with stars.",
     "Perfect rhythm. The penguins flap their wings."
   ],
   "wrap_oops": [
@@ -265,7 +265,7 @@
   "wrap_done": [
     "Every present is wrapped. They smell of fresh paper.",
     "Hooray, elves. The penguins give you their best bow.",
-    "Wrapping finished. Not a single toy corner is showing."
+    "Wrapping finished. Not one bit of toy is showing."
   ],
 
   "sleigh_intro": [
@@ -282,9 +282,9 @@
   "sleigh_perfect": [
     "Right in the middle. Comet stamps a hoof.",
     "Perfect, nice and straight on the pile.",
-    "Spot on. What an elf drop.",
+    "Bullseye. What a drop, little elf.",
     "Straight as can be. The pile is proud of itself.",
-    "Exactly right. Comet gives a wink."
+    "Bang on. Comet gives a wink."
   ],
   "sleigh_ok": [
     "It leans a little, but it holds.",
@@ -297,16 +297,16 @@
     "Oops, it slid into the soft snow. Here it comes again.",
     "Plop, into the snow. Comet puts it back on the belt.",
     "The present went sledding. It comes back, more slowly.",
-    "Next to it, in the fluffy snow. Again, nice and easy."
+    "Just beside it, in the fluffy snow. Again, nice and easy."
   ],
   "sleigh_spill": [
     "Oops, the pile was leaning. The top present slides into the snow.",
     "The top present went sledding. The pile stands up straight.",
-    "Too much lean. A present rolls into the soft snow.",
+    "Too wobbly. A present rolls into the soft snow.",
     "Whee. The top present rolls around in the snow."
   ],
   "duck_sack": [
-    "That sack is moving by itself. Micro Duck so wants to join the round.",
+    "That sack is moving by itself. Micro Duck really wants to come along.",
     "Micro Duck is hiding in the sack. He dreams of the Christmas round.",
     "This present has feet. It is Micro Duck, and he wants to ride along.",
     "A sack says quack. Micro Duck dreams of flying with the reindeer."
@@ -413,7 +413,7 @@
   "story_letter": [
     "A letter on his head, with a duck foot stamp. Mystery. I keep it.",
     "Look, a letter with a duck foot stamp. Mystery. I keep it for later.",
-    "Nobody knows this duck foot letter. I will keep it nice and warm.",
+    "Nobody knows whose duck foot letter this is. I will keep it warm.",
     "Micro Duck climbs out wearing a letter. Duck foot stamp. Keep it for later."
   ],
   "story_stuck": [

@@ -5,7 +5,7 @@
     "Es ist Heiligabend. Der Schlitten startet pünktlich um Mitternacht.",
     "Heute ist der große Abend. Bis Mitternacht müssen alle Spielzeuge fertig sein.",
     "Micro Duck sucht überall eine Wichtelmütze. Gefunden hat er eine Socke.",
-    "Die Wichtel kommen. Ich spür's, meine Schrauben zappeln schon.",
+    "Die Wichtel kommen. Ich merke es, meine Schrauben zappeln schon.",
     "Wenn ihr bereit seid, drückt auf Go. Die Tür wartet auf euch.",
     "Ein kleines Go, und wir gehen rein in die warme Fabrik."
   ],
@@ -23,7 +23,7 @@
   ],
   "idle": [
     "Die Schornsteine rauchen leise. Die Fabrik wartet auf eure Geschenke.",
-    "Micro Duck zählt Schneeflocken. Bei drei ist er gerade.",
+    "Micro Duck zählt Schneeflocken. Er ist schon bei drei.",
     "Ich poliere meine Schrauben, bis es weitergeht. Lasst euch Zeit.",
     "Die Spielzeuge sitzen ganz brav. Sie warten auf einen Wichtel.",
     "Alles ist still. Sogar die Pinguine machen ein Nickerchen.",
@@ -277,12 +277,12 @@
   "sleigh_go": [
     "Go, um das Geschenk loszulassen.",
     "Wartet auf die Mitte, dann Go.",
-    "Wenn es über der Mitte ist, drückt Go."
+    "Wenn es in der Mitte ist, drückt Go."
   ],
   "sleigh_perfect": [
     "Genau in der Mitte. Komet stampft mit dem Huf.",
     "Perfekt, schön gerade auf dem Stapel.",
-    "Mitten ins Ziel. Was für ein Wichtelwurf.",
+    "Volltreffer. Was für ein Wichtelwurf.",
     "Kerzengerade. Der Stapel ist stolz auf sich.",
     "Haargenau. Komet zwinkert euch zu."
   ],
@@ -313,7 +313,7 @@
   ],
   "sleigh_done": [
     "Der Schlitten ist voll und gerade. Komet zwinkert euch zu.",
-    "Alles ist geladen. Die Rentiere sind angespannt, hört die Glöckchen.",
+    "Alles ist geladen. Die Rentiere stehen bereit, hört die Glöckchen.",
     "Bravo, ihr Wichtel. Ein so schön gepackter Schlitten ist selten."
   ],
 
@@ -326,7 +326,7 @@
     "Weiter, weiter. Der Zauber steigt.",
     "Schneller, ihr Wichtel. Der Schlitten kribbelt.",
     "Es wird heiß. Die Rentiere scharren im Schnee.",
-    "Fast. Noch ein paar kleine Go."
+    "Fast. Noch ein paar Mal auf Go."
   ],
   "takeoff": [
     "Mitternacht schlägt. Wir heben ab, haltet eure Mützen fest.",
@@ -371,7 +371,7 @@
     "Neben den Schornstein, aber der Schnee ist ganz weich."
   ],
   "flight_done": [
-    "Heute Nacht geliefert: {nombre} Geschenke. Alle Häuser leuchten.",
+    "Geschenke heute Nacht geliefert: {nombre}. Alle Häuser leuchten.",
     "Tour beendet. Der Geschenkezähler zeigt {nombre}.",
     "Der Weihnachtsmann zählt die gelieferten Geschenke: {nombre}. Danke, ihr Wichtel."
   ],
@@ -423,7 +423,7 @@
     "Es fehlt nur ein winziges Stück. Die Anzeige wartet auf einen Funken."
   ],
   "story_spark": [
-    "Quak! Micro Duck hat den Funken geschlagen.",
+    "Quak! Micro Duck hat den Funken sprühen lassen.",
     "Ein magisches Quak. Das war der Funke, der gefehlt hat.",
     "Micro Duck hat gequakt, und puff, ein Funke. Die Anzeige läuft über vor Zauber.",
     "Bravo, Micro Duck. Dein kleiner Funke hat den ganzen Zauber geweckt."
