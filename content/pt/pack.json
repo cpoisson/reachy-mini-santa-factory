@@ -29,10 +29,7 @@
     "toca a andar"
   ],
   "modes": {
-    "story": {
-      "label": "A história",
-      "hint": "A fábrica toda, do princípio ao fim"
-    },
+    "story": { "label": "Modo História" },
     "mail": {
       "label": "O correio",
       "hint": "Encontra a carta nos sacos"

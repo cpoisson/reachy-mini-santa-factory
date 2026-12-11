@@ -298,3 +298,254 @@ export function buildEvents(tune) {
   });
   return ev.sort((x, y) => x.t - y.t);
 }
+
+// ---- Phrases that are not scenes' tunes on their own ----
+// We Wish You a Merry Christmas, the refrain ("Good tidings we bring..."), same key and voicing.
+export const PHRASES = {
+  ww_refrain: {
+    id: "ww_refrain",
+    tempo: 126,
+    beatsPerBar: 3,
+    style: "waltz",
+    melody: parseBars(
+      bars(
+        "R:2 D4:1",
+        "G4:1 G4:1 G4:1",
+        "F#4:2 F#4:1",
+        "G4:1 F#4:1 E4:1",
+        "D4:2 A4:1",
+        "B4:1 A4:1 G4:1",
+        "D5:1 D4:1 D4:.5 D4:.5",
+        "E4:1 A4:1 F#4:1",
+        "G4:3",
+      ),
+    ),
+    chords: ["G", "G", "D", "Em", "D", "G", "G", "D", "G"],
+  },
+};
+
+const pieceOf = (id) => TUNES[id] ?? PHRASES[id];
+
+/*
+ * A scene's programme: what its tune id plays, section after section, then again from the top.
+ * The music is a bed under Reachy's voice, so a programme breathes (rests with a soft pad or a few
+ * high notes), changes colour on each pass and alternates with a second carol where it has one.
+ *
+ * A part: { tune, from, to (bars), tempo, lead, octave, accomp, pad, counter, bells, vel }
+ *   lead:   "box" (music box) | "celesta" | "pipe" (soft sustained) | "none"
+ *   accomp: "full" (the tune's own style) | "light" (bass on one, one soft chord) | "harp" (broken
+ *           chords, no bass) | "none"
+ *   pad: soft sustained chords; counter: a slow counter-melody under the tune;
+ *   bells: 0 | "sparse" (one shake every two bars) | "beat" (soft, on the beats).
+ * A breath: { rest (bars), chord, beatsPerBar, tempo, texture: "pad" | "shimmer" | "sleigh" | "none" }
+ */
+export const PROGRAMMES = {
+  // outside, the title screen: calm, it can last long
+  silent_night: {
+    sections: [
+      { rest: 1, chord: "C", beatsPerBar: 3, tempo: 60, texture: "pad" },
+      { tune: "silent_night", tempo: 60, lead: "box", accomp: "harp", pad: true, to: 23 },
+      { rest: 3, chord: "C", beatsPerBar: 3, tempo: 60, texture: "shimmer" },
+      { tune: "silent_night", tempo: 58, lead: "pipe", accomp: "none", pad: true, counter: true, to: 23 },
+      { rest: 4, chord: "C", beatsPerBar: 3, tempo: 60, texture: "pad" },
+      { tune: "silent_night", tempo: 62, lead: "celesta", octave: 12, accomp: "harp", to: 12, vel: 0.8 },
+      { rest: 6, chord: "C", beatsPerBar: 3, tempo: 60, texture: "none" },
+    ],
+  },
+  // mail, the shell game: unhurried, light accompaniment, no bass pulse in the second pass
+  deck_the_halls: {
+    sections: [
+      { rest: 1, chord: "C", beatsPerBar: 4, tempo: 108, texture: "pad" },
+      { tune: "deck_the_halls", tempo: 108, lead: "box", accomp: "light", bells: "sparse" },
+      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 108, texture: "shimmer" },
+      { tune: "deck_the_halls", tempo: 100, lead: "pipe", octave: -12, accomp: "none", pad: true, counter: true, vel: 0.9 },
+      { rest: 3, chord: "C", beatsPerBar: 4, tempo: 108, texture: "pad" },
+      { tune: "deck_the_halls", tempo: 104, lead: "celesta", accomp: "harp", from: 8, vel: 0.85 },
+      { rest: 4, chord: "C", beatsPerBar: 4, tempo: 108, texture: "none" },
+    ],
+  },
+  // machine, the busy workshop: Good King Wenceslas, then Il est ne
+  good_king: {
+    sections: [
+      { rest: 1, chord: "G", beatsPerBar: 4, tempo: 112, texture: "pad" },
+      { tune: "good_king", tempo: 112, lead: "box", accomp: "full", bells: "sparse" },
+      { rest: 2, chord: "G", beatsPerBar: 4, tempo: 112, texture: "shimmer" },
+      { tune: "il_est_ne", tempo: 108, lead: "celesta", accomp: "light", vel: 0.9 },
+      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 112, texture: "pad" },
+      { tune: "good_king", tempo: 108, lead: "celesta", octave: 12, accomp: "harp", counter: true, vel: 0.8 },
+      { rest: 2, chord: "G", beatsPerBar: 4, tempo: 112, texture: "pad" },
+      { tune: "il_est_ne", tempo: 108, lead: "pipe", accomp: "none", pad: true, from: 0, to: 8, vel: 0.9 },
+      { rest: 4, chord: "C", beatsPerBar: 4, tempo: 112, texture: "none" },
+    ],
+  },
+  // wrap, the rhythm game: its metronome ticks on its own beat, so no pulse here (no bass, no
+  // bells, no plucked chords), slow and sustained, quieter, with long rests
+  o_tannenbaum: {
+    gain: 0.85,
+    sections: [
+      { rest: 2, chord: "C", beatsPerBar: 3, tempo: 72, texture: "pad" },
+      { tune: "o_tannenbaum", tempo: 72, lead: "pipe", accomp: "none", pad: true },
+      { rest: 6, chord: "C", beatsPerBar: 3, tempo: 72, texture: "pad" },
+      { tune: "o_tannenbaum", tempo: 72, lead: "pipe", octave: 12, accomp: "none", pad: true, counter: true, from: 0, to: 9, vel: 0.7 },
+      { rest: 8, chord: "C", beatsPerBar: 3, tempo: 72, texture: "pad" },
+    ],
+  },
+  // sleigh and finale: the whole carol, verse, refrain, verse, a new colour each time
+  we_wish_you: {
+    sections: [
+      { rest: 1, chord: "G", beatsPerBar: 3, tempo: 120, texture: "pad" },
+      { tune: "we_wish_you", tempo: 120, lead: "box", accomp: "full", bells: "sparse" },
+      { tune: "ww_refrain", tempo: 120, lead: "celesta", octave: 12, accomp: "harp", vel: 0.8 },
+      { tune: "we_wish_you", tempo: 120, lead: "box", accomp: "full", counter: true, bells: "sparse" },
+      { rest: 3, chord: "G", beatsPerBar: 3, tempo: 120, texture: "shimmer" },
+      { tune: "ww_refrain", tempo: 112, lead: "pipe", accomp: "none", pad: true, vel: 0.9 },
+      { tune: "we_wish_you", tempo: 112, lead: "celesta", octave: 12, accomp: "harp", vel: 0.8 },
+      { rest: 4, chord: "G", beatsPerBar: 3, tempo: 120, texture: "none" },
+    ],
+  },
+  // flight, the sleigh in the sky: sleigh bells, but softer than before
+  jingle_bells: {
+    sections: [
+      { rest: 1, chord: "C", beatsPerBar: 4, tempo: 126, texture: "sleigh" },
+      { tune: "jingle_bells", tempo: 126, lead: "box", accomp: "full", bells: "beat" },
+      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 126, texture: "sleigh" },
+      { tune: "jingle_bells", tempo: 120, lead: "celesta", octave: 12, accomp: "harp", counter: true, from: 4, vel: 0.75 },
+      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 126, texture: "pad" },
+      { tune: "jingle_bells", tempo: 120, lead: "pipe", accomp: "light", bells: "sparse", from: 0, to: 12, vel: 0.9 },
+      { rest: 4, chord: "C", beatsPerBar: 4, tempo: 126, texture: "none" },
+    ],
+  },
+  il_est_ne: {
+    sections: [
+      { rest: 1, chord: "C", beatsPerBar: 4, tempo: 108, texture: "pad" },
+      { tune: "il_est_ne", tempo: 108, lead: "box", accomp: "full", bells: "sparse" },
+      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 108, texture: "shimmer" },
+      { tune: "il_est_ne", tempo: 104, lead: "celesta", octave: 12, accomp: "harp", counter: true, vel: 0.8 },
+      { rest: 4, chord: "C", beatsPerBar: 4, tempo: 108, texture: "none" },
+    ],
+  },
+};
+
+/** The programme of a tune id: its own, or the tune once in full then a rest. */
+export function programmeOf(id) {
+  if (PROGRAMMES[id]) return PROGRAMMES[id];
+  const t = TUNES[id];
+  if (!t) return null;
+  return { sections: [{ tune: id, lead: "box", accomp: "full", bells: t.bells ? "sparse" : 0 }, { rest: 2, chord: t.chords[0], beatsPerBar: t.beatsPerBar, tempo: t.tempo, texture: "pad" }] };
+}
+
+/** Chord tones near the counter-melody's register, the closest first to `prev`. */
+function counterNote(tones, lo, hi, prev, avoid) {
+  const cands = [];
+  for (const m of tones) for (let o = -24; o <= 24; o += 12) if (m + o >= lo && m + o <= hi) cands.push(m + o);
+  cands.sort((a, b) => Math.abs(a - prev) - Math.abs(b - prev) || a - b);
+  return cands.find((m) => m !== avoid) ?? cands[0] ?? prev;
+}
+
+/** One bar of accompaniment, times in beats from the bar's start. */
+function accompBar(push, style, tuneStyle, chord, bpb, vel) {
+  const { root, tones } = chordInfo(chord);
+  const triad = tones.slice(0, 3);
+  const harpChord = (b, v) => triad.forEach((m) => push(b, 0.9, m, "harp", v * vel));
+  if (style === "full") {
+    if (tuneStyle === "waltz") {
+      push(0, 1, root, "bass", 0.7 * vel);
+      harpChord(1, 0.2);
+      harpChord(2, 0.16);
+    } else if (tuneStyle === "arp") {
+      const [a, b, c] = tones;
+      [a, c, b + 12, c, b + 12, c].forEach((m, k) => push(k * 0.5, 1, m, "harp", 0.22 * vel));
+      push(0, bpb, root, "bass", 0.45 * vel);
+    } else {
+      push(0, 1, root, "bass", 0.7 * vel);
+      harpChord(1, 0.2);
+      push(2, 1, root + 7, "bass", 0.5 * vel);
+      harpChord(3, 0.2);
+    }
+  } else if (style === "light") {
+    push(0, 1, root, "bass", 0.5 * vel);
+    harpChord(1, 0.16);
+  } else if (style === "harp") {
+    // broken chord, one note per beat (two per beat in a slow 3), up then back
+    const seq = [triad[0], triad[1], triad[2], triad[1] + 12 > 80 ? triad[1] : triad[1] + 12, triad[2], triad[1]];
+    const step = bpb === 3 && tuneStyle === "arp" ? 0.5 : 1;
+    for (let k = 0, b = 0; b < bpb - 1e-9; k++, b += step) push(b, 1.2, seq[k % seq.length], "harp", (k === 0 ? 0.24 : 0.17) * vel);
+  }
+}
+
+/**
+ * Turns a tune id's programme into one pass of events, in seconds:
+ * { events: [{ at, dur, midi, voice, vel }], length }. voice: "box" | "celesta" | "pipe" (the
+ * melody), "harp", "bass", "pad", "counter", "shimmer", "sleigh". The pass then starts again.
+ */
+export function buildProgramme(id) {
+  const prog = programmeOf(id);
+  if (!prog) return null;
+  const ev = [];
+  let at = 0;
+  for (const sec of prog.sections) {
+    if (sec.rest) {
+      const spb = 60 / sec.tempo;
+      const bpb = sec.beatsPerBar;
+      const len = sec.rest * bpb * spb;
+      const { tones } = chordInfo(sec.chord);
+      const push = (b, dur, midi, voice, vel) => ev.push({ at: at + b * spb, dur: dur * spb, midi, voice, vel });
+      if (sec.texture !== "none") {
+        // the pad fades away inside the rest, so the next part starts on a clean breath
+        tones.slice(0, 3).forEach((m) => ev.push({ at, dur: Math.max(spb * bpb, len - 1.5), midi: m, voice: "pad", vel: 0.45 }));
+      }
+      if (sec.texture === "shimmer") {
+        const hi = tones.slice(0, 3).map((m) => m + 24);
+        [0, 2, 1].forEach((k, i) => push(bpb * (i * 0.5) + 0.5, 2, hi[k], "shimmer", 0.5 - i * 0.1));
+      } else if (sec.texture === "sleigh") {
+        for (let k = 0; k < 6; k++) push(k * 0.5, 0.2, 0, "sleigh", 0.35 - k * 0.04);
+      }
+      at += len;
+      continue;
+    }
+    const tune = pieceOf(sec.tune);
+    const tempo = sec.tempo ?? tune.tempo;
+    const spb = 60 / tempo;
+    const bpb = tune.beatsPerBar;
+    const from = sec.from ?? 0;
+    const to = Math.min(sec.to ?? tune.melody.length, tune.melody.length);
+    const vel = sec.vel ?? 1;
+    const oct = sec.octave ?? 0;
+    const lead = sec.lead ?? "box";
+    // the counter-melody sits about an octave under the melody's middle
+    const mel = tune.melody.slice(from, to).flat().filter((n) => n.midi !== null).map((n) => n.midi + oct);
+    const mid = mel.reduce((s, m) => s + m, 0) / Math.max(1, mel.length);
+    let prev = Math.round(mid - 12);
+    for (let i = from; i < to; i++) {
+      const t0 = at + (i - from) * bpb * spb;
+      const push = (b, dur, midi, voice, v) => ev.push({ at: t0 + b * spb, dur: dur * spb, midi, voice, vel: v });
+      let b = 0;
+      if (lead !== "none") {
+        for (const n of tune.melody[i]) {
+          if (n.midi !== null) push(b, n.beats, n.midi + oct, lead, vel);
+          b += n.beats;
+        }
+      }
+      const chord = tune.chords[i];
+      accompBar(push, sec.accomp ?? "full", tune.style, chord, bpb, vel);
+      const { tones } = chordInfo(chord);
+      if (sec.pad) tones.slice(0, 3).forEach((m) => push(0, bpb, m, "pad", 0.5 * vel));
+      if (sec.counter) {
+        const lo = Math.round(mid - 19), hi = Math.round(mid - 7);
+        const a = counterNote(tones, lo, hi, prev);
+        push(0, bpb / 2, a, "counter", 0.8 * vel);
+        const c = counterNote(tones, lo, hi, a, a);
+        push(bpb / 2, bpb / 2, c, "counter", 0.7 * vel);
+        prev = c;
+      }
+      if (sec.bells === "beat") {
+        for (let k = 0; k < bpb; k++) push(k, 0.2, 0, "sleigh", (k === 0 ? 0.45 : 0.28) * vel);
+      } else if (sec.bells === "sparse" && (i - from) % 2 === 0) {
+        push(0, 0.2, 0, "sleigh", 0.35 * vel);
+      }
+    }
+    at += (to - from) * bpb * spb;
+  }
+  ev.sort((x, y) => x.at - y.at);
+  return { events: ev, length: at, gain: prog.gain ?? 1 };
+}

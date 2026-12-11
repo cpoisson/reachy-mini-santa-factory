@@ -8,7 +8,7 @@
   },
   "go": ["go", "vas-y", "allez", "c'est parti", "en avant"],
   "modes": {
-    "story": { "label": "L'histoire", "hint": "Toute la fabrique, du début à la fin" },
+    "story": { "label": "Mode Histoire" },
     "mail": { "label": "Le courrier", "hint": "Retrouve la lettre dans les sacs" },
     "machine": { "label": "La machine", "hint": "Invente ton jouet" },
     "wrap": { "label": "L'emballage", "hint": "Retiens les papiers en rythme" },
