@@ -6,6 +6,8 @@
 // nothing lost). A house comes, announced from afar; when its chimney passes, a short window opens:
 // Go while the sleigh is in its lane drops the present in. No failure: a house nobody answers goes by.
 
+import { recall } from "./thread.js";
+
 const STUCK_TAPS = 3;   // Story: taps on the stuck gauge before Reachy notices...
 const STUCK_MS = 4000;  // ...or this long with no tap
 const AFTER_WINDOW_MS = 400; // nothing arrives until this long after a house's window closes
@@ -135,6 +137,7 @@ export async function playFlight(ctx, cfg) {
   if (story) {
     await ctx.say("story_stuck");
     ctx.look("screen");
+    await recall(ctx, cfg); // the four things he learned, the four badges: then his quack
     await ctx.act("duck", "spark");
     await ctx.say("story_spark");
     ctx.look("front");

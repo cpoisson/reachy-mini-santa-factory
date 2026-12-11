@@ -439,5 +439,85 @@
     "Já é duende. Snif, tenho purpurina no olho e não tenho mãos.",
     "O gorro fica-lhe lindamente. Eu só tenho um floco de neve no olho.",
     "O Micro Duck tem o gorro. Não estou a chorar, é a neve."
+  ],
+  "story_goal": [
+    "O meu objetivo desta noite: zero incidentes. Bem, a partir de agora.",
+    "Esta noite quero zero incidentes. O escorregão não conta.",
+    "Objetivo da noite: zero incidentes. Só aponto aquele escorregão."
+  ],
+  "story_mail_worry": [
+    "A Dona Carimbo perdeu uma carta. Diz ela: procurem nos sacos, zás.",
+    "Falta uma carta à Dona Carimbo. Ela carimba tudo: zás, zás.",
+    "Desapareceu uma carta. A Dona Carimbo está aflita: vejam nos sacos, zás."
+  ],
+  "story_mail_badge": [
+    "A carta perdida, zás. Um selo para o Micro Duck, de olhos bem abertos.",
+    "A conta bate certo, zás. O Micro Duck ganha um selo por ver bem.",
+    "A Dona Carimbo respira. Cola um selo no Micro Duck, pela boa vista."
+  ],
+  "story_machine_worry": [
+    "O Parafuso duvida da máquina esta noite. Repete: em princípio, funciona.",
+    "O Parafuso está preocupado. A máquina tossiu. Em princípio, diz ele, vai correr bem.",
+    "O Parafuso aperta a chave de fendas. Em princípio, a máquina aguenta. Em princípio."
+  ],
+  "story_machine_letter": [
+    "A máquina lê a carta mistério. Nada: este desejo não é um brinquedo.",
+    "O Parafuso experimenta a carta mistério. Puf, um coração de fumo. Nenhum brinquedo.",
+    "A carta mistério passa pela máquina. Nenhum brinquedo, só um coraçãozinho."
+  ],
+  "story_machine_badge": [
+    "A máquina funciona, o Parafuso respira. Um parafuso dourado para o paciente Micro Duck.",
+    "Desta vez, o Micro Duck esperou pelo sinal. O Parafuso dá-lhe um parafuso dourado.",
+    "O Parafuso sossega, em princípio. Um parafuso dourado para o aprendiz que sabe esperar."
+  ],
+  "story_wrap_worry": [
+    "Os pinguins estão a discutir. Depressa demais, devagar demais, e o terceiro amua.",
+    "Os pinguins discutem por causa do ritmo. Falam os três ao mesmo tempo.",
+    "Zanga entre pinguins. Dizem sim, não e talvez, todos ao mesmo tempo."
+  ],
+  "story_wrap_letter": [
+    "Ups, os pinguins embrulharam a carta mistério. O Micro Duck procura-a ao ritmo.",
+    "Embrulharam a carta mistério por engano. Um, dois, três: o Micro Duck encontra-a.",
+    "Os pinguins embrulharam a carta. O Micro Duck bate ao ritmo, e cá está."
+  ],
+  "story_wrap_badge": [
+    "Os pinguins já se entendem. Um laço para o Micro Duck, rei do ritmo.",
+    "Sim, sim e sim, dizem eles. Um laço para o Micro Duck, ao ritmo.",
+    "Acabou a zanga. Um laço para o Micro Duck: seguiu o ritmo."
+  ],
+  "story_sleigh_worry": [
+    "A Cometa tem medo de chegar atrasada. Conta tudo duas vezes, duas vezes.",
+    "A Cometa olha para o relógio. Diz: atrasada, atrasada. Vamos ajudá-la depressa.",
+    "A Cometa preocupa-se com a meia-noite. Repete tudo: depressa, depressa, presentes, presentes."
+  ],
+  "story_sleigh_letter": [
+    "A Cometa pesa a carta. Leve como uma pena, pesada como um grande desejo.",
+    "Na balança, a carta não pesa nada. Depois, pum: um desejo enorme.",
+    "A Cometa pesa a carta mistério, duas vezes. Tão leve, e um desejo enorme."
+  ],
+  "story_sleigh_badge": [
+    "A horas, a horas, diz a Cometa. Um guizo para o suave Micro Duck.",
+    "A Cometa respira. O Micro Duck apanhou a carta com jeitinho: um guizo.",
+    "O trenó sai a horas. A Cometa dá um guizo ao delicado Micro Duck."
+  ],
+  "story_recall_a": [
+    "O Micro Duck abre bem os olhos e vê onde encrava. Espera pelo momento.",
+    "Vejam as insígnias. Olhos abertos, como no correio. Espera, como com o Parafuso.",
+    "O selo brilha: olhos abertos. O parafuso brilha: espera pelo momento certo."
+  ],
+  "story_recall_b": [
+    "Depois ao ritmo, como os pinguins. E com jeitinho, como com a Cometa.",
+    "O laço brilha: ao ritmo. O guizo brilha: com muito jeitinho.",
+    "Um, dois, três, ao ritmo. E muito devagarinho, sem empurrar nada."
+  ],
+  "story_earned": [
+    "O Pai Natal conta quatro insígnias. O Micro Duck já faz trabalho de duende.",
+    "Selo, parafuso, laço, guizo. O Pai Natal diz: já és um duende.",
+    "O Pai Natal vê as quatro insígnias. Este gorro, o Micro Duck mereceu-o."
+  ],
+  "story_report": [
+    "O meu relatório da noite: quatro incidentes, um duende novo. Resultado perfeito.",
+    "Zero incidentes: falhado. Mais um duende: conseguido. Assino com uma antena.",
+    "Arquivo os meus incidentes. Afinal, cada um foi uma ideia muito boa."
   ]
 }

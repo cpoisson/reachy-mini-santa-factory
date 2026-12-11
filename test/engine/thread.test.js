@@ -1,5 +1,6 @@
-// The thread of the Story, Micro Duck's wish (docs/specs/contract.md, "The story"): its beats in
-// order, the clock, the hat, the stuck gauge of the flight, the letter; none of it in a workshop alone.
+// The thread of the Story, Micro Duck's wish (docs/specs/story.md): its beats in order, the clock,
+// the hat, the letter that crosses every workshop, the hosts' worries, the four badges, the stuck
+// gauge of the flight; none of it in a workshop alone.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -30,13 +31,19 @@ function beats(f) {
     else if (e.name === "factory.duckHat") out.push(`hat:${a}`);
     else if (e.name === "factory.showLetter") out.push(`letter:${a === null ? "null" : a}`);
     else if (e.name === "factory.duck") out.push(`duck:${a}`);
+    else if (e.name === "factory.storyBeat") out.push(`beat:${e.args.join(":")}`);
+    else if (e.name === "factory.setStory") out.push(a ? `tray:${a.letter ? "letter" : "-"}:${a.badges.join("+")}` : "tray:null");
+    else if (e.name === "factory.goTo") out.push(`goTo:${a}`);
     else if (e.name === "factory.flightCharge" && a === 1) out.push("charge:1");
     else if (e.name === "factory.takeoff") out.push("takeoff");
     else if (e.name === "title") out.push("title");
   }
   return out;
 }
-const STORY_CATS = ["story_eve", "story_letter", "story_stuck", "story_spark", "story_reveal", "story_hat", "story_done"];
+const WORKSHOPS = ["mail", "machine", "wrap", "sleigh"];
+const STORY_CATS = ["story_eve", "story_goal", "story_letter", "story_stuck", "story_recall_a", "story_recall_b", "story_spark",
+  "story_reveal", "story_earned", "story_hat", "story_report", "story_done",
+  ...WORKSHOPS.flatMap((w) => [`story_${w}_worry`, ...(w === "mail" ? [] : [`story_${w}_letter`]), `story_${w}_badge`])];
 const charge = (sim) => sim.log.filter((e) => e.name === "factory.flightCharge").at(-1)?.args[0] ?? 0;
 const letterOpen = (sim) => typeof sim.log.filter((e) => e.name === "factory.showLetter").at(-1)?.args[0] === "string";
 
@@ -44,14 +51,25 @@ test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
   const f = await story();
   const keep = new Set(["hat:false", "hat:true", "clock:19", "clock:21", "clock:22", "clock:23", "clock:24", "clock:null",
     "say:arrival", "say:duck_bag", "duck:letter", "duck:spark", "charge:1", "takeoff", `letter:${LETTER}`, "letter:null",
-    "say:merry_christmas", "say:bye", ...STORY_CATS.map((c) => `say:${c}`)]);
-  assert.deepEqual(beats(f).filter((b) => keep.has(b)), [
-    "hat:false", "clock:19", "say:arrival", "say:story_eve",
-    "say:duck_bag", "duck:letter", "say:story_letter",
-    "clock:21", "clock:22", "clock:23",
-    "say:story_stuck", "duck:spark", "say:story_spark", "charge:1", "clock:24", "takeoff",
-    "say:story_reveal", `letter:${LETTER}`, "letter:null", "hat:true", "say:story_hat",
-    "say:merry_christmas", "say:story_done", "say:bye", "clock:null",
+    "say:merry_christmas", "say:bye", ...STORY_CATS.map((c) => `say:${c}`),
+    ...WORKSHOPS.flatMap((w) => [`say:${w}_intro`, `say:${w}_done`])]);
+  assert.deepEqual(beats(f).filter((b) => keep.has(b) || b.startsWith("beat:")), [
+    "hat:false", "clock:19", "say:arrival", "say:story_eve", "say:story_goal",
+    // each workshop: the host's worry, the game, what happens to the letter, the badge
+    "say:story_mail_worry", "beat:worry", "say:mail_intro",
+    "say:duck_bag", "duck:letter", "say:story_letter", "say:story_mail_badge", "beat:badge:stamp", "say:mail_done",
+    "clock:21", "say:story_machine_worry", "beat:worry", "say:machine_intro",
+    "say:story_machine_letter", "beat:letter_machine", "say:story_machine_badge", "beat:badge:bolt", "say:machine_done",
+    "clock:22", "say:story_wrap_worry", "beat:worry", "say:wrap_intro",
+    "say:story_wrap_letter", "beat:letter_wrap", "say:story_wrap_badge", "beat:badge:ribbon", "say:wrap_done",
+    "clock:23", "say:story_sleigh_worry", "beat:worry", "say:sleigh_intro",
+    "say:story_sleigh_letter", "beat:letter_sleigh", "say:story_sleigh_badge", "beat:badge:bell", "say:sleigh_done",
+    // the stuck gauge: the four badges, then his quack
+    "say:story_stuck", "say:story_recall_a", "beat:recall:stamp", "beat:recall:bolt",
+    "say:story_recall_b", "beat:recall:ribbon", "beat:recall:bell",
+    "duck:spark", "say:story_spark", "charge:1", "clock:24", "takeoff",
+    "say:story_reveal", `letter:${LETTER}`, "letter:null", "say:story_earned", "beat:honor", "hat:true", "say:story_hat",
+    "say:story_report", "say:merry_christmas", "say:story_done", "say:bye", "clock:null",
   ]);
   // each beat once
   for (const c of STORY_CATS) assert.equal(f.cats().filter((x) => x === c).length, 1, c);
@@ -69,7 +87,7 @@ test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
 test("the Story: the duck's beats look at the screen, then back at the children", T, async () => {
   const f = await story();
   const names = f.log.map((e) => (e.name === "say" ? `say:${e.args[1].category}` : e.name === "look" ? `look:${e.args[0]}` : e.name === "factory.duck" ? `duck:${e.args[0]}` : null)).filter(Boolean);
-  for (const [gag, line] of [["duck:letter", "say:story_letter"], ["duck:spark", "say:story_spark"]]) {
+  for (const [gag, line] of [["duck:letter", "say:story_mail_badge"], ["duck:spark", "say:story_spark"]]) {
     const g = names.indexOf(gag);
     const lastLook = names.slice(0, g).filter((x) => x.startsWith("look:")).at(-1);
     assert.equal(lastLook, "look:screen", gag);
@@ -112,12 +130,68 @@ test("a workshop alone: no beat of the Story, no clock, no letter", T, async () 
     assert.deepEqual(f.calls("setClock"), [], id);
     assert.deepEqual(f.calls("showLetter"), [], id);
     assert.deepEqual(f.calls("duck").filter(([g]) => g === "letter" || g === "spark"), [], id);
+    assert.deepEqual(f.calls("storyBeat"), [], id);
+    assert.deepEqual(f.calls("setStory"), [], id);
   }
   // alone, the gauge fills with the taps: twenty taps, full, take-off
   const f = await play({ script: [bot({ menu: MODE_KEYS.flight, stopAfter: "takeoff" })] });
   const taps = f.log.filter((e) => e.name === "input" && e.args[0].type === "go").length;
   assert.equal(taps, 20);
   assert.equal(f.calls("flightCharge").at(-1)[0], 1);
+});
+
+// ---- the letter and the badges ---------------------------------------------------------------------
+
+test("the tray: empty at the start, the letter from the mail to the reveal, one badge more per workshop, gone after", T, async () => {
+  const f = await story();
+  const b = beats(f).filter((x) => x.startsWith("tray:") || x.startsWith("goTo:") || x === `letter:${LETTER}` || x === "say:bye");
+  assert.deepEqual(b, [
+    "tray:-:", "goTo:outside",
+    "goTo:mail", "tray:letter:", "tray:letter:stamp",
+    "goTo:machine", "tray:letter:stamp+bolt",
+    "goTo:wrap", "tray:letter:stamp+bolt+ribbon",
+    "goTo:sleigh", "tray:letter:stamp+bolt+ribbon+bell",
+    "goTo:flight",
+    "goTo:finale", "tray:-:stamp+bolt+ribbon+bell", `letter:${LETTER}`,
+    "say:bye", "tray:null",
+  ]);
+});
+
+test("each badge is given once the workshop's game is played, after its duck gag", T, async () => {
+  const f = await story();
+  const b = beats(f);
+  for (const [scene, gag, badge] of [["mail", "letter", "stamp"], ["machine", "pull_lever", "bolt"], ["wrap", "wrapped", "ribbon"], ["sleigh", "hide_in_sack", "bell"]]) {
+    const at = b.indexOf(`beat:badge:${badge}`);
+    assert.ok(b.indexOf(`duck:${gag}`) < at, `${scene}: he blunders first`);
+    assert.ok(b.indexOf(`goTo:${scene}`) < b.indexOf(`duck:${gag}`), scene);
+    assert.ok(at < b.indexOf(`say:${scene}_done`), scene);
+    // the tray shows the badge right after the beat, also when the factory has no animation
+    assert.ok(b[at + 1].startsWith("tray:") && b[at + 1].endsWith(badge), scene);
+  }
+});
+
+test("the take-off and the hat ask nothing of the children: a Story left alone from the stuck gauge ends by itself", T, async () => {
+  let quiet = false;
+  const f = await story({ bot: { silent: (sim) => (quiet ||= charge(sim) >= 0.95 && sim.state.prompt === "mash") && !sim.state.picks } });
+  const b = beats(f);
+  // no input at all between the stuck gauge and the sky, nor in the finale
+  const stuck = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "story_stuck");
+  const sky = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "flight_houses");
+  assert.deepEqual(f.log.slice(stuck, sky).filter((e) => e.name === "input"), []);
+  const finale = f.log.findIndex((e) => e.name === "factory.goTo" && e.args[0] === "finale");
+  assert.deepEqual(f.log.slice(finale).filter((e) => e.name === "input" && e.args[0].type !== "mode"), []);
+  for (const x of ["beat:recall:stamp", "beat:recall:bell", "duck:spark", "takeoff", "beat:honor", "hat:true", "say:story_report", "say:bye"]) assert.ok(b.includes(x), x);
+  assert.ok(b.indexOf("beat:recall:bell") < b.indexOf("duck:spark") && b.indexOf("duck:spark") < b.indexOf("takeoff"));
+  assert.ok(b.indexOf("beat:honor") < b.indexOf("hat:true"));
+});
+
+test("the Story left in the middle: the tray goes with the clock", T, async () => {
+  for (const answers of [0, 3, 12, 40]) {
+    const f = await play({ script: [MODE("1"), limited(bot(), answers), MENU, MODE("2"), ABORT] }, withLetter());
+    assert.deepEqual(f.calls("setStory").at(-1), [null], String(answers));
+    const t = f.trace();
+    assert.ok(t.lastIndexOf("factory.setStory") < t.lastIndexOf("factory.goTo:mail"), String(answers));
+  }
 });
 
 // ---- the clock -------------------------------------------------------------------------------------
@@ -210,8 +284,8 @@ test("Escape while the letter is shown: back to the menu, no hat, no clock", T, 
 
 // ---- a factory without the new methods ---------------------------------------------------------------
 
-test("a factory without the clock, the hat or the letter plays the Story all the same", T, async () => {
-  const missing = ["setClock", "duckHat", "showLetter"];
+test("a factory without the clock, the hat, the letter, the tray or the beats plays the Story all the same", T, async () => {
+  const missing = ["setClock", "duckHat", "showLetter", "setStory", "storyBeat"];
   const fake = createFakeIo({ script: [bot({ menu: "1", stopAfter: "bye" })] });
   const base = fake.io.factory;
   fake.io.factory = new Proxy({}, { get: (_, name) => (missing.includes(name) ? undefined : base[name]) });

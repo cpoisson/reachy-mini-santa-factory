@@ -53,6 +53,28 @@ pile. À la fin, le Père Noël ouvre la lettre : écriture de travers, signée 
 demande pas de jouet, il veut être un vrai lutin, et reçoit son bonnet. Le chef est ému mais fait
 semblant d'avoir une paillette dans l'œil, qu'il ne peut pas essuyer : il n'a pas de mains.
 
+La lettre ne quitte plus la tête de Micro Duck, et chaque atelier s'y frotte : la machine la lit et
+ne sort aucun jouet (« ce vœu n'est pas un jouet »), les pingouins l'emballent par erreur, Comète la
+pèse (« légère comme une plume, lourde comme un grand vœu »). Le chef ne devine jamais de qui elle
+est, et ne le laisse pas deviner. Dans chaque atelier Micro Duck fait d'abord une bêtise, puis une
+chose bien, et l'hôte lui remet un insigne : un timbre (il a ouvert l'œil), un boulon doré (il a
+attendu le bon moment), un ruban (il a suivi le rythme), un grelot (il a fait tout doux). Quand la
+jauge se bloque, ce sont ces quatre leçons, puis son coin, qui font partir le traîneau ; et c'est
+parce qu'il a déjà fait un travail de lutin que le Père Noël lui donne son bonnet. Le détail, scène
+par scène, est dans `story.md`.
+
+Chaque hôte a un souci, que les enfants règlent en jouant, et une façon de parler. Les hôtes ne
+parlent pas : c'est le chef qui les cite.
+
+- Madame Tampon a perdu une lettre. Elle finit ses phrases par un coup de tampon : « tchac ».
+- Boulon doute de sa machine. Il dit « normalement » à chaque phrase.
+- Les trois pingouins se chamaillent sur le rythme. Ils parlent tous en même temps : oui, non,
+  peut-être.
+- Comète a peur d'être en retard. Elle dit et compte tout deux fois, deux fois.
+
+Le chef, lui, veut « zéro incident ce soir ». Il range chaque bêtise de Micro Duck dans ses
+incidents, très sérieux. Son rapport, à la fin : quatre incidents, un nouveau lutin, bilan parfait.
+
 Le ton reste léger : tendre, jamais triste ni sirupeux. Les répliques `story_*` ne servent qu'à
 l'histoire ; `duck_bag`, `duck_sack`, `duck_ride` et `takeoff` sont dites aussi dans un atelier
 seul, où Micro Duck a déjà son bonnet : elles laissent deviner le fil sans en avoir besoin.

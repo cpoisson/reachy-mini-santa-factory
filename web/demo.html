@@ -40,6 +40,9 @@
     };
     const WISH = "Cher Père Noël,\nje voudrais un vrai bonnet de lutin\npour aider à la fabrique.\nJe ferai très attention.\nMicro Canard";
     const STORY_GAGS = { mail: "letter", flight: "spark" };
+    const BADGES = ["stamp", "bolt", "ribbon", "bell"];
+    const BADGE_OF = { mail: "stamp", machine: "bolt", wrap: "ribbon", sleigh: "bell" };
+    let tray = 0, recall = 0;
 
     // ?sound=1: the sound route's modules, when they are in the tree.
     let sound = null;
@@ -280,6 +283,8 @@
         () => factory.flightDrop(Math.random() < 0.5), () => factory.takeoff(),
         () => factory.duck(random(Object.values(GAGS))), () => factory.host(random(MOODS)), () => factory.celebrate(),
         () => factory.duckHat(Math.random() < 0.5), () => factory.duck("letter"), () => factory.duck("spark"),
+        () => factory.setStory(Math.random() < 0.3 ? null : { letter: Math.random() < 0.7, badges: BADGES.slice(0, Math.floor(Math.random() * 5)) }),
+        () => factory.storyBeat(random(["worry", "badge", "letter_machine", "letter_wrap", "letter_sleigh", "recall", "honor"]), random(BADGES)),
         () => factory.showLetter(Math.random() < 0.5 ? WISH : null), () => factory.setClock(19 + ((Math.random() * 6) | 0)),
         () => factory.flashPick("nope", "ok"), () => factory.goTo("nope"), () => factory.duck("nope"), () => factory.setObjective({}),
         () => factory.machineFeed("nope", "nope"), () => factory.flightSpawn("nope", "nope", 100), () => factory.mailOpen("nope", true),
@@ -314,6 +319,16 @@
       else if (k === "f") { clock = clock >= 24 ? 18 : clock + 1; factory.setClock(clock < 19 ? null : clock); }
       else if (k === "i") track(`duckHat ${(hat = !hat)}`, factory.duckHat(hat));
       else if (k === ",") track(`showLetter ${(wish = !wish)}`, factory.showLetter(wish ? WISH : null));
+      else if (k === "[") {
+        // the Story's tray: nothing, the letter, then one more badge each time
+        tray = (tray + 1) % 7;
+        factory.setStory(tray === 0 ? null : { letter: tray >= 2, badges: BADGES.slice(0, Math.max(0, tray - 2)) });
+        log.unshift(`setStory ${tray}`);
+      } else if (k === "=") track("storyBeat badge", factory.storyBeat("badge", BADGE_OF[scene] ?? "stamp"));
+      else if (k === "]") track("storyBeat worry", factory.storyBeat("worry"));
+      else if (k === "'") track("storyBeat honor", factory.storyBeat("honor"));
+      else if (k === "-") track("storyBeat recall", factory.storyBeat("recall", BADGES[recall++ % 4]));
+      else if (k === ";") track(`storyBeat letter_${scene}`, factory.storyBeat(`letter_${scene}`));
       else if (k === "w") track("duck waddle", factory.duck("waddle"));
       else if (k === "q") track("duck wave", factory.duck("wave"));
       else if (k === "h") track(`host ${MOODS[mood % MOODS.length]}`, factory.host(MOODS[mood++ % MOODS.length]));
@@ -385,7 +400,7 @@
         `<b>1-7</b> aller : dehors courrier machine\n     emballage traîneau envol finale\n` +
         `${HELP[scene] ?? ""}\n\n` +
         `<b>d</b> gag du canard  <b>Maj+d</b> gag de l'histoire\n<b>f</b> horloge 19 h→minuit  <b>i</b> bonnet  <b>,</b> lettre\n` +
-        `<b>w</b> dandiner  <b>q</b> coucou  <b>h</b> hôte  <b>c</b> fête\n<b>x</b> reset  <b>a</b>/<b>z</b> boutons oui/non\n` +
+        `<b>[</b> lettre et badges  <b>]</b> souci  <b>=</b> badge\n<b>;</b> la lettre dans l'atelier  <b>-</b> rappel  <b>'</b> honneur\n<b>w</b> dandiner  <b>q</b> coucou  <b>h</b> hôte  <b>c</b> fête\n<b>x</b> reset  <b>a</b>/<b>z</b> boutons oui/non\n` +
         `<b>t</b> titre <b>m</b> menu <b>b</b> mode <b>p</b> touche <b>o</b> rangée\n<b>u</b> sous-titre <b>k</b> compte <b>e</b> record\n` +
         `<b>l</b> micro <b>y</b> tour <b>g</b> parle <b>Début</b> robot\n<b>Retour arrière</b> chaos (60 appels)\n` +
         `<span class="log">${log.join("\n")}</span>`;

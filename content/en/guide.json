@@ -89,6 +89,22 @@
     "story_stuck": "The magic gauge stops just before full, whatever the children do: the magic is missing a spark. It is not the children's fault. Wonder at it gently, without worrying anyone.",
     "story_spark": "Micro Duck just quacked, and that quack made the missing spark: the gauge fills, midnight strikes, the sleigh is about to take off. Marvel and congratulate Micro Duck.",
     "story_reveal": "Santa opens the mystery letter with the duck foot stamp, found at the mail workshop. It is from Micro Duck, signed \"Quack\", in very wobbly writing. He does not ask for a toy: he would like to be a real elf of the factory. The letter is shown big on the screen. Say it tenderly, with a smile.",
-    "story_hat": "Santa just gave Micro Duck his elf hat: he is now a real elf of the factory. You are moved, but you pretend to have a sparkle in your eye that you cannot wipe since you have no hands. Stay funny and light, never sad."
+    "story_hat": "Santa just gave Micro Duck his elf hat: he is now a real elf of the factory. You are moved, but you pretend to have a sparkle in your eye that you cannot wipe since you have no hands. Stay funny and light, never sad.",
+    "story_goal": "You announce your goal as a very serious foreman: zero incidents tonight. Micro Duck has just slid across the ice: that slide does not count. Stay deadpan.",
+    "story_mail_worry": "Madame Stamp is all flustered: one letter is missing, and she stamps everything in sight. She ends her sentences with \"thunk\", the sound of her stamp. A bubble above her shows her worry. The children will help her by searching the bags.",
+    "story_mail_badge": "The duck foot letter was the lost letter: Madame Stamp is relieved. She gives Micro Duck his first badge, a stamp, because he kept his eyes open. The badge is pinned on the screen. Micro Duck keeps the letter on his head. Do not guess who wrote it.",
+    "story_machine_worry": "Bolt doubts his machine tonight: it coughed. He says \"in theory\" in every sentence. A bubble above him shows his worry. By making toys, the children will show him that it works.",
+    "story_machine_letter": "Bolt slips the mystery letter into the machine, like an order. This time Micro Duck waits for the signal next to the lever, without touching it. The machine makes no toy, only a little heart of smoke: this wish is not a toy. Wonder at it, without guessing who wrote the letter.",
+    "story_machine_badge": "The machine worked well: Bolt is reassured. He gives Micro Duck a golden bolt, his second badge, because he waited for the right moment.",
+    "story_wrap_worry": "The three penguins squabble about the beat: too fast for one, too slow for another, and the third one sulks. They all talk at once and never agree. By playing on the beat, the children will make them agree.",
+    "story_wrap_letter": "The penguins wrapped the mystery letter by mistake, among other parcels. Micro Duck taps the parcels on the beat, one, two, three, and finds it. Do not guess who wrote the letter.",
+    "story_wrap_badge": "The penguins agree at last. They give Micro Duck a ribbon, his third badge, because he followed the beat.",
+    "story_sleigh_worry": "Comet is afraid the sleigh will leave late. She counts everything twice and says every word twice. A bubble above her shows her worry. By loading the sleigh, the children will reassure her.",
+    "story_sleigh_letter": "Comet weighs the mystery letter on a scale, against a feather. First the letter is lighter than the feather, then the scale tips all at once: heavy as a very big wish. The letter flies off and Micro Duck catches it very gently. Do not guess who wrote it.",
+    "story_sleigh_badge": "The sleigh will be on time: Comet is relieved. She gives Micro Duck a bell, his fourth badge, because he did everything gently.",
+    "story_recall_a": "The gauge is stuck. Micro Duck uses what he learned tonight, and his badges light up one by one on the screen. Here the first two: the stamp from the mail, he keeps his eyes open; the bolt from the machine, he waits for the right moment.",
+    "story_recall_b": "The last two badges light up: the penguins' ribbon, he acts on the beat; Comet's bell, he acts very gently. Right after, his quack will make the spark.",
+    "story_earned": "Santa counts Micro Duck's four badges: stamp, bolt, ribbon, bell. He says Micro Duck is already doing an elf's job: his hat, he earned it tonight. Say it tenderly.",
+    "story_report": "You give your report as a very serious foreman: you wanted zero incidents, there were four, and the factory has one more elf. For you, it is a perfect evening. Deadpan, and tender."
   }
 }

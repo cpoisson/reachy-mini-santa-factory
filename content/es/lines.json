@@ -439,5 +439,85 @@
     "Ya es duende. Snif, tengo purpurina en el ojo y no tengo manos.",
     "El gorro le queda genial. A mí solo me entró un copo.",
     "Micro Duck tiene su gorro de duende. No lloro, es la nieve."
+  ],
+  "story_goal": [
+    "Mi objetivo de esta noche: cero incidentes. Bueno, a partir de ahora.",
+    "Esta noche quiero cero incidentes. El resbalón no cuenta.",
+    "Objetivo de la noche: cero incidentes. Solo apunto ese resbalón."
+  ],
+  "story_mail_worry": [
+    "La Señora Sello perdió una carta. Dice: busquen en los sacos, zas.",
+    "A la Señora Sello le falta una carta. Lo sella todo: zas, zas.",
+    "Una carta ha desaparecido. La Señora Sello se agobia: miren en los sacos, zas."
+  ],
+  "story_mail_badge": [
+    "La carta perdida, zas. Un sello para Micro Duck: tuvo los ojos bien abiertos.",
+    "La cuenta ya sale, zas. Micro Duck gana un sello por mirar tan bien.",
+    "La Señora Sello respira. Micro Duck recibe un sello por su buena vista."
+  ],
+  "story_machine_worry": [
+    "Tuerca duda de su máquina esta noche. Repite: en teoría, funciona.",
+    "Tuerca está preocupado. Su máquina tosió. En teoría, dice, todo irá bien.",
+    "Tuerca aprieta su destornillador. En teoría, la máquina aguanta hasta medianoche. En teoría."
+  ],
+  "story_machine_letter": [
+    "La máquina lee la carta misteriosa. Nada: este deseo no es un juguete.",
+    "Tuerca prueba la carta misteriosa. Puf, un corazón de humo. Ningún juguete.",
+    "La carta misteriosa pasa por la máquina. Ningún juguete, solo un corazoncito."
+  ],
+  "story_machine_badge": [
+    "La máquina funciona, Tuerca respira. Una tuerca dorada para Micro Duck, que supo esperar.",
+    "Esta vez, Micro Duck esperó la señal. Tuerca le regala una tuerca dorada.",
+    "Tuerca está tranquilo, en teoría. Una tuerca dorada para el aprendiz que sabe esperar."
+  ],
+  "story_wrap_worry": [
+    "Los pingüinos se pelean. Muy rápido, muy lento, y el tercero se enfurruña.",
+    "Los pingüinos discuten por el ritmo. Hablan los tres a la vez.",
+    "Riña entre pingüinos. Dicen sí, no y quizás, todos a la vez."
+  ],
+  "story_wrap_letter": [
+    "Uy, los pingüinos envolvieron la carta misteriosa. Micro Duck la busca al ritmo.",
+    "Envolvieron la carta misteriosa por error. Uno, dos, tres: Micro Duck la encuentra.",
+    "Los pingüinos envolvieron la carta. Micro Duck golpea al ritmo, y aquí está."
+  ],
+  "story_wrap_badge": [
+    "Los pingüinos al fin se entienden. Un lazo para Micro Duck, rey del ritmo.",
+    "Sí, sí y sí, dicen los pingüinos. Un lazo para Micro Duck, al ritmo.",
+    "Se acabó la riña. Un lazo para Micro Duck: siguió el ritmo."
+  ],
+  "story_sleigh_worry": [
+    "Cometa teme llegar tarde. Lo cuenta todo dos veces, dos veces.",
+    "Cometa mira el reloj. Dice: tarde, tarde. Vamos a ayudarla rápido.",
+    "A Cometa le preocupa la medianoche. Lo repite todo: rápido, rápido, regalos, regalos."
+  ],
+  "story_sleigh_letter": [
+    "Cometa pesa la carta. Ligera como una pluma, pesada como un gran deseo.",
+    "En la balanza, la carta no pesa nada. Luego, pum: un deseo enorme.",
+    "Cometa pesa la carta misteriosa, dos veces. Tan ligera, y qué deseo tan grande."
+  ],
+  "story_sleigh_badge": [
+    "A tiempo, a tiempo, dice Cometa. Un cascabel para Micro Duck, tan suave.",
+    "Cometa respira, dos veces. Micro Duck atrapó la carta con suavidad: un cascabel.",
+    "El trineo saldrá a tiempo. Cometa le regala un cascabel al delicado Micro Duck."
+  ],
+  "story_recall_a": [
+    "Micro Duck abre bien los ojos y ve dónde se atasca. Espera su momento.",
+    "Miren sus insignias. Ojos abiertos, como en el correo. Espera, como con Tuerca.",
+    "El sello brilla: ojos abiertos. La tuerca brilla: espera su momento."
+  ],
+  "story_recall_b": [
+    "Luego al ritmo, como los pingüinos. Y con suavidad, como con Cometa.",
+    "El lazo brilla: al ritmo. El cascabel brilla: con mucha suavidad.",
+    "Uno, dos, tres, al ritmo. Y muy despacito, sin empujar nada."
+  ],
+  "story_earned": [
+    "Papá Noel cuenta cuatro insignias. Micro Duck ya hace un trabajo de duende.",
+    "Sello, tuerca, lazo, cascabel. Papá Noel dice: ya eres un duende.",
+    "Papá Noel ve las cuatro insignias. Este gorro, Micro Duck se lo ganó."
+  ],
+  "story_report": [
+    "Mi informe de la noche: cuatro incidentes, un duende nuevo. Resultado perfecto.",
+    "Cero incidentes: fallado. Un duende más: logrado. Firmo con una antena.",
+    "Archivo mis incidentes. Al final, cada uno fue una idea muy buena."
   ]
 }

@@ -1,6 +1,8 @@
 // finale (Story only): the end of Micro Duck's wish, then the fireworks, the big text, everyone
 // waves; nothing to do.
 
+import { carry, honor } from "./thread.js";
+
 const LISTEN_MS = 10000; // how long the microphone waits for a child to start speaking
 const LETTER_MS = 6000;  // how long the duck's letter stays on screen, unless Go comes first
 
@@ -28,13 +30,16 @@ async function pauseOrGo(ctx, ms) {
  * The reveal: Santa opens the letter with the duck-foot seal found in the mail. It is Micro Duck's:
  * he asks for no toy, he wishes to be a real elf of the factory. Santa gives him his elf hat.
  */
-async function reveal(ctx) {
+async function reveal(ctx, cfg) {
   ctx.look("screen");
+  carry(ctx, cfg, false); // the letter leaves his head: Santa opens it
   await ctx.together(ctx.say("story_reveal"), ctx.act("showLetter", ctx.content.screen?.duckLetter ?? ""));
   await pauseOrGo(ctx, LETTER_MS);
   await ctx.act("showLetter", null);
+  await honor(ctx, cfg); // Santa counts the four badges: the hat is earned
   await ctx.act("duckHat", true);
   await ctx.together(ctx.say("story_hat"), ctx.act("duck", "wave"));
+  await ctx.say("story_report"); // the evening's report: the incidents, and one new elf
   ctx.look("front");
 }
 
@@ -42,7 +47,7 @@ export async function playFinale(ctx, cfg = {}) {
   const io = ctx.io;
   await ctx.act("goTo", "finale");
   const story = cfg.mode !== "solo";
-  if (story) await reveal(ctx);
+  if (story) await reveal(ctx, { ...cfg, mode: "story" });
   // With a microphone, the child says the present he dreams of; Reachy answers by himself.
   if (typeof io.listen === "function") {
     await ctx.say("wish_ask");

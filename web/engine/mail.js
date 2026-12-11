@@ -2,6 +2,8 @@
 // Madame Tampon swaps the sacks, more and faster letter after letter; find the sack. A wrong sack
 // lets something funny pop out: pick again among the others; after two, the right sack wiggles.
 
+import { worry, carry, badge } from "./thread.js";
+
 /** Where the letter is after the swaps: `place` follows its sack through every `[a, b]`. */
 export function followSack(place, swaps) {
   let at = place;
@@ -52,6 +54,7 @@ export function makeSwaps(count, place, places, randInt) {
 
 export async function playMail(ctx, cfg) {
   await ctx.act("goTo", "mail");
+  await worry(ctx, cfg, "mail"); // Madame Tampon has lost a letter
   if (cfg.intro) await ctx.say("mail_intro");
   const letters = cfg.letters;
   const places = ctx.pickIds;
@@ -107,6 +110,8 @@ export async function playMail(ctx, cfg) {
       // The Story: he climbs out of the bag with a letter stuck on his head, a duck-foot seal. Kept for later.
       await ctx.together(ctx.say("duck_bag"), ctx.act("duck", "letter"));
       await ctx.say("story_letter");
+      carry(ctx, cfg, true); // it was the lost letter: he carries it from now on, on his head
+      await badge(ctx, cfg, "mail");
     } else {
       await ctx.together(ctx.say("duck_bag"), ctx.act("duck", "fall_in_bag"));
     }
