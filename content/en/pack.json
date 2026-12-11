@@ -8,7 +8,7 @@
   },
   "go": ["go", "let's go", "here we go", "off we go", "go go"],
   "modes": {
-    "story": { "label": "The story", "hint": "The whole factory, start to finish" },
+    "story": { "label": "Story mode" },
     "mail": { "label": "The mail", "hint": "Find the letter in the bags" },
     "machine": { "label": "The machine", "hint": "Invent your toy" },
     "wrap": { "label": "The wrapping", "hint": "Remember the papers on the beat" },

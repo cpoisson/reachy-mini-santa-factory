@@ -362,7 +362,7 @@ Language pack `content/<lang>/` (French first, the source of the others):
 
 | File | Content |
 |---|---|
-| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken } }`…), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
+| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken } }`…), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
 | `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`) |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |
