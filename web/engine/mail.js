@@ -55,8 +55,6 @@ export async function playMail(ctx, cfg) {
   if (cfg.intro) await ctx.say("mail_intro");
   const letters = cfg.letters;
   const places = ctx.pickIds;
-  // Once per round, between two letters, the duck falls into a bag.
-  const duckAfter = letters >= 2 ? ctx.randInt(letters - 1) : -1;
   let found = 0;
   let lastCount = 0;
   ctx.fx("setCount", { n: 0, total: letters });
@@ -99,18 +97,21 @@ export async function playMail(ctx, cfg) {
     }
     ctx.fx("setPicks", null);
     ctx.turn.next();
-    if (i === duckAfter) {
-      ctx.look("screen");
-      await ctx.together(ctx.act("duck", "fall_in_bag"), ctx.say("duck_bag"));
-      if (cfg.mode === "story") {
-        // The Story: he climbs out with a letter stuck on his head, a duck-foot seal. Kept for later.
-        await ctx.act("duck", "letter");
-        await ctx.say("story_letter");
-      }
-      ctx.look("front");
-    }
   }
   ctx.fx("setPicks", null);
+  // Micro Duck's gag, once per mail game (the Story, or the first pass alone), once every letter is
+  // found: he ends up in a bag and climbs out once.
+  if (cfg.intro) {
+    ctx.look("screen");
+    if (cfg.mode === "story") {
+      // The Story: he climbs out of the bag with a letter stuck on his head, a duck-foot seal. Kept for later.
+      await ctx.together(ctx.say("duck_bag"), ctx.act("duck", "letter"));
+      await ctx.say("story_letter");
+    } else {
+      await ctx.together(ctx.say("duck_bag"), ctx.act("duck", "fall_in_bag"));
+    }
+    ctx.look("front");
+  }
   await ctx.say("mail_done");
   await ctx.act("celebrate");
 }
