@@ -255,7 +255,8 @@ export function buildMachine(env) {
     const lx = MX + 2.85, lz = -1.0;
     await walk(task, duck, lx, 1.4, Math.PI);
     duck.play("jump");
-    await arc(task, d, new THREE.Vector3(lx, 1.9, lz + 0.6), 0.9, 450, ease.out);
+    const hy = Math.max(0.5, 3.6 - duck.height * 0.98); // his top just under the handle
+    await arc(task, d, new THREE.Vector3(lx, hy, lz + 0.6), 0.9, 450, ease.out);
     duck.play("hang");
     env.sfx("quack");
     await task.wait(300);
@@ -264,7 +265,7 @@ export function buildMachine(env) {
     });
     await task.tween(500, (k) => {
       setLever(k);
-      d.position.y = 1.9 - k * 0.9;
+      d.position.y = hy - k * Math.min(0.9, hy - 0.1);
     }, ease.outBounce);
     leverDown = true;
     env.sfx("clunk");

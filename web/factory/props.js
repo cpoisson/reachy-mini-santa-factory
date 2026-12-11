@@ -869,6 +869,9 @@ export function buildHouse(pick) {
   mesh(G.box(), mat("#f6faff"), { p: [0, 2.2, 0], s: [2.0, 0.35, 2.0], parent: chimney, shadow: false });
   mesh(G.box(), mat("#2a1a14", { roughness: 1 }), { p: [0, 2.38, 0], s: [1.3, 0.05, 1.3], parent: chimney, shadow: false });
   badge(pick, 1.35, chimney, [0, 0.6, 0.87]);
+  // the same seal, big, floating over the chimney and tilted up to the sleigh: easy to read from the sky
+  const sky = badge(pick, 2.4, chimney, [0, 4.3, 0.4], [-0.75, 0, 0]);
+  sky.name = "sky-seal";
   const top = badge(pick, 1.1, chimney, [0, 2.42, 0], [-Math.PI / 2, 0, 0]);
   void top;
   chimney.userData.pick = pick.id;

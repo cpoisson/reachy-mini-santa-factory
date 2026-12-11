@@ -172,7 +172,7 @@ export function buildMail(env) {
   }
 
   // ---- the duck falls into the bag ---------------------------------------------------------------
-  const duckSpot = { x: -5.8, z: 4.2, yaw: 0.4 };
+  const duckSpot = { x: -5.2, z: 3.8, yaw: 0.45 };
   async function fallInBag(task, duck) {
     const mid = bags.get(picks[1]?.id) ?? [...bags.values()][0];
     const d = duck.group;

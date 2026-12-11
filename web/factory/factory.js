@@ -405,7 +405,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
         task.finally(() => {
           if (current === "finale" && ![...tasks.live].some((t) => t.tag === "ride")) cameraTo(S.finale.stage.cam, 1100);
         });
-        tasks.run("santa:hat", (t) => S.finale.santa?.play("cheer", t));
+        tasks.run("santa:hat", (t) => S.finale.host.play("cheer", t)); // everyone cheers with Santa
         duck.setHat(false);
         await task.tween(1000, (k) => {
           world.camera.position.lerpVectors(from.pos, to.pos, k);
@@ -424,6 +424,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       const top = duck.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.4, 0));
       fx.sparkle(top, { count: 70, colors: ["#ffd21e", "#fff6c8", "#2fa35a", "#e5343a"], speed: 3.5, up: 1.5, life: 1.3 });
       fx.confetti(top, { count: 50, speed: 4, life: 1.6, scale: 0.6 });
+      if (current === "finale") for (const x of [-4, 4]) fx.confetti(top.clone().add(new THREE.Vector3(x, 2, -1)), { count: 90, speed: 6, life: 2 });
       if (duck.group.visible) duck.play("cheer");
       await task.wait(1300);
     });

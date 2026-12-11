@@ -190,15 +190,16 @@ export function buildWrap(env) {
     await walk(task, duck, -2.6, 3.0, 0);
     const pick = picks[(Math.random() * picks.length) | 0];
     const wrapBox = buildWrappedBox(pick, 1);
-    wrapBox.scale.set(1.3, 2.2, 1.2);
-    wrapBox.position.set(d.position.x, 2.2 * 0.5, d.position.z);
+    const H = duck.height * d.scale.y * 1.02 + 0.15; // tall enough to hide all of him
+    wrapBox.scale.set(1.4, H, 1.3);
+    wrapBox.position.set(d.position.x, H * 0.5, d.position.z);
     wrapBox.scale.y = 0.001;
     g.add(wrapBox);
     task.finally(() => drop(wrapBox));
     env.sfx("paper");
     await task.tween(350, (k) => {
-      wrapBox.scale.y = Math.max(0.001, 2.2 * k);
-      wrapBox.position.y = 1.1 * k;
+      wrapBox.scale.y = Math.max(0.001, H * k);
+      wrapBox.position.y = H * 0.5 * k;
     }, ease.outBack);
     d.visible = false;
     task.finally(() => (d.visible = true));
