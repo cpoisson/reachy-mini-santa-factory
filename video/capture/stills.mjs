@@ -36,6 +36,9 @@ export const STILLS = [
   ["sleigh", [...story("sleigh", 23), [6500, `${F}.setPicks(["red","yellow"])`], [6500, `${F}.sleighOffer(2)`], [7600, `${F}.sleighLoad("left", -2)`], [8500, `${F}.sleighOffer(3)`]], 10000],
   ["sleigh-ready", [...story("sleigh", 23), [6500, `${F}.sleighReady()`]], 9000],
   ["flight", [...story("flight", 23), [6500, `${F}.flightCharge(0.6)`]], 8000],
+  ["takeoff-a", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 7700],
+  ["takeoff-b", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 8600],
+  ["takeoff-c", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]], 9600],
   ["flight-air", [...story("flight", 24), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`], [12000, picks()], [12000, `${F}.flightHouse("red", 6000)`]], 14500],
   ["finale", [...story("finale", 24), [500, `${F}.duckHat(true)`], [9000, `${F}.finale("Joyeux Noël")`]], 12500],
 ];
