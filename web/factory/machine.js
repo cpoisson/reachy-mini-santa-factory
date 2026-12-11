@@ -24,6 +24,7 @@ const DEFAULT_PARTS = {
   feet: { red: "wheels", green: "rocket", yellow: "flippers" },
 };
 const OUT = new THREE.Vector3(-4.3, 0, 0.5); // where the toy lands and shows off
+const TOY_K = 1.45; // the size of the finished toy
 
 export function buildMachine(env) {
   const { world, picks, T } = env;
@@ -43,8 +44,9 @@ export function buildMachine(env) {
   mesh(G.box(), mat("#1c2338"), { p: [0, 0.05, 0], s: [16, 0.1, 4.6], parent: room, receive: true, shadow: false });
   mesh(G.box(), mat("#1a2236", { roughness: 0.9 }), { p: [0, 3.4, -2.25], s: [16, 6.8, 0.1], parent: room, receive: true, shadow: false });
   const rack = mat("#3a4258", { metalness: 0.4, roughness: 0.45 });
-  // the two GPUs stand left of the machine, where nothing hides them
-  const RX = -6.7;
+  // the two GPUs stand right of the machine, above Boulon: the left of the room stays dark and
+  // empty, a clean background for the finished toy on its rug
+  const RX = 5.0;
   for (const x of [RX - 1.9, RX + 1.9]) mesh(G.box(), rack, { p: [x, 2.4, -0.6], s: [0.2, 4.8, 1.2], parent: room });
   for (const y of [1.2, 3.0]) mesh(G.box(), rack, { p: [RX, y, -0.6], s: [3.8, 0.15, 1.2], parent: room });
   const gpus = [buildGpu(room, [RX, 1.85, -0.5]), buildGpu(room, [RX, 3.65, -0.5])];
@@ -190,10 +192,15 @@ export function buildMachine(env) {
   // a little round rug where the toy shows off
   mesh(G.cyl(40), mat("#b02a33", { roughness: 0.8 }), { p: [OUT.x, 0.02, OUT.z], s: [1.5, 0.04, 1.5], parent: g, receive: true, shadow: false });
   mesh(G.torus(0.05, Math.PI * 2, 40), mat("#e3b45a", { metalness: 0.6, roughness: 0.3 }), { p: [OUT.x, 0.05, OUT.z], s: 1.45, r: [Math.PI / 2, 0, 0], parent: g, shadow: false });
-  hangingSign(g, T("decorMachine", "Machine à cadeaux"), { p: [5.0, 6.6, -2.4], w: 3.9, top: 14.3, r: [0, -0.15, 0] });
+  hangingSign(g, T("decorMachine", "Machine à cadeaux"), { p: [MX, 7.1, -2.4], w: 3.9, top: 14.3 });
+  // a warm spot from the front on the rug: the toy shows off in the light
+  const showLight = new THREE.SpotLight("#fff0d0", 26, 16, 0.42, 0.6, 1.2);
+  showLight.position.set(OUT.x + 2.2, 7.5, OUT.z + 5.5);
+  showLight.target.position.set(OUT.x, 1.6, OUT.z);
+  g.add(showLight, showLight.target);
 
   // ---- the order easel ---------------------------------------------------------------------------------
-  const board = group(g, { p: [-6.9, 0, -0.6], r: [0, 0.45, 0] });
+  const board = group(g, { p: [-8.3, 0, -0.4], r: [0, 0.5, 0] }); // left of the rug, never behind the toy
   contactShadow(board, 2.6, 1.4, 0.45);
   for (const x of [-0.9, 0.9]) mesh(G.cyl(8), mat("#6b4129"), { p: [x, 1.6, -0.1], s: [0.08, 3.4, 0.08], r: [-0.1, 0, 0], parent: board });
   mesh(G.cyl(8), mat("#6b4129"), { p: [0, 1.5, -0.5], s: [0.07, 3.0, 0.07], r: [0.3, 0, 0], parent: board });
@@ -430,7 +437,7 @@ export function buildMachine(env) {
       if (output) {
         output.position.copy(OUT);
         output.rotation.set(0, 0.35, 0);
-        output.scale.setScalar(1.3);
+        output.scale.setScalar(TOY_K);
       }
     });
     for (const h of hoppers.values()) h.plate.scale.setScalar(0.001);
@@ -467,7 +474,7 @@ export function buildMachine(env) {
     env.fx.puff(stage.world(RAMP0.x, RAMP0.y + 0.8, RAMP0.z), { count: 10, size: 0.5, rise: 1.4, spread: 1.2, life: 1 });
     await task.tween(260, (k) => {
       hatchDoor.rotation.z = -k * 1.4;
-      toy.scale.setScalar(0.01 + k * 1.29);
+      toy.scale.setScalar(0.01 + k * (TOY_K - 0.01));
     }, ease.outBack);
     env.sfx("slide");
     await task.tween(620, (k) => {
@@ -491,7 +498,7 @@ export function buildMachine(env) {
   function placeToy(ids) {
     const toy = buildToy3(ids);
     toy.position.copy(OUT);
-    toy.scale.setScalar(1.3);
+    toy.scale.setScalar(TOY_K);
     toy.rotation.set(0, 0.35, 0);
     g.add(toy);
     output = toy;
