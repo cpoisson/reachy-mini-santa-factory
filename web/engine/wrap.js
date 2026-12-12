@@ -3,6 +3,8 @@
 // something sticks out, or it moves by itself. The child says which place holds it. No timing
 // anywhere: the parcels wait as long as needed. A parcel that was not the odd one was perfect: the
 // penguins applaud it, the odd one gives a bigger hint, and the child chooses again.
+// Few words, much action: one line says how to play while Micro Duck runs the first time; then the
+// rounds follow with no instruction, and the explanation comes back only when a child hesitates.
 
 import { worry, letterBeat, badge } from "./thread.js";
 
@@ -31,7 +33,6 @@ export function levelOf(round, rounds) {
 export async function playWrap(ctx, cfg) {
   await ctx.act("goTo", "wrap");
   await worry(ctx, cfg, "wrap"); // the penguins wrap so fast that they no longer look
-  if (cfg.intro) await ctx.say("wrap_intro");
   const rounds = Math.max(1, cfg.rounds ?? 3);
   const gagAt = rounds < 2 ? -1 : 1 + ctx.randInt(Math.min(2, rounds - 1)); // once, not the first round
   const seen = new Set();
@@ -49,10 +50,10 @@ export async function playWrap(ctx, cfg) {
     const odd = choose(levelOf(round, rounds));
     const place = ctx.randomItem(ctx.pickIds);
     ctx.fx("setPicks", null);
-    // Micro Duck runs, the paper unrolls, three parcels land on the three places.
-    const line = round === 0 ? ctx.say("wrap_run") : ctx.sometimes("wrap_run");
+    // Micro Duck runs, the paper unrolls, three parcels land on the three places. The first time,
+    // the one line that says how to play; after that, now and then a cheer for Micro Duck.
+    const line = round > 0 ? ctx.sometimes("wrap_run") : ctx.say(cfg.intro ? "wrap_intro" : "wrap_which");
     await ctx.together(ctx.act("wrapRun", odd.id, place), line);
-    await ctx.say("wrap_which");
     let hint = 0;
     const more = () => {
       hint = Math.min(MAX_HINT, hint + 1);
@@ -83,6 +84,6 @@ export async function playWrap(ctx, cfg) {
   // The Story: the penguins wrapped the mystery letter too; Micro Duck checks the parcels one by one.
   await letterBeat(ctx, cfg, "wrap");
   await badge(ctx, cfg, "wrap");
-  await ctx.say("wrap_done");
+  if (cfg.mode !== "story") await ctx.say("wrap_done"); // in the Story, the badge is the party
   await ctx.act("celebrate");
 }

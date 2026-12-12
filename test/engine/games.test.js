@@ -47,8 +47,10 @@ for (const id of GAMES) {
 
   test(`${id}: played to the end in Story, the numbers of the Story`, T, async () => {
     const f = await story();
-    assert.ok(f.cats().includes(`${id}_done`));
-    assert.ok(f.cats().indexOf(`${id}_intro`) < f.cats().indexOf(`${id}_done`));
+    // wrap: in the Story its badge is the party, no line after it
+    const end = id === "wrap" ? "story_wrap_badge" : `${id}_done`;
+    assert.ok(f.cats().includes(end));
+    assert.ok(f.cats().indexOf(`${id}_intro`) < f.cats().indexOf(end));
   });
 }
 
@@ -341,11 +343,24 @@ test("wrap: three rounds in Story, a different oddity each, subtler each time, o
   assert.equal(f.calls("wrapReveal").length, 3);
   assert.equal(f.calls("wrapPerfect").length, 0);
   const cats = f.cats();
-  assert.equal(count(cats, "wrap_which"), 3);
   assert.deepEqual(cats.filter((c) => c.startsWith("wrap_odd_")), runs.map(([odd]) => `wrap_odd_${odd}`));
+  // one line says how to play, with the first run; then no instruction, and no party after the badge
+  assert.equal(count(cats, "wrap_intro"), 1);
+  assert.equal(count(cats, "wrap_which"), 0);
+  assert.ok(!cats.includes("wrap_done"));
   const t = f.trace();
-  assert.ok(t.findIndex((x) => x.startsWith("factory.wrapRun")) < idx(t, "say:wrap_which"));
-  assert.ok(idx(t, "say:wrap_which") < idx(t, "factory.wrapReveal"));
+  assert.ok(idx(t, "say:wrap_intro") < idx(t, "factory.wrapReveal"));
+});
+
+test("wrap: alone, the passes after the first start with a short reminder, not the intro", T, async () => {
+  const inner = bot({ menu: MODE_KEYS.wrap });
+  // the second pass has said its first line: stop there
+  const secondPass = (sim) => sim.cats().includes("wrap_done") && sim.cats().slice(sim.cats().indexOf("wrap_done")).includes("wrap_which");
+  const f = await play({ script: [(sim) => (secondPass(sim) ? ABORT : inner(sim))] });
+  const cats = f.cats();
+  assert.equal(count(cats, "wrap_intro"), 1);
+  assert.equal(count(cats, "wrap_which"), 1);
+  assert.ok(cats.indexOf("wrap_done") < cats.indexOf("wrap_which"));
 });
 
 test("wrap: the pool holds at least eight oddities, three levels, and the levels rise", () => {
@@ -372,7 +387,7 @@ test("wrap: a parcel that was not the odd one is perfect: no blame, the hint gro
   assert.equal(f.calls("wrapPerfect").length, 3);
   assert.equal(f.calls("wrapReveal").length, 3);
   assert.equal(count(f.cats(), "wrap_perfect"), 3);
-  assert.ok(f.cats().includes("wrap_done"));
+  assert.ok(f.cats().includes("story_wrap_badge"));
   const t = f.trace();
   const run = t.findIndex((x) => x.startsWith("factory.wrapRun"));
   const perfect = t.findIndex((x) => x.startsWith("factory.wrapPerfect"));

@@ -63,7 +63,7 @@ test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
     "clock:21", "say:story_machine_worry", "beat:worry", "say:machine_intro",
     "say:story_machine_letter", "beat:letter_machine", "say:story_machine_badge", "beat:badge:bolt", "say:machine_done",
     "clock:22", "say:story_wrap_worry", "beat:worry", "say:wrap_intro",
-    "say:story_wrap_letter", "beat:letter_wrap", "say:story_wrap_badge", "beat:badge:ribbon", "say:wrap_done",
+    "say:story_wrap_letter", "beat:letter_wrap", "say:story_wrap_badge", "beat:badge:ribbon",
     "clock:23", "say:story_sleigh_worry", "beat:worry", "say:sleigh_intro",
     "say:story_sleigh_letter", "beat:letter_sleigh", "say:story_sleigh_badge", "beat:badge:bell", "say:sleigh_done",
     // the stuck elastic: the four badges, then his quack
@@ -169,7 +169,7 @@ test("each badge is given once the workshop's game is played, after its duck gag
     const blunder = b.findIndex((x) => x.startsWith(`duck:${gag}`)); // wrap: one of the wheel's gags
     assert.ok(blunder >= 0 && blunder < at, `${scene}: he blunders first`);
     assert.ok(b.indexOf(`goTo:${scene}`) < blunder, scene);
-    assert.ok(at < b.indexOf(`say:${scene}_done`), scene);
+    if (scene !== "wrap") assert.ok(at < b.indexOf(`say:${scene}_done`), scene); // wrap: the badge is the party
     // the tray shows the badge right after the beat, also when the factory has no animation
     assert.ok(b[at + 1].startsWith("tray:") && b[at + 1].endsWith(badge), scene);
   }
