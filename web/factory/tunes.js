@@ -3,7 +3,8 @@
 // Notation: "Pitch:beats" tokens, bars separated by "|", "R" is a rest. One beat is a quarter note.
 // Every melody bar must add up to `beatsPerBar` (test/sound.test.js checks it). Where a tune starts
 // with a pick-up, the first bar is a rest plus the pick-up, so the loop stays on the bar grid.
-// All tunes are traditional and in the public domain; the voicing below is our own.
+// All tunes are traditional and in the public domain; the voicing below is our own. The religious
+// carols (silent_night, good_king, il_est_ne) stay here but no scene plays them (#144).
 
 const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -71,7 +72,54 @@ const DH_END = bars(
   "E5:1 D5:1 C5:2",
 );
 
+// ---- Jolly Old Saint Nicholas (American, 1860s) ----
+const JN_A = bars("E4:1 E4:1 E4:1 E4:1", "D4:1 D4:1 D4:2", "C4:1 C4:1 C4:1 C4:1", "E4:4");
+const JN_B = bars("A4:1 A4:1 A4:1 A4:1", "G4:1 G4:1 G4:2", "D4:1 D4:1 E4:1 D4:1", "G4:4");
+const JN_END = bars("A4:1 A4:1 A4:1 A4:1", "G4:1 G4:1 G4:2", "G4:1 F4:1 E4:1 D4:1", "C4:4");
+
+// ---- Up on the Housetop (Benjamin Hanby, 1864) ----
+const UH_A = bars("G4:1 G4:1 A4:1 G4:1", "E4:1 D4:.5 C4:.5 E4:2");
+
 export const TUNES = {
+  jolly_old_nick: {
+    id: "jolly_old_nick",
+    title: "Jolly Old Saint Nicholas",
+    tempo: 80,
+    timeSig: [4, 4],
+    beatsPerBar: 4,
+    style: "oompah",
+    bells: 0,
+    melody: parseBars(bars(JN_A, JN_B, JN_A, JN_END)),
+    chords: ["C", "G", "Am", "C", "F", "C", "G", "G", "C", "G", "Am", "C", "F", "C", "G7", "C"],
+  },
+  up_on_housetop: {
+    id: "up_on_housetop",
+    title: "Up on the Housetop",
+    tempo: 120,
+    timeSig: [4, 4],
+    beatsPerBar: 4,
+    style: "oompah",
+    bells: 1,
+    melody: parseBars(
+      bars(
+        UH_A,
+        "G4:1 A4:1 A4:1 G4:1",
+        "E4:1 D4:1 G4:2",
+        UH_A,
+        "G4:1 A4:1 A4:1 G4:1",
+        "E4:1 D4:1 C4:2",
+        "F4:1 F4:1 A4:2",
+        "E4:1 E4:.5 E4:.5 G4:2",
+        "D4:1 D4:1 F4:2",
+        "E4:1 D4:.5 D4:.5 G4:2",
+        "G4:1 G4:1 A4:1 G4:1",
+        "E4:1 C4:1 C4:1 C4:1",
+        "G4:1 A4:1 A4:1 G4:1",
+        "E4:.5 E4:.5 D4:.5 D4:.5 C4:2",
+      ),
+    ),
+    chords: ["C", "C", "F", "G", "C", "C", "F", "C", "F", "C", "G7", "C", "C", "C", "F", "C"],
+  },
   jingle_bells: {
     id: "jingle_bells",
     title: "Jingle Bells",
@@ -341,16 +389,17 @@ const pieceOf = (id) => TUNES[id] ?? PHRASES[id];
  * `calm: true`: a programme with no pulse (the wrap), its variations and its tension keep it so.
  */
 export const PROGRAMMES = {
-  // outside, the title screen: calm, it can last long
-  silent_night: {
+  // outside, the title screen: calm, it can last long; a music box over a soft pad
+  jolly_old_nick: {
+    gain: 0.9,
     sections: [
-      { rest: 1, chord: "C", beatsPerBar: 3, tempo: 60, texture: "pad" },
-      { tune: "silent_night", tempo: 60, lead: "box", accomp: "harp", pad: true, to: 23 },
-      { rest: 3, chord: "C", beatsPerBar: 3, tempo: 60, texture: "shimmer" },
-      { tune: "silent_night", tempo: 58, lead: "pipe", accomp: "none", pad: true, counter: true, to: 23 },
-      { rest: 4, chord: "C", beatsPerBar: 3, tempo: 60, texture: "pad" },
-      { tune: "silent_night", tempo: 62, lead: "celesta", octave: 12, accomp: "harp", to: 12, vel: 0.8 },
-      { rest: 6, chord: "C", beatsPerBar: 3, tempo: 60, texture: "none" },
+      { rest: 1, chord: "C", beatsPerBar: 4, tempo: 76, texture: "pad" },
+      { tune: "jolly_old_nick", tempo: 76, lead: "box", octave: 12, accomp: "harp", pad: true },
+      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 76, texture: "shimmer" },
+      { tune: "jolly_old_nick", tempo: 72, lead: "pipe", accomp: "none", pad: true, counter: true },
+      { rest: 3, chord: "C", beatsPerBar: 4, tempo: 76, texture: "pad" },
+      { tune: "jolly_old_nick", tempo: 76, lead: "box", octave: 12, accomp: "harp", pad: true, from: 8, vel: 0.8 },
+      { rest: 4, chord: "C", beatsPerBar: 4, tempo: 76, texture: "none" },
     ],
   },
   // mail, the shell game: unhurried, light accompaniment, no bass pulse in the second pass
@@ -365,18 +414,16 @@ export const PROGRAMMES = {
       { rest: 4, chord: "C", beatsPerBar: 4, tempo: 108, texture: "none" },
     ],
   },
-  // machine, the busy workshop: Good King Wenceslas, then Il est ne
-  good_king: {
+  // machine, the busy workshop: bouncy, the bass on the beat and a skip in the chords
+  up_on_housetop: {
     sections: [
-      { rest: 1, chord: "G", beatsPerBar: 4, tempo: 112, texture: "pad" },
-      { tune: "good_king", tempo: 112, lead: "box", accomp: "full", bells: "sparse" },
-      { rest: 2, chord: "G", beatsPerBar: 4, tempo: 112, texture: "shimmer" },
-      { tune: "il_est_ne", tempo: 108, lead: "celesta", accomp: "light", vel: 0.9 },
-      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 112, texture: "pad" },
-      { tune: "good_king", tempo: 108, lead: "celesta", octave: 12, accomp: "harp", counter: true, vel: 0.8 },
-      { rest: 2, chord: "G", beatsPerBar: 4, tempo: 112, texture: "pad" },
-      { tune: "il_est_ne", tempo: 108, lead: "pipe", accomp: "none", pad: true, from: 0, to: 8, vel: 0.9 },
-      { rest: 4, chord: "C", beatsPerBar: 4, tempo: 112, texture: "none" },
+      { rest: 1, chord: "C", beatsPerBar: 4, tempo: 120, texture: "pad" },
+      { tune: "up_on_housetop", tempo: 120, lead: "box", accomp: "full", bells: "sparse" },
+      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 120, texture: "shimmer" },
+      { tune: "up_on_housetop", tempo: 116, lead: "celesta", octave: 12, accomp: "pluck", counter: true, vel: 0.85 },
+      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 120, texture: "pad" },
+      { tune: "up_on_housetop", tempo: 120, lead: "pipe", accomp: "light", bells: "sparse", from: 8, vel: 0.9 },
+      { rest: 4, chord: "C", beatsPerBar: 4, tempo: 120, texture: "none" },
     ],
   },
   // wrap, the wheel and the search for the odd parcel: light and calm, no pulse (no bass, no
@@ -415,15 +462,6 @@ export const PROGRAMMES = {
       { rest: 2, chord: "C", beatsPerBar: 4, tempo: 126, texture: "pad" },
       { tune: "jingle_bells", tempo: 120, lead: "pipe", accomp: "light", bells: "sparse", from: 0, to: 12, vel: 0.9 },
       { rest: 4, chord: "C", beatsPerBar: 4, tempo: 126, texture: "none" },
-    ],
-  },
-  il_est_ne: {
-    sections: [
-      { rest: 1, chord: "C", beatsPerBar: 4, tempo: 108, texture: "pad" },
-      { tune: "il_est_ne", tempo: 108, lead: "box", accomp: "full", bells: "sparse" },
-      { rest: 2, chord: "C", beatsPerBar: 4, tempo: 108, texture: "shimmer" },
-      { tune: "il_est_ne", tempo: 104, lead: "celesta", octave: 12, accomp: "harp", counter: true, vel: 0.8 },
-      { rest: 4, chord: "C", beatsPerBar: 4, tempo: 108, texture: "none" },
     ],
   },
 };
