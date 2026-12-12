@@ -108,7 +108,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const veil = document.createElement("div");
   veil.className = "f-veil";
   rootEl.append(veil);
-  const box = buildFactoryHouse(world.scene);
+  const box = buildFactoryHouse(world.scene, { T });
   const duck = createDuck();
   // a soft warm spotlight follows Micro Duck: the star of the show
   const duckLight = new THREE.SpotLight("#ffe2b8", 0, 24, 0.36, 0.9, 1.2);
