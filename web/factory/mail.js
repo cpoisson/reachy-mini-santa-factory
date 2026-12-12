@@ -12,6 +12,7 @@ import { sealGeometry } from "./seals.js";
 import { createTampon } from "./hosts.js";
 import { holdInBeak, BEAK_LETTER } from "./duck.js";
 import { ease } from "./tasks.js";
+import { buildCalendar, calendarLabels } from "./calendar.js";
 import { arc, walk, pulser, drop } from "./kit.js";
 
 const BELT_Y = 3.3, BELT_Z = -3.7;
@@ -39,6 +40,10 @@ export function buildMail(env) {
   buildSackPile(g, T("decorSacks", "Lettres"), [HATCH_OUT - 1.3, 0, -7.4], -0.4);
   buildBaubles(g, [[-2.5, 9.2, -6, 0, 0.5], [1.0, 9.8, -7, 1, 0.55], [8, 9.4, -4, 2, 0.5]], 14.3);
   hangingSign(g, T("decorMail", "Courrier"), { p: [-4.4, 7.3, -7.95], w: 3.6, h: 0.85 });
+  // the tear-off calendar on the front wall, on the left of the sacks: a page comes off when the
+  // camera arrives
+  const calendar = buildCalendar(g, calendarLabels(T), [FRONT_WALL + 0.01, 4.3, 3.0], Math.PI / 2, { w: 1.4 });
+  let tearOnArrival = false;
 
   // the sorting belt runs right across the room, behind Madame Stamp: letters come in from the
   // left, the found ones leave on the right
@@ -823,7 +828,13 @@ export function buildMail(env) {
       sackAt(id)?.pulse.trigger(kind);
       places.get(id)?.pulse.trigger(kind === "hint" ? "ok" : kind);
     },
+    enter() {
+      calendar.refresh();
+      tearOnArrival = true;
+    },
     clear() {
+      tearOnArrival = false;
+      calendar.settle();
       for (const L of [...letters]) removeLetter(L);
       for (const it of items) drop(it);
       items.clear();
@@ -844,6 +855,11 @@ export function buildMail(env) {
       driveArms(dt);
       for (const L of letters) L.userData.glow.material.opacity = (0.6 + Math.sin(t * 6) * 0.15) * inRoom(L);
       driveHatches(dt);
+      if (tearOnArrival && env.world.camera.position.distanceTo(stage.cam.pos) < 0.3) {
+        tearOnArrival = false;
+        calendar.tear();
+      }
+      calendar.update(dt);
     },
     // where the letter is now (for the demo)
     get letterPlace() {

@@ -69,7 +69,7 @@ const RESERVED_KEYS = ['p'];
 // (web/settings-screen.js). The other keys of the French screen are required by the reference.
 export const SCREEN_TEXTS = [
   'title', 'go', 'space', 'player', 'finale', 'music',
-  'decorHub', 'decorSacks', 'decorModels', 'decorMail',
+  'decorHub', 'decorSacks', 'decorModels', 'decorMail', 'calendarDays', 'calendarTonight', 'calendarChristmas',
   'settings', 'language', 'players', 'playersNames', 'playersNote', 'playersForget', 'play', 'playAuto',
   'playAutoHint', 'playVoice', 'playVoiceHint', 'playKeys', 'playKeysHint', 'playNoVoice', 'screenSide',
   'screenLeft', 'screenRight', 'cancel', 'ok',

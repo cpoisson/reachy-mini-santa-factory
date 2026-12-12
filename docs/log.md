@@ -55,3 +55,4 @@
 - 2026-12-12: the choir's soloist sings a short step ahead of the front row, no longer close to the camera (#99).
 - 2026-12-12: the woolly duck's big hat is oval like his box head and sits on top of it, its band on the head's top edge (#110).
 - 2026-12-12: the Christmas hats' cone faces outward: seen from behind they are no longer hollow (#113).
+- 2026-12-12: a tear-off calendar counts the days until Christmas from the computer's date, on the mail room's front wall (a page tears off and flutters down when the camera arrives) and on the hall's back wall, right of the back door (`web/factory/calendar.js`, `countdown.js`); a star on 24 December, a fir tree on the 25th; its labels are `calendarDays`, `calendarTonight` and `calendarChristmas` in `screen`, in the five languages (#115).
