@@ -28,7 +28,7 @@
 .factory.f-title-open .f-hud { z-index: 4; }
 .factory.f-title-open .f-hud > :not(.f-subtitle, .f-robot, .f-listen) { visibility: hidden; }
 .factory.f-title-open .f-menu { visibility: hidden; }
-.factory [hidden] { display: none !important; }
+.factory [hidden] { display: none; }
 
 /* ---- keycap (from Potion Lab) ---------------------------------------------- */
 .factory .keycap {
@@ -454,6 +454,41 @@
 @keyframes shop-in { from { opacity: 0; transform: translateX(-50%) translateY(calc(var(--u) * -14)); } to { opacity: 1; transform: translateX(-50%); } }
 @keyframes shop-swing { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
 
+/* ---- the concert's page (choir): one card per carol, the lit one raised ------------------ */
+.f-menu .f-carols-back { position: absolute; left: calc(var(--u) * 4); top: calc(var(--u) * 5); display: flex; align-items: center; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.2) calc(var(--u) * 2.2) calc(var(--u) * 1.2) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 3); background: linear-gradient(#fffaf0, #f6e7c8); color: var(--ink); box-shadow: 0 calc(var(--u) * 0.6) 0 #c9a46a, 0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(0, 0, 0, 0.45); animation: shop-in-plain 0.5s ease-out both; }
+.f-carols-back svg { width: calc(var(--u) * 5); height: calc(var(--u) * 5); }
+.f-carols-back:hover, .f-carols-back:focus-visible { transform: scale(1.06); }
+.f-carols-title { position: absolute; left: 50%; top: calc(var(--u) * 5); display: flex; align-items: center; gap: calc(var(--u) * 2); transform: translateX(-50%); padding: calc(var(--u) * 1) calc(var(--u) * 3.4) calc(var(--u) * 1) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 3); background: rgba(8, 14, 40, 0.55); font-family: var(--font-fun); font-weight: 700; font-size: calc(var(--u) * 6); color: #ffe9b0; white-space: nowrap; animation: shop-in-plain 0.5s ease-out both; }
+.f-carols-title svg { --b: #9b3fb0; width: calc(var(--u) * 8); height: calc(var(--u) * 8); padding: calc(var(--u) * 0.6); border-radius: 50%; background: radial-gradient(circle at 50% 60%, var(--b), color-mix(in srgb, var(--b) 55%, #000) 100%); }
+.f-carols-row { position: absolute; left: calc(var(--u) * 6); right: calc(var(--u) * 6); top: calc(var(--u) * 22); height: calc(var(--u) * 54); display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: calc(var(--u) * 3.4); }
+.f-menu .f-carol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 5) calc(var(--u) * 1.6) calc(var(--u) * 3);
+  border-radius: calc(var(--u) * 3);
+  background: linear-gradient(#fffaf0, #f6e7c8);
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.5) #e3b45a, 0 calc(var(--u) * 1) 0 #c9a46a, 0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(0, 0, 0, 0.5);
+  transform: rotate(calc((var(--j) - 2) * 1.4deg));
+  animation: carol-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.15s + var(--j) * 0.08s) both;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.f-carol-ball { position: relative; display: grid; place-items: center; width: calc(var(--u) * 22); height: calc(var(--u) * 22); border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 26%), radial-gradient(circle at 50% 60%, var(--b), color-mix(in srgb, var(--b) 55%, #000) 100%); box-shadow: inset 0 calc(var(--u) * -1) calc(var(--u) * 2) rgba(0, 0, 0, 0.3), 0 calc(var(--u) * 1) calc(var(--u) * 2.5) rgba(0, 0, 0, 0.35); }
+.f-carol-ball svg { width: 62%; height: 62%; filter: drop-shadow(0 calc(var(--u) * 0.3) calc(var(--u) * 0.3) rgba(0, 0, 0, 0.35)); }
+.f-carol-name { flex: 1; display: flex; align-items: center; font-family: var(--font-fun); font-weight: 700; font-size: calc(var(--u) * 3.8); line-height: 1.1; color: var(--ink); text-align: center; text-wrap: balance; }
+.f-carol .keycap { visibility: hidden; font-size: calc(var(--u) * 2.8); height: calc(var(--u) * 4.6); padding: 0 calc(var(--u) * 1.4); }
+.f-carol.is-lit { transform: translateY(calc(var(--u) * -3)) scale(1.08); box-shadow: inset 0 0 0 calc(var(--u) * 0.7) #ffe08a, 0 calc(var(--u) * 1) 0 #c9a46a, 0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(0, 0, 0, 0.5), 0 0 calc(var(--u) * 9) rgba(255, 210, 110, 0.9); }
+.f-carol.is-lit .f-carol-ball { animation: carol-bob 1.6s ease-in-out infinite alternate; }
+.f-carol.is-lit .keycap { visibility: visible; }
+.f-carol:hover, .f-carol:focus-visible { transform: translateY(calc(var(--u) * -2)) scale(1.05); }
+.f-carol:active { transform: scale(0.97); }
+@keyframes carol-in { from { opacity: 0; transform: translateY(calc(var(--u) * 12)) scale(0.8); } }
+@keyframes carol-bob { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(calc(var(--u) * -0.8)); } }
+@keyframes shop-in-plain { from { opacity: 0; } }
+
 /* ---- clock: 19 h to midnight ------------------------------------------------------------- */
 .f-clock {
   position: absolute;
@@ -628,7 +663,7 @@
 @keyframes badge-rays { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .f-letter, .f-title-flakes i, .f-prompt, .listen-ring, .f-pill.is-next, .f-clock-face, .f-wish, .f-wish-paper, .f-wish-seal, .f-tray-letter, .f-badge, .f-badge-rays { animation: none !important; }
+  .f-letter, .f-title-flakes i, .f-prompt, .listen-ring, .f-pill.is-next, .f-clock-face, .f-wish, .f-wish-paper, .f-wish-seal, .f-tray-letter, .f-badge, .f-badge-rays { animation: none; }
 }
 
 /* the duck's letter is read with no key on screen: Go still ends the pause */

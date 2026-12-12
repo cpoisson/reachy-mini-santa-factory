@@ -436,6 +436,17 @@
     "Quiet in the factory. My antennas are keeping the beat.",
     "The Christmas choir. Little ones in front, big ones behind. Like real singers."
   ],
+  "choir_choose": [
+    "The choir is ready. Pick a song, and I open the curtain.",
+    "Five songs on the programme. Pick just one, and we listen.",
+    "Pick a song. The ducks rehearsed all week. Well, a little."
+  ],
+  "choir_intro": [
+    "Ladies and gentlemen: {chant}, by the duck choir.",
+    "Quiet in the factory. Here is {chant}.",
+    "The choir sings {chant}. My antennas keep the beat.",
+    "Here is {chant}. Micro Duck knows nearly every note."
+  ],
   "choir_bravo": [
     "Bravo, choir! Even my antennas danced.",
     "What a choir. I'm writing it in my logbook: wonderful.",

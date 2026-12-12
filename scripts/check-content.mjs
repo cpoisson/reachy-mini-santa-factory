@@ -29,8 +29,9 @@ export const PLACEHOLDERS = {
   machine_toy: ['{jouet}'],
   flight_done: ['{nombre}'],
   flight_stars: ['{nombre}'],
+  choir_intro: ['{chant}'],
 };
-const KNOWN_PLACEHOLDERS = ['{numero}', '{prenom}', '{jouet}', '{piece}', '{nombre}'];
+const KNOWN_PLACEHOLDERS = ['{numero}', '{prenom}', '{jouet}', '{piece}', '{nombre}', '{chant}'];
 // Only one line asks a question: the microphone opens for the child's answer.
 const QUESTIONS = []; // lines that must ask (the game listens for the answer): none now
 const MAX_WORDS = 14;
@@ -130,6 +131,8 @@ export function loadData(contentDir = CONTENT_DIR, problem = () => {}) {
 
 /** The games of the menu: the whole story, then every scene shown in the menu (content/scenes.json). */
 export const modeIds = (data) => ['story', ...(data.scenes ?? []).filter((s) => s.menu).map((s) => s.id)];
+/** The carols of the concert (`carols` of a scene, the choir), named by each pack's `carols`. */
+export const carolIds = (data) => [...new Set((data.scenes ?? []).flatMap((s) => (Array.isArray(s.carols) ? s.carols : [])))];
 
 /** The language directories of content/: every directory, complete or not. */
 export function listLanguageDirs(contentDir = CONTENT_DIR) {
@@ -228,6 +231,7 @@ export function checkLanguage(dir, data, reference = null) {
   const pack = load('pack.json');
   let longestToy = '';
   let longestPiece = '';
+  let longestCarol = '';
   if (pack) {
     const file = `${label}/pack.json`;
     if (!isText(pack.name)) problem(`${file}: « name » (nom de la langue, écrit dans la langue elle-même) manquant`);
@@ -321,6 +325,17 @@ export function checkLanguage(dir, data, reference = null) {
       if (!isText(mode?.label) || (id !== 'story' && !isText(mode?.hint))) problem(`${file}: jeu « modes.${id} » sans « label » ou sans « hint »`);
     }
     for (const id of Object.keys(pack.modes ?? {})) if (!modes.includes(id)) problem(`${file}: jeu « modes.${id} » inconnu`);
+    // carols: the name of each carol of the concert, on its card and in Reachy's line ({chant})
+    const carols = carolIds(data);
+    for (const id of carols) {
+      const name = pack.carols?.[id]?.label;
+      if (!isText(name)) problem(`${file}: chant « carols.${id} » sans « label »`);
+      else {
+        checkSpeech(problem, name, `${file}: chant « carols.${id} »`);
+        if (wordCount(name) > wordCount(longestCarol)) longestCarol = name;
+      }
+    }
+    for (const id of Object.keys(pack.carols ?? {})) if (!carols.includes(id)) problem(`${file}: chant « carols.${id} » inconnu`);
 
     // Toy names: the words of each part, and the templates that compose a toy (27 names) and a wish.
     const names = pack.toyNames ?? {};
@@ -405,8 +420,10 @@ export function checkLanguage(dir, data, reference = null) {
       const question = QUESTIONS.includes(category);
       variants.forEach((variant, i) => {
         const itemWhere = `${where} variante ${i + 1}`;
-        // Words counted as spoken: {jouet} is the longest toy name of the pack, {piece} its longest wish.
-        const counted = String(variant).replaceAll('{jouet}', longestToy || '{jouet}').replaceAll('{piece}', longestPiece || '{piece}');
+        // Words counted as spoken: {jouet} is the longest toy name of the pack, {piece} its longest
+        // wish, {chant} its longest carol name.
+        const counted = String(variant).replaceAll('{jouet}', longestToy || '{jouet}').replaceAll('{piece}', longestPiece || '{piece}')
+          .replaceAll('{chant}', longestCarol || '{chant}');
         checkSpeech(problem, variant, itemWhere, { maxWords: MAX_WORDS, question, counted });
         if (question && !/\?\s*$/.test(String(variant))) problem(`${itemWhere}: la réplique doit finir par une question`);
         for (const placeholder of PLACEHOLDERS[category] ?? []) {

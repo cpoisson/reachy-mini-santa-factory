@@ -4,7 +4,7 @@
 
 import { sealSvg, duckFootSvg } from "./seals.js";
 import { BADGE_IDS, badgeSvg, mysteryLetterSvg } from "./badges.js";
-import { workshopIcons } from "./menu-art.js";
+import { workshopIcons, carolArt } from "./menu-art.js";
 
 // The picture in the storybook: a capture of the game, the factory house with Micro Duck on the ice.
 const STORY_PICTURE = new URL("../assets/story.jpg", import.meta.url).href;
@@ -124,7 +124,9 @@ export function createHud(root, { picks, T, onInput }) {
   title.hidden = true;
   const menu = el("div", "f-menu");
   menu.hidden = true;
-  root.append(menu, title);
+  const carols = el("div", "f-menu f-carols");
+  carols.hidden = true;
+  root.append(menu, carols, title);
 
   function buildTitle() {
     const name = T("title", "La Fabrique à jouets du Père Noël");
@@ -212,6 +214,53 @@ export function createHud(root, { picks, T, onInput }) {
     menu.replaceChildren(inner);
     menu.hidden = false;
     root.classList.add("f-menu-open");
+  }
+
+  // The concert's page (choir): the choir's name, one card per carol with its picture and its name,
+  // the lit one raised (Go sings it: Space under its name), and the way back to the menu (Escape).
+  // `page`: { title, cards: [{ key, id, label }], at } or null.
+  const carolCards = new Map();
+  function showCarols(page) {
+    const cards = Array.isArray(page?.cards) ? page.cards : [];
+    if (!cards.length) {
+      carols.hidden = true;
+      carols.replaceChildren();
+      carolCards.clear();
+      if (menu.hidden) root.classList.remove("f-menu-open");
+      return;
+    }
+    const at = Math.max(0, Math.min(cards.length - 1, Math.floor(Number(page.at) || 0)));
+    const same = carolCards.size === cards.length && cards.every((c) => carolCards.has(c.id));
+    if (!same) {
+      showTitle(false);
+      carolCards.clear();
+      const inner = el("div", "f-menu-inner");
+      const back = el("button", "f-carols-back");
+      back.type = "button";
+      back.setAttribute("aria-label", T("escape", "Échap"));
+      back.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="keycap">${esc(T("escape", "Échap"))}</span>`;
+      back.addEventListener("click", (e) => emit({ type: "menu" }, e));
+      const head = el("div", "f-carols-title", String(page.title ?? ""));
+      head.innerHTML = `${workshopIcons.choir ?? ""}<span>${esc(page.title ?? "")}</span>`;
+      const row = el("div", "f-carols-row");
+      row.style.setProperty("--n", String(cards.length));
+      cards.forEach((c, j) => {
+        const art = carolArt[c.id] ?? { color: BAUBLE[j % BAUBLE.length], svg: workshopIcons.choir ?? "" };
+        const b = el("button", "f-carol");
+        b.type = "button";
+        b.style.setProperty("--b", art.color);
+        b.style.setProperty("--j", String(j));
+        b.innerHTML = `<span class="f-carol-ball"><span class="f-shop-cap"></span>${art.svg}</span><span class="f-carol-name">${esc(c.label ?? c.id)}</span><span class="keycap">${esc(T("space", "Espace"))}</span>`;
+        b.addEventListener("click", (e) => emit({ type: "mode", key: String(c.key ?? j + 1), id: c.id }, e));
+        row.append(b);
+        carolCards.set(c.id, b);
+      });
+      inner.append(back, head, row);
+      carols.replaceChildren(inner);
+      carols.hidden = false;
+      root.classList.add("f-menu-open");
+    }
+    cards.forEach((c, j) => carolCards.get(c.id)?.classList.toggle("is-lit", j === at));
   }
 
   function setMode(m) {
@@ -584,7 +633,7 @@ export function createHud(root, { picks, T, onInput }) {
   }
 
   return {
-    showTitle, showMenu, setMode, setPicks, flashPick, setObjective, setPrompt, setCount, setTurn,
+    showTitle, showMenu, showCarols, setMode, setPicks, flashPick, setObjective, setPrompt, setCount, setTurn,
     setSubtitle, setListening, setRobotStatus, setGauge, showFinale, setClock, setLetter, spark, reset,
     setStory, badgeAt, lightBadge, awardBadge,
     get offered() {

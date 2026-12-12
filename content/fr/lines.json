@@ -436,6 +436,17 @@
     "Silence dans la fabrique. Mes antennes battent la mesure.",
     "La chorale de Noël. Les petits devant, les grands derrière. Comme de vrais chanteurs."
   ],
+  "choir_choose": [
+    "La chorale est prête. Choisissez une chanson, et j'ouvre le rideau.",
+    "Cinq chansons au programme. Une seule à choisir, et on écoute.",
+    "Choisissez une chanson. Les canards ont répété toute la semaine. Enfin, un peu."
+  ],
+  "choir_intro": [
+    "Mesdames et messieurs : {chant}, par la chorale des canards.",
+    "Silence dans la fabrique. Voici {chant}.",
+    "La chorale chante {chant}. Mes antennes battent la mesure.",
+    "Voici {chant}. Micro Duck connaît presque toutes les notes."
+  ],
   "choir_bravo": [
     "Bravo, la chorale ! Même mes antennes ont dansé.",
     "Quelle chorale. Je le note dans mon registre : magnifique.",

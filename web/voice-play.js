@@ -209,9 +209,25 @@ export function withShown(picks = [], names = null) {
  * A game.action ({ type: "pick", id } | { type: "go" } | { type: "mode", id } | { type: "menu" }) as
  * an engine input, exactly the one its key gives; null when it names no pick or game of the factory.
  * A pick's `id` is a pick id, or words that name one (see pickOf: a colour, a seal, a place, or the
- * name of what a pick shows now, `shown`: shownNames).
+ * name of what a pick shows now, `shown`: shownNames). A mode's `id` may also be a carol of the
+ * concert, by its id or its name (`carols`: the pack's, { [id]: { label } }): its card.
  */
-export function actionToInput(action, { picks: offered = [], scenes = [], shown = null } = {}) {
+export function carolOf(words, carols = {}) {
+  const said = plainWords(words);
+  if (!said) return null;
+  for (const [id, carol] of Object.entries(carols ?? {})) {
+    if (said === plainWords(id) || said === plainWords(carol?.label)) return id;
+  }
+  // the name said in part ("les anges" for the whole title), never a lone short word ("the", "o")
+  if (said.replace(/ /g, '').length < 5) return null;
+  const found = Object.entries(carols ?? {}).filter(([, carol]) => {
+    const name = plainWords(carol?.label);
+    return name && (` ${name} `.includes(` ${said} `) || ` ${said} `.includes(` ${name} `));
+  });
+  return found.length === 1 ? found[0][0] : null;
+}
+
+export function actionToInput(action, { picks: offered = [], scenes = [], shown = null, carols = {} } = {}) {
   if (!action || typeof action !== 'object') return null;
   if (action.type === 'pick') {
     const picks = withShown(offered, shown);
@@ -221,7 +237,9 @@ export function actionToInput(action, { picks: offered = [], scenes = [], shown 
   if (action.type === 'go') return { type: 'go' };
   if (action.type === 'mode') {
     const known = action.id === 'story' || scenes.some((s) => s.menu && s.id === action.id);
-    return known ? { type: 'mode', id: action.id } : null;
+    if (known) return { type: 'mode', id: action.id };
+    const carol = carolOf(action.id, carols);
+    return carol ? { type: 'mode', id: carol } : null;
   }
   if (action.type === 'menu') return { type: 'menu' };
   return null;

@@ -113,7 +113,8 @@ export function choirSpots(ducks, parts) {
 }
 
 /**
- * env.choirPiece: the carol to sing (`settings.choirPiece`, web/factory/choir-pieces.js).
+ * env.choirPiece: the carol to sing (`settings.choirPiece`, web/factory/choir-pieces.js), unless
+ * gather and sing are given another (`piece`: the concert's, picked on the menu).
  * deps (from finale.js): { ducks() → the ducks on stage [{ id, spec, duck, g, size }], go(task, f, x,
  * z, opts), camTo(view, ms), view (the camera on the choir), music(fn) }.
  */
@@ -127,12 +128,12 @@ export function createChoir(env, deps) {
     return { ducks, parts, soloist: soloistOf(ducks, parts) };
   };
   /** The score and the rendered voices for these ducks (rendered once per cast, in the background). */
-  function prepare() {
+  function prepare(piece = env.choirPiece) {
     const { ducks, parts, soloist } = seating();
     const player = env.choir;
-    const key = ducks.map((f, i) => `${f.id}:${parts[i]}`).join(",") + `/${soloist}` + (player?.enabled ? "+voice" : "") + `@${env.choirPiece ?? ""}`;
+    const key = ducks.map((f, i) => `${f.id}:${parts[i]}`).join(",") + `/${soloist}` + (player?.enabled ? "+voice" : "") + `@${piece ?? ""}`;
     if (prepared?.key === key) return prepared.promise;
-    const promise = loadPiece(env.choirPiece).then(async (score) => {
+    const promise = loadPiece(piece).then(async (score) => {
       if (!player?.enabled) return { score, samples: null };
       const lines = linesOf(score, parts, soloist);
       const singers = ducks.map((f, i) => ({ ...singer(hash(f.id), parts[i], i), notes: lines[i] }));
@@ -148,8 +149,8 @@ export function createChoir(env, deps) {
   }
 
   // Everyone to their place, facing the children.
-  async function gather(task) {
-    prepare();
+  async function gather(task, piece = env.choirPiece) {
+    prepare(piece);
     const { ducks, parts } = seating();
     const spots = choirSpots(ducks, parts);
     deps.camTo(deps.view, 1400);
@@ -158,14 +159,14 @@ export function createChoir(env, deps) {
 
   // The carol: the soloist steps into the light, the count-in, the solo, then every beak on its own
   // part.
-  async function sing(task) {
+  async function sing(task, piece = env.choirPiece) {
     const { ducks, parts, soloist } = seating();
     const spots = choirSpots(ducks, parts);
     const placed = ducks.every((f) => Math.hypot(f.g.position.x - spots[f.id][0], f.g.position.z - spots[f.id][1]) < 0.3);
-    if (!placed) await gather(task);
+    if (!placed) await gather(task, piece);
     let ready = null;
     try {
-      ready = await prepare();
+      ready = await prepare(piece);
     } catch {
       return; // no piece: nobody sings, nothing breaks
     }

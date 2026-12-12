@@ -436,6 +436,17 @@
     "Ruhe in der Fabrik. Meine Antennen geben den Takt an.",
     "Der Weihnachtschor. Die Kleinen vorne, die Großen hinten. Wie echte Sänger."
   ],
+  "choir_choose": [
+    "Der Chor ist bereit. Sucht ein Lied aus, ich öffne den Vorhang.",
+    "Fünf Lieder im Programm. Eins aussuchen, und wir hören zu.",
+    "Sucht ein Lied aus. Die Enten haben geprobt. Na ja, ein bisschen."
+  ],
+  "choir_intro": [
+    "Meine Damen und Herren: {chant}, vom Entenchor.",
+    "Ruhe in der Fabrik. Hier kommt {chant}.",
+    "Der Chor singt {chant}. Meine Antennen schlagen den Takt.",
+    "Hier kommt {chant}. Micro Duck kann fast jede Note."
+  ],
   "choir_bravo": [
     "Bravo, Chor! Sogar meine Antennen haben getanzt.",
     "Was für ein Chor. Ich schreibe es ins Logbuch: wunderbar.",

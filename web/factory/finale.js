@@ -657,15 +657,16 @@ export function buildFinale(env) {
   // ---- the choir: every duck in its section, then the carol (choir.js) -----------------------------------
   const onStage = () => everyDuck().filter((f) => f !== micro || micro.g.parent === g);
   const choir = createChoir(env, { ducks: onStage, go, camTo, view: VIEW.choir, music: env.music });
-  async function gather(task) {
+  // `piece`: the carol the children picked for the concert; none: the setting's (the Story's finale)
+  async function gather(task, piece) {
     ensureFlock();
     loseSack();
     restless = 0;
     dropFrame();
     hosts("happy");
-    await choir.gather(task);
+    await choir.gather(task, piece);
   }
-  async function sing(task) {
+  async function sing(task, piece) {
     ensureFlock();
     loseSack();
     restless = 0;
@@ -673,16 +674,16 @@ export function buildFinale(env) {
     task.finally(() => {
       if (env.current === "finale") env.music((m) => m?.play?.(env.sceneMusic("finale"), { fadeMs: 2500 }));
     });
-    await choir.sing(task);
+    await choir.sing(task, piece);
   }
 
   // ---- the factory's `flock(step)`: one at a time; a new one cuts the one before ------------------------
   const STEPS = { alone, sack: bringSack, arrive, meet, dance, photo, shot, gather, choir: sing };
-  function step(task, name) {
+  function step(task, name, piece) {
     const run = STEPS[name];
     if (!run) return null;
     env.tasks.abort("flock:");
-    return env.tasks.run(`flock:${name}`, run);
+    return env.tasks.run(`flock:${name}`, (t) => run(t, piece));
   }
 
   // Nobody vanishes in sight: while the stage is shown (the finale, or the camera leaving it for the
