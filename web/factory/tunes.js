@@ -338,6 +338,7 @@ const pieceOf = (id) => TUNES[id] ?? PHRASES[id];
  *   pad: soft sustained chords; counter: a slow counter-melody under the tune;
  *   bells: 0 | "sparse" (one shake every two bars) | "beat" (soft, on the beats).
  * A breath: { rest (bars), chord, beatsPerBar, tempo, texture: "pad" | "shimmer" | "sleigh" | "none" }
+ * `calm: true`: a programme with no pulse (the wrap), its variations and its tension keep it so.
  */
 export const PROGRAMMES = {
   // outside, the title screen: calm, it can last long
@@ -382,6 +383,7 @@ export const PROGRAMMES = {
   // bells, no plucked chords), slow and sustained, quieter, with long rests
   o_tannenbaum: {
     gain: 0.85,
+    calm: true, // its variations keep the pipe and no pulse; its tension is a pad and a few glints
     sections: [
       { rest: 2, chord: "C", beatsPerBar: 3, tempo: 72, texture: "pad" },
       { tune: "o_tannenbaum", tempo: 72, lead: "pipe", accomp: "none", pad: true },
@@ -470,35 +472,148 @@ function accompBar(push, style, tuneStyle, chord, bpb, vel) {
     const seq = [triad[0], triad[1], triad[2], triad[1] + 12 > 80 ? triad[1] : triad[1] + 12, triad[2], triad[1]];
     const step = bpb === 3 && tuneStyle === "arp" ? 0.5 : 1;
     for (let k = 0, b = 0; b < bpb - 1e-9; k++, b += step) push(b, 1.2, seq[k % seq.length], "harp", (k === 0 ? 0.24 : 0.17) * vel);
+  } else if (style === "walk") {
+    // a walking bass, one note per beat through the chord, and one soft chord on the first beat
+    const walk = bpb === 3 ? [root, root + 7, root + 4] : [root, root + 4, root + 7, root + 4];
+    walk.forEach((m, k) => push(k, 1, m, "bass", (k === 0 ? 0.55 : 0.38) * vel));
+    harpChord(0, 0.14);
+  } else if (style === "arp8") {
+    // a ripple of eighths through the chord, up and down, the bass on the first beat
+    const seq = [triad[0], triad[1], triad[2], triad[1] + 12 > 80 ? triad[2] : triad[1] + 12];
+    const ripple = [...seq, ...seq.slice(1, -1).reverse()];
+    for (let k = 0; k < bpb * 2; k++) push(k * 0.5, 0.8, ripple[k % ripple.length], "harp", (k % 2 ? 0.11 : 0.14) * vel);
+    push(0, 1, root, "bass", 0.45 * vel);
+  } else if (style === "pluck") {
+    // the bass on the strong beats, short chords between them (a little skip in the step)
+    for (let k = 0; k < bpb; k++) {
+      if (k === 0 || (bpb === 4 && k === 2)) push(k, 1, k === 0 ? root : root + 7, "bass", (k === 0 ? 0.6 : 0.45) * vel);
+      triad.forEach((m) => push(k + 0.5, 0.4, m, "harp", 0.11 * vel));
+    }
+  }
+}
+
+/*
+ * Each pass of a programme is played in a new arrangement, round after round: variation `n` of a
+ * tune id is VARIATIONS[n % length] applied to every section of its programme. The tunes stay the
+ * same carols; what changes is the instrument of the melody, its register, the accompaniment's
+ * pattern, the counter-melody, the bells, and now and then the key.
+ *   lead: how many steps the melody's instrument moves along box -> celesta -> pipe
+ *   key: transposition in semitones (a pass in a new key, after a breath)
+ *   octave: "flip" moves the melody an octave up (or back home), when it stays in a gentle range
+ *   accomp: replaces "full" and "light" (not in a lullaby in 6/8, not in a calm programme)
+ *   counter: "flip" adds the counter-melody where there was none, and takes it away where there was
+ */
+export const VARIATIONS = [
+  {},
+  { lead: 1, accomp: "walk", counter: "flip" },
+  { key: 2, lead: 2, octave: "flip", accomp: "arp8" },
+  { key: -2, lead: 1, accomp: "pluck", counter: "flip", bells: "beat" },
+];
+const LEADS = ["box", "celesta", "pipe"];
+const LOW = 55, HIGH = 91; // the melody's gentle range, in every variation
+
+/** A section as variation `v` plays it, in a programme that is `calm` or not. */
+export function varySection(sec, v, calm) {
+  if (sec.rest || !v) return { ...sec, key: v?.key ?? 0 };
+  const out = { ...sec, key: v.key ?? 0 };
+  const lead = sec.lead ?? "box";
+  if (v.lead && !calm && LEADS.includes(lead)) out.lead = LEADS[(LEADS.indexOf(lead) + v.lead) % LEADS.length];
+  const tune = pieceOf(sec.tune);
+  const mel = tune.melody.slice(sec.from ?? 0, sec.to ?? tune.melody.length).flat().filter((n) => n.midi !== null).map((n) => n.midi);
+  const fits = (oct, key) => mel.every((m) => m + oct + key >= LOW && m + oct + key <= HIGH);
+  let oct = sec.octave ?? 0;
+  if (v.octave === "flip") {
+    const flipped = oct === 0 ? 12 : 0;
+    if (fits(flipped, out.key)) oct = flipped;
+  }
+  if (!fits(oct, out.key)) out.key = 0; // never out of range: this section stays in its own key
+  if (!fits(oct, out.key)) oct = sec.octave ?? 0;
+  out.octave = oct;
+  if (v.accomp && !calm && tune.style !== "arp" && (sec.accomp === "full" || sec.accomp === "light" || sec.accomp === undefined)) out.accomp = v.accomp;
+  if (v.counter === "flip") out.counter = !sec.counter;
+  if (v.bells && !calm && sec.bells) out.bells = v.bells;
+  return out;
+}
+
+/*
+ * Tension layers: extra parts that only sound while a round builds up (music.tension(0..1)). Each
+ * event carries `tense`, the tension at which it starts to sound; the player fades it in above that.
+ * A lively programme: a soft eighth-note ostinato, then the bass on every beat, then a rising pad,
+ * then soft bells between the beats. A calm one (the wrap): a rising pad and a few high glints only.
+ */
+export const TENSION_LAYERS = {
+  lively: [
+    { voice: "tick", tense: 0.2 },
+    { voice: "bass", tense: 0.45 },
+    { voice: "riser", tense: 0.5 },
+    { voice: "sleigh", tense: 0.75 },
+  ],
+  calm: [
+    { voice: "riser", tense: 0.25 },
+    { voice: "glint", tense: 0.55 },
+  ],
+};
+
+function tensionBar(push, chord, bpb, key, calm) {
+  const { root, tones } = chordInfo(chord);
+  const triad = tones.slice(0, 3).map((m) => m + key);
+  const r = root + key;
+  for (const { voice, tense } of TENSION_LAYERS[calm ? "calm" : "lively"]) {
+    if (voice === "tick") {
+      const seq = [triad[0] + 12, triad[2] + 12, triad[1] + 12, triad[2] + 12];
+      for (let k = 0; k < bpb * 2; k++) push(k * 0.5, 0.3, seq[k % seq.length], voice, k % 2 ? 0.5 : 0.7, tense);
+    } else if (voice === "bass") {
+      for (let k = 0; k < bpb; k++) push(k, 0.8, k % 2 ? r + 7 : r, voice, 0.42, tense);
+    } else if (voice === "riser") {
+      triad.forEach((m) => push(0, bpb, m + 12, voice, 0.6, tense));
+    } else if (voice === "sleigh") {
+      for (let k = 0; k < bpb; k++) push(k + 0.5, 0.2, 0, voice, 0.3, tense);
+    } else if (voice === "glint") {
+      push(0, 1, triad[2] + 24, voice, 0.5, tense);
+      push(bpb - 1, 1, triad[1] + 24, voice, 0.4, tense);
+    }
   }
 }
 
 /**
  * Turns a tune id's programme into one pass of events, in seconds:
- * { events: [{ at, dur, midi, voice, vel }], length }. voice: "box" | "celesta" | "pipe" (the
- * melody), "harp", "bass", "pad", "counter", "shimmer", "sleigh". The pass then starts again.
+ * { events: [{ at, dur, midi, voice, vel, tense? }], length, gain }. voice: "box" | "celesta" |
+ * "pipe" (the melody), "harp", "bass", "pad", "counter", "shimmer", "sleigh", and the tension
+ * layers' "tick", "riser", "glint". An event with `tense` sounds only above that tension.
+ * `variant` picks the arrangement (VARIATIONS); the player plays pass after pass, each one the next.
  */
-export function buildProgramme(id) {
+export function buildProgramme(id, { variant = 0 } = {}) {
   const prog = programmeOf(id);
   if (!prog) return null;
+  const n = ((Math.floor(variant) % VARIATIONS.length) + VARIATIONS.length) % VARIATIONS.length;
+  const v = VARIATIONS[n];
+  const calm = !!prog.calm;
   const ev = [];
   let at = 0;
-  for (const sec of prog.sections) {
+  for (const raw of prog.sections) {
+    const sec = varySection(raw, v, calm);
+    const key = sec.key;
     if (sec.rest) {
       const spb = 60 / sec.tempo;
       const bpb = sec.beatsPerBar;
       const len = sec.rest * bpb * spb;
       const { tones } = chordInfo(sec.chord);
+      const triad = tones.slice(0, 3).map((m) => m + key);
       const push = (b, dur, midi, voice, vel) => ev.push({ at: at + b * spb, dur: dur * spb, midi, voice, vel });
       if (sec.texture !== "none") {
         // the pad fades away inside the rest, so the next part starts on a clean breath
-        tones.slice(0, 3).forEach((m) => ev.push({ at, dur: Math.max(spb * bpb, len - 1.5), midi: m, voice: "pad", vel: 0.45 }));
+        triad.forEach((m) => ev.push({ at, dur: Math.max(spb * bpb, len - 1.5), midi: m, voice: "pad", vel: 0.45 }));
       }
       if (sec.texture === "shimmer") {
-        const hi = tones.slice(0, 3).map((m) => m + 24);
+        const hi = triad.map((m) => m + 24);
         [0, 2, 1].forEach((k, i) => push(bpb * (i * 0.5) + 0.5, 2, hi[k], "shimmer", 0.5 - i * 0.1));
       } else if (sec.texture === "sleigh") {
         for (let k = 0; k < 6; k++) push(k * 0.5, 0.2, 0, "sleigh", 0.35 - k * 0.04);
+      }
+      // the tension goes on through a breath: a round does not wait for the tune
+      for (let i = 0; i < sec.rest; i++) {
+        const t0 = at + i * bpb * spb;
+        tensionBar((b, dur, midi, voice, vel, tense) => ev.push({ at: t0 + b * spb, dur: dur * spb, midi, voice, vel, tense }), sec.chord, bpb, key, calm);
       }
       at += len;
       continue;
@@ -513,12 +628,12 @@ export function buildProgramme(id) {
     const oct = sec.octave ?? 0;
     const lead = sec.lead ?? "box";
     // the counter-melody sits about an octave under the melody's middle
-    const mel = tune.melody.slice(from, to).flat().filter((n) => n.midi !== null).map((n) => n.midi + oct);
+    const mel = tune.melody.slice(from, to).flat().filter((n) => n.midi !== null).map((n) => n.midi + oct + key);
     const mid = mel.reduce((s, m) => s + m, 0) / Math.max(1, mel.length);
     let prev = Math.round(mid - 12);
     for (let i = from; i < to; i++) {
       const t0 = at + (i - from) * bpb * spb;
-      const push = (b, dur, midi, voice, v) => ev.push({ at: t0 + b * spb, dur: dur * spb, midi, voice, vel: v });
+      const push = (b, dur, midi, voice, vv) => ev.push({ at: t0 + b * spb, dur: dur * spb, midi: voice === "sleigh" ? midi : midi + key, voice, vel: vv });
       let b = 0;
       if (lead !== "none") {
         for (const n of tune.melody[i]) {
@@ -532,10 +647,11 @@ export function buildProgramme(id) {
       if (sec.pad) tones.slice(0, 3).forEach((m) => push(0, bpb, m, "pad", 0.5 * vel));
       if (sec.counter) {
         const lo = Math.round(mid - 19), hi = Math.round(mid - 7);
-        const a = counterNote(tones, lo, hi, prev);
-        push(0, bpb / 2, a, "counter", 0.8 * vel);
-        const c = counterNote(tones, lo, hi, a, a);
-        push(bpb / 2, bpb / 2, c, "counter", 0.7 * vel);
+        const tk = tones.map((m) => m + key);
+        const a = counterNote(tk, lo, hi, prev);
+        push(0, bpb / 2, a - key, "counter", 0.8 * vel);
+        const c = counterNote(tk, lo, hi, a, a);
+        push(bpb / 2, bpb / 2, c - key, "counter", 0.7 * vel);
         prev = c;
       }
       if (sec.bells === "beat") {
@@ -543,9 +659,10 @@ export function buildProgramme(id) {
       } else if (sec.bells === "sparse" && (i - from) % 2 === 0) {
         push(0, 0.2, 0, "sleigh", 0.35 * vel);
       }
+      tensionBar((bb, dur, midi, voice, vv, tense) => ev.push({ at: t0 + bb * spb, dur: dur * spb, midi, voice, vel: vv, tense }), chord, bpb, key, calm);
     }
     at += (to - from) * bpb * spb;
   }
   ev.sort((x, y) => x.at - y.at);
-  return { events: ev, length: at, gain: prog.gain ?? 1 };
+  return { events: ev, length: at, gain: prog.gain ?? 1, variant: n };
 }

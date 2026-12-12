@@ -243,7 +243,7 @@ API and no engine (list of keys shown in a corner, only on that page).
 
 ```js
 // web/factory/music.js
-export function createMusic() // → { play(tuneId | null, { fadeMs } = {}), duck(on), setVolume(0..1), setEnabled(on), unlock() }
+export function createMusic() // → { play(tuneId | null, { fadeMs } = {}), duck(on), tension(0..1, { rampMs } = {}), setVolume(0..1), setEnabled(on), unlock() }
 // web/factory/sfx.js
 export function createSfx()   // → { play(name), setVolume(0..1), setEnabled(on), unlock() }
 ```
@@ -252,6 +252,18 @@ WebAudio only, no file. Tunes (public-domain melodies, arranged as a music box /
 soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, `silent_night`,
 `il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 12 % in 250 ms
 while Reachy speaks or the microphone is open; it comes back over two seconds, half a second after. `unlock()` is called on the first key or click (autoplay rules).
+Each pass of a tune's programme, and each time a scene comes back, is a new arrangement of the same
+carols (`VARIATIONS` in `tunes.js`): the melody's instrument and register, the accompaniment's
+pattern, the counter-melody, the bells, now and then a key a tone up or down. `tension(level)` says
+how far a round has gone (0..1, reached over `rampMs`): the tune plays up to 10 % faster and the
+programme's tension layers come in through a filter that opens (a soft ostinato, the bass on every
+beat, a rising pad, bells between the beats; in the wrap, a rising pad and a few high glints only).
+At 0 they fade out. The volume, the ducking and the limiter stay as they are.
+The factory drives it itself, from the calls it already gets (`web/factory/tension.js`): the
+progress of `setCount`, the moment of the round (a shuffle, a hint, a present held over the bay, the
+elastic stretching, a house coming), lowered by a success (`mailOpen(…, true)`, `wrapReveal`,
+`sleighRow`), released by `celebrate`, `machineRun`, `sleighReady` and `goTo`. The engine sends
+nothing new.
 Sound effects (`sfx.play`): `stamp`, `whoosh`, `pop`, `ding`, `bells`, `clunk`, `machine`, `puff`,
 `paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`. `play(name, opts)`: `quack` takes
 `{ rate }`, its pitch (one voice per duck of the finale).

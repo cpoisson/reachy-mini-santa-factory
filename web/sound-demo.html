@@ -16,6 +16,7 @@
 <h1>Sound demo</h1>
 <p>
   <label><input type="checkbox" id="duck"> Duck (Reachy speaks)</label>
+  <label>Tension <input type="range" id="tension" min="0" max="1" step="0.05" value="0"></label>
   <label>Music <input type="range" id="mvol" min="0" max="1" step="0.01" value="0.18"></label>
   <label>Effects <input type="range" id="svol" min="0" max="1" step="0.01" value="0.35"></label>
 </p>
@@ -56,6 +57,7 @@ add(tunes, "Stop", () => {
 for (const name of SFX_NAMES) add(document.getElementById("fx"), name, () => sfx.play(name));
 
 document.getElementById("duck").addEventListener("change", (e) => music.duck(e.target.checked));
+document.getElementById("tension").addEventListener("change", (e) => music.tension(Number(e.target.value)));
 document.getElementById("mvol").addEventListener("input", (e) => music.setVolume(Number(e.target.value)));
 document.getElementById("svol").addEventListener("input", (e) => sfx.setVolume(Number(e.target.value)));
 </script>
