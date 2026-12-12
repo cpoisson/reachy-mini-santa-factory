@@ -80,6 +80,16 @@ for (const [pace, cfg] of Object.entries(PACES)) {
   });
 }
 
+test("flight pattern: one house at a time, in a lane asked for or else not the last house's", () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const one = (o) => flightPattern({ houses: 1, random: seeded(seed), ...o }).objects.find((x) => x.kind === "house").lane;
+    assert.equal(one({ houseLane: "yellow" }), "yellow");
+    assert.notEqual(one({ lastHouseLane: "red" }), "red");
+    const calm = flightPattern({ houses: 1, random: seeded(seed), calmRows: 0, firstSky: 2 }).objects;
+    assert.equal(new Set(calm.filter((x) => x.kind !== "house").map((x) => x.at)).size, 2);
+  }
+});
+
 test("flight pattern: different seeds give different skies", () => {
   const a = flightPattern({ houses: 6, random: seeded(1) }).objects;
   const b = flightPattern({ houses: 6, random: seeded(2) }).objects;
@@ -94,7 +104,7 @@ test("the flight's scheduler copes with a clock that runs late: every thing come
   await runGame(fake.io, makeContent());
   assert.ok(fake.cats().includes("flight_done"));
   const spawns = fake.calls("flightSpawn");
-  assert.equal(spawns.filter(([k]) => k === "house").length, 6);
+  assert.equal(fake.calls("flightDrop").filter(([ok]) => ok).length, 3);
   assert.equal(fake.calls("flightHit").length + fake.calls("flightDrop").length, spawns.length);
   // things spawn in their order of the pattern's spawn times
   const order = fake.log.filter((e) => e.name === "factory.flightSpawn").map((e) => e.t);
@@ -118,5 +128,5 @@ test("the flight with no clock in the io uses the computer's", { timeout: 15000 
   };
   await runGame(fake.io, content);
   assert.ok(fake.cats().includes("flight_done"));
-  assert.equal(fake.calls("flightSpawn").filter(([k]) => k === "house").length, 2);
+  assert.equal(fake.calls("flightDrop").filter(([ok]) => ok).length, 2);
 });

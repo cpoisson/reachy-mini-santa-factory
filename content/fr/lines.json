@@ -375,9 +375,9 @@
     "Micro Duck est du voyage. Il fait coucou à chaque étoile."
   ],
   "flight_houses": [
-    "Les flèches changent de couloir. Go lâche le cadeau sur la cheminée.",
-    "Attrapez les étoiles avec les flèches. Go au-dessus d'une cheminée.",
-    "Gauche, droite pour changer de couloir. Go pour livrer les maisons."
+    "Trois cadeaux à livrer. Les flèches changent de couloir, Go lâche le cadeau.",
+    "Trois cadeaux dans le traîneau. Go au-dessus d'une cheminée.",
+    "Gauche, droite pour changer de couloir. Go pour livrer nos trois cadeaux."
   ],
   "flight_star": [
     "Une étoile de plus.",
@@ -401,15 +401,20 @@
     "Pile dedans. Le village tire un feu d'artifice."
   ],
   "flight_miss": [
-    "Celui-là est tombé dans la neige. Le bonhomme de neige est ravi.",
-    "Oups, sur le toit. Le chat de la maison va l'adorer.",
-    "Le cadeau a fait une petite glissade sur le toit. Ce toit glisse trop.",
-    "À côté de la cheminée. Cette cheminée a bougé, j'en suis sûr."
+    "Boing, sur le toit. Le cadeau rebondit droit dans le traîneau.",
+    "Oups, à côté. Micro Duck rattrape le cadeau avec son bec.",
+    "Le cadeau a fait du toboggan sur le toit. Il revient, tout content.",
+    "Raté la cheminée. Elle a bougé, j'en suis sûr. Le cadeau revient."
+  ],
+  "flight_pass": [
+    "Cette maison dort encore. Le cadeau attend la suivante.",
+    "Pas grave, une autre maison arrive. Le cadeau est bien au chaud.",
+    "Cette cheminée était timide. La prochaine sera la bonne."
   ],
   "flight_done": [
-    "Cadeaux livrés cette nuit : {nombre}. Toutes les maisons brillent.",
-    "Tournée terminée. Le compteur de cadeaux affiche {nombre}.",
-    "Le Père Noël compte les cadeaux livrés : {nombre}. Merci, les lutins."
+    "Les {nombre} cadeaux sont livrés. Toutes les maisons brillent.",
+    "Tournée terminée. Le compteur affiche {nombre} cadeaux livrés.",
+    "Le Père Noël compte : {nombre} cadeaux livrés. Merci, les lutins."
   ],
   "flight_stars": [
     "Étoiles attrapées en chemin : {nombre}. Quelle guirlande.",
