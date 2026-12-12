@@ -103,6 +103,7 @@ function tvAt(name, g, scene) {
   const t = TV[name];
   if (!t) return null;
   if (t.still != null) return tvUrl(t.shot, t.still);
+  if (t.from != null && g < t.from) return null;
   if (t.follow) {
     const next = SCENES.find((s) => s.name === t.follow);
     return tvUrl(t.shot, Math.max(0, next.src - (next.at - g)));

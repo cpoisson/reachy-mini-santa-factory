@@ -3,7 +3,7 @@
 // The notes are the game's own (web/factory/tunes.js, public-domain carols, the game's voicing),
 // the instruments are those of web/factory/music.js (music box, harp, bass, pad, soft sleigh
 // bells) redone sample by sample, with a small room reverb. The cut of src/lib.rs sits on it:
-// - 0 to JB_START (three bars): the room lights up: a music-box run over a soft chord, the
+// - 0 to JB_START (INTRO_BARS bars, cut.mjs): the room lights up and Reachy opens: a music-box run over a soft chord, the
 //   sleigh bells coming;
 // - JB_START to JB_END: "Jingle Bells" at 132 BPM: the verse light, the chorus with the whole
 //   band, and its last two bars once more as a tag (22 bars); the last chord rings and fades;
@@ -19,10 +19,11 @@ const SR = 48000;
 const JB = TUNES.jingle_bells;
 const JB_BEAT = 60 / JB.tempo; // 0.4545 s
 const BAR = 4 * JB_BEAT; // 1.818 s
-const JB_START = 3 * BAR; // three bars of intro: 5.455 s (cut.mjs)
+const INTRO = Number(process.env.INTRO_BARS ?? 5); // the intro's bars (cut.mjs: INTRO_BARS)
+const JB_START = INTRO * BAR;
 const TAG = 2; // the last two bars are played twice
 const JB_BARS = JB.melody.length + TAG; // 22
-const JB_END = JB_START + JB_BARS * BAR; // 45.455 s
+const JB_END = JB_START + JB_BARS * BAR;
 const TAG_AT = Number(process.env.TAG_AT ?? 55.5);
 const END = Number(process.env.END ?? 61);
 const TARGET_LUFS = -16;
@@ -128,10 +129,13 @@ function play(e, t, spb, mix) {
 }
 
 // ---- 1. The room lights up: a soft chord, a music-box run going up, the sleigh bells coming ----
-pad(60, 0.3, 0.9, 3 * BAR - 0.3);
-pad(67, 0.3, 0.7, 3 * BAR - 0.3);
-[72, 76, 79, 84, 79, 76, 79, 84, 88].forEach((m, k) => bell(m, 0.5 + k * JB_BEAT, 0.4 + 0.04 * k, 0.8, -0.3 + k * 0.07));
-for (let k = 0; k < 12; k++) sleigh(2 * BAR + k * (BAR / 12), 0.15 + 0.6 * (k / 11));
+// (a soft chord held under his opening lines, the run once more halfway, softer)
+pad(60, 0.3, 0.9, INTRO * BAR - 0.3);
+pad(67, 0.3, 0.7, INTRO * BAR - 0.3);
+const intro = [72, 76, 79, 84, 79, 76, 79, 84, 88];
+intro.forEach((m, k) => bell(m, 0.5 + k * JB_BEAT, 0.4 + 0.04 * k, 0.8, -0.3 + k * 0.07));
+if (INTRO >= 5) intro.forEach((m, k) => bell(m - 5, 2 * BAR + 0.5 + k * JB_BEAT, 0.25 + 0.03 * k, 0.8, 0.3 - k * 0.07));
+for (let k = 0; k < 12; k++) sleigh((INTRO - 1) * BAR + k * (BAR / 12), 0.15 + 0.6 * (k / 11));
 
 // ---- 2. Jingle Bells: the verse (bars 1-4) light, the chorus (bars 5-20) full, the tag ----
 const jb = buildEvents(JB);

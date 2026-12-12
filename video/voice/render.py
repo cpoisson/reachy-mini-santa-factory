@@ -4,8 +4,8 @@
 #   ONLY=arrival SEEDS=7,11,23,31,42,57 uv run ... python voice/render.py   (one line again, the others kept)
 # Writes voice/out/<id>.wav (24 kHz mono, not in git) and voice/out/lines.json (text, seconds, median
 # pitch). Each line is rendered with a few seeds; the take whose median pitch is closest to the
-# others' is kept, so the voice stays the same from line to line. The texts are the English pack's
-# own lines (content/en/lines.json), picked by key and index.
+# others' is kept, so the voice stays the same from line to line. The opening's three lines are the
+# video's own; the others are the English pack's (content/en/lines.json), picked by key and index.
 import json, os, sys
 import numpy as np, soundfile as sf, librosa, mlx.core as mx
 from mlx_audio.tts.utils import load_model
@@ -15,9 +15,17 @@ EN = json.load(open(os.path.join(HERE, "../../content/en/lines.json")))
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
-LINES = [  # (id, key, index) in the order of the cut
-    ("arrival", "arrival", 0),        # Here is my factory on Christmas Eve. Everything shines. I supervised.
-    ("welcome", "welcome", 1),        # Ah, brand new elves. Finally, someone with hands.
+# The opening is the video's own (the owner's words, not in the game's pack): (id, text, None)
+OPENING = {
+    "hello": "Hey, I'm Reachy, Santa's factory foreman!",
+    "mission": "Little elves, I need you to get every present delivered on time for Christmas!",
+    "join": "Micro Duck is already here, helping. Let's join him!",
+}
+LINES = [  # (id, key, index) in the order of the cut; key None: the opening's own text
+    ("hello", None, None),
+    ("mission", None, None),
+    ("join", None, None),
+    # the game's first two lines, no longer in the cut: ("arrival", "arrival", 0), ("welcome", "welcome", 1)
     ("mail", "mail_good", 2),         # Found it!
     ("wrap", "wrap_odd_reindeer", 0), # A little reindeer. With that red nose, hide-and-seek is hopeless.
     ("takeoff", "takeoff", 0),        # Midnight strikes. Up we go, hold on to your hats.
@@ -37,7 +45,7 @@ model = load_model("mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16")
 sr = model.sample_rate
 takes = {}
 for lid, key, i in LINES:
-    text = EN[key][i]
+    text = OPENING[lid] if key is None else EN[key][i]
     takes[lid] = []
     for seed in SEEDS:
         mx.random.seed(seed)
@@ -60,7 +68,7 @@ for lid, key, i in LINES:
     a[:n] *= np.linspace(0, 1, n)
     a[-n:] *= np.linspace(1, 0, n)
     sf.write(os.path.join(OUT, f"{lid}.wav"), a, sr, subtype="PCM_16")
-    rows.append(dict(id=lid, text=EN[key][i], seconds=round(len(a) / sr, 3), seed=seed, pitch_hz=round(pitch)))
+    rows.append(dict(id=lid, text=OPENING[lid] if key is None else EN[key][i], seconds=round(len(a) / sr, 3), seed=seed, pitch_hz=round(pitch)))
 order = [l for l in (r["id"] for r in PREV["lines"])] if ONLY else []
 rows.sort(key=lambda r: order.index(r["id"]) if r["id"] in order else len(order))
 json.dump(dict(target_hz=round(target), lines=rows), open(os.path.join(OUT, "lines.json"), "w"), indent=1)

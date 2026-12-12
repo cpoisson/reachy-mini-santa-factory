@@ -1,6 +1,6 @@
 # Santa's Toy Factory: promo
 
-The hero promo of the game: 63.6 s, 1920x1080 @ 30 fps, in English. It is made with
+The hero promo of the game: 67.2 s, 1920x1080 @ 30 fps, in English. It is made with
 [fframes](https://github.com/dmtrKovalenko/fframes) 1.4.2 and rendered with the Skia (Metal)
 backend. Reachy Mini, the foreman, sits at his desk on Christmas Eve with the game playing on his
 TV. The camera dives into the TV and cuts back to him reacting.
@@ -10,7 +10,7 @@ TV. The camera dives into the TV and cuts back to him reacting.
   camera, the antennas wiggle with his voice, spring up when he is proud and droop at an incident.
 - **The game** on the TV and full screen is real footage. It is filmed from the running game, muted,
   on a virtual clock (`capture/`).
-- **The voice** is Reachy's lines from the English pack, in his conversation voice: Qwen3-TTS
+- **The voice** is Reachy's opening (three lines of the video's own) and his lines from the English pack, in his conversation voice: Qwen3-TTS
   CustomVoice, speaker Aiden (#94). They are rendered offline (`voice/render.py`).
 - **The music** is the game's own: the notes of `web/factory/tunes.js` and the instruments of
   `web/factory/music.js`, rendered offline (`music/render.mjs`).
@@ -37,9 +37,9 @@ TV. The camera dives into the TV and cuts back to him reacting.
 
 | scene | seconds | what |
 | --- | --- | --- |
-| wake | 0-4.5 | the dark room lights up, the TV comes on, Reachy wakes; the title; "Here is my factory on Christmas Eve…" |
-| push1, rink | 4.5-10.0 | into the TV: Micro Duck's slide on the rink, into the snowman |
-| react | 10.0-12.7 | antennas droop, then an aside: "Ah, brand new elves. Finally, someone with hands." |
+| wake | 0-6.5 | the dark room lights up, the TV comes on, Reachy wakes; the title; "Hey, I'm Reachy, Santa's factory foreman!", then to us: "Little elves, I need you to get every present delivered on time for Christmas!" |
+| push1, rink | 6.5-13.6 | into the TV: Micro Duck's slide on the rink, into the snowman; "Micro Duck is already here, helping. Let's join him!" |
+| react | 13.6-16.4 | antennas droop, then spring back up |
 | mail, machine | 12.7-20.0 | the sacks ("Found it!"), the gear machine and its toy |
 | proud | 20.0-21.8 | antennas spring up, a nod |
 | wrap, sleigh, lanes | 21.8-32.7 | the odd parcel (the reindeer line), the load bay, the flight |
@@ -60,7 +60,7 @@ uv run --with mlx-audio==0.6.10 --with soundfile --with librosa python voice/ren
 # 3. the timeline, the desk scenes, the sound
 node cut.mjs
 node desk/film.mjs
-TAG_AT=58.5 END=63.6 node music/render.mjs   # the card's start + 0.1 s, and the end (cut.mjs)
+INTRO_BARS=5 TAG_AT=62.13 END=67.23 node music/render.mjs   # cut.mjs: the intro, the card's start + 0.1 s, the end
 node music/mix.mjs
 # 4. the video
 cargo run --release -- timeline

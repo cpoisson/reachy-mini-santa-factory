@@ -1,14 +1,16 @@
 // The promo's timeline, in one place: the desk renderer (desk/film.mjs), the sound mix
 // (music/mix.mjs) and the edit (src/cut.rs, written from here by `node cut.mjs`) all read it.
 //
-// The cut sits on the music (music/render.mjs): three bars of intro while the room lights up,
-// then Jingle Bells at 132 BPM from JB_START, one bar = BAR; it ends with the photo, the duck
+// The cut sits on the music (music/render.mjs): INTRO_BARS bars of intro while the room lights up
+// and Reachy opens (his three lines: on the wake, the dive into the TV, Micro Duck's slide), then
+// Jingle Bells at 132 BPM from JB_START, one bar = BAR; it ends with the photo, the duck
 // choir sings alone, and the music's tag comes back on the end card. Times are global seconds.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 export const FPS = 30;
 export const BAR = (4 * 60) / 132;
-export const JB_START = 3 * BAR;
+export const INTRO_BARS = 5;
+export const JB_START = INTRO_BARS * BAR;
 export const jb = (n) => JB_START + n * BAR;
 export const JB_END = jb(22);
 const snap = (s) => Math.round(s * FPS) / FPS;
@@ -37,8 +39,8 @@ export const CHOIR_SOUND = [
 // rendered by desk/film.mjs (footage/en/desk-<name>.mp4); `shot`: game footage from `src` seconds.
 // `zoomIn`: the shot starts zoomed as on the TV at the end of a push and eases to full frame.
 export const SCENES = [
-  { name: "wake", desk: true, at: 0, end: jb(-0.55) },
-  { name: "push1", desk: true, at: jb(-0.55), end: jb(0) },
+  { name: "wake", desk: true, at: 0, end: jb(-1.4) },
+  { name: "push1", desk: true, at: jb(-1.4), end: jb(0) },
   { name: "rink", shot: "rink", at: jb(0), end: jb(2.5), src: 3.0, zoomIn: true },
   { name: "react", desk: true, at: jb(2.5), end: jb(4) },
   { name: "mail", shot: "mail", at: jb(4), end: jb(6), src: 1.5 },
@@ -59,7 +61,7 @@ export const SCENES = [
 
 // What the TV shows in the desk clips: [global from, global to, shot, src at `from`], or a still.
 export const TV = {
-  wake: { shot: "rink", src: 0, from: 1.3 }, // the TV comes on, the rink waiting
+  wake: { shot: "rink", follow: "rink", from: 1.3 }, // the TV comes on, the rink waiting
   push1: { shot: "rink", follow: "rink" }, // the rink running into the full-screen shot
   react: { shot: "rink", still: 7.4 }, // Micro Duck in the snowman, held
   proud: { shot: "machine", still: 8.4 }, // the toy that just popped out
@@ -69,8 +71,9 @@ export const TV = {
 
 // Reachy's lines (voice/out/<id>.wav, voice/render.py): when each starts.
 export const VOICE = [
-  { id: "arrival", at: 1.9 },
-  { id: "welcome", at: jb(2.5) + 0.35 },
+  { id: "hello", at: 1.7 }, // Hey, I'm Reachy, Santa's factory foreman! (as he wakes)
+  { id: "mission", at: 4.4 }, // Little elves, I need you to ... (to us, then into the TV)
+  { id: "join", at: jb(0) + 0.45 }, // Micro Duck is already here, helping. Let's join him! (the slide)
   { id: "mail", at: jb(4) + 2.35 },
   { id: "wrap", at: jb(10) + 0.05 },
   { id: "takeoff", at: jb(16.5) + 2.3 },
@@ -79,7 +82,7 @@ export const VOICE = [
 ];
 
 // The title over the waking room, and the end card's line, in global seconds.
-export const TITLE = { at: 2.0, end: jb(-0.65) };
+export const TITLE = { at: 2.0, end: 5.6 };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   // src/cut.rs: the same timeline for the edit

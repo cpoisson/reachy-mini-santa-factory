@@ -87,3 +87,4 @@
 - 2026-12-12: video (#13): Santa's snack on Reachy's desk, a plate of Christmas cookies and a glass of milk, in place of the cocoa.
 - 2026-12-12: video (#13): Reachy upbeat in the promo (head up, antennas raised and always swaying, springier moves) and a Santa hat fitted to his head shell, between the antennas.
 - 2026-12-12: video (#13): the promo's arrival line follows the game's new one ("Everything shines. I supervised."), re-voiced; every line levelled before the mix.
+- 2026-12-12: video (#13): the promo opens with the owner's three lines for Reachy (video only, not in the game), on the wake, the dive into the TV and Micro Duck's slide; the intro is two bars longer (67.2 s).
