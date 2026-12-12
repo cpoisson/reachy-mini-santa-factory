@@ -91,3 +91,5 @@
 - 2026-12-12: video (#13): the promo's voice is the owner's seven-line script (who Reachy is, the mission, the workshops, the flight, the ducks' song, an invitation to play), in place of the game's lines; the workshops' line is cut at its pauses, one piece per workshop.
 - 2026-12-12: video (#13): Reachy faces us for his welcome and turns to the TV as the camera dives in; his head at the robot's standard rest height (the SDK's rest pose); a matte finish like the set's, no outlines; the two silent cutbacks to the desk cut, the workshops run on (69.0 s).
 - 2026-12-12: video (#13): the window behind Reachy's desk shows the factory yard without Micro Duck (a new still, yard), so he is only on the TV.
+- 2026-12-12: README (#164): the top rewritten as on the Space page (one line, the title still, the seven games with the menu still, the choir included as key `7`), "work in progress" and the old game texts gone, the run section trimmed.
+- 2026-12-12: content (#167): Reachy's arrival line no longer polishes the windows "with his eyes": everything shines and he "supervised", in every language.
