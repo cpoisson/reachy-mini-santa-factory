@@ -909,7 +909,7 @@ export function buildSleighScene(env) {
   }
 
   const hall = buildHall(env, g, { WALL_Z, ARCH });
-  env.shared.sleigh = { sl, stage, santa, deer, sack, yard, crane, host, loadBay, setHarness, aimReins, get harnessed() { return harnessed; } };
+  env.shared.sleigh = { sl, stage, santa, deer, sack, yard, crane, host, loadBay, setHarness, aimReins, doors: hall.doors, get harnessed() { return harnessed; } };
 
   return {
     id: "sleigh",

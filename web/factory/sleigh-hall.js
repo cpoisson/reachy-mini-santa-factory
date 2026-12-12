@@ -1,6 +1,7 @@
 // The decor of the sleigh hall: a big decorated tree, mountains of presents waiting to be loaded,
 // sacks, lanterns, string lights round the doorway, small firs, and two elves who carry parcels
 // about in the background. Nothing here plays: it stays on the sides, away from the load bay.
+// And the launch doors: two big sliding barn doors that shut the doorway until the take-off.
 
 import * as THREE from "three";
 import { mat, mesh, group, G, lathe, contactShadow, roundedBox } from "./mats.js";
@@ -54,7 +55,79 @@ export function createElf(tunic, hat) {
   return elf;
 }
 
+// The launch doors: two big red barn doors on an iron rail, on the outer face of the back wall. They
+// shut the doorway while the children pull; the take-off throws them apart at once (fast at first,
+// so the reindeer and the sleigh never wait for them) and they park behind the wall on each side.
+const DOOR_OPEN_MS = 420;
+export function buildLaunchDoors(env, g, { WALL_Z, ARCH }) {
+  const root = group(g, { name: "launch-doors" });
+  const Z = WALL_Z - 1.45; // just outside the brick base of the back wall
+  const DW = ARCH.hw + 0.5, DH = ARCH.rise + ARCH.hw + 0.7, T = 0.26;
+  const shutX = DW / 2, openX = DW / 2 + DW + 0.4; // parked behind the wall, out of the doorway
+  const wood = mat("#9e2530", { roughness: 0.7 });
+  const trim = mat("#f3e6cc", { roughness: 0.6 });
+  const iron = mat("#2b2522", { metalness: 0.5, roughness: 0.45 });
+  const glassM = mat("#2c4a8e", { emissive: "#7f9ee8", emissiveIntensity: 0.55, roughness: 0.15 });
+  const panels = [-1, 1].map((sx) => {
+    const p = group(root, { p: [sx * shutX, 0, Z], name: "launch-door" });
+    mesh(roundedBox(DW, DH, T, 0.05), wood, { p: [0, DH / 2, 0], parent: p, receive: true });
+    // vertical planks, a cream frame and its Z brace, on the face seen from the hall
+    const fz = T / 2 + 0.05;
+    for (let i = 1; i < 6; i++) mesh(G.box(), iron, { p: [-DW / 2 + (i * DW) / 6, DH / 2, T / 2 + 0.005], s: [0.03, DH - 0.2, 0.01], parent: p, shadow: false });
+    const bar = (w, h, x, y, rz = 0) => mesh(roundedBox(w, h, 0.1, 0.03), trim, { p: [x, y, fz], r: [0, 0, rz], parent: p, shadow: false });
+    bar(DW, 0.42, 0, 0.35);
+    bar(DW, 0.42, 0, DH - 0.25);
+    bar(DW, 0.42, 0, 4.6);
+    for (const x of [-DW / 2 + 0.21, DW / 2 - 0.21]) bar(0.42, DH, x, DH / 2);
+    const diag = Math.hypot(DW - 0.4, 4.2);
+    bar(diag, 0.36, 0, 2.48, sx * Math.atan2(4.2, DW - 0.4));
+    // a round window high up: the night glows through it
+    mesh(G.cyl(32), glassM, { p: [-sx * 0.6, 8.2, fz], s: [1.05, 0.06, 1.05], r: [Math.PI / 2, 0, 0], parent: p, shadow: false });
+    mesh(G.torus(0.12, Math.PI * 2, 32), trim, { p: [-sx * 0.6, 8.2, fz + 0.04], s: 1.1, parent: p, shadow: false });
+    // a big iron handle near the middle
+    mesh(roundedBox(0.16, 1.6, 0.16, 0.05), iron, { p: [-sx * (DW / 2 - 0.7), 3.2, fz + 0.12], parent: p });
+    // the rollers on the rail
+    for (const x of [-DW / 3, DW / 3]) mesh(G.sphere(12), iron, { p: [x, DH + 0.25, 0], s: [0.32, 0.32, 0.2], parent: p, shadow: false });
+    return p;
+  });
+  mesh(G.box(), iron, { p: [0, DH + 0.25, Z + 0.25], s: [4 * DW + 1.4, 0.3, 0.2], parent: root, shadow: false });
+
+  let openK = 0, opening = false, from = 0, at = 0;
+  const place = () => panels.forEach((p, i) => (p.position.x = (i ? 1 : -1) * (shutX + (openX - shutX) * openK)));
+  return {
+    group: root,
+    get open() {
+      return opening || openK > 0;
+    },
+    /** The take-off: they slide apart at once, in the time of the snap. Never awaited. */
+    slideOpen() {
+      if (opening || openK >= 1) return;
+      opening = true;
+      from = openK;
+      at = performance.now();
+      env.sfx?.("slide");
+    },
+    /** Shut, at once (the scene starts over). */
+    shut() {
+      opening = false;
+      openK = 0;
+      place();
+    },
+    update() {
+      if (!opening) return;
+      const k = Math.min(1, (performance.now() - at) / DOOR_OPEN_MS);
+      openK = from + (1 - from) * (1 - (1 - k) ** 3); // fast at first: the gap is wide in a blink
+      place();
+      if (k >= 1) {
+        opening = false;
+        env.sfx?.("clunk");
+      }
+    },
+  };
+}
+
 export function buildHall(env, g, { WALL_Z, ARCH }) {
+  const doors = buildLaunchDoors(env, g, { WALL_Z, ARCH });
   // ---- the big tree, back right: baubles, a string of lights, a star, presents at its foot -------------
   const TREE = new THREE.Vector3(9.0, 0, -5.4), TK = 1.12;
   const tree = group(g, { p: TREE.toArray(), s: TK, name: "tree" });
@@ -210,6 +283,7 @@ export function buildHall(env, g, { WALL_Z, ARCH }) {
   const c = new THREE.Color();
   return {
     extras,
+    doors,
     update(dt, t) {
       walkExtras(dt, t);
       // the lights twinkle, the lanterns sway a little
