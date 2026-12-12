@@ -9,3 +9,6 @@ media/music.wav
 *.jpg
 /desk/out/
 /desk/frames/
+/voice/out/
+media/soundtrack.wav
+/music/music.json

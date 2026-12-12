@@ -11,7 +11,19 @@
   const load = (f) => fetch(`/content/${f}`).then((r) => r.json());
   const [rawPicks, scenes, toys, pack] = await Promise.all([load("picks.json"), load("scenes.json"), load("toys.json"), load(`${lang}/pack.json`)]);
   const picks = rawPicks.map((p) => ({ ...p, ...(pack.picks?.[p.id] ?? {}) }));
-  const F = createFactory(document.getElementById("factory"), { picks, scenes, toys, texts: pack.screen });
+  // the choir's voices are rendered by the game as usual but never played: the recorder keeps the
+  // samples and the virtual time of their first beat, for the edit to lay them under the film
+  const choir = {
+    enabled: true,
+    unlock() {},
+    start(samples, sampleRate, leadS) {
+      const t0 = performance.now() / 1000 + leadS;
+      window.__CHOIR = { sampleRate, firstBeatMs: t0 * 1000, length: samples?.length ?? 0 };
+      window.__CHOIR_SAMPLES = samples;
+      return { time: () => performance.now() / 1000 - t0, stop() {} };
+    },
+  };
+  const F = createFactory(document.getElementById("factory"), { picks, scenes, toys, texts: pack.screen, sound: { choir } });
   const { world } = F._debug;
   const THREE = await import("three");
   // cam(pos0, look0, pos1, look1, ms, ease): a camera move of the shot, from now. It is applied

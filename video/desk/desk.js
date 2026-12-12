@@ -101,6 +101,7 @@ async function buildBackdrop() {
   backdrop = mesh(G.plane(), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(0.78, 0.8, 0.95) }), {
     p: [wcx - 0.05, wcy + 0.05, WALL_Z - d], s: [w, w * (0.84 * 1080) / (0.8 * 1920), 1], parent: scene, shadow: false,
   });
+  backdrop.userData.keep = true;
   // the snow falling between the window and the house
   const n = 520, pos = new Float32Array(n * 3);
   let seed = 11;
@@ -108,9 +109,14 @@ async function buildBackdrop() {
   for (let i = 0; i < n; i++) pos.set([wcx + (r() - 0.5) * 2.4, wcy + (r() - 0.5) * 1.6, WALL_Z - 0.15 - r() * 2.2], i * 3);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ map: glowTexture(), size: 0.035, color: "#e8f0ff", transparent: true, opacity: 0.9, depthWrite: false })));
+  const snow = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTexture(), size: 0.035, color: "#e8f0ff", transparent: true, opacity: 0.9, depthWrite: false }));
+  snow.userData.keep = true;
+  snow.userData.base = pos.slice();
+  SNOW = snow;
+  scene.add(snow);
 }
 
+let SNOW = null;
 // warm fairy lights along the window frame, on a dark wire that sags between its hooks
 function fairyLights() {
   const pts = [];
@@ -310,7 +316,8 @@ async function tv() {
   rs.quadraticCurveTo(-hw, -hh, -hw + rc, -hh);
   const sg = new THREE.ShapeGeometry(rs, 8), suv = sg.attributes.uv, spos = sg.attributes.position;
   for (let i = 0; i < suv.count; i++) suv.setXY(i, spos.getX(i) / sw + 0.5, spos.getY(i) / sh + 0.5);
-  mesh(sg, new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.3, 1.3, 1.3) }), { p: [sx, sy, Dt / 2 + 0.0052], parent: g, shadow: false });
+  const screen = mesh(sg, new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.3, 1.3, 1.3) }), { p: [sx, sy, Dt / 2 + 0.0052], parent: g, shadow: false });
+  screen.userData.keep = true;
   const panel = mat("#d9c39a", { roughness: 0.5 });
   mesh(roundedBox(pw - 0.03, sh + 0.04, 0.012, 0.006, 2), panel, { p: [px, sy, Dt / 2 + 0.002], parent: g });
   for (const y of [sy + sh * 0.25, sy]) {
@@ -323,8 +330,15 @@ async function tv() {
   const front = new THREE.Vector3(sx, sy, Dt / 2 + 0.35).applyMatrix4(g.matrixWorld);
   const L = new THREE.PointLight("#8fb2ff", num("tvLight", 0.9), 2.5, 2);
   L.position.copy(front);
+  L.userData.keep = true;
   scene.add(L);
+  // for the film: the screen's middle and facing, its size, and what it shows
+  const c = new THREE.Vector3(sx, sy, Dt / 2 + 0.0052).applyMatrix4(g.matrixWorld);
+  const n = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion);
+  TV = { screen, light: L, lightBase: L.intensity, center: c, normal: n, w: sw, h: sh, crop, tex };
+  info.tv = { center: c.toArray(), normal: n.toArray(), w: sw, h: sh };
 }
+let TV = null;
 
 // ---- his foreman's things --------------------------------------------------------------------
 // the logbook, open: "Incidents : Micro Duck" in his best handwriting, a list that goes on
@@ -832,9 +846,29 @@ async function reachy() {
   root.updateMatrixWorld(true);
   const hc = ownBox(head).getCenter(new THREE.Vector3());
   const side = new THREE.Vector3(1, 0, 0).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
-  rotateAbout(head, hc, new THREE.Vector3(1, 0, 0).applyQuaternion(root.quaternion), POSE.nod);
-  rotateAbout(head, hc, new THREE.Vector3(0, 0, 1).applyQuaternion(root.quaternion), POSE.tilt);
+  RIG = { model, root, head, hc: hc.clone(), rest: { p: head.position.clone(), q: head.quaternion.clone() } };
+  pose({});
   info.side = side.toArray();
+}
+// Reachy's pose for one frame: the body's yaw (the model's yaw_body, + towards the TV), the head
+// turned (yaw, about the vertical), nodded (+ down) and tilted, the antennas (radians, + = up and
+// apart, each from the rest pose's splay)
+let RIG = null;
+function pose({ yaw = POSE.yaw, head = 0, nod = POSE.nod, tilt = POSE.tilt, antL = 0, antR = 0, lift = 0 }) {
+  if (!RIG) return;
+  const { model, root, head: h, rest } = RIG;
+  setJoint(model, "yaw_body", yaw);
+  setJoint(model, "left_antenna", POSE.antL - antL);
+  setJoint(model, "right_antenna", POSE.antR + antR);
+  h.position.copy(rest.p);
+  h.quaternion.copy(rest.q);
+  root.updateMatrixWorld(true);
+  const hc = ownBox(h).getCenter(new THREE.Vector3());
+  const up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0).applyQuaternion(root.quaternion), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(root.quaternion);
+  if (lift) h.position.y += lift; // the head rises out of the body (the Stewart platform), metres
+  rotateAbout(h, hc, up, head);
+  rotateAbout(h, hc, side, nod);
+  rotateAbout(h, hc, fwd, tilt);
 }
 const REACHY_AT = [num("rx", -0.3), 0, num("rz", 0.1)];
 const HAT = { r: num("hatR", 0.03), h: num("hatH", 0.075), sink: num("hatSink", 0.005), dx: num("hatDx", 0), dz: num("hatDz", 0.012), rx: num("hatRx", -0.12), ry: 0, rz: num("hatRz", 0.12) };
@@ -842,10 +876,13 @@ const POSE = { body: num("body", 1.1), yaw: num("yaw", -0.2), antL: num("antL", 
 
 
 // ---- light and render -------------------------------------------------------------------------
-scene.add(new THREE.HemisphereLight("#5a6a9a", "#3a2416", 0.35));
+const hemi = new THREE.HemisphereLight("#5a6a9a", "#3a2416", 0.35);
+hemi.userData.keep = true;
+scene.add(hemi);
 const moon = new THREE.DirectionalLight("#9fb6ff", 0.5);
 moon.position.set(-0.3, 1.6, -2.5);
 moon.target.position.set(-0.3, 0.1, 0);
+moon.userData.keep = true;
 scene.add(moon, moon.target);
 // a soft warm fill from the room, so his face is not only lit by the TV
 const fill = new THREE.PointLight("#ffc89a", 0.35, 2.5, 2);
@@ -862,8 +899,69 @@ present();
 holly();
 watch();
 
+// the room's own lights (lamp, fairy lights, tree, fill, their glows), to dim them for the film's
+// opening; the moon, the window and the TV are not in it
+function roomLights() {
+  const list = [];
+  scene.traverse((o) => {
+    for (let p = o; p; p = p.parent) if (p.userData?.keep) return;
+    if (o.isLight && !o.isHemisphereLight && o !== moon) list.push([o, "intensity", o.intensity]);
+    else if (o.isSprite) list.push([o.material, "opacity", o.material.opacity]);
+    else if (o.isMesh && o.material?.emissiveIntensity > 0.5) list.push([o.material, "emissiveIntensity", o.material.emissiveIntensity]);
+  });
+  return list;
+}
+let ROOM = null, post = null;
+const texCache = new Map();
+// One frame of the film: { cam: [x, y, z, lx, ly, lz, fov], room (0..1, the room's lights), tv
+// (an image URL for the screen, or null: switched off), tvGlow (0..1), reachy (pose()), snow (s) }
+window.deskFrame = async (f) => {
+  ROOM ??= roomLights();
+  const k = f.room ?? 1;
+  for (const [o, key, base] of ROOM) o[key] = base * (key === "opacity" ? Math.min(1, k * 1.2) : k);
+  hemi.intensity = 0.35 * (0.45 + 0.55 * k);
+  if (f.cam) {
+    camera.position.set(f.cam[0], f.cam[1], f.cam[2]);
+    camera.fov = f.cam[6] ?? camera.fov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(f.cam[3], f.cam[4], f.cam[5]);
+  }
+  if (TV) {
+    const m = TV.screen.material;
+    if (f.tv) {
+      let t = texCache.get(f.tv);
+      if (!t) {
+        t = await new THREE.TextureLoader().loadAsync(f.tv);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.repeat.set(TV.crop, 1);
+        if (texCache.size > 4) for (const [u, old] of texCache) if (u !== f.tv) { old.dispose(); texCache.delete(u); if (texCache.size <= 3) break; }
+        texCache.set(f.tv, t);
+      }
+      m.map = t;
+    } else m.map = null;
+    const g = f.tv ? (f.tvGlow ?? 1) : 0;
+    m.color.setScalar(f.tv ? 1.3 * Math.max(0.05, g) : 0.02);
+    m.needsUpdate = true;
+    TV.light.intensity = TV.lightBase * g;
+  }
+  if (SNOW && f.snow != null) {
+    const p = SNOW.geometry.attributes.position, b = SNOW.userData.base;
+    for (let i = 0; i < p.count; i++) {
+      const lo = wcy - 0.8, y0 = b[i * 3 + 1] - lo;
+      p.setY(i, lo + ((((y0 - f.snow * 0.08) % 1.6) + 1.6) % 1.6));
+      p.setX(i, b[i * 3] + Math.sin(f.snow * 0.7 + i) * 0.02);
+    }
+    p.needsUpdate = true;
+  }
+  if (f.reachy) pose(f.reachy);
+  post ??= createPost(renderer, { strength: 0.55, threshold: 1.3, vignette: 0.38 });
+  if (post) post.render(scene, camera);
+  else renderer.render(scene, camera);
+  return true;
+};
+
 window.deskReady = Promise.all([buildBackdrop(), tv(), reachy()]).then(() => {
-  const post = createPost(renderer, { strength: 0.55, threshold: 1.3, vignette: 0.38 });
+  post = createPost(renderer, { strength: 0.55, threshold: 1.3, vignette: 0.38 });
   if (post) post.render(scene, camera);
   else renderer.render(scene, camera);
   window.DESK_INFO = info;

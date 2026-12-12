@@ -9,10 +9,10 @@ use fframes_skia_renderer::{SkiaFFramesRenderer, SkiaPipelineConcurrencyPolicy, 
 use santa_factory_promo::{HEIGHT, Lang, PromoMedia, PromoVideo, WIDTH};
 
 fn main() -> std::process::ExitCode {
-    // The language of the render: PROMO_LANG=en (the default) or fr.
+    // The language of the render: English (the footage of footage/en/).
     let code = std::env::var("PROMO_LANG").unwrap_or_else(|_| "en".into());
-    let lang = Lang::parse(&code).expect("PROMO_LANG is en or fr");
-    // Fonts and music are compiled in (media/). The footage of the game (footage/<lang>/*.mp4,
+    let lang = Lang::parse(&code).expect("PROMO_LANG is en");
+    // Fonts and the soundtrack are compiled in (media/). The footage of the game (footage/<lang>/*.mp4,
     // filmed by capture/shoot.mjs, not in git) is read at start-up and decoded frame by frame.
     let media = PromoMedia::prepare().expect("media");
     let footage_dir = MediaDirectory::read_folder(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("footage").join(lang.code()))
@@ -32,7 +32,7 @@ fn main() -> std::process::ExitCode {
                 ..Default::default()
             },
             audio_encoder_options: EncoderOptions { sample_rate: 48_000, bitrate: Some(192_000), ..Default::default() },
-            // The music is already at -16 LUFS with peaks at -2 dBFS (music/render.mjs). The
+            // The soundtrack is already at -16 LUFS with peaks at -2 dBFS (music/mix.mjs). The
             // ceiling leaves room for the AAC encoder's inter-sample peaks: the MP4 stays under -1 dBTP.
             audio_mix: AudioMixOptions {
                 limiter: Some(LimiterOptions { ceiling_db: -2.5, ..Default::default() }),
@@ -49,9 +49,6 @@ fn main() -> std::process::ExitCode {
         .expect("skia renderer"),
     )
     .preview(fframes_native_player::cli_preview)
-    .default_output(match lang {
-        Lang::En => "out-en.mp4",
-        Lang::Fr => "out-fr.mp4",
-    })
+    .default_output("out-en.mp4")
     .run()
 }

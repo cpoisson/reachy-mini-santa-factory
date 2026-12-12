@@ -1,0 +1,59 @@
+# Reachy's lines for the promo, in his conversation voice (Qwen3-TTS CustomVoice, speaker Aiden,
+# #94), rendered offline to WAV files: nothing is played.
+#   uv run --with mlx-audio==0.6.10 --with soundfile --with librosa python voice/render.py   (from video/)
+# Writes voice/out/<id>.wav (24 kHz mono, not in git) and voice/out/lines.json (text, seconds, median
+# pitch). Each line is rendered with a few seeds; the take whose median pitch is closest to the
+# others' is kept, so the voice stays the same from line to line. The texts are the English pack's
+# own lines (content/en/lines.json), picked by key and index.
+import json, os, sys
+import numpy as np, soundfile as sf, librosa, mlx.core as mx
+from mlx_audio.tts.utils import load_model
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EN = json.load(open(os.path.join(HERE, "../../content/en/lines.json")))
+OUT = os.path.join(HERE, "out")
+os.makedirs(OUT, exist_ok=True)
+
+LINES = [  # (id, key, index) in the order of the cut
+    ("arrival", "arrival", 0),        # Here is my factory on Christmas Eve. I polished the windows. With my eyes.
+    ("welcome", "welcome", 1),        # Ah, brand new elves. Finally, someone with hands.
+    ("mail", "mail_good", 2),         # Found it!
+    ("wrap", "wrap_odd_reindeer", 0), # A little reindeer. With that red nose, hide-and-seek is hopeless.
+    ("takeoff", "takeoff", 0),        # Midnight strikes. Up we go, hold on to your hats.
+    ("photo", "photo", 0),            # Family picture. Squeeze in close. Yes, the ducks too.
+    ("bravo", "choir_bravo", 0),      # Bravo, choir! Even my antennas danced.
+]
+STYLE = ("A cheerful, playful toy-factory foreman talking warmly to young children: "
+         "bright and lively, a little theatrical, smiling as he speaks, not too fast.")
+SEEDS = [7, 11, 23]
+
+model = load_model("mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16")
+sr = model.sample_rate
+takes = {}
+for lid, key, i in LINES:
+    text = EN[key][i]
+    takes[lid] = []
+    for seed in SEEDS:
+        mx.random.seed(seed)
+        res = list(model.generate_custom_voice(text=text, speaker="Aiden", language="English", instruct=STYLE))
+        audio = np.concatenate([np.array(r.audio) for r in res]).astype(np.float32)
+        f0, voiced, _ = librosa.pyin(audio, fmin=70, fmax=400, sr=sr)
+        pitch = float(np.nanmedian(f0[voiced])) if np.any(voiced) else 0.0
+        takes[lid].append((seed, audio, pitch))
+        print(lid, seed, f"{len(audio) / sr:.2f} s", f"{pitch:.0f} Hz", flush=True)
+
+# the voice's pitch: the median of every take; each line keeps its take nearest to it
+target = float(np.median([p for t in takes.values() for (_, _, p) in t if p > 0]))
+rows = []
+for lid, key, i in LINES:
+    seed, audio, pitch = min(takes[lid], key=lambda t: abs(t[2] - target))
+    # trim the silence around the words, and a short fade at both ends
+    idx = np.where(np.abs(audio) > 0.01)[0]
+    a = audio[max(0, idx[0] - int(0.03 * sr)): idx[-1] + int(0.12 * sr)] if len(idx) else audio
+    n = int(0.01 * sr)
+    a[:n] *= np.linspace(0, 1, n)
+    a[-n:] *= np.linspace(1, 0, n)
+    sf.write(os.path.join(OUT, f"{lid}.wav"), a, sr, subtype="PCM_16")
+    rows.append(dict(id=lid, text=EN[key][i], seconds=round(len(a) / sr, 3), seed=seed, pitch_hz=round(pitch)))
+json.dump(dict(target_hz=round(target), lines=rows), open(os.path.join(OUT, "lines.json"), "w"), indent=1)
+print("target", round(target), "Hz")
