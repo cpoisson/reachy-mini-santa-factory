@@ -55,7 +55,7 @@ export function knownTexts(content) {
 // keys during speech and animations. Escape is the exception: it is kept and it cuts the current
 // speech. Any other key or click still tells the queue that someone plays (queue.stir). On the
 // title screen (`onTitle()`) the game takes no key: the title has its own.
-function createInputs(picks, { factory, talkKey = null, queue, mic, onTitle = () => false, titleGo, flightLane = () => null }) {
+function createInputs(picks, { factory, talkKey = null, queue, mic, onTitle = () => false, titleGo, flightLane = () => null, crane = () => null }) {
   const byKey = new Map();
   for (const pick of picks) {
     if (pick.key) byKey.set(String(pick.key).toLowerCase(), pick.id);
@@ -70,6 +70,15 @@ function createInputs(picks, { factory, talkKey = null, queue, mic, onTitle = ()
     const lane = picks.findIndex((p) => p.id === flightLane());
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (lane >= 0 && step) return { type: 'pick', id: picks[Math.max(0, Math.min(picks.length - 1, lane + step))].id };
+    // The sleigh's crane: Left and Right move it one place among the places offered, whichever
+    // arrow names; never onto the place it is above (that would drop the present).
+    const c = crane();
+    if (c && step) {
+      const places = picks.map((p) => p.id).filter((id) => c.allowed.includes(id));
+      const at = places.indexOf(c.aimed);
+      const next = at < 0 ? (step < 0 ? places[0] : places[places.length - 1]) : places[at + step];
+      return next && next !== c.aimed ? { type: 'pick', id: next } : null;
+    }
     const id = byKey.get(event.key.toLowerCase());
     return id ? { type: 'pick', id } : null;
   }
@@ -398,9 +407,23 @@ async function main() {
     flightLane = id;
     return factory.flightLane(id);
   };
+  // The sleigh's crane: the places offered and the one it is above, while a present is aimed.
+  // A present shown on the crane arms it: the next picks shown are its places.
+  let crane = null;
+  let craneArmed = false;
+  factoryForEngine.sleighPiece = (...args) => {
+    craneArmed = true;
+    return factory.sleighPiece(...args);
+  };
   factoryForEngine.setPicks = (ids) => {
     if (!ids) flightLane = null;
+    crane = ids && craneArmed ? { allowed: [...ids], aimed: null } : null;
+    if (ids) craneArmed = false;
     return factory.setPicks(ids);
+  };
+  factoryForEngine.sleighAim = (id) => {
+    if (crane) crane.aimed = id;
+    return factory.sleighAim(id);
   };
   // What the machine shows on each pick now (`{ red: "big", … }`: the gear sizes), so that a child
   // may name it by voice (« le grand »); also told to the app (robot.setShown).
@@ -480,7 +503,7 @@ async function main() {
       onTitle = false;
     }
   };
-  const nextInput = createInputs(picks, { factory, talkKey: guideVoice ? 'p' : null, queue, mic, onTitle: () => onTitle, titleGo, flightLane: () => flightLane });
+  const nextInput = createInputs(picks, { factory, talkKey: guideVoice ? 'p' : null, queue, mic, onTitle: () => onTitle, titleGo, flightLane: () => flightLane, crane: () => crane });
 
   await showTitle({ firstVisit });
 
