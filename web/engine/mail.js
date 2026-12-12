@@ -59,26 +59,27 @@ export async function playMail(ctx, cfg) {
   const letters = cfg.letters;
   const places = ctx.pickIds;
   let found = 0;
-  let lastCount = 0, lastStep = Infinity;
+  let lastCount = 0;
   ctx.fx("setCount", { n: 0, total: letters });
   for (let i = 0; i < letters; i++) {
     await ctx.turn.begin();
     const { count, stepMs } = mailLevel(i, cfg);
+    // The how-to is said once, at the first letter; later, one short cue when the swaps grow.
     if (i === 0) await ctx.say("mail_watch");
-    else if (count > lastCount || stepMs < lastStep) await ctx.say("mail_faster");
+    else if (count > lastCount) await ctx.say("mail_faster");
     lastCount = count;
-    lastStep = stepMs;
     const start = ctx.randomItem(places);
     ctx.fx("setPicks", null);
     await ctx.act("mailLetter", start);
     const swaps = makeSwaps(count, start, places, ctx.randInt);
     await ctx.act("mailShuffle", swaps, stepMs);
     const letter = followSack(start, swaps);
-    if (i === 0 || ctx.slow) await ctx.say("mail_find");
+    if (i === 0) await ctx.say("mail_find");
     const left = [...places];
     let wrong = 0;
     for (;;) {
-      const chosen = await ctx.pick([...left]);
+      // a silence brings the how-to back
+      const chosen = await ctx.pick([...left], { stuck: "mail_find" });
       if (chosen === letter) {
         ctx.fx("flashPick", letter, "ok");
         // Praise at once, in a few words, while the sack opens.

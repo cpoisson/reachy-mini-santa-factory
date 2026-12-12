@@ -129,7 +129,9 @@ dernières, qui restent un travail de relecture :
   `machine_funny` (le nom composé avec son article : « un ours à pois à roulettes »),
   `{nombre}` dans `flight_done` et `flight_stars`. `{prenom}` sert aux textes de la page (`guide.json`, `page`).
 - Ne pas répéter une consigne que les enfants connaissent déjà : seules les répliques d'intro et
-  d'information (`door_ask`, `machine_go`, `flight_houses`…) disent quoi faire.
+  d'information (`door_ask`, `machine_go`, `flight_houses`…) disent quoi faire. La consigne d'un jeu
+  est dite une fois, au premier tour ; elle revient seulement quand un enfant semble bloqué (le
+  premier rappel d'un silence).
 - Les répliques sont lues par une voix de synthèse ou reformulées par un modèle : elles doivent
   sonner naturelles à voix haute. Les noms de jouets changent de genre (« un ours », « une
   fusée ») et `{nombre}` peut valoir un ou zéro : les répliques évitent les accords qui en

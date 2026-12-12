@@ -129,6 +129,9 @@ test("nobody plays on the menu: the reminders, then the title screen", T, async 
   assert.equal(f.now >= IDLE * IDLE_MS, true);
 });
 
+/** The how-to a game says again at the first silence in a row (the child seems stuck). */
+const STUCK = { mail: "mail_find", machine: "machine_gear", sleigh: "sleigh_ask" }; // sleigh_where or sleigh_side
+
 test("nobody plays in a game: the reminders, the scene is cleared, the title screen, then the menu", T, async () => {
   for (const [id, key] of Object.entries(MODE_KEYS)) {
     if (id === "story" || id === "choir") continue; // the choir asks nothing of anyone
@@ -136,9 +139,10 @@ test("nobody plays in a game: the reminders, the scene is cleared, the title scr
     const cats = f.cats();
     const at = cats.indexOf("back_to_title");
     assert.ok(at > 0, id);
-    const reminder = id === "wrap" ? "wrap_hint" : id === "flight" ? "flight_pull" : "idle"; // the odd parcel's hint, the slingshot's own reminder
-    assert.equal(cats.slice(0, at).filter((c) => c === reminder).length, IDLE, id);
-    assert.equal(cats[at - 1], reminder, id);
+    // the odd parcel's hint, the slingshot's own reminder; elsewhere the how-to comes back first, then idle
+    const reminders = id === "wrap" ? Array(IDLE).fill("wrap_hint") : id === "flight" ? Array(IDLE).fill("flight_pull")
+      : [STUCK[id], ...Array(IDLE - 1).fill("idle")];
+    assert.deepEqual(cats.slice(at - IDLE, at).map((c) => (c.startsWith("sleigh_") ? "sleigh_ask" : c)), reminders, id);
     const t = f.trace();
     const titleAt = t.indexOf("title");
     assert.ok(t.slice(t.indexOf("say:back_to_title"), titleAt).includes("factory.reset"), id); // cleared before the title
@@ -149,7 +153,9 @@ test("nobody plays in a game: the reminders, the scene is cleared, the title scr
 
 test("any input resets the reminders", T, async () => {
   const f = await play({ title: true, script: [MODE("2"), WAIT(IDLE_MS), WAIT(IDLE_MS), GO, WAIT(IDLE_MS), WAIT(IDLE_MS)] });
-  assert.equal(count(f.cats(), "idle"), 4);
+  // the how-to at the first letter, then twice: the first reminder of each run of silences
+  assert.equal(count(f.cats(), "mail_find"), 1 + 2);
+  assert.equal(count(f.cats(), "idle"), 2);
   assert.ok(!f.cats().includes("back_to_title"));
   const g = await play({ title: true, script: [MODE("2"), WAIT(IDLE_MS), WAIT(IDLE_MS), { type: "stir" }, WAIT(IDLE_MS), WAIT(IDLE_MS)] });
   assert.ok(!g.cats().includes("back_to_title"));
@@ -157,13 +163,14 @@ test("any input resets the reminders", T, async () => {
 
 test("with no title screen the reminders go on", T, async () => {
   const f = await play({ script: [MODE("2"), WAIT(IDLE_MS), WAIT(IDLE_MS), WAIT(IDLE_MS), WAIT(IDLE_MS), WAIT(IDLE_MS)] });
-  assert.equal(count(f.cats(), "idle"), 5);
+  assert.equal(count(f.cats(), "mail_find"), 1 + 1); // the how-to, then the first reminder
+  assert.equal(count(f.cats(), "idle"), 4);
   assert.ok(!f.cats().includes("back_to_title"));
 });
 
 test("the reminder time is settings.idleMs", T, async () => {
   const f = await play({ script: [MODE("2"), WAIT(5000)] }, makeContent({ settings: { idleMs: 5000 } }));
-  assert.equal(count(f.cats(), "idle"), 1);
+  assert.equal(count(f.cats(), "mail_find"), 1 + 1); // the how-to, then the reminder
   assert.ok(f.ios("nextInput").some(([ms]) => ms === 5000));
 });
 
