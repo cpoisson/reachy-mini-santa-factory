@@ -99,7 +99,7 @@ French variant of each category. Durations are the longer of the line and what t
 | 23c | finale | **new** The friends arrive | Ten ducks of ten colours, one after the other: out of the sack, sliding on the rink, the wrong way, too fast, on skates, flat on the belly | `story_friends` « Des canards. Plein de canards, de toutes les couleurs. Je n'ai rien commandé. » | 11 s |
 | 23d | finale | **new** The quack answered | He quacks; ten quacks answer, each at its own pitch, then all at once; a clumsy group hug, hearts | `story_quack` « Micro Duck fait coin. Dix copains répondent coin. Il n'en revient pas. » | 9 s |
 | 24 | finale | The foreman's report | The ducks dance in a line, Micro Duck in the middle; one is always a beat late | `story_report` « Rapport : quatre incidents, un lutin, dix canards de plus. Je vais manquer de pages. » | 7 s |
-| 24b | finale | **new** The group picture | Everyone squeezes in front of the door, the camera pulls back, a flash, the picture freezes in a frame | `photo` « Photo de famille. Serrez-vous bien. Même les canards, oui. » | 7 s |
+| 24b | finale | **new** The group picture | Everyone squeezes in front of the door, the camera pulls back, a flash, the picture freezes in a frame | `photo` « Photo de famille. Serrez-vous bien. Même les canards, oui. », then `photo_smile` « Un, deux, trois, souriez. » and the flash right after | 7 s |
 | 25 | finale | Merry Christmas | Fireworks; everyone dances, the ducks too | `merry_christmas` | 12 s |
 
 The new beats add about ninety-five seconds to a Story of about fifteen minutes.

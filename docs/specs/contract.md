@@ -408,7 +408,7 @@ changes. The flight is for everyone.
    `{nombre}` presents delivered, `flight_stars` with `{nombre}` stars when there are any. No failure.
    In the Story the take-off follows "The story" below.
 7. `finale` (Story only): `goTo("finale")`, the end of the Story ("The story" below), `photo` with
-   `flock("photo")`, `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
+   `flock("photo")`, `photo_smile`, `flock("shot")` (the flash comes after "smile"), `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
    menu. With `io.listen`, before the finale: `wish_ask`
    (the child says the present they dream of), `io.listen`, Reachy answers by himself.
 
