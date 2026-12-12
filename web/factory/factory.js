@@ -365,13 +365,14 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
         extra = [{ pos: V(0, 9, 38.5), look: V(0, 25, 6) }];
         minMs = 3600;
       }
-      if (prev === "flight" && wasAirborne && id === "finale") {
-        // from the sky to the front of the house: a cut under the night veil, the camera never
-        // travels through the roof or a wall
+      if (prev === "flight" && wasAirborne && (id === "finale" || id === "flight")) {
+        // from the sky to the front of the house, or back to the sleigh hall when the flight starts
+        // over: a cut under the night veil, the camera never travels through the roof or a wall
         task.finally(() => (veil.style.opacity = "0"));
         veil.style.opacity = "1";
         await task.wait(450);
         S.flight.leave();
+        if (id === "flight") S.flight.enter(); // the sleigh home, the doors shut for the next pull
         rail.place(world, id);
         await task.wait(150);
         veil.style.opacity = "0";
