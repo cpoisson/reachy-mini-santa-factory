@@ -97,7 +97,7 @@ export function buildWrap(env) {
   // ---- the round ----------------------------------------------------------------------------------------
   let gen = 0; // grows at each clear(): what a cancelled animation leaves is dropped
   let round = null; // { entries: Map(pickId → { parcel, place, gone, landed }), odd: entry }
-  let frenzy = false, frenzyT = 0;
+  let frenzy = false;
   const extras = new Set(); // who came out of a parcel, still on stage: { group, rig?, tick? }
   const home = (e) => {
     // on its place, where a click on it is a click on the place
@@ -190,7 +190,6 @@ export function buildWrap(env) {
       const p = e.parcel.group;
       p.visible = true;
       env.sfx("paper");
-      env.fx.sparkle(stage.world(e.place.x, BENCH.y + 1.2, BENCH.z + 0.3), { count: 22, color: e.place.pick.color, speed: 3, life: 0.6 });
       await task.tween(300, (k) => p.scale.setScalar(Math.max(0.001, 0.5 * k)), ease.outBack);
     }
     await task.wait(350);
@@ -236,7 +235,6 @@ export function buildWrap(env) {
     const star = e.parcel.star();
     env.sfx("ding");
     applaud("happy");
-    env.fx.sparkle(stage.world(e.place.x, PLACE_H + PARCEL.h + 0.4, PLACE_Z + 0.6), { count: 40, colors: ["#ffd21e", "#fff6c8"], speed: 3.2, life: 1 });
     task.finally(() => star.scale.setScalar(0.42));
     await task.tween(300, (k) => star.scale.setScalar(Math.max(0.001, 0.42 * k)), ease.outBack);
     await task.tween(560, (k, raw) => {
@@ -263,8 +261,6 @@ export function buildWrap(env) {
     // the paper is off
     env.sfx("pop");
     env.sfx("tada");
-    env.fx.confetti(stage.world(pl.x, PLACE_H + 1.2, PLACE_Z), { count: 170, colors: [pl.pick.color, "#ffffff", "#ffd21e"], speed: 7 });
-    env.fx.sparkle(stage.world(pl.x, PLACE_H + 1.6, PLACE_Z), { count: 50, colors: ["#ffd21e", "#fff6c8"], speed: 4, life: 1 });
     e.parcel.open();
     drop(p);
     const who = e.parcel.stowaway();
@@ -342,18 +338,12 @@ export function buildWrap(env) {
       }
       if (frenzy) {
         // the penguins wrap as fast as they can, sheets of paper fly
-        frenzyT += dt;
         host.list.forEach((p, i) => {
           const s = Math.sin(t * 17 + i * 2);
           p.rig.arms.forEach((a) => (a.pivot.rotation.z = a.side * (0.9 + Math.abs(s) * 1.5)));
           p.rig.hop.position.y = Math.abs(Math.sin(t * 9 + i)) * 0.14;
           p.rig.hop.rotation.z = s * 0.06;
         });
-        if (frenzyT > 0.14) {
-          frenzyT = 0;
-          const pl = [...places.values()][(Math.random() * places.size) | 0];
-          env.fx.confetti(stage.world(pl.x, BENCH.y + 0.4, BENCH.z), { count: 5, colors: [pl.pick.color, "#ffffff"], speed: 4, life: 0.9, scale: 1.3 });
-        }
       }
     },
     sync: { wrapHint },

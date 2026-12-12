@@ -462,7 +462,6 @@ export function buildMachine(env) {
         h.part.scale.setScalar(Math.max(0.001, e));
       });
     }, ease.linear);
-    for (const h of list) if (h.part) env.fx.sparkle(h.slot.getWorldPosition(new THREE.Vector3()), { count: 14, color: h.pick.color, speed: 2, life: 0.7 });
   }
 
   // ---- a gear goes to its hole: it fits, or it bounces off --------------------------------------------
@@ -509,7 +508,6 @@ export function buildMachine(env) {
       extra.delete(gear);
       seat(peg, gear);
       env.sfx("clunk");
-      env.fx.sparkle(pegWorld(peg, FACE_Z + 0.3), { count: 26, colors: ["#ffd21e", "#fff6c8", h.pick.color], speed: 2.4, life: 0.8 });
       await task.tween(260, (k, raw) => gear.scale.setScalar(1 + Math.sin(raw * Math.PI) * 0.12), ease.linear);
       gear.scale.setScalar(1);
       return;
@@ -636,8 +634,6 @@ export function buildMachine(env) {
     await task.tween(260, (k, raw) => springTo(rig, 1 - Math.sin(raw * Math.PI) * 0.25), ease.linear);
     springTo(rig, 1);
     env.sfx("tada");
-    env.fx.sparkle(stage.world(OUT.x, 2.2, OUT.z), { count: 70, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 4, life: 1.2 });
-    env.fx.confetti(stage.world(OUT.x, 1.6, OUT.z), { count: 60, speed: 5 });
     await showOff(task, toy);
   }
 
@@ -665,21 +661,15 @@ export function buildMachine(env) {
       for (const f of rig.feet?.flippers ?? []) f.pad.rotation.x = 0;
       toy.position.copy(base);
     });
-    let puffAcc = 0;
     if (feet === "rocket") {
       env.sfx("whoosh");
       await task.tween(300, (k) => springTo(rig, 1 - k * 0.2), ease.out);
-      await task.tween(1300, (k, raw, dt) => {
+      await task.tween(1300, (k, raw) => {
         const h = Math.sin(raw * Math.PI);
         rig.lift.position.y = h * 2.6;
         rig.sway.rotation.y = raw * Math.PI * 2;
         springTo(rig, springy ? 1 + Math.sin(raw * Math.PI * 6) * 0.25 : 1);
         rig.feet.flame.scale.setScalar(0.4 + (raw < 0.7 ? 1.2 : 0.3) + Math.sin(raw * 80) * 0.15);
-        puffAcc += dt;
-        if (puffAcc > 0.05 && raw < 0.8) {
-          puffAcc = 0;
-          env.fx.sparkle(rig.lift.getWorldPosition(new THREE.Vector3()), { count: 3, colors: ["#ffb21e", "#fff3b0"], speed: 1.2, life: 0.6, size: 0.35 });
-        }
       }, ease.linear);
       rig.feet.flame.scale.setScalar(0.35);
       env.sfx("boing");
@@ -720,7 +710,6 @@ export function buildMachine(env) {
     if (headId === "dragon" && rig.head?.snout) {
       env.sfx("puff");
       env.fx.puff(rig.head.snout.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0.6, 0.1, 0.3)), { count: 6, size: 0.25, rise: 0.8, spread: 0.8, life: 0.8, color: "#ffd8a0" });
-      env.fx.sparkle(rig.head.snout.getWorldPosition(new THREE.Vector3()), { count: 20, colors: ["#ffb21e", "#ff6a2a", "#fff3b0"], speed: 2.5, life: 0.7 });
     } else env.sfx("pop");
     await task.tween(700, (k, raw) => {
       for (const e of rig.head?.ears ?? []) e.g.rotation.z = e.rest.z + Math.sin(raw * Math.PI * 6) * 0.35 * e.s * (1 - raw);
@@ -783,7 +772,6 @@ export function buildMachine(env) {
     extra.delete(gear);
     seat(peg, gear);
     env.sfx("clunk");
-    env.fx.sparkle(pegWorld(peg, FACE_Z + 0.3), { count: 26, colors: ["#ffd21e", "#fff6c8", h.pick.color], speed: 2.4, life: 0.8 });
     duck.play("fall");
     await arc(task, d, to, 0.2, 380, ease.in);
     duck.play("cheer");

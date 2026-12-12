@@ -505,11 +505,8 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     return tasks.run("celebrate", async (task) => {
       const s = S[current];
       sfx("tada");
-      for (const x of [-3.5, 3.5]) fx.confetti(s.stage.world(x, 2.5, 1.5), { count: 120, speed: 7 });
-      fx.sparkle(s.stage.world(0, 4, 1), { count: 80, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 5, life: 1.4 });
       if (duck.group.parent === s.stage.group) duck.play("cheer");
       await task.wait(900);
-      fx.confetti(s.stage.world(0, 3, 2), { count: 80, speed: 6 });
       await task.wait(1100);
     });
   }
@@ -633,10 +630,6 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       }, ease.outBounce);
       duck.setHat(true);
       sfx("tada");
-      const top = duck.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.4, 0));
-      fx.sparkle(top, { count: 70, colors: ["#ffd21e", "#fff6c8", "#2fa35a", "#e5343a"], speed: 3.5, up: 1.5, life: 1.3 });
-      fx.confetti(top, { count: 50, speed: 4, life: 1.6, scale: 0.6 });
-      if (current === "finale") for (const x of [-4, 4]) fx.confetti(top.clone().add(new THREE.Vector3(x, 2, -1)), { count: 90, speed: 6, life: 2 });
       if (duck.group.visible) duck.play("cheer");
       await task.wait(1300);
     });
