@@ -549,6 +549,27 @@ function outline(m, material) {
   return o;
 }
 
+// A red rib knit: columns of V stitches, a colour map and a bump map from the same drawing.
+function knitTexture() {
+  const draw = (bump) => (g, w, h) => {
+    g.fillStyle = bump ? "#202020" : "#a51e29";
+    g.fillRect(0, 0, w, h);
+    const cw = w / 8, rh = h / 16;
+    for (let c = 0; c < 8; c++) for (let r = 0; r < 16; r++) {
+      const x = c * cw, y = r * rh;
+      for (const side of [-1, 1]) {
+        const k = 0.85 + 0.3 * Math.abs(Math.sin(c * 7.1 + r * 3.3 + side));
+        g.fillStyle = bump ? "#e0e0e0" : `rgb(${Math.round(214 * k)},${Math.round(46 * k)},${Math.round(56 * k)})`;
+        g.beginPath();
+        g.ellipse(x + cw / 2 + side * cw * 0.22, y + rh * 0.55, cw * 0.24, rh * 0.62, side * 0.55, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  };
+  const opt = { repeat: [1, 1] };
+  return { map: canvasTexture(256, 256, draw(false), opt), bump: canvasTexture(256, 256, draw(true), { ...opt, linear: true }) };
+}
+
 async function reachy() {
   const model = await loadReachy();
   if (!model) throw new Error("no Reachy model");
@@ -564,28 +585,55 @@ async function reachy() {
     o.receiveShadow = true;
     const src = o.material;
     const c = src.color.clone();
+    o.userData.src = "#" + c.getHexString() + (src.opacity < 1 ? "/" + src.opacity : "");
     const part = inBody(o);
-    // crisp, slightly glossy plastic; the white shell a warm off-white so it never burns out
-    const white = (o.userData.white = c.r > 0.99 && c.g > 0.99);
+    // satin injection-moulded plastic, in the model's own colours with the darks pushed down so
+    // the parts read: the white shells warm and satin, the base and the glasses' frames charcoal,
+    // the lenses dark glass, the antennas' mounts grey
+    const hex = o.userData.src.slice(1, 7);
+    const white = (o.userData.white = c.r > 0.99 && c.g > 0.99 && part === "body");
+    const LOOK = {
+      "7a7a7a": ["#1c1e23", 0.32, 0.8], // the glasses' frame, round both lenses, and the bridge
+      "585858": ["#2b2e35", 0.35, 0.7], // the ring inside each frame
+      "bbbbbb": ["#3a3f48", 0.25, 1.0], // the lens's own face, behind the glass
+      "959595": ["#45484f", 0.55, 0.3], // the base and the dark inner parts
+      "8c9195": ["#5a5f66", 0.5, 0.3],
+      "b1b7bc": ["#8d939a", 0.4, 0.4],
+    };
+    let [col, rough, coat] = LOOK[hex] ?? [c, 0.5, 0.25];
+    if (white) [col, rough, coat] = ["#e9e4da", 0.5, 0.45];
+    if (part === "antenna" && (hex === "ffffff" || hex === "dce2e7")) [col, rough, coat] = [hex === "ffffff" ? "#7c8189" : "#9aa0a7", 0.4, 0.5];
     const m = new THREE.MeshPhysicalMaterial({
-      color: white ? new THREE.Color("#ece7dd") : c,
-      roughness: white ? 0.42 : c.r < 0.15 ? 0.3 : 0.5,
-      clearcoat: white ? 0.35 : 0.2,
-      clearcoatRoughness: 0.35,
+      color: col,
+      roughness: rough,
+      clearcoat: coat,
+      clearcoatRoughness: 0.3,
       transparent: src.opacity < 1 || src.transparent,
       opacity: src.opacity,
       side: THREE.DoubleSide,
     });
+    if (src.opacity < 1) Object.assign(m, { color: new THREE.Color("#c8d4e0"), opacity: 0.22, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false });
     if (part === "antenna" && c.r < 0.05) m.color.set("#26262b");
     addRim(m, white ? 0.22 : 0.5);
     // the faceted CAD mesh, shaded smoothly with its edges kept
     o.geometry = toCreasedNormals(o.geometry, Math.PI / 5);
     o.material = m;
+    // the panel lines of the white shells: their sharp creases, drawn thin and dark
+    if (white && o.geometry.attributes.position.count > 5000) {
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, num("crease", 38)), new THREE.LineBasicMaterial({ color: "#5d5449", transparent: true, opacity: num("lines", 0.55) }));
+      e.raycast = () => {};
+      o.add(e);
+    }
+    if ((params.get("hl") ?? "").split(",").includes(o.userData.src.slice(1, 7))) { m.color.set("#ff00ff"); m.emissive?.set("#550055"); }
     if (o.geometry.attributes.position.count > 20) outline(o, part === "antenna" ? antInk : ink);
   }
   const root = group(scene, { p: REACHY_AT });
   root.add(r);
   root.updateMatrixWorld(true);
+  if (params.has("inv")) {
+    const jn = (o) => { for (let p = o; p; p = p.parent) if (p.userData && p.userData.joint) return p.userData.joint; return "-"; };
+    info.inv = meshes.map((o) => { const b = new THREE.Box3().setFromObject(o); const c = o.userData.src; return [jn(o), o.name, c, o.geometry.attributes.position.count, b.min.toArray().map((x) => +x.toFixed(3)), b.max.toArray().map((x) => +x.toFixed(3))]; });
+  }
   const head = J.passive_7_z;
 
   // his antennas: a rod along each of the model's own, a little thicker than the real one,
@@ -627,33 +675,144 @@ async function reachy() {
   // the body's own axis: the middle of its shell (the joint's origin is elsewhere)
   const axis = new THREE.Box3().setFromPoints(bodyPts).getCenter(new THREE.Vector3());
   // just under the lowest edge of his head, where it overhangs the body
-  const tube = num("scarfTube", 0.011), TALL = 1.6;
+  const tube = num("scarfTube", 0.0075), TALL = 1.9;
   const bodyR = Math.max(...bodyPts.map((p) => Math.hypot(p.x - axis.x, p.z - axis.z)));
   const headLow = Math.min(...ownMeshes(head).flatMap(worldPoints).filter((p) => Math.hypot(p.x - axis.x, p.z - axis.z) < bodyR + 0.03).map((p) => p.y));
-  const scarfY = Math.min(bodyTop, headLow) - tube * TALL - num("scarfDrop", 0.002);
+  const scarfY = Math.min(bodyTop, headLow) - tube * TALL - num("scarfDrop", 0.007);
   const ring = bodyPts.filter((p) => Math.abs(p.y - scarfY) < tube * 1.3);
   const ringX = Math.max(...ring.map((p) => Math.abs(p.x - axis.x))), ringZ = Math.max(...ring.map((p) => Math.abs(p.z - axis.z)));
   const ringR = Math.max(ringX, ringZ);
   info.scarf = { bodyTop, headLow, scarfY, ringX, ringZ };
-  const scarfM = mat("#d8303a", { roughness: 0.85, rim: true });
+  // a soft knitted scarf: a thin band that sags a little at the front, a knot on his chest and
+  // two tails that hang along his body, all in a red rib knit with a cream stripe near the ends
   const R = ringR + tube * 0.75;
   const scarf = group(scene, { p: [axis.x, scarfY, axis.z] });
-  // a knitted band: a fat ring, a little lumpy, its ribs in a darker red
-  const band = new THREE.TorusGeometry(R, tube, 14, 48);
-  const bp = band.attributes.position;
-  for (let i = 0; i < bp.count; i++) {
-    const x = bp.getX(i), y = bp.getY(i), a = Math.atan2(y, x);
-    bp.setZ(i, bp.getZ(i) * TALL + Math.sin(a * 3) * 0.0015);
+  const st = num("scarfTube", 0.0075); // the band's half thickness, much thinner than before
+  // the body's radius at a height and an angle round it (scarf frame: y relative to scarfY,
+  // the angle from +z towards +x), from its own shell, so the knit hugs it
+  const radAt = (() => {
+    const bins = new Map(), NSEC = 36;
+    const sec = (a) => ((Math.round((a / (Math.PI * 2)) * NSEC) % NSEC) + NSEC) % NSEC;
+    for (const p of bodyPts) {
+      const dx = p.x - axis.x, dz = p.z - axis.z;
+      const key = Math.round((p.y - scarfY) / 0.002) * 100 + sec(Math.atan2(dx, dz));
+      bins.set(key, Math.max(bins.get(key) ?? 0, Math.hypot(dx, dz)));
+    }
+    return (y, a = null) => {
+      const k = Math.round(y / 0.002);
+      let r = 0;
+      for (let d = -2; d <= 2; d++) {
+        if (a == null) for (let q = 0; q < NSEC; q++) r = Math.max(r, bins.get((k + d) * 100 + q) ?? 0);
+        else for (let e = -1; e <= 1; e++) r = Math.max(r, bins.get((k + d) * 100 + ((sec(a) + e + NSEC) % NSEC)) ?? 0);
+      }
+      return r || ringR;
+    };
+  })();
+  // the top edge of his body round him (scarf frame), and a circular smoothing
+  const topAt = (a) => {
+    let t = -1;
+    for (const p of bodyPts) {
+      const dx = p.x - axis.x, dz = p.z - axis.z;
+      let d = Math.atan2(dx, dz) - a;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) < 0.12 && Math.hypot(dx, dz) > ringR * 0.75) t = Math.max(t, p.y - scarfY);
+    }
+    return t;
+  };
+  const smooth = (v, passes, loop) => {
+    let a = v.slice();
+    for (let k = 0; k < passes; k++) a = a.map((x, i) => {
+      const n = a.length, l = loop ? a[(i - 1 + n) % n] : a[Math.max(0, i - 1)], r = loop ? a[(i + 1) % n] : a[Math.min(n - 1, i + 1)];
+      return (l + 2 * x + r) / 4;
+    });
+    return a;
+  };
+  const knit = knitTexture();
+  const knitM = new THREE.MeshStandardMaterial({ color: "#ffffff", map: knit.map, bumpMap: knit.bump, bumpScale: 0.5, roughness: 0.95 });
+  knitM.sheen = 0;
+  addRim(knitM, 0.8);
+  const front = -0.9 + num("knotAt", -0.12); // where the knot sits, round his body
+  const SAG = num("sag", 0.014);
+  const sagAt = (a) => -SAG * Math.max(0, Math.cos(a - front)) ** 2;
+  // the band: a flattened tube that follows the body, a soft wave along it (the knit's give)
+  {
+    const NA = 96, NT = 12, pos = [], uv = [], idx = [];
+    const angs = [...Array(NA)].map((_, i) => (i / NA) * Math.PI * 2);
+    const Y0 = smooth(angs.map((a) => Math.min(sagAt(a), topAt(a) - st * 1.7) + Math.sin(a * 5) * 0.0008), 6, true);
+    const R0 = smooth(angs.map((a, i) => radAt(Y0[i], a)), 6, true);
+    info.scarf.band = [Math.min(...Y0), Math.max(...Y0)];
+    for (let i = 0; i <= NA; i++) {
+      const a = (i / NA) * Math.PI * 2, y0 = Y0[i % NA];
+      const rr = R0[i % NA] + st * 0.8;
+      const fat = 0.8 + 0.35 * Math.max(0, Math.cos(a - front)) ** 2; // bunched up at the knot
+      for (let j = 0; j <= NT; j++) {
+        const b = (j / NT) * Math.PI * 2;
+        const rad = rr + (Math.cos(b) * 0.75 + 0.1) * st * fat, y = y0 + Math.sin(b) * st * 1.9 * fat;
+        pos.push(Math.sin(a) * rad, y, Math.cos(a) * rad);
+        uv.push((i / NA) * 30, (j / NT) * 1.5);
+      }
+    }
+    for (let i = 0; i < NA; i++) for (let j = 0; j < NT; j++) {
+      const q = i * (NT + 1) + j, r2 = q + NT + 1;
+      idx.push(q, r2, q + 1, r2, r2 + 1, q + 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const m = mesh(g, knitM, { parent: scarf });
+    m.castShadow = true;
   }
-  band.computeVertexNormals();
-  mesh(band, scarfM, { r: [Math.PI / 2, 0, 0], s: [(ringX + tube * 0.75) / R, (ringZ + tube * 0.75) / R, 1], parent: scarf });
-  // the two tails, hanging on the side that faces the camera once he is turned, a white stripe each
-  const tails = group(scarf, { r: [0, num("tailsAt", -0.9), 0] });
-  for (const [dx, len, rz] of [[0.012, 0.062, 0.12], [-0.01, 0.05, -0.08]]) {
-    const t = group(tails, { p: [dx, -0.004, R + tube * 0.9], r: [0.08, 0, rz] });
-    mesh(roundedBox(0.024, len, 0.007, 0.003, 2), scarfM, { p: [0, -len / 2, 0], parent: t });
-    mesh(G.box(), mat("#fbf7f0"), { p: [0, -len + 0.012, 0], s: [0.0245, 0.008, 0.0075], parent: t, shadow: false });
+  // the knot: a squashed, slightly twisted lump on the band
+  const ky = Math.min(sagAt(front), topAt(front) - st * 1.7) - st * 0.4, kr = radAt(ky, front) + st * 1.4;
+  {
+    const g = new THREE.SphereGeometry(1, 20, 14);
+    const kp = g.attributes.position;
+    for (let i = 0; i < kp.count; i++) {
+      const x = kp.getX(i), y = kp.getY(i), z = kp.getZ(i);
+      kp.setXYZ(i, x * 0.0125 * (1 + 0.25 * y), y * 0.0105, z * 0.006 * (1 + 0.25 * Math.sin(x * 4 + y * 2)));
+    }
+    g.computeVertexNormals();
+    const uvs = g.attributes.uv;
+    for (let i = 0; i < uvs.count; i++) uvs.setXY(i, uvs.getX(i) * 4, uvs.getY(i) * 2);
+    const k = mesh(g, knitM, { parent: scarf, p: [Math.sin(front) * kr, ky, Math.cos(front) * kr], r: [-0.15, front, 0.3] });
+    k.castShadow = true;
   }
+  // the tails: knitted strips wrapped on the body below the knot, a little apart, one longer,
+  // their ends flared, a cream stripe and a fringe
+  for (const [da, len, swing] of [[-0.13, num("tail1", 0.075), 0.08], [0.1, num("tail2", 0.06), -0.06]]) {
+    const w = 0.021, th = 0.0035, NS = 30;
+    const g = new THREE.BoxGeometry(w, 1, th, 4, NS, 1);
+    const prof = smooth([...Array(NS + 1)].map((_, k) => { const ss = k / NS; return radAt(ky - 0.006 - ss * len, front + da + swing * ss * ss); }), 8, false);
+    for (let k = 1; k <= NS; k++) prof[k] = Math.max(prof[k], prof[k - 1] - 0.0015 / NS * 10); // never tucked back in
+    const rAt = (ss) => prof[Math.min(NS, Math.round(ss * NS))];
+    const gp = g.attributes.position, guv = g.attributes.uv;
+    for (let i = 0; i < gp.count; i++) {
+      const x = gp.getX(i), s = 0.5 - gp.getY(i), z = gp.getZ(i); // s: 0 at the knot, 1 at the end
+      const y = ky - 0.006 - s * len;
+      const flare = 1 + 0.25 * s * s;
+      const a0 = front + da + swing * s * s, a = a0 + (x * flare) / (rAt(s) + 0.004);
+      const rad = rAt(s) + 0.0035 + th / 2 + z + 0.002 * Math.sin(s * 5 + da * 20) + (1 - s) ** 6 * 0.006;
+      gp.setXYZ(i, Math.sin(a) * rad, y, Math.cos(a) * rad);
+      guv.setXY(i, (x / w + 0.5) * 1.6, s * len * 60);
+    }
+    g.computeVertexNormals();
+    const t = mesh(g, knitM, { parent: scarf });
+    t.castShadow = true;
+    // the cream stripe near the end, and a short fringe under it
+    const ys = ky - 0.006 - len * 0.82, ae = front + da + swing * 0.67, re = rAt(0.82) + 0.0045;
+    const stripe = new THREE.CylinderGeometry(re + th * 0.6, re + th * 0.6, len * 0.09, 24, 1, true, ae - (w * 0.55) / re, (w * 1.1) / re);
+    mesh(stripe, mat("#f3ead8", { roughness: 0.95 }), { parent: scarf, p: [0, ys, 0], shadow: false });
+    const yEnd = ky - 0.006 - len, aE = front + da + swing, rE = rAt(1) + 0.0045;
+    for (let f = 0; f < 6; f++) {
+      const af = aE + ((f / 5 - 0.5) * w * 1.15) / rE;
+      const fr = mesh(new THREE.CylinderGeometry(0.0011, 0.0013, 0.007, 5), mat("#b8222d", { roughness: 1 }), { parent: scarf, shadow: false });
+      fr.position.set(Math.sin(af) * rE, yEnd - 0.003, Math.cos(af) * rE);
+      fr.rotation.set(0.15 * Math.sin(f * 2.3), 0, 0.2 * Math.cos(f * 1.7));
+    }
+  }
+  info.scarf.knot = [front, ky, kr];
   body.attach(scarf);
 
   // the Santa hat: seated on the crown of his head, between the antennas, tipped a little
