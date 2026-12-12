@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 import { TUNES, TUNE_IDS, PHRASES, PROGRAMMES, VARIATIONS, TENSION_LAYERS, buildEvents, buildProgramme, chordInfo, tuneBeats, varySection } from "../web/factory/tunes.js";
 import { createTension, TENSION_CALLS } from "../web/factory/tension.js";
 
-const WANTED = ["jingle_bells", "o_tannenbaum", "silent_night", "il_est_ne", "we_wish_you", "deck_the_halls", "good_king"];
+// the scenes' tunes, each with its programme; the religious carols stay in tunes.js, unplayed (#144)
+const WANTED = ["jingle_bells", "o_tannenbaum", "jolly_old_nick", "up_on_housetop", "we_wish_you", "deck_the_halls"];
+const RETIRED = ["silent_night", "il_est_ne", "good_king"];
 const EFFECTS = ["stamp", "whoosh", "pop", "ding", "bells", "clunk", "machine", "puff", "paper", "bow", "slide", "quack", "tada", "firework", "tick", "boing"];
 
-test("the six tunes exist", () => {
-  assert.deepEqual([...TUNE_IDS].sort(), [...WANTED].sort());
+test("the tunes exist, and no scene's programme plays a religious carol", () => {
+  assert.deepEqual([...TUNE_IDS].sort(), [...WANTED, ...RETIRED].sort());
+  for (const p of Object.values(PROGRAMMES)) for (const s of p.sections) assert.ok(!RETIRED.includes(s.tune), `${s.tune} is played`);
 });
 
-for (const id of WANTED) {
+for (const id of [...WANTED, ...RETIRED]) {
   test(`${id}: notes, bars, range`, () => {
     const t = TUNES[id];
     assert.ok(t.melody.length >= 8, "has a real length");
@@ -244,7 +247,7 @@ test("music and sfx run against a fake AudioContext", async () => {
     m.setVolume(0.1);
     m.setEnabled(true);
     m.tension(1, { rampMs: 50 });
-    m.play("silent_night", { fadeMs: 100 });
+    m.play("jolly_old_nick", { fadeMs: 100 });
     await new Promise((r) => setTimeout(r, 200));
     m.tension(0, { rampMs: 0 });
     m.duck(false);

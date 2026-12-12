@@ -365,13 +365,14 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, choir
         extra = [{ pos: V(0, 9, 38.5), look: V(0, 25, 6) }];
         minMs = 3600;
       }
-      if (prev === "flight" && wasAirborne && id === "finale") {
-        // from the sky to the front of the house: a cut under the night veil, the camera never
-        // travels through the roof or a wall
+      if (prev === "flight" && wasAirborne && (id === "finale" || id === "flight")) {
+        // from the sky to the front of the house, or back to the sleigh hall when the flight starts
+        // over: a cut under the night veil, the camera never travels through the roof or a wall
         task.finally(() => (veil.style.opacity = "0"));
         veil.style.opacity = "1";
         await task.wait(450);
         S.flight.leave();
+        if (id === "flight") S.flight.enter(); // the sleigh home, the doors shut for the next pull
         rail.place(world, id);
         await task.wait(150);
         veil.style.opacity = "0";
@@ -676,6 +677,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, choir
     reset: safeP(reset),
     showTitle: safe(showTitle),
     showMenu: safe((modes) => hud.showMenu(modes)),
+    showCarols: safe((page) => hud.showCarols(page)),
     setMode: safe((m) => hud.setMode(m)),
     setPicks: safe((ids) => hud.setPicks(ids)),
     flashPick: safe(flashPick),
@@ -750,7 +752,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, choir
     flightDrop: method("flight", "flightDrop"),
     // the answer to Micro Duck's wish, one beat at a time: "alone", "sack", "arrive", "meet", "dance",
     // "photo", "shot"; then the choir: "gather" (everyone to their section), "choir" (the carol)
-    flock: safeP((step) => (current === "finale" ? tasks.run("scene:finale:flock", (task) => S.finale.methods.flock(task, String(step))) : Promise.resolve())),
+    flock: safeP((step, piece) => (current === "finale" ? tasks.run("scene:finale:flock", (task) => S.finale.methods.flock(task, String(step), piece)) : Promise.resolve())),
     finale: safeP((text) => tasks.run("scene:finale:finale", (task) => S.finale.methods.finale(task, text || T("finale", "Joyeux Noël")))),
     onInput(cb) {
       if (typeof cb !== "function") return () => {};

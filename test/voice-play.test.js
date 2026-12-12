@@ -111,6 +111,15 @@ test("a game.action becomes the input its key gives; unknown picks and games are
     assert.equal(actionToInput(bad, ctx), null);
   }
   assert.equal(actionToInput({ type: "pick", id: "red" }), null, "no picks given: none offered");
+  // a carol of the concert, by its id or its name, whole or in part
+  const carols = { jingle_bells: { label: "Jingle Bells" }, deck_the_halls: { label: "Deck the Halls" }, les_anges: { label: "Les anges dans nos campagnes" } };
+  const withCarols = { ...ctx, carols };
+  assert.deepEqual(actionToInput({ type: "mode", id: "les_anges" }, withCarols), { type: "mode", id: "les_anges" });
+  assert.deepEqual(actionToInput({ type: "mode", id: "jingle bells" }, withCarols), { type: "mode", id: "jingle_bells" });
+  assert.deepEqual(actionToInput({ type: "mode", id: "Les anges" }, withCarols), { type: "mode", id: "les_anges" });
+  for (const id of ["the", "Silent Night", "jingle_bells"]) {
+    assert.equal(actionToInput({ type: "mode", id }, id === "jingle_bells" ? ctx : withCarols), null, id);
+  }
   const q = createInputQueue();
   q.nextInput({ timeoutMs: 20, verdict: () => "ok" });
   assert.equal(q.offer(actionToInput({ type: "mode", id: "cooking" }, ctx)), "unknown");

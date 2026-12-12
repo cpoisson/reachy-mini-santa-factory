@@ -10,7 +10,9 @@ export const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "s
   "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
 export const MODE_KEYS = { story: "1", mail: "2", machine: "3", wrap: "4", sleigh: "5", flight: "6", choir: "7" };
 
-const PLACEHOLDER = { turn: " {numero}", machine_toy: " {jouet}", flight_done: " {nombre}", flight_stars: " {nombre}" };
+const PLACEHOLDER = { turn: " {numero}", machine_toy: " {jouet}", flight_done: " {nombre}", flight_stars: " {nombre}", choir_intro: " {chant}" };
+// The concert's carols, in the order of their cards (scenes.json), and their names in the fixture.
+export const CAROLS = data("scenes").find((s) => s.id === "choir").carols;
 
 /** Toy names of the fixture: the part ids of toys.json, "bear spots wheels"; a wished body is "toy spots". */
 export function fixtureToyNames(toys = data("toys")) {
@@ -39,6 +41,7 @@ export function makeContent({ players = 1, settings = {} } = {}) {
     emotions: data("emotions"),
     numbers: NUMBERS,
     modes,
+    carols: Object.fromEntries(CAROLS.map((id) => [id, { label: `Carol ${id}` }])),
     toyNames: fixtureToyNames(toys),
   };
 }

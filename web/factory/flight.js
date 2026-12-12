@@ -286,8 +286,8 @@ export function buildFlight(env) {
       pace = 1;
     });
     pace = 0;
+    S.doors?.openNow(); // open since the slingshot was set up; never waited for
     board();
-    S.doors?.slideOpen(); // the doors fly apart with the snap: they never hold the sleigh
     sling.snap(-20 - 30 * pulled);
     env.sfx("whoosh");
     env.sfx("bells");
@@ -365,12 +365,28 @@ export function buildFlight(env) {
   }
 
   // ---- the slingshot -------------------------------------------------------------------------
+  // The sky, the hills, the snow and the village appear only at the take-off: their shaders are
+  // compiled while the children pull, not in the first frame of the flight.
+  let warmed = false;
+  function prewarm() {
+    if (warmed || !world.renderer?.compileAsync) return;
+    warmed = true;
+    const shown = [sky.group, hills, land, flakes, ...laneDots.map((l) => l.m), ...tiles.map((t) => t.group)];
+    const was = shown.map((o) => o.visible);
+    shown.forEach((o) => (o.visible = true));
+    try {
+      world.renderer.compileAsync(world.scene, world.camera).catch(() => {});
+    } catch {}
+    shown.forEach((o, i) => (o.visible = was[i])); // compileAsync walks the scene before it returns
+  }
   // `{ max, need }` lets the children pull (Micro Duck hops aboard first); null: no more pulls
   function flightSling(state) {
     if (airborne || flying) return;
     if (state) {
+      prewarm();
       S.setHarness(true);
       S.santa.group.visible = true;
+      S.doors?.slideOpen(); // the doors are open before the pull: the night shows through the arch
       board();
     }
     sling.set(state ?? null);
@@ -711,7 +727,7 @@ export function buildFlight(env) {
       S.santa.group.visible = true;
       if (S.crane) S.crane.visible = false;
       S.loadBay?.(); // played alone, a full load; after the sleigh's game, the presents packed
-      if (!airborne) home();
+      if (!airborne) home(); // from the sky, the factory's cut brings it back (leave, then enter)
     },
     leave() {
       clearLive();

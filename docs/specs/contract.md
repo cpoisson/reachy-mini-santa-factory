@@ -154,6 +154,7 @@ its Promise resolves. None rejects.
 | `goTo(sceneId)` → | the camera rides to that scene (2 to 4 s); the scene's music starts (`sound.music.play(scenes[id].music)`) |
 | `reset()` → | clears the current scene's props (letters, parts, presents) and the HUD, keeps the camera where it is |
 | `showTitle(on)` | title screen over the `outside` scene: the name of the game and the Go button |
+| `showCarols(page \| null)` | the concert's page over the menu: `{ title, cards: [{ key, id, label }], at }`, the choir's name, one card per carol with its picture (`carolArt` of `web/factory/menu-art.js`) and its name, the card `at` lit (Space shown under it), a back button (Escape). A touch on a card sends `{ type: "mode", key, id }`, on the back button `{ type: "menu" }` |
 | `showMenu(modes \| null)` | full-screen menu `[{ key, id, episode, label, hint }]`: the Story card, then one episode card per workshop (`episode: true`), no number shown. An episode starts the Story at that workshop and chains on to the end |
 | `setMode({ id, label } \| null)` | banner of the current game |
 | `setPicks(ids \| null)` | which pick buttons are offered now (`["red","green","yellow"]`, a subset, or `null` for none); each shows its colour, seal and key |
@@ -201,17 +202,17 @@ its Promise resolves. None rejects.
 | sleigh | `sleighAside()` → | the present held by the crane fits nowhere any more: the crane puts it on the heap for the next trip |
 | sleigh | `sleighPerfect()` → | the bay is full with no hole: a big star above it, bells |
 | sleigh | `sleighReady()` → | the load is roped, the reindeer are harnessed, bells |
-| flight | `flightSling(state \| null)` | `{ max, need }`: the slingshot of the hall is armed; the children drag the sleigh back (pointer, touch) or hold Space, the elastic stretches up to `max` (0..1), the gauge shows the stretch against `need`; near full the elastic is tense (the sleigh quivers, the elastic hums and creaks faster, the camera pushes in a little); on release the factory sends `{ type: "pull", power }` and waits for the engine. `null`: no more pulls |
+| flight | `flightSling(state \| null)` | `{ max, need }`: the slingshot of the hall is armed, and the two launch doors of the arch slide open (the night and the village show through it while the children pull; everything the take-off needs is ready before the release); the children drag the sleigh back (pointer, touch) or hold Space, the elastic stretches up to `max` (0..1), the gauge shows the stretch against `need`; near full the elastic is tense (the sleigh quivers, the elastic hums and creaks faster, the camera pushes in a little); on release the factory sends `{ type: "pull", power }` and waits for the engine. `null`: no more pulls |
 | flight | `flightHop(power)` → | a weak pull: the sleigh hops forward a little, Santa's hat askew, and springs back onto the elastic |
 | flight | `flightStretch(ratio)` → | the elastic stretches by itself to `ratio` (Story: stuck at 0.8, then full, faster and faster to the end, where the take-off follows at once) |
 | flight | `pullSling(power)` → | autoplay only: the factory pulls the elastic itself and resolves with the power it reached |
-| flight | `takeoff()` → | the elastic snaps, the two launch doors of the arch slide apart in the same instant (never waited for), the sleigh shoots out through the big arch and rises into the night; the doors are shut again when the flight starts over |
+| flight | `takeoff()` → | the elastic snaps and the sleigh shoots out at once, in the frame of the call, through the big arch (the doors already open since `flightSling`) and rises into the night; the doors are shut again when the flight starts over (`goTo("flight")` from the sky: a cut under the night veil back to the hall) |
 | flight | `flightLane(pickId)` → | the sleigh glides to that lane (left, middle, right; 0.25 s) |
 | flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
 | flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or beside it (`!ok`): a funny bounce on the roof, and the present flies back into the sleigh |
 | finale | `finale(text)` → | fireworks (sound and flashes of light, no particles), the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
-| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol: Micro Duck, or the smallest soprano without him, steps out to the middle into a beam of light; four silent beats; he sings the first phrase alone, then the light fades and the whole choir answers with the same phrase in four parts; every beak (the lower shell of the head, hinged at the back) and head follows its own line; they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
+| finale | `flock(step, piece?)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol, `piece` when given (the concert's, a name of `web/factory/choir-pieces.js`), else `settings.choirPiece`: Micro Duck, or the smallest soprano without him, steps out to the middle into a beam of light; four silent beats; he sings the first phrase alone, then the light fades and the whole choir answers with the same phrase in four parts; every beak (the lower shell of the head, hinged at the back) and head follows its own line; they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 The flight is the only game of timing: the factory owns the motion, the engine owns the rules and
 decides the lanes itself (`flightLane`, `flightSpawn`). In the sleigh nothing is timed: the engine
@@ -220,7 +221,7 @@ each present lands.
 Toy parts: `content/toys.json` is `{ slots: ["head","body","feet"], parts: { head: { red: "bear", green: "rabbit", yellow: "dragon" }, body: { red: "spots", green: "stripes", yellow: "spring" }, feet: { red: "wheels", green: "rocket", yellow: "flippers" } } }`;
 the factory draws the nine parts by those ids, the packs name them.
 | finale | `finale(text)` → | fireworks (sound and flashes of light, no particles), the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
-| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol: Micro Duck, or the smallest soprano without him, steps out to the middle into a beam of light; four silent beats; he sings the first phrase alone, then the light fades and the whole choir answers with the same phrase in four parts; every beak (the lower shell of the head, hinged at the back) and head follows its own line; they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
+| finale | `flock(step, piece?)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol, `piece` when given (the concert's, a name of `web/factory/choir-pieces.js`), else `settings.choirPiece`: Micro Duck, or the smallest soprano without him, steps out to the middle into a beam of light; four silent beats; he sings the first phrase alone, then the light fades and the whole choir answers with the same phrase in four parts; every beak (the lower shell of the head, hinged at the back) and head follows its own line; they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 `web/demo.html` mounts the factory alone and triggers everything from the keyboard, with no server
 API and no engine (list of keys shown in a corner, only on that page).
@@ -249,8 +250,9 @@ export function createSfx()   // → { play(name), setVolume(0..1), setEnabled(o
 ```
 
 WebAudio only, no file. Tunes (public-domain melodies, arranged as a music box / glockenspiel with
-soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, `silent_night`,
-`il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 12 % in 250 ms
+soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, `jolly_old_nick`,
+`up_on_housetop`, `we_wish_you`, `deck_the_halls`, all secular. `silent_night`, `il_est_ne` and
+`good_king` stay in `tunes.js` but no scene plays them. `duck(true)` lowers the music to about 12 % in 250 ms
 while Reachy speaks or the microphone is open; it comes back over two seconds, half a second after. `unlock()` is called on the first key or click (autoplay rules).
 Each pass of a tune's programme, and each time a scene comes back, is a new arrangement of the same
 carols (`VARIATIONS` in `tunes.js`): the melody's instrument and register, the accompaniment's
@@ -354,7 +356,7 @@ played by voice (`settings.playMode === "voice"`). Slow, each scene's `slow` num
 the wrap have no timing: they are the same.
 
 **Menu.** `1` Story (all scenes in order), `2`…`6` one workshop alone (`mail`, `machine`, `wrap`,
-`sleigh`, `flight`), in a loop until Escape; `7` the choir (`choir`, `inStory: false` in `scenes.json`: never in the Story, played once: `goTo("finale")`, the choir as at the end of the Story, `bye`, back to the menu). With several players the turn passes to the next child
+`sleigh`, `flight`), in a loop until Escape; `7` the choir (`choir`, `inStory: false` in `scenes.json`: never in the Story), a concert played once: the page of carols (`showCarols`, one card per carol of `carols` in `scenes.json`, named by the pack's `carols`, the first one lit; `choir_choose`); a card's key (`1`…`5`, none shown), a touch on it or its name by voice (`{ type: "mode", id }`) sings it at once, the left and right picks (`←` `→`) move the light and Go sings the lit card, Escape goes back to the menu; then `goTo("finale")`, `choir_intro` (`{chant}`: the carol's name) with `flock("gather", piece)`, `flock("choir", piece)`, and back to the menu, with no bravo and no `bye`. The concert never changes `settings.choirPiece`: the Story's finale calls `flock` with no piece and sings the setting's. Without `carols` the choir is played as at the end of the Story, then `bye`. With several players the turn passes to the next child
 at each item (letter, slot of a toy, sequence, present); `turn` is said only when the player
 changes. The flight is for everyone.
 
@@ -420,7 +422,7 @@ changes. The flight is for everyone.
 6. `flight` (`voice: false`): `flightSling({ max: 1, need })`, `setPrompt("pull")`, reminder
    `flight_pull`. A pull of at least `need` (0.7) flies; less: `flightHop(power)`, `flight_hop`, and
    the next pull asks 0.2 less (after three hops any pull flies): it always takes off, never a
-   failure. Then `flightSling(null)` and, with no wait, `takeoff()` with the `takeoff` line (in
+   failure. Then `flightSling(null)` and, with no wait (no line, animation or timer between the release and the call), `takeoff()` with the `takeoff` line (in
    the Story, already started over the full stretch), `duck("ride")`,
    `duck_ride`. Then the sky, `flight_houses`: the sleigh starts in the middle lane
    (`flightLane("green")`), every pick moves it at once (`flightLane(pick)`). A pattern of rows,
@@ -469,7 +471,7 @@ Language pack `content/<lang>/` (French first, the source of the others):
 
 | File | Content |
 |---|---|
-| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, say, words } }`…, `say`: the phrase the guide asks for by voice, its place, two syllables at least; `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice, the first is the magic word asked for, three syllables at least), `toyWords` (`{ [partId]: [names] }`: names of the parts of `toys.json`, the first is the name the guide uses; never one name for two parts of a slot, nor a word of a pick), `gearWords` (`{ small, medium, big }`: what a child may say for each gear size, the first is the name the guide uses; never one word for two sizes, nor a word of a pick), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor; the tear-off calendars' labels are `calendarDays`, under the number of days left, `calendarTonight` on 24 December and `calendarChristmas` on the 25th) |
+| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, say, words } }`…, `say`: the phrase the guide asks for by voice, its place, two syllables at least; `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice, the first is the magic word asked for, three syllables at least), `toyWords` (`{ [partId]: [names] }`: names of the parts of `toys.json`, the first is the name the guide uses; never one name for two parts of a slot, nor a word of a pick), `gearWords` (`{ small, medium, big }`: what a child may say for each gear size, the first is the name the guide uses; never one word for two sizes, nor a word of a pick), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `carols` (`{ [piece]: { label } }`: the name of each carol of the concert, on its card, in `choir_intro` and by voice), `toyNames`, `screen` (every text on screen and on the decor; the tear-off calendars' labels are `calendarDays`, under the number of days left, `calendarTonight` on 24 December and `calendarChristmas` on the 25th) |
 | `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `wrap_perfect`, `idle`, `turn`) |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |
@@ -491,7 +493,7 @@ with the head. `wish.<slot>` names one wished part alone (`{piece}`). `toyName(t
 
 Writing rules: see [personnalite.md](personnalite.md). `node scripts/check-content.mjs` checks every
 pack against `lines.json` and the placeholders (`{numero}`, `{jouet}`, `{piece}`, `{nombre}`,
-`{prenom}`), and every one of the 27 toy names.
+`{prenom}`, `{chant}`: the longest carol name of the pack), and every one of the 27 toy names.
 
 ## Route R: the robot layer
 

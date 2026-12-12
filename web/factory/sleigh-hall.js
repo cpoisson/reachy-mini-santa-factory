@@ -1,7 +1,7 @@
 // The decor of the sleigh hall: a big decorated tree, mountains of presents waiting to be loaded,
 // sacks, lanterns, string lights round the doorway, small firs, and two elves who carry parcels
 // about in the background. Nothing here plays: it stays on the sides, away from the load bay.
-// And the launch doors: two big sliding barn doors that shut the doorway until the take-off.
+// And the launch doors: two big sliding barn doors that shut the doorway until the slingshot is set up.
 
 import * as THREE from "three";
 import { mat, mesh, group, G, lathe, contactShadow, roundedBox } from "./mats.js";
@@ -56,8 +56,9 @@ export function createElf(tunic, hat) {
 }
 
 // The launch doors: two big red barn doors on an iron rail, on the outer face of the back wall. They
-// shut the doorway while the children pull; the take-off throws them apart at once (fast at first,
-// so the reindeer and the sleigh never wait for them) and they park behind the wall on each side.
+// shut the doorway while the sleigh is loaded; when the slingshot is set up they slide apart (fast
+// at first) and park behind the wall on each side, so the night and the village show through the
+// arch while the children pull, and nothing is left to open when they let go.
 const DOOR_OPEN_MS = 420;
 export function buildLaunchDoors(env, g, { WALL_Z, ARCH }) {
   const root = group(g, { name: "launch-doors" });
@@ -99,13 +100,20 @@ export function buildLaunchDoors(env, g, { WALL_Z, ARCH }) {
     get open() {
       return opening || openK > 0;
     },
-    /** The take-off: they slide apart at once, in the time of the snap. Never awaited. */
+    /** The slingshot is set up: they slide apart, well before the release. Never awaited. */
     slideOpen() {
       if (opening || openK >= 1) return;
       opening = true;
       from = openK;
       at = performance.now();
       env.sfx?.("slide");
+    },
+    /** Wide open, at once: the take-off never waits for a door still sliding. */
+    openNow() {
+      if (openK >= 1) return;
+      opening = false;
+      openK = 1;
+      place();
     },
     /** Shut, at once (the scene starts over). */
     shut() {

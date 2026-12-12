@@ -655,6 +655,32 @@ test("flight: the slingshot: a pull far enough takes off at once", T, async () =
   assert.ok(f.calls("setPrompt").some(([k]) => k === "pull"));
 });
 
+test("flight: the take-off follows the release with no wait: no line, no animation, no timer between", T, async () => {
+  // a task queued by the page at the release must still be waiting when the take-off starts
+  let released = false;
+  let nextTask = false;
+  const child = (sim) => {
+    if (released) return ABORT;
+    released = true;
+    setTimeout(() => (nextTask = true), 0); // first in line: any timer queued after the release fires later
+    setImmediate(() => (nextTask = true));
+    const push = sim.log.push;
+    sim.log.push = function (e) {
+      if (e.name === "factory.takeoff") e.afterNextTask = nextTask;
+      return push.call(this, e);
+    };
+    return PULL(0.9);
+  };
+  const f = await play({ script: [MODE("6"), child] });
+  const at = f.log.findIndex((e) => e.name === "input" && e.args[0].type === "pull");
+  const off = f.log.findIndex((e) => e.name === "factory.takeoff");
+  assert.ok(at >= 0 && off > at);
+  assert.equal(f.log[off].afterNextTask, false, "the take-off starts before the page's next task");
+  const between = f.log.slice(at + 1, off);
+  assert.deepEqual(between.map((e) => e.name), ["factory.setPrompt", "factory.flightSling"]);
+  assert.ok(between.every((e) => e.t === f.log[at].t), "no time passes between the release and the take-off");
+});
+
 test("flight: a weak pull is a funny hop, never a failure; each hop asks less, and it always takes off", T, async () => {
   const f = await play({ script: [MODE("6"), PULL(0.1), PULL(0.4), PULL(0.2), PULL(0.16), ABORT] });
   assert.deepEqual(f.calls("flightHop").map(([p]) => p), [0.1, 0.4, 0.2]);
