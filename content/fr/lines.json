@@ -73,15 +73,14 @@
     "Et voilà. Une porte qui s'ouvre pile à l'heure. Comme son chef."
   ],
   "mail_intro": [
-    "Madame Stamp cache la lettre dorée dans un sac. Suivez-la des yeux.",
-    "La lettre dorée tombe dans un sac. Les sacs dansent. Retrouvez-la.",
-    "Suivez le sac de la lettre dorée. Six bras pour mélanger, c'est presque tricher.",
-    "Madame Stamp joue à cache-cache avec la lettre dorée. Suivez le bon sac."
+    "Suivez le sac de la lettre dorée.",
+    "La lettre dorée se cache. Suivez son sac.",
+    "Gardez l'œil sur le sac de la lettre."
   ],
   "mail_watch": [
-    "Regardez bien. La lettre dorée tombe dans un sac. Plouf.",
-    "Les yeux grands ouverts. Suivez le sac de la lettre.",
-    "Attention, la lettre plonge dans un sac. Ne le quittez pas des yeux."
+    "Plouf. La lettre est dans un sac.",
+    "Regardez. Plouf, dans un sac.",
+    "Hop, dans un sac."
   ],
   "mail_faster": [
     "Madame Stamp accélère. Ses six bras s'amusent.",
@@ -90,17 +89,17 @@
     "Un échange de plus. Madame Stamp fait sa maligne."
   ],
   "mail_find": [
-    "Les sacs s'arrêtent. Montrez le sac de la lettre.",
-    "Stop. Choisissez le sac de la lettre dorée.",
-    "Tout est immobile. Même moi. Trouvez le sac de la lettre."
+    "Montrez le sac de la lettre.",
+    "Stop. Montrez le bon sac.",
+    "Le bon sac, montrez-le."
   ],
   "mail_good": [
-    "Trouvée. La lettre dorée s'envole vers le tapis.",
-    "Bravo, c'était ce sac-là. Madame Stamp n'en revient pas.",
-    "Bien vu. Madame Stamp applaudit avec ses six mains. Moi, avec zéro.",
-    "La voilà. Des yeux de lutin, vraiment. Bien meilleurs que les miens.",
-    "Pile le bon sac. La lettre fait un petit salut.",
-    "Trouvée. Madame Stamp tamponne de joie. Elle tamponne même le mur."
+    "Bravo !",
+    "Bien vu !",
+    "Trouvée !",
+    "Pile ce sac !",
+    "Quels yeux !",
+    "Hourra !"
   ],
   "mail_bad": [
     "Oh, une chaussette. Rien à faire là. La lettre est dans un autre sac.",

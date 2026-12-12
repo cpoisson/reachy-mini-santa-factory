@@ -342,7 +342,7 @@ changes. The flight is for everyone.
    every `stepMs[0] − i·(stepMs[0] − stepMs[1])/2` ms (at least `stepMs[1]`): one easy letter (two
    slow swaps), one faster, one with more swaps; `mail_faster` when it gets faster or longer. The first swap
    always moves the letter's sack; the same two places are never swapped twice in a row. Right:
-   `mailOpen(place, true)`, sometimes `mail_good`. Wrong: `mailOpen(place, false)` (something funny
+   `mailOpen(place, true)`, `mail_good` at once, said while the sack opens. Wrong: `mailOpen(place, false)` (something funny
    pops out), `mail_bad`, then a pick among the places not opened yet; after two wrong sacks
    `mailReveal(place)` and `mail_hint`. Micro Duck's gag, once per mail game (the Story, or the first
    pass alone), once the last letter is found: alone `duck("fall_in_bag")` with `duck_bag`; in the
