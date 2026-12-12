@@ -4,7 +4,7 @@
 //
 // The TV and the window show real frames of the game, filmed first (once) from the running game:
 //   ROBOT=mock PORT=4344 node server/index.js          (repository root)
-//   node capture/stills.mjs outside sling-full --lang en --out desk/frames   (from video/)
+//   node capture/stills.mjs yard sling-full --lang en --out desk/frames   (from video/)
 // The page is served here by a small static server on the repository root.
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, copyFileSync } from "node:fs";
@@ -13,7 +13,7 @@ import { openPage } from "../capture/cdp.mjs";
 
 const here = new URL("./", import.meta.url).pathname;
 const repo = normalize(join(here, "../.."));
-for (const f of ["outside", "sling-full"])
+for (const f of ["yard", "sling-full"])
   if (!existsSync(`${here}frames/${f}.png`)) throw new Error(`missing desk/frames/${f}.png: run capture/stills.mjs first (see the top of this file)`);
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".png": "image/png", ".glb": "model/gltf-binary", ".json": "application/json" };

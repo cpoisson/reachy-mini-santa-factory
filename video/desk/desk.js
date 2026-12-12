@@ -92,7 +92,7 @@ for (const [x, s] of [[WIN.x0 + 0.06, 1], [wcx - 0.05, 0.8], [wcx + 0.06, 0.9], 
 // through the window: the factory-house in the snow, a real frame of the game, far behind
 let backdrop;
 async function buildBackdrop() {
-  const tex = await loadTex("./frames/outside.png");
+  const tex = await loadTex("./frames/yard.png");
   // crop: the house and its lit windows, without the clock of the game's corner
   tex.repeat.set(0.8, 0.84);
   tex.offset.set(0.03, 0.06);

@@ -90,3 +90,4 @@
 - 2026-12-12: video (#13): the promo opens with the owner's three lines for Reachy (video only, not in the game), on the wake, the dive into the TV and Micro Duck's slide; the intro is two bars longer (67.2 s).
 - 2026-12-12: video (#13): the promo's voice is the owner's seven-line script (who Reachy is, the mission, the workshops, the flight, the ducks' song, an invitation to play), in place of the game's lines; the workshops' line is cut at its pauses, one piece per workshop.
 - 2026-12-12: video (#13): Reachy faces us for his welcome and turns to the TV as the camera dives in; his head at the robot's standard rest height (the SDK's rest pose); a matte finish like the set's, no outlines; the two silent cutbacks to the desk cut, the workshops run on (69.0 s).
+- 2026-12-12: video (#13): the window behind Reachy's desk shows the factory yard without Micro Duck (a new still, yard), so he is only on the TV.

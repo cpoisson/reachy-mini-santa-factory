@@ -56,7 +56,7 @@ standard rest height (the SDK's rest pose), in a matte finish like the set's.
 ROBOT=mock PORT=4344 node server/index.js
 # 2. from this folder: the game's footage, the frames for the desk's window, the voice
 node capture/shoot.mjs rink mail machine wrap sleigh lanes launch friends hug photo choir --lang en
-node capture/stills.mjs outside sling-full --lang en --out desk/frames
+node capture/stills.mjs yard sling-full --lang en --out desk/frames
 uv run --with mlx-audio==0.6.10 --with soundfile --with librosa python voice/render.py
 uv run --with faster-whisper --with soundfile --with librosa python voice/split.py
 # 3. the timeline, the desk scenes, the sound

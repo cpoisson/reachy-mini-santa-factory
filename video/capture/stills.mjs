@@ -79,6 +79,8 @@ function pack(moves, { rows = 4, t0 = 6500, perfect = false, ready = false } = {
 // [name, steps, ms]: steps are [ms, js] on the virtual clock; the still is taken at `ms`.
 export const STILLS = [
   ["outside", [[0, `${F}.duckHat(false)`], [0, `${F}.setClock(19)`]], 1500],
+  // the yard alone, for the window of Reachy's desk (desk/): Micro Duck kept off it
+  ["yard", [[0, `${F}.duckHat(false)`], [0, `${F}.setClock(19)`], [200, `${F}._debug.duck.group.visible = false`]], 1500],
   ["title", [[0, `${F}.showTitle(true)`]], 1500],
   ["duck-close", [[0, `${F}.duckHat(true)`], [100, `SHOT.cam([2.2, 2.4, 43.5], [2.6, 1.3, 37.5])`]], 1500],
   ["outside-duck", [[0, `${F}.duckHat(false)`], [0, `${F}.setClock(19)`], [200, `${F}.duck("slide_in")`]], 6500],
