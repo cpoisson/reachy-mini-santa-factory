@@ -177,7 +177,6 @@ export function buildFinale(env) {
   function loseSack() {
     if (!sack.visible) return;
     env.fx.puff(stage.world(SACK.x, 1, SACK.z), { count: 12, size: 0.5, rise: 1.2, spread: 1.4, life: 0.8 });
-    env.fx.sparkle(stage.world(SACK.x, 1.2, SACK.z), { count: 40, colors: ["#fff6c8", "#ffd21e"], speed: 3, life: 0.9 });
     env.sfx("puff");
     sack.visible = false;
   }
@@ -419,8 +418,6 @@ export function buildFinale(env) {
     await task.wait(500);
     if (here) {
       micro.duck.play("cheer");
-      const head = micro.duck.head.getWorldPosition(V(0, 0, 0)).add(V(0, 0.5, 0));
-      env.fx.sparkle(head, { count: 50, colors: ["#ff8fc8", "#ffd21e", "#fff6c8"], speed: 3, up: 1.6, life: 1.2 });
     }
     for (const f of all) quack(f); // and all together
     hosts("cheer");
@@ -445,11 +442,6 @@ export function buildFinale(env) {
     await task.tween(260, lean, ease.out);
     for (let i = 0; i < 3; i++) {
       await task.tween(400, (k, raw) => everyDuck().forEach((f) => (f !== micro || here) && (f.g.position.y = Math.sin(Math.PI * raw) * 0.4)), ease.linear);
-      if (i === 0) {
-        const p = stage.world(c.x, 3.6, c.z);
-        env.fx.sparkle(p, { count: 70, colors: ["#ff8fc8", "#e5343a", "#fff6c8"], speed: 3.5, up: 2, life: 1.4 });
-        env.fx.confetti(p, { count: 60, speed: 5, life: 1.8, scale: 0.7 });
-      }
     }
     await task.wait(500);
     await task.tween(260, (k) => lean(1 - k), ease.inOut);
@@ -655,9 +647,7 @@ export function buildFinale(env) {
       next -= dt;
       if (next <= 0 && raw < 0.92) {
         next = 0.55 + Math.random() * 0.6;
-        const p = new THREE.Vector3((Math.random() - 0.5) * 34, 15 + Math.random() * 11, 2 + Math.random() * 10);
         const c = picks[(Math.random() * picks.length) | 0]?.color ?? "#ffd21e";
-        env.fx.firework(p, [c, "#fff6c8", "#ffffff"]);
         env.sfx("firework");
         world.flash?.(c);
       }

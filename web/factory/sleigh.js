@@ -1,7 +1,7 @@
 // Loading the sleigh with Comète: the present puzzle. The load bay of the sleigh is a small grid,
 // three columns wide (the three picks: left, middle, right). Presents of different shapes come on
 // Comète's candy-striped crane and wait above the bay; a ghost shows where each would land for
-// every pick; it falls, squashes and settles. A full row sparkles and is strapped; a hole under a
+// every pick; it falls, squashes and settles. A full row is strapped; a hole under a
 // present is filled by a little elf or a penguin; then the load is roped and the reindeer are
 // harnessed. The rules are the engine's (web/engine/sleigh.js): the factory only shows them.
 // The sleigh, its reindeer and Santa are shared with the flight (env.shared.sleigh).
@@ -674,7 +674,6 @@ export function buildSleighScene(env) {
     await task.tween(220, (kk) => h.scale.setScalar(Math.max(0.01, k * kk)), ease.outBack);
     await arc(task, h, seat, 0.9, 520, ease.inOut);
     env.sfx("pop");
-    env.fx.sparkle(bayRoot.localToWorld(seat.clone().add(new THREE.Vector3(0, 0.4, 0.5))), { count: 16, colors: ["#ffd21e", "#fff6c8"], speed: 1.6, life: 0.7 });
     for (const t of tiny) {
       env.sfx("pop");
       await task.tween(200, (kk) => t.scale.setScalar(Math.max(0.01, kk)), ease.outBack);
@@ -682,7 +681,7 @@ export function buildSleighScene(env) {
     await rig.play("hello", task);
   }
 
-  /** These rows are full: a sparkle runs along each, a bell rings, a strap goes across; Comète counts it twice. */
+  /** These rows are full: a bell rings, a strap goes across; Comète counts it twice. */
   async function sleighRow(task, list) {
     const done = (Array.isArray(list) ? list : [list]).map(Number).filter((r) => Number.isInteger(r) && r >= 0 && r < rows);
     if (!done.length) return task.wait(200);
@@ -705,10 +704,8 @@ export function buildSleighScene(env) {
       countTwice(r);
       await task.tween(420, (k) => {
         straps[i].scale.x = Math.max(0.001, k);
-        if (Math.random() < 0.7) env.fx.sparkle(bayRoot.localToWorld(new THREE.Vector3(-W / 2 + W * k, (r + 0.5) * CELL, DEPTH / 2 + 0.2)), { count: 3, colors: ["#ffd21e", "#fff6c8", "#ffffff"], speed: 1.4, life: 0.7, size: 0.4 });
       }, ease.inOut);
       env.sfx("bells");
-      env.fx.sparkle(bayRoot.localToWorld(new THREE.Vector3(0, (r + 0.5) * CELL, DEPTH / 2 + 0.3)), { count: 40, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 3, radius: 1.2, life: 1 });
       await task.wait(260);
     }
     await task.wait(300);
@@ -755,8 +752,6 @@ export function buildSleighScene(env) {
     hostPlay("cheer");
     env.sfx("tada");
     const at = bayRoot.localToWorld(new THREE.Vector3(0, top + 0.75, 0.3));
-    env.fx.sparkle(at, { count: 90, colors: ["#ffd21e", "#fff6c8", "#ffffff"], speed: 5, life: 1.4 });
-    for (const x of [-2.2, 2.2]) env.fx.confetti(bayRoot.localToWorld(new THREE.Vector3(x, top, 0.6)), { count: 70, speed: 6 });
     await task.tween(1700, (k, raw) => {
       mine.scale.setScalar(Math.max(0.01, ease.outBack(Math.min(1, raw * 3))));
       mine.rotation.y = (1 - k) * Math.PI * 4;
@@ -765,7 +760,6 @@ export function buildSleighScene(env) {
         const sq = Math.sin(u * Math.PI) * 0.12;
         p.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5);
       });
-      if (Math.random() < 0.3) env.fx.sparkle(bayRoot.localToWorld(new THREE.Vector3((Math.random() - 0.5) * 3, Math.random() * top, 0.6)), { count: 2, colors: ["#ffd21e", "#ffffff"], speed: 1, life: 0.8, size: 0.4 });
     }, ease.out);
     env.sfx("bells");
     await task.wait(500);
@@ -824,7 +818,6 @@ export function buildSleighScene(env) {
     });
     aimReins();
     env.sfx("bells");
-    env.fx.sparkle(stage.world(0, 2.5, -5.6), { count: 70, colors: ["#ffd21e", "#fff6c8"], speed: 4, radius: 1.5, life: 1.4 });
     await task.wait(400);
   }
 
@@ -882,7 +875,6 @@ export function buildSleighScene(env) {
     duck.play("jump");
     env.sfx("quack");
     env.sfx("paper");
-    env.fx.sparkle(stage.world(home.x, tall * 0.6, home.z + 0.4), { count: 24, colors: ["#ffd21e", "#fff6c8"], speed: 2, life: 0.7 });
     await task.tween(360, (k) => sleeve.scale.setScalar(Math.max(0.01, k)), ease.outBack);
     await turnTo(task, d, 0, 200);
     // the crane takes him for a present, and lifts him as high as the sleigh
@@ -909,7 +901,6 @@ export function buildSleighScene(env) {
     hookHome();
     // the paper pops off
     env.sfx("pop");
-    env.fx.confetti(stage.world(home.x, tall * 0.6, home.z + 0.3), { count: 40, speed: 4, scale: 0.6 });
     drop(sleeve);
     duck.play("jump");
     await task.wait(450);

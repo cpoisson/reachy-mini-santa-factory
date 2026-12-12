@@ -38,7 +38,7 @@ child's fault. Warm colours, smiling faces, every scene ends with a small party.
 | `wrap` | Wrapping | the penguin wrappers | spot the odd parcel: Micro Duck runs in the wheel that unrolls the paper, three parcels come out, one is wrapped wrong; the children say its place; no timing |
 | `sleigh` | Loading the sleigh | Comète, the reindeer in charge of loading | packing the sleigh: presents of different shapes come one at a time and wait; the children say where each one goes (left, middle, right) to fill the load bay row by row, with no hole |
 | `flight` | Take-off and delivery | Santa | the sleigh is pulled back on a giant slingshot and let go; then three lanes in the sky: the picks change lane, dodge clouds, catch stars, Go drops the present when a chimney passes under. Keys and mouse only, no voice |
-| `finale` | Merry Christmas | everyone | fireworks; nothing to do |
+| `finale` | Merry Christmas | everyone | fireworks (sound and flashes of light, no particles); nothing to do |
 
 ### The three picks and Go
 
@@ -166,7 +166,7 @@ its Promise resolves. None rejects.
 | `setListening(on, kind?)` | microphone open: a big pulsing microphone; `kind: "voice"` a small one next to the buttons |
 | `setSpeaking(on)` | Reachy speaks: the music ducks (`sound.music.duck(on)`) |
 | `setRobotStatus("live" \| "mock")` | discreet dot |
-| `celebrate()` → | small party at the end of a round (confetti, stars, the host jumps) |
+| `celebrate()` → | small party at the end of a round (stars, the host jumps) |
 
 ### Characters
 
@@ -197,9 +197,9 @@ its Promise resolves. None rejects.
 | sleigh | `sleighAim(pick)` | the crane carries the present above that place, whose ghost lights up; the others dim. No promise |
 | sleigh | `sleighDrop(pick)` → | the present falls into that place: a squash, a thump, a puff; the ghosts go |
 | sleigh | `sleighFill(holes, who)` → | the present left holes under it (`[{ col, row }]`): a helper (`"elf"` or `"penguin"`) hops into them with tiny presents and stays. Never shown as a failure |
-| sleigh | `sleighRow(rows)` → | these rows (indexes from the bottom) are full: each one sparkles, a bell rings, a strap closes over it; Comète ticks her list, twice |
+| sleigh | `sleighRow(rows)` → | these rows (indexes from the bottom) are full: each one lights up, a bell rings, a strap closes over it; Comète ticks her list, twice |
 | sleigh | `sleighAside()` → | the present held by the crane fits nowhere any more: the crane puts it on the heap for the next trip |
-| sleigh | `sleighPerfect()` → | the bay is full with no hole: a big star above it, confetti, bells |
+| sleigh | `sleighPerfect()` → | the bay is full with no hole: a big star above it, bells |
 | sleigh | `sleighReady()` → | the load is roped, the reindeer are harnessed, bells |
 | flight | `flightSling(state \| null)` | `{ max, need }`: the slingshot of the hall is armed; the children drag the sleigh back (pointer, touch) or hold Space, the elastic stretches up to `max` (0..1), the gauge shows the stretch against `need`; on release the factory sends `{ type: "pull", power }` and waits for the engine. `null`: no more pulls |
 | flight | `flightHop(power)` → | a weak pull: the sleigh hops forward a little, Santa's hat askew, and springs back onto the elastic |
@@ -210,7 +210,7 @@ its Promise resolves. None rejects.
 | flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
 | flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or beside it (`!ok`): a funny bounce on the roof, and the present flies back into the sleigh |
-| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
+| finale | `finale(text)` → | fireworks (sound and flashes of light, no particles), the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
 | finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol: four silent beats, then every beak and head follows its part, and they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 The flight is the only game of timing: the factory owns the motion, the engine owns the rules and
@@ -219,7 +219,7 @@ knows the bay (`web/engine/sleigh.js`: `landing`, `options`, `stack`) and tells 
 each present lands.
 Toy parts: `content/toys.json` is `{ slots: ["head","body","feet"], parts: { head: { red: "bear", green: "rabbit", yellow: "dragon" }, body: { red: "spots", green: "stripes", yellow: "spring" }, feet: { red: "wheels", green: "rocket", yellow: "flippers" } } }`;
 the factory draws the nine parts by those ids, the packs name them.
-| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
+| finale | `finale(text)` → | fireworks (sound and flashes of light, no particles), the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
 | finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol: four silent beats, then every beak and head follows its part, and they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 `web/demo.html` mounts the factory alone and triggers everything from the keyboard, with no server
