@@ -201,11 +201,11 @@ its Promise resolves. None rejects.
 | sleigh | `sleighAside()` → | the present held by the crane fits nowhere any more: the crane puts it on the heap for the next trip |
 | sleigh | `sleighPerfect()` → | the bay is full with no hole: a big star above it, bells |
 | sleigh | `sleighReady()` → | the load is roped, the reindeer are harnessed, bells |
-| flight | `flightSling(state \| null)` | `{ max, need }`: the slingshot of the hall is armed; the children drag the sleigh back (pointer, touch) or hold Space, the elastic stretches up to `max` (0..1), the gauge shows the stretch against `need`; near full the elastic is tense (the sleigh quivers, the elastic hums and creaks faster, the camera pushes in a little); on release the factory sends `{ type: "pull", power }` and waits for the engine. `null`: no more pulls |
+| flight | `flightSling(state \| null)` | `{ max, need }`: the slingshot of the hall is armed, and the two launch doors of the arch slide open (the night and the village show through it while the children pull; everything the take-off needs is ready before the release); the children drag the sleigh back (pointer, touch) or hold Space, the elastic stretches up to `max` (0..1), the gauge shows the stretch against `need`; near full the elastic is tense (the sleigh quivers, the elastic hums and creaks faster, the camera pushes in a little); on release the factory sends `{ type: "pull", power }` and waits for the engine. `null`: no more pulls |
 | flight | `flightHop(power)` → | a weak pull: the sleigh hops forward a little, Santa's hat askew, and springs back onto the elastic |
 | flight | `flightStretch(ratio)` → | the elastic stretches by itself to `ratio` (Story: stuck at 0.8, then full, faster and faster to the end, where the take-off follows at once) |
 | flight | `pullSling(power)` → | autoplay only: the factory pulls the elastic itself and resolves with the power it reached |
-| flight | `takeoff()` → | the elastic snaps, the two launch doors of the arch slide apart in the same instant (never waited for), the sleigh shoots out through the big arch and rises into the night; the doors are shut again when the flight starts over |
+| flight | `takeoff()` → | the elastic snaps and the sleigh shoots out at once, in the frame of the call, through the big arch (the doors already open since `flightSling`) and rises into the night; the doors are shut again when the flight starts over (`goTo("flight")` from the sky: a cut under the night veil back to the hall) |
 | flight | `flightLane(pickId)` → | the sleigh glides to that lane (left, middle, right; 0.25 s) |
 | flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
@@ -420,7 +420,7 @@ changes. The flight is for everyone.
 6. `flight` (`voice: false`): `flightSling({ max: 1, need })`, `setPrompt("pull")`, reminder
    `flight_pull`. A pull of at least `need` (0.7) flies; less: `flightHop(power)`, `flight_hop`, and
    the next pull asks 0.2 less (after three hops any pull flies): it always takes off, never a
-   failure. Then `flightSling(null)` and, with no wait, `takeoff()` with the `takeoff` line (in
+   failure. Then `flightSling(null)` and, with no wait (no line, animation or timer between the release and the call), `takeoff()` with the `takeoff` line (in
    the Story, already started over the full stretch), `duck("ride")`,
    `duck_ride`. Then the sky, `flight_houses`: the sleigh starts in the middle lane
    (`flightLane("green")`), every pick moves it at once (`flightLane(pick)`). A pattern of rows,
