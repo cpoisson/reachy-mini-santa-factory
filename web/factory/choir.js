@@ -1,9 +1,12 @@
-// The duck choir of the finale (#81): after the group picture, every Micro Duck gathers and sings
-// a four-part carol. Seated by voice (the lowest voices sing bass, chorale/voice.js), in four
-// sections from left to right: soprano, alto, tenor, bass; the small ones in front. A silent
-// count-in, every head nodding on the beat; then each beak and head follows its own part's notes,
-// and the voices (Pollen's duck chorale, ported) come from the screen's speakers.
+// The duck choir of the finale (#81, #99): after the group picture, every Micro Duck gathers and
+// sings a four-part carol. Seated by voice (the lowest voices sing bass, chorale/voice.js), in four
+// sections from left to right: soprano, alto, tenor, bass; the small ones in front. One duck (Micro
+// Duck when he is there) steps out to the middle, in front of everyone, into a beam of light; after
+// a silent count-in, every head nodding on the beat, he sings the first phrase alone. Then the light
+// fades, the whole choir answers with the same phrase, and each beak and head follows its own
+// part's notes. The voices (Pollen's duck chorale, ported) come from the screen's speakers.
 
+import * as THREE from "three";
 import { parseMidi, PARTS } from "./chorale/midi.js";
 import { seat, singer, hash, lineCursor, renderAsync, duration, slew, TAU } from "./chorale/voice.js";
 
@@ -13,6 +16,73 @@ const SAMPLE_RATE = 24000;
 // where the sections stand (the stage's frame), left to right as the children see them
 const SECTION_X = { soprano: -4.7, alto: -1.6, tenor: 1.6, bass: 4.8 };
 const FRONT_Z = 7.6, BACK_Z = 5.9, SPACING = 1.5;
+const SOLO_SPOT = [0, FRONT_Z + 1.9]; // where the soloist sings: in the middle, in front of everyone
+
+/**
+ * The solo of a score: the soprano's notes before the first note of any other part (in beats),
+ * or null when everybody starts together. `tutti`: where the whole choir comes in.
+ */
+export function soloOf(score) {
+  const others = score.notes.filter((n) => n.part !== "soprano");
+  const tutti = others.length ? Math.min(...others.map((n) => n.start)) : 0;
+  const notes = score.notes.filter((n) => n.part === "soprano" && n.start < tutti);
+  return tutti > 0 && notes.length ? { tutti, notes } : null;
+}
+
+/** Who sings the solo: Micro Duck when he stands in the choir, else the smallest soprano. */
+export function soloistOf(ducks, parts) {
+  const micro = ducks.findIndex((f) => f.id === "micro");
+  if (micro >= 0) return micro;
+  let best = -1;
+  ducks.forEach((f, i) => {
+    if (parts[i] === "soprano" && (best < 0 || f.size < ducks[best].size)) best = i;
+  });
+  return best;
+}
+
+/**
+ * What each duck sings, in order: the soloist the solo then its own part, the others their part
+ * from the tutti on. Without a solo, everybody's part from the start.
+ */
+export function linesOf(score, parts, soloist) {
+  const solo = soloOf(score);
+  return parts.map((part, i) => {
+    const own = score.notes.filter((n) => n.part === part && (!solo || n.start >= solo.tutti));
+    return solo && i === soloist ? [...solo.notes, ...own] : own;
+  });
+}
+
+// The beam of light on the soloist: a soft cone and a pool on the ground, added light (no lamp:
+// a new light would make every material of the scene compile again).
+function makeBeam() {
+  const g = new THREE.Group();
+  g.name = "choir-solo-light";
+  const H = 9, R = 1.25;
+  const cone = new THREE.ConeGeometry(R, H, 40, 1, true);
+  // brighter near the lamp, fading to the ground; added light, so black is nothing
+  const pos = cone.getAttribute("position"), col = new Float32Array(pos.count * 3), warm = new THREE.Color("#fff1c2");
+  for (let i = 0; i < pos.count; i++) {
+    const k = 0.18 + 0.5 * (pos.getY(i) / H + 0.5);
+    col.set([warm.r * k, warm.g * k, warm.b * k], i * 3);
+  }
+  cone.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const glow = (o) => new THREE.MeshBasicMaterial({ vertexColors: !!o.v, color: o.c ?? "#ffffff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const beam = new THREE.Mesh(cone, glow({ v: true }));
+  beam.position.y = H / 2;
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(R * 1.05, 48), glow({ c: "#ffe7a0" }));
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.y = 0.04;
+  g.add(beam, pool);
+  g.visible = false;
+  return {
+    group: g,
+    set(k) {
+      g.visible = k > 0.001;
+      beam.material.opacity = 0.5 * k;
+      pool.material.opacity = 0.35 * k;
+    },
+  };
+}
 
 const silentClock = (lead) => {
   const t0 = performance.now() / 1000 + lead;
@@ -51,21 +121,23 @@ export function choirSpots(ducks, parts) {
  */
 export function createChoir(env, deps) {
   let prepared = null; // { key, promise of { score, samples } }
+  let beam = null;
 
   const seating = () => {
     const ducks = deps.ducks();
     const parts = seat(ducks.map((f) => f.spec.voice ?? 1));
-    return { ducks, parts };
+    return { ducks, parts, soloist: soloistOf(ducks, parts) };
   };
   /** The score and the rendered voices for these ducks (rendered once per cast, in the background). */
   function prepare() {
-    const { ducks, parts } = seating();
+    const { ducks, parts, soloist } = seating();
     const player = env.choir;
-    const key = ducks.map((f, i) => `${f.id}:${parts[i]}`).join(",") + (player?.enabled ? "+voice" : "");
+    const key = ducks.map((f, i) => `${f.id}:${parts[i]}`).join(",") + `/${soloist}` + (player?.enabled ? "+voice" : "");
     if (prepared?.key === key) return prepared.promise;
     const promise = loadPiece().then(async (score) => {
       if (!player?.enabled) return { score, samples: null };
-      const singers = ducks.map((f, i) => singer(hash(f.id), parts[i], i));
+      const lines = linesOf(score, parts, soloist);
+      const singers = ducks.map((f, i) => ({ ...singer(hash(f.id), parts[i], i), notes: lines[i] }));
       const samples = await renderAsync(score, singers, { sr: SAMPLE_RATE });
       return { score, samples };
     });
@@ -86,9 +158,10 @@ export function createChoir(env, deps) {
     await Promise.all(ducks.map((f) => () => deps.go(task, f, ...spots[f.id], { speed: 7, motion: f.spec.skates ? "skate" : "walk" })).map((fn) => fn()));
   }
 
-  // The carol: the count-in, then every beak on its own part.
+  // The carol: the soloist steps into the light, the count-in, the solo, then every beak on its own
+  // part.
   async function sing(task) {
-    const { ducks, parts } = seating();
+    const { ducks, parts, soloist } = seating();
     const spots = choirSpots(ducks, parts);
     const placed = ducks.every((f) => Math.hypot(f.g.position.x - spots[f.id][0], f.g.position.z - spots[f.id][1]) < 0.3);
     if (!placed) await gather(task);
@@ -101,11 +174,25 @@ export function createChoir(env, deps) {
     task.check();
     const { score, samples } = ready;
     const beatS = 60 / score.bpm, end = duration(score);
+    const solo = soloOf(score), star = solo ? ducks[soloist] : null;
     deps.music((m) => m?.play?.(null, { fadeMs: 900 }));
+    // the soloist steps forward, into a beam of light
+    if (star) {
+      beam ??= makeBeam();
+      star.g.parent?.add(beam.group);
+      const [x, z] = SOLO_SPOT;
+      beam.group.position.set(x, 0, z);
+      task.finally(() => beam.set(0));
+      await Promise.all([
+        task.tween(700, (k) => beam.set(k)),
+        deps.go(task, star, x, z, { speed: 3.5, motion: star.spec.skates ? "skate" : "walk" }),
+      ]);
+    }
+    const lines = linesOf(score, parts, star ? soloist : -1);
     for (const f of ducks) f.duck.play("sing");
     const voices = ducks.map((f, i) => ({
       f,
-      cursor: lineCursor(score.notes.filter((n) => n.part === parts[i]), score.bpm),
+      cursor: lineCursor(lines[i], score.bpm),
       level: 0,
       open: 0,
       state: { open: 0, reach: 0, beat: 0, sway: 0 },
@@ -130,6 +217,8 @@ export function createChoir(env, deps) {
         const beat = b < 0 ? (b >= -COUNT_IN ? pulse : 0) : 0.3 * pulse;
         const sway = b < 0 ? 0 : Math.sin((Math.PI * b) / 2) * Math.min(1, b / 2);
         const kL = slew(TAU.level, dt), kO = slew(TAU.open, dt);
+        // the light goes down as the whole choir comes in
+        if (star) beam.set(Math.min(1, Math.max(0, (solo.tutti - b) / 1.5)));
         for (const v of voices) {
           const a = v.cursor.at(Math.max(0, now - v.onset));
           const on = now >= 0 && a.note ? 1 : 0;
