@@ -318,18 +318,23 @@ export function buildFlight(env) {
 
   // Micro Duck hops aboard, on the back of the sleigh, facing us, his scarf in the wind
   const ABOARD = new THREE.Vector3(0.95, 1.6, 1.05);
+  // once aboard he stays seated, from the hall to the sky: no gag and no walk takes him off
+  const aboard = () => env.duck?.group.parent === sl.tilt && env.duck.group.visible;
+  function seat(duck) {
+    const d = duck.group;
+    if (d.parent !== sl.tilt) sl.tilt.attach(d);
+    d.position.copy(ABOARD);
+    d.rotation.set(0, 0, 0);
+    d.scale.setScalar(0.8);
+    duck.play("ride");
+  }
   function board() {
     const duck = env.duck;
     const d = duck?.group;
     if (!d || !d.visible || d.parent !== g) return;
+    env.tasks.abort("duck:home"); // on his way to his spot, he hops aboard from where he is
     env.tasks.run("flight:board", async (t) => {
-      t.finally(() => {
-        if (d.parent !== sl.tilt) sl.tilt.attach(d);
-        d.position.copy(ABOARD);
-        d.rotation.set(0, 0, 0);
-        d.scale.setScalar(0.8);
-        duck.play("ride");
-      });
+      t.finally(() => seat(duck));
       duck.play("jump");
       sl.tilt.attach(d);
       await arc(t, d, ABOARD, 2, 700, ease.inOut);
@@ -601,12 +606,14 @@ export function buildFlight(env) {
   const duckSpot = { x: -5.7, z: 1.5, yaw: 0.6 }; // on the open floor, clear of the left post and of the pulled elastic
   async function ride(task, duck) {
     const d = duck.group;
-    duck.play("jump");
     env.sfx("quack");
-    sl.tilt.attach(d);
-    await arc(task, d, ABOARD, 2, 800, ease.inOut);
-    d.rotation.set(0, 0, 0);
-    await duck.play("ride");
+    task.finally(() => seat(duck));
+    if (!aboard()) {
+      duck.play("jump");
+      sl.tilt.attach(d);
+      await arc(task, d, ABOARD, 2, 800, ease.inOut);
+    }
+    seat(duck); // seated already, he stays there: the ride waves a wing, his scarf in the wind
     await task.wait(1200);
     return "stay";
   }
@@ -692,6 +699,7 @@ export function buildFlight(env) {
     get airborne() {
       return airborne;
     },
+    aboard,
     update(dt, t) {
       clock = t;
       for (let i = bursts.length - 1; i >= 0; i--) {

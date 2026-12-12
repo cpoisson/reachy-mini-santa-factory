@@ -427,6 +427,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   // He gets up where he is and walks back to his spot in scene `id`.
   function duckHome(id = current) {
     const s = S[id];
+    if (id === "flight" && S.flight.aboard()) return; // in the sleigh he stays seated, to the sky and back
     if (!s || s.keepDuck || !onStage(s)) return placeDuck(id);
     tasks.abort("duck:home");
     return tasks.run("duck:home", async (task) => {
@@ -540,9 +541,9 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       });
       // still on his way from the scene before, he gets there first
       while (pendingDuck === current || arriving) await task.wait(60);
-      // the duck starts from where he is, on the floor of the current stage (the spark can also
-      // come from the sleigh, where he rides)
-      const inSleigh = name === "spark" && duck.group.visible && duck.group.parent && duck.group.parent !== world.scene;
+      // the duck starts from where he is, on the floor of the current stage; seated in the sleigh
+      // of the flight, he stays there (the spark and the ride are played from his seat)
+      const inSleigh = (current === "flight" && S.flight.aboard()) || (name === "spark" && duck.group.visible && duck.group.parent && duck.group.parent !== world.scene);
       if (!inSleigh && !onStage(s)) placeDuck(current, true); // hidden in something there, getUp shows him
       if (!inSleigh && !s.keepDuck) await getUp(task, s);
       if (s.gags[name]) {
