@@ -471,16 +471,16 @@
     "Micro Duck ressort, une lettre au bec. Regardez le tampon patte de canard."
   ],
   "story_stuck": [
-    "Oh, l'élastique bloque. Il manque une étincelle.",
-    "L'élastique y est presque. Il lui manque juste une étincelle.",
-    "Vous avez bien tiré. Maintenant, il faut une étincelle.",
-    "Encore une toute petite étincelle et le traîneau pourra partir."
+    "Oh, l'élastique est tout mou. Il lui manque une étincelle.",
+    "L'élastique dort encore. Il lui faut une étincelle de magie.",
+    "Pas encore de magie dans l'élastique. Il manque une étincelle.",
+    "Un élastique sans étincelle, ça ne lance rien. C'est noté."
   ],
   "story_spark": [
-    "Coin ! Micro Duck a fait l'étincelle.",
-    "Un coin magique. Prévu. Enfin, presque.",
-    "Ça fait coin, et voilà l'étincelle.",
-    "Bravo, Micro Duck. Ton coin a réveillé la magie."
+    "Coin ! Voilà l'étincelle. Tirez l'élastique, puis lâchez tout.",
+    "Un coin magique. Prévu. Enfin, presque. Tirez fort, puis lâchez.",
+    "Ça fait coin, et voilà l'étincelle. À vous : tirez, puis lâchez.",
+    "Bravo, Micro Duck. L'élastique est plein de magie. Tirez, puis lâchez."
   ],
   "story_reveal": [
     "Le Père Noël ouvre la lettre. Elle est signée Coin coin. C'est Micro Duck.",

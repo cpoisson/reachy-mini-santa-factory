@@ -715,7 +715,7 @@ test("flight: the take-off and the sky ask nothing by voice and refuse what is s
 test("flight: take-off, then the sky: stars, clouds and houses come down three lanes; three presents delivered", T, async () => {
   const f = await story();
   const t = f.trace();
-  assert.equal(f.calls("flightStretch").at(-1)[0], 1);
+  assert.deepEqual(f.calls("flightStretch"), []); // the Story pulls all the way: no stretch by itself
   assert.ok(idx(t, "factory.takeoff") < t.findIndex((x) => x.startsWith("factory.flightSpawn")));
   assert.ok(t.includes("factory.duck:ride") && t.includes("say:takeoff"));
   const spawns = f.calls("flightSpawn");
