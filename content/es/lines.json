@@ -375,9 +375,9 @@
     "Micro Duck viene en el viaje. Saluda a cada estrella."
   ],
   "flight_houses": [
-    "Las flechas cambian de carril. Go suelta el regalo en la chimenea.",
-    "Atrapen las estrellas con las flechas. Go encima de una chimenea.",
-    "Izquierda, derecha para cambiar de carril. Go para entregar en las casas."
+    "Tres regalos que entregar. Las flechas cambian de carril, Go suelta el regalo.",
+    "Tres regalos en el trineo. Go encima de una chimenea.",
+    "Izquierda, derecha para cambiar de carril. Go para entregar los tres regalos."
   ],
   "flight_star": [
     "Una estrella más.",
@@ -401,15 +401,20 @@
     "Dentro. El pueblo lanza fuegos artificiales."
   ],
   "flight_miss": [
-    "Ese cayó en la nieve. El muñeco de nieve está encantado.",
-    "Uy, en el tejado. Al gato de la casa le va a encantar.",
-    "El regalo resbaló por el tejado. Ese tejado resbala demasiado.",
-    "Al lado de la chimenea. Esa chimenea se movió, estoy seguro."
+    "Boing, en el tejado. El regalo rebota directo al trineo.",
+    "Uy, al lado. Micro Duck atrapa el regalo con el pico.",
+    "El regalo bajó el tejado como un tobogán. Vuelve tan contento.",
+    "Fallamos la chimenea. Se movió, estoy seguro. El regalo vuelve."
+  ],
+  "flight_pass": [
+    "Esa casa todavía duerme. El regalo espera a la siguiente.",
+    "No pasa nada, llega otra casa. El regalo sigue calentito.",
+    "Esa chimenea era tímida. La próxima será la buena."
   ],
   "flight_done": [
-    "Regalos entregados esta noche: {nombre}. Todas las casas brillan.",
-    "Reparto terminado. El contador de regalos marca {nombre}.",
-    "Papá Noel cuenta los regalos entregados: {nombre}. Gracias, duendes."
+    "Los {nombre} regalos están entregados. Todas las casas brillan.",
+    "Reparto terminado. El contador marca {nombre} regalos entregados.",
+    "Papá Noel cuenta: {nombre} regalos entregados. Gracias, duendes."
   ],
   "flight_stars": [
     "Estrellas atrapadas por el camino: {nombre}. Qué guirnalda.",

@@ -6,8 +6,11 @@
 // (`voice: false` in content/scenes.json).
 // Then the delivery, in three lanes of sky: a pick moves the sleigh to that lane at once. Stars and
 // snow clouds come down the lanes: a star in the sleigh's lane is caught, a cloud bumps it (a laugh,
-// nothing lost). A house comes, announced from afar; when its chimney passes, a short window opens:
-// Go while the sleigh is in its lane drops the present in. No failure: a house nobody answers goes by.
+// nothing lost). Three presents to deliver, one house at a time, announced from afar; when its
+// chimney passes, a short window opens: Go while the sleigh is in its lane drops the present in.
+// No failure and no dead end: a present that misses bounces back into the sleigh, a house nobody
+// answers goes by, and another house comes, in the sleigh's own lane, its window longer. The flight
+// goes on until the three presents are delivered.
 
 import { recall } from "./thread.js";
 
@@ -31,17 +34,18 @@ const randIntOf = (random) => (n) => Math.min(n - 1, Math.max(0, Math.floor(rand
  * called, `at = spawn + eta` when the thing reaches the sleigh, `end` when the last window closes.
  */
 export function flightPattern({ houses = 6, random = Math.random, lanes = ["red", "green", "yellow"],
-  rowMs = [1700, 1000], etaMs = 2500, houseEtaMs = 4500, windowMs = 1400 } = {}) {
+  rowMs = [1700, 1000], etaMs = 2500, houseEtaMs = 4500, windowMs = 1400,
+  calmRows = CALM_ROWS, firstSky = 3, houseLane = null, lastHouseLane = null } = {}) {
   const randInt = randIntOf(random);
   const pickOf = (list) => list[randInt(list.length)];
   const plan = [];
   const houseLanes = [];
   for (let h = 0; h < houses; h++) {
-    const sky = h === 0 ? 3 : 3 + randInt(3);
+    const sky = h === 0 ? firstSky : 3 + randInt(3);
     for (let k = 0; k < sky; k++) plan.push("sky");
     plan.push("house");
-    const before = houseLanes[h - 1];
-    houseLanes.push(pickOf(lanes.filter((l) => l !== before)));
+    const before = h === 0 ? lastHouseLane : houseLanes[h - 1];
+    houseLanes.push(h === 0 && lanes.includes(houseLane) ? houseLane : pickOf(lanes.filter((l) => l !== before)));
   }
   const [first, last] = rowMs;
   const objects = [];
@@ -58,7 +62,7 @@ export function flightPattern({ houses = 6, random = Math.random, lanes = ["red"
     }
     const nextHouse = plan[j + 1] === "house" ? houseLanes[house] : null;
     const r = random();
-    const calm = sky++ < CALM_ROWS;
+    const calm = sky++ < calmRows;
     const withStar = calm || r < 0.4 || r >= 0.6;
     const withCloud = !calm && r >= 0.4;
     let star = null;
@@ -148,59 +152,63 @@ export async function playFlight(ctx, cfg) {
   ctx.fx("duck", "ride");
   await ctx.say("duck_ride");
 
-  // The delivery.
+  // The delivery: one leg per house, a few rows of sky and then the house, until the three
+  // presents are in their chimneys.
   const lanes = ctx.pickIds;
-  const { objects } = flightPattern({
-    houses: cfg.houses, random: () => ctx.io.random(), lanes,
-    rowMs: cfg.rowMs, etaMs: cfg.etaMs, houseEtaMs: cfg.houseEtaMs, windowMs: cfg.windowMs,
-  });
+  const presents = Math.max(1, Number(cfg.houses) || 3);
   const windowMs = cfg.windowMs ?? 1400;
+  const [fast, faster] = cfg.rowMs ?? [1700, 1000];
   let lane = lanes[1] ?? lanes[0];
-  let window = null; // the house whose chimney is under the sleigh now: { lane }
-  let passed = 0;
   let delivered = 0;
   let stars = 0;
+  let lastHouse = null;
+  let help = false; // after a miss, the next house comes in the sleigh's lane, its window longer
   const chance = (p) => ctx.io.random() < p;
-  const houseDone = () => {
-    passed++;
-    window = null;
-    ctx.fx("setPrompt", null);
-    ctx.fx("setCount", { n: passed, total: cfg.houses });
-  };
-  const events = [];
-  for (const o of objects) {
-    events.push({ t: o.spawn, run: () => {
-      ctx.fx("flightSpawn", o.kind, o.lane, o.eta);
-      if (o.kind === "house") ctx.fx("flashPick", o.lane, "hint");
-    } });
-    events.push({ t: o.at, run: (at, add) => {
-      if (o.kind === "house") {
-        const open = { lane: o.lane };
-        window = open;
-        ctx.fx("setPrompt", "go");
-        add(at + windowMs, () => {
-          if (window !== open) return; // the present already fell
-          ctx.fx("flightHit", "miss", o.lane);
-          houseDone();
-        });
-      } else if (o.lane !== lane) {
-        ctx.fx("flightHit", "miss", o.lane);
-      } else if (o.kind === "star") {
-        stars++;
-        ctx.fx("flightHit", "star", lane);
-        if (chance(0.3)) ctx.chatter("flight_star");
-      } else {
-        ctx.fx("flightHit", "cloud", lane);
-        if (chance(0.5)) ctx.chatter("flight_cloud");
-      }
-    } });
-  }
 
-  ctx.fx("setCount", { n: 0, total: cfg.houses });
-  await ctx.say("flight_houses");
-  ctx.fx("flightLane", lane);
-  ctx.fx("setPicks", lanes);
-  try {
+  async function leg(n) {
+    const tempo = fast + ((faster - fast) * Math.min(1, n / Math.max(1, presents - 1)));
+    const open = help ? Math.round(windowMs * 1.6) : windowMs;
+    const { objects } = flightPattern({
+      houses: 1, random: () => ctx.io.random(), lanes, rowMs: [tempo, tempo], etaMs: cfg.etaMs,
+      houseEtaMs: cfg.houseEtaMs, windowMs: open, calmRows: n === 0 ? CALM_ROWS : 0,
+      firstSky: n === 0 ? 3 : 2 + ctx.randInt(2), houseLane: help ? lane : null, lastHouseLane: lastHouse,
+    });
+    let window = null; // the house whose chimney is under the sleigh now: { lane }
+    let outcome = "passed";
+    const close = () => {
+      window = null;
+      ctx.fx("setPrompt", null);
+    };
+    const events = [];
+    for (const o of objects) {
+      events.push({ t: o.spawn, run: () => {
+        ctx.fx("flightSpawn", o.kind, o.lane, o.eta);
+        if (o.kind === "house") ctx.fx("flashPick", o.lane, "hint");
+      } });
+      events.push({ t: o.at, run: (at, add) => {
+        if (o.kind === "house") {
+          lastHouse = o.lane;
+          const w = { lane: o.lane };
+          window = w;
+          ctx.fx("setPrompt", "go");
+          add(at + open, () => {
+            if (window !== w) return; // the present already fell
+            ctx.fx("flightHit", "miss", o.lane);
+            close();
+            ctx.chatter("flight_pass");
+          });
+        } else if (o.lane !== lane) {
+          ctx.fx("flightHit", "miss", o.lane);
+        } else if (o.kind === "star") {
+          stars++;
+          ctx.fx("flightHit", "star", lane);
+          if (chance(0.3)) ctx.chatter("flight_star");
+        } else {
+          ctx.fx("flightHit", "cloud", lane);
+          if (chance(0.5)) ctx.chatter("flight_cloud");
+        }
+      } });
+    }
     await ctx.timeline(events, {
       verdict: (x) => (x.type === "pick" ? (lanes.includes(x.id) ? "ok" : "unknown") : x.type === "go" ? "ok" : "not_now"),
       onInput: (x) => {
@@ -209,13 +217,30 @@ export async function playFlight(ctx, cfg) {
           ctx.fx("flightLane", lane);
         } else if (x.type === "go" && window) {
           const ok = window.lane === lane;
+          // a miss: the present bounces off the roof and back into the sleigh
           ctx.fx("flightDrop", ok);
-          if (ok) delivered++;
-          houseDone();
-          if (chance(0.5)) ctx.chatter(ok ? "flight_good" : "flight_miss");
+          close();
+          if (ok) {
+            outcome = "delivered";
+            delivered++;
+            ctx.fx("setCount", { n: delivered, total: presents });
+            if (chance(0.5)) ctx.chatter("flight_good");
+          } else {
+            outcome = "missed";
+            ctx.chatter("flight_miss");
+          }
         }
       },
     });
+    return outcome;
+  }
+
+  ctx.fx("setCount", { n: 0, total: presents });
+  await ctx.say("flight_houses");
+  ctx.fx("flightLane", lane);
+  ctx.fx("setPicks", lanes);
+  try {
+    for (let n = 0; delivered < presents; n++) help = (await leg(n)) !== "delivered";
   } finally {
     ctx.fx("setPrompt", null);
     ctx.fx("setPicks", null);

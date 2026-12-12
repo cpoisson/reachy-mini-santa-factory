@@ -375,9 +375,9 @@
     "O Micro Duck vai na viagem. Acena a cada estrela."
   ],
   "flight_houses": [
-    "As setas mudam de faixa. Go larga o presente na chaminé.",
-    "Apanhem as estrelas com as setas. Go por cima de uma chaminé.",
-    "Esquerda, direita para mudar de faixa. Go para entregar nas casas."
+    "Três presentes para entregar. As setas mudam de faixa, Go larga o presente.",
+    "Três presentes no trenó. Go por cima de uma chaminé.",
+    "Esquerda, direita para mudar de faixa. Go para entregar os três presentes."
   ],
   "flight_star": [
     "Mais uma estrela.",
@@ -401,15 +401,20 @@
     "Lá dentro. A aldeia lança fogo de artifício."
   ],
   "flight_miss": [
-    "Este caiu na neve. O boneco de neve ficou encantado.",
-    "Ui, no telhado. O gato da casa vai adorar.",
-    "O presente escorregou pelo telhado. Aquele telhado escorrega demasiado.",
-    "Ao lado da chaminé. Aquela chaminé mexeu-se, tenho a certeza."
+    "Boing, no telhado. O presente salta direitinho para o trenó.",
+    "Ui, ao lado. O Micro Duck apanha o presente com o bico.",
+    "O presente desceu o telhado como num escorrega. Volta todo contente.",
+    "Falhámos a chaminé. Mexeu-se, tenho a certeza. O presente volta."
+  ],
+  "flight_pass": [
+    "Aquela casa ainda dorme. O presente espera pela próxima.",
+    "Não faz mal, vem aí outra casa. O presente fica quentinho.",
+    "Aquela chaminé era tímida. A próxima é que é."
   ],
   "flight_done": [
-    "Presentes entregues esta noite: {nombre}. Todas as casas brilham.",
-    "Entregas terminadas. O contador de presentes mostra {nombre}.",
-    "O Pai Natal conta os presentes entregues: {nombre}. Obrigado, duendes."
+    "Os {nombre} presentes foram entregues. Todas as casas brilham.",
+    "Entregas terminadas. O contador mostra {nombre} presentes entregues.",
+    "O Pai Natal conta: {nombre} presentes entregues. Obrigado, duendes."
   ],
   "flight_stars": [
     "Estrelas apanhadas pelo caminho: {nombre}. Que grinalda.",

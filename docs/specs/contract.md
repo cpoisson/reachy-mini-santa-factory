@@ -209,7 +209,7 @@ its Promise resolves. None rejects.
 | flight | `flightLane(pickId)` → | the sleigh glides to that lane (left, middle, right; 0.25 s) |
 | flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
-| flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or onto a roof or a snowman (`!ok`, a puff of snow) |
+| flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or beside it (`!ok`): a funny bounce on the roof, and the present flies back into the sleigh |
 | finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
 | finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
@@ -400,14 +400,20 @@ changes. The flight is for everyone.
    `flightSpawn(kind, lane, etaMs)` (not awaited) `etaMs` before each arrival. Arriving in the
    sleigh's lane, a star is caught (`flightHit("star", lane)`, sometimes `flight_star`), a cloud
    bumps it (`flightHit("cloud", lane)`, sometimes `flight_cloud`, nothing lost); in another lane,
-   `flightHit("miss", lane)`. A house opens a window of `windowMs` (`setPrompt("go")`): Go in its lane
-   `flightDrop(true)`, in another lane `flightDrop(false)` (sometimes `flight_good`, `flight_miss`);
-   no Go: `flightHit("miss", lane)`. The pattern is fair: about `houses` houses three to five rows
-   apart, in a lane other than the last house's, announced early (`houseEtaMs` > `etaMs`), alone in
-   their row, nothing arriving during their window; at most one cloud per row and never in the
-   house's lane just before it; the first two rows bring stars only; the rows come closer, from
-   `rowMs[0]` to `rowMs[1]`. `setCount` counts the houses passed. End: `flight_done` with
-   `{nombre}` presents delivered, `flight_stars` with `{nombre}` stars when there are any. No failure.
+   `flightHit("miss", lane)`. Three presents to deliver (`houses`, 3), one house at a time: a leg
+   of sky rows, then the house. A house opens a window of `windowMs` (`setPrompt("go")`): Go in its
+   lane `flightDrop(true)` (`setCount` counts the presents delivered, sometimes `flight_good`); in
+   another lane `flightDrop(false)`, `flight_miss`: the present bounces off the roof and back into
+   the sleigh; no Go: `flightHit("miss", lane)`, `flight_pass`. After a miss or a house gone by, the
+   next house comes in the sleigh's lane and its window is 1.6 times longer. The flight goes on,
+   leg after leg, until the three presents are delivered (silence leads to the usual reminders and
+   the title). The pattern is fair: the first leg brings three rows, the next two or three; a house
+   is in a lane other than the last house's (unless it comes to the sleigh's lane), announced early
+   (`houseEtaMs` > `etaMs`), alone in its row, nothing arriving during its window; at most one cloud
+   per row and never in the house's lane just before it; the first two rows of the flight bring
+   stars only; the legs come faster, from `rowMs[0]` to `rowMs[1]`. End: `flight_done` with
+   `{nombre}` presents delivered (three), `flight_stars` with `{nombre}` stars when there are any.
+   No failure.
    In the Story the take-off follows "The story" below.
 7. `finale` (Story only): `goTo("finale")`, the end of the Story ("The story" below), `photo` with
    `flock("photo")`, `photo_smile`, `flock("shot")` (the flash comes after "smile"), `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
