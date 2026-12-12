@@ -1,73 +1,76 @@
 # Santa's Toy Factory: promo
 
-A 49 s, 1920x1080 @ 30 fps promo of the game, in English or in French, made with
-[fframes](https://github.com/dmtrKovalenko/fframes) 1.4.2 and rendered with the Skia (Metal) backend,
-on the model of the Potion Lab promo. No voice: the music carries the cut. The story: a clumsy
-duck, five games, a wish, friends.
+The hero promo of the game: 69.0 s, 1920x1080 @ 30 fps, in English. It is made with
+[fframes](https://github.com/dmtrKovalenko/fframes) 1.4.2 and rendered with the Skia (Metal)
+backend. Reachy Mini, the foreman, sits at his desk on Christmas Eve with the game playing on his
+TV. The camera dives into the TV and cuts back to him reacting.
 
-- Every picture of the game is real footage, filmed from the running game in headless Chrome,
-  muted, on a virtual clock (`capture/`).
-- The music is the game's own: the notes of `web/factory/tunes.js` (public-domain carols) and the
-  instruments of `web/factory/music.js`, rendered offline to a WAV (`music/render.mjs`).
-- The language is a parameter of the capture and of the cut: the game's texts come from
-  `content/<lang>/pack.json`, the captions from `src/lib.rs` (`EN`, `FR`).
+- **The desk** (`desk/`) is a three.js set built with the game's own builders. It is rendered frame
+  by frame in headless Chrome. Reachy is animated by hand: the head turns between the TV and the
+  camera, the antennas wiggle with his voice and sway on their own.
+- **The game** on the TV and full screen is real footage. It is filmed from the running game, muted,
+  on a virtual clock (`capture/`).
+- **The voice** is Reachy's script for the video (the owner's words: who he is, the mission, the game in one sweep, an invitation to play), seven lines with gaps the music carries, in his conversation voice: Qwen3-TTS
+  CustomVoice, speaker Aiden (#94). They are rendered offline (`voice/render.py`); the workshops' line is cut in three at its pauses (`voice/split.py`, which also transcribes every line, to check it).
+- **The music** is the game's own: the notes of `web/factory/tunes.js` and the instruments of
+  `web/factory/music.js`, rendered offline (`music/render.mjs`).
+- **The choir** is the game's duck choir, with the voices the game renders. The capture records
+  them next to the choir shot and never plays them.
+- **The sound** never plays anywhere. It is mixed to one file (`music/mix.mjs`) and checked with
+  numbers.
+- **Words** on the picture: only the title, "A game for Reachy Mini" and the credit for the Reachy
+  Mini model (Pollen Robotics, CC BY-NC-SA 4.0).
 
 | file | what |
 | --- | --- |
-| `src/lib.rs` | the cut: the music's grid and every shot as named constants, the captions in each language, the overlays, the audio |
-| `src/draw.rs` | easing, sticker text, the workshop tags, sparkles, snow, confetti |
-| `src/main.rs` | the command line (`fframes::cli`), reads `PROMO_LANG` and `footage/<lang>/` at start-up |
-| `media/` | Archivo (OFL: `FONT-LICENSE-OFL.txt`); `music.wav` is built there (not in git) |
-| `capture/shots.mjs` | the shots: what the factory does and where the camera goes, in no language |
-| `capture/shoot.mjs` | films them into `footage/<lang>/<shot>.mp4` (not in git), or `--probe` contact sheets |
-| `capture/clock.js`, `boot.js`, `cdp.mjs` | the virtual clock and silenced audio, the factory with the French texts, the Chrome driver |
-| `music/render.mjs` | the music: Silent Night (two bars), Jingle Bells and its last two bars once more, -16 LUFS, peaks checked |
+| `cut.mjs` | the timeline: every scene, what the TV shows, the voice cues; writes `src/cut.rs` |
+| `src/lib.rs` | the edit: the scenes from `cut.rs`, the zoom out of the TV, the title and the end card |
+| `desk/desk.js`, `desk/index.html` | the desk set; `window.deskFrame(state)` renders one frame |
+| `desk/film.mjs` | films the desk scenes into `footage/en/desk-<name>.mp4`; Reachy's acting is here |
+| `desk/shoot.mjs` | one still of the set (`wide`, `close`, or `--q cam=...`) |
+| `capture/shots.mjs`, `shoot.mjs` | the game's shots, filmed into `footage/en/<shot>.mp4`; the choir's voices into `choir-choir.wav` |
+| `voice/render.py` | Reachy's lines, into `voice/out/` (not in git) |
+| `music/render.mjs` | the intro, Jingle Bells, silence for the choir, the end card's tag: `media/music.wav` |
+| `music/mix.mjs`, `loud.mjs` | music, choir and voice into `media/soundtrack.wav`, -16 LUFS, true peak under -1.5 dBTP |
 
 ## Cut
 
-The Silent Night intro (two bars) plays over the snowy house at night; Jingle Bells starts on
-the rink (5.45 s), and every cut after it falls on a bar or a half bar. The elastic snaps and the
-camera flashes on a first beat.
+| scene | seconds | what |
+| --- | --- | --- |
+| wake | 0-8.7 | the dark room lights up, the TV comes on, Reachy wakes, facing us; the title; "Hey, I'm Reachy, Santa's factory foreman!", "Little elves, I need you to get every present delivered on time for Christmas!" |
+| push1, rink | 8.7-15.5 | he turns to the TV and the camera dives in: Micro Duck's slide on the rink, into the snowman; "Micro Duck is already here, helping. Let's join him!" |
+| mail, machine, wrap | 15.5-29.1 | the sacks ("Sort the letters,"), the gear machine and its toy ("build the toys,"), the odd parcel ("wrap the parcels…") |
+| sleigh, lanes | 29.1-38.2 | the load bay, the flight |
+| watch, launch | 38.2-45.5 | over his shoulder, into the TV: the doors open, the pull, the sleigh flies on the release ("…then fly the sleigh, a present down every chimney!") |
+| friends, hug, photo | 45.5-54.5 | the ten ducks ("And when the job's done, the ducks sing for you."), the hug, the photo |
+| solo, tutti | 54.5-63.8 | the duck choir: the soloist sings the first phrase, the whole choir answers (a cut of six exact bars) |
+| card | 63.8-69.0 | Reachy beside his TV, the choir singing on it: "Santa's counting on you. Come and play!"; "A game for Reachy Mini" |
 
-| scene | seconds | footage | caption (en / fr) |
-| --- | --- | --- | --- |
-| House | 0-3.6 | the factory-house in the snow at night, the camera comes down towards the rink | the title: "Santa's Toy Factory" / "La Fabrique à jouets du Père Noël" |
-| Rink | 3.6-9.1 | Micro Duck skates in and belly-slides into the snowman, whose hat lands on him | "Oops!" / "Oups !" |
-| Menu | 9.1-10.9 | the storybook menu: the story and the five games | "Five games and a story" / "Cinq jeux et une histoire" |
-| Door | 10.9-13.6 | the door opens, the camera rides through its warm glow into the hall | |
-| Mail | 13.6-17.3 | a letter goes into a sack, the sacks shuffle, the right one opens | "Find the letter" / "Retrouve la lettre" |
-| Machine | 17.3-20.9 | the machine smokes and shakes, the silly toy pops out | "Invent your toy" / "Invente ton jouet" |
-| Wrap | 20.9-24.5 | Micro Duck in his paper wheel, three parcels land, the one with antlers bursts open on a reindeer | "Spot the odd parcel" / "Trouve le paquet bizarre" |
-| Sleigh | 24.5-27.3 | a present is aimed and dropped into the sleigh's load bay, the row is strapped | "Pack the sleigh" / "Range les cadeaux" |
-| Sling | 27.3-31.8 | the sleigh is pulled back on its garland elastic, which snaps (29.1 s): out through the arch, up over the village under the northern lights | "Pull… and let go!" / "Tire… et lâche !" |
-| Lanes | 31.8-34.5 | the flight over the village: a lane change past a cloud, a present into a chimney, its fireworks | "Deliver the presents" / "Livre les cadeaux" |
-| Wish | 34.5-36.4 | Micro Duck's letter to Santa | "He wished for friends" / "Il rêvait d'avoir des amis" |
-| Friends | 36.4-40.9 | ten ducks of ten colours come out of Santa's sack (filmed at twice the game's pace) | |
-| Hug | 40.9-42.7 | the hug | |
-| Photo | 42.7-45.5 | everyone squeezes, the flash (43.6 s), the framed group picture | "Merry Christmas" / "Joyeux Noël" |
-| Card | 45.5-48.8 | the cast dances in front of the house | the title, "with Reachy Mini", "a real little robot, the foreman" / "avec Reachy Mini", "un vrai petit robot, chef d'atelier" |
-
-Reachy Mini is not drawn in the game: he is the real robot beside the screen. The end card says so.
+Reachy is on screen only when he speaks (and for his turn to the TV): his head at the robot's
+standard rest height (the SDK's rest pose), in a matte finish like the set's.
 
 ## Make it
 
 ```sh
 # 1. the game, from the repository root, without the robot (the capture page is muted)
 ROBOT=mock PORT=4344 node server/index.js
-# 2. from this folder: the footage (about 5 minutes) and the music
-node capture/shoot.mjs --lang en  # or: node capture/shoot.mjs friends --lang fr --probe
-node music/render.mjs
-# 3. the video (PROMO_LANG: en by default, or fr)
-cargo run --release -- timeline                        # scenes, durations, audio
-cargo run --release -- strip Friends -n 12             # contact sheet, writes strip.png
-cargo run --release -- inspect --pops                  # missing media, clipped text, pops
-cargo run --release -- audio analyze                   # loudness per scene
-cargo run --release -- preview 27s                     # real-time window with sound
-cargo run --release -- render -o out-en.mp4            # the final video
-PROMO_LANG=fr cargo run --release -- render -o out-fr.mp4
+# 2. from this folder: the game's footage, the frames for the desk's window, the voice
+node capture/shoot.mjs rink mail machine wrap sleigh lanes launch friends hug photo choir --lang en
+node capture/stills.mjs yard sling-full --lang en --out desk/frames
+uv run --with mlx-audio==0.6.10 --with soundfile --with librosa python voice/render.py
+uv run --with faster-whisper --with soundfile --with librosa python voice/split.py
+# 3. the timeline, the desk scenes, the sound
+node cut.mjs
+node desk/film.mjs
+INTRO_BARS=6 TAG_AT=63.93 END=69.03 node music/render.mjs   # cut.mjs: the intro, the card's start + 0.1 s, the end
+node music/mix.mjs
+# 4. the video
+cargo run --release -- timeline
+cargo run --release -- render -o out-en.mp4
 ```
 
-Each language needs its own footage (`footage/en/`, `footage/fr/`): the menu, the letter and the
-signs of the workshops are in the picture.
+Check without listening: `ffmpeg -i out-en.mp4 -filter_complex ebur128=peak=true -f null -` for the
+loudness, and a contact sheet (`ffmpeg -i out-en.mp4 -vf "fps=1,scale=384:-1,tile=8x8" -frames:v 1
+probe/contact.jpg`) for the picture.
 
 `capture/cdp.mjs` uses Google Chrome from `/Applications` (set `CHROME` to use another one).

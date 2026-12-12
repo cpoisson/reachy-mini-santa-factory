@@ -8,7 +8,7 @@
 // (English by default). A shot with `speed: 2` is filmed at twice the game's pace. --probe writes
 // a contact sheet instead (probe/<shot>.jpg: one frame every 0.25 s of film, four per row).
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { openPage } from "./cdp.mjs";
 import { SHOTS } from "./shots.mjs";
 
@@ -57,6 +57,7 @@ try {
     await page.advance(300);
     await play(page, shot.setup ?? [], shot.setupMs ?? 0);
     const frames = Math.round(shot.ms / STEP / (shot.speed ?? 1));
+    const filmMs0 = await page.eval("performance.now()");
     if (probe) {
       const dir = `${root}probe/${shot.name}`;
       rmSync(dir, { recursive: true, force: true });
@@ -77,6 +78,20 @@ try {
       }, shot.speed);
       ff.stdin.end();
       await done;
+      // a choir sang in the shot: its voices (never played) to footage/<lang>/<shot>-choir.wav,
+      // and where its first beat falls in the film
+      const c = await page.eval("window.__CHOIR ?? null");
+      if (c && c.length) {
+        const chunks = [];
+        for (let i = 0; i < c.length; i += 200000) {
+          chunks.push(Buffer.from(await page.eval(`(() => { const s = window.__CHOIR_SAMPLES.subarray(${i}, ${i + 200000}); const u = new Uint8Array(s.buffer, s.byteOffset, s.byteLength); let b = ""; for (let k = 0; k < u.length; k += 8192) b += String.fromCharCode(...u.subarray(k, k + 8192)); return btoa(b); })()`), "base64"));
+        }
+        const f32 = new Float32Array(Buffer.concat(chunks).buffer.slice(0));
+        writeFileSync(`${root}footage/${lang}/${shot.name}-choir.wav`, wav16(f32, c.sampleRate));
+        const firstBeatS = (c.firstBeatMs - filmMs0) / 1000 / (shot.speed ?? 1);
+        writeFileSync(`${root}footage/${lang}/${shot.name}-choir.json`, JSON.stringify({ firstBeatS, sampleRate: c.sampleRate, seconds: c.length / c.sampleRate }) + "\n");
+        console.log(`${shot.name}: choir voices saved, first beat at ${firstBeatS.toFixed(3)} s of film`);
+      }
     }
     console.log(`${shot.name}: ${frames} frames in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
@@ -85,6 +100,15 @@ try {
   await page.close();
 }
 
+// mono 16-bit PCM WAV
+function wav16(f32, sr) {
+  const b = Buffer.alloc(44 + f32.length * 2);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + f32.length * 2, 4); b.write("WAVEfmt ", 8);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24);
+  b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(f32.length * 2, 40);
+  for (let i = 0; i < f32.length; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, f32[i])) * 32767), 44 + i * 2);
+  return b;
+}
 function run(cmd, a) {
   return new Promise((resolve, reject) => spawn(cmd, a, { stdio: "inherit" }).on("exit", (c) => (c ? reject(new Error(`${cmd} ${c}`)) : resolve())));
 }

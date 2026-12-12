@@ -65,20 +65,21 @@ export const SHOTS = [
       [3300, `${F}.mailOpen("yellow", true)`],
     ],
   },
-  // the toy inventor: head, body, feet into the hoppers, the lever, the toy pops out
+  // the toy machine (gear puzzle): three gears fitted one after the other, the gears turn and the
+  // toy pops out
   {
     name: "machine",
-    setupMs: 7000,
-    setup: [...go("machine"), [6500, `${F}.machineOrder({ slot: "feet", pickId: "green" })`], [6600, `${F}.machineStage("head")`]],
-    ms: 7500,
+    setupMs: 7200,
+    setup: [...go("machine"), [6500, `${F}.machineGears(["small", "medium", "big"])`], [6900, `${F}.machineOffer(0, { red: "small", green: "big", yellow: "medium" })`]],
+    ms: 8500,
     actions: [
-      [0, `SHOT.camL("machine", [-0.6, 5.4, 10.4], [-1.2, 3.2, -1], [-1.6, 4.4, 9.4], [-1.8, 2.4, -0.6], 7500, "linear")`],
-      [0, `${F}.machineFeed("head", "yellow")`],
-      [450, `${F}.machineStage("body")`],
-      [500, `${F}.machineFeed("body", "red")`],
-      [950, `${F}.machineStage("feet")`],
-      [1000, `${F}.machineFeed("feet", "green")`],
-      [1450, `${F}.machineRun({ head: "yellow", body: "red", feet: "green" })`],
+      [300, `${F}.machineFit(0, "red")`],
+      [1300, `${F}.machineOffer(1, { red: "big", green: "medium", yellow: "small" })`],
+      [1600, `${F}.machineFit(1, "green")`],
+      [2600, `${F}.machineOffer(2, { red: "big", green: "small", yellow: "medium" })`],
+      [2900, `${F}.machineFit(2, "red")`],
+      [3900, `${F}.machineOffer(null, null)`],
+      [4200, `${F}.machineRun({ head: "yellow", body: "red", feet: "green" })`],
     ],
   },
   // spot the odd parcel: Micro Duck runs in his paper wheel, three parcels land on the plates, the
@@ -124,6 +125,20 @@ export const SHOTS = [
       [300, `${F}.pullSling(1)`],
       [2200, `${F}.flightSling(null)`],
       [2200, `${F}.takeoff()`],
+    ],
+  },
+  // the launch as the game plays it now (#129, #141, #159): the doors slide open on the night, the
+  // elastic is pulled all the way, and the sleigh flies the moment it is let go
+  {
+    name: "launch",
+    setupMs: 6600,
+    setup: [...go("flight"), [0, `${F}.setClock(24)`]],
+    ms: 7000,
+    actions: [
+      [0, `${F}.flightSling({ max: 1, need: 0.7 })`],
+      [1500, `${F}.pullSling(1)`],
+      [3300, `${F}.flightSling(null)`],
+      [3300, `${F}.takeoff()`],
     ],
   },
   // three lanes over the village: stars caught, a lane change, a present into a chimney and its fireworks
@@ -179,6 +194,16 @@ export const SHOTS = [
     setup: [...ending(), [7000, `${F}.flock("meet")`]],
     ms: 6000,
     actions: [[0, `${F}.flock("photo")`]],
+  },
+  // the duck choir (#81): everyone to their section, the soloist steps into the light and sings
+  // the first phrase alone, then the whole choir answers (We Wish You a Merry Christmas); the
+  // voices are recorded silently next to the film (shoot.mjs)
+  {
+    name: "choir",
+    setupMs: 16000,
+    setup: [...ending(), [7000, `${F}.flock("meet")`], [9000, `${F}.flock("gather")`]],
+    ms: 24000,
+    actions: [[0, `${F}.flock("choir")`]],
   },
   // the fireworks and the dance under the end card (the game's own words are left out: the edit
   // writes the card)
