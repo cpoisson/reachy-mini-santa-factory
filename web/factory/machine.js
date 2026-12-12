@@ -305,18 +305,33 @@ export function buildMachine(env) {
     pickables.push(h);
   });
 
-  // ---- the ramp: a candy-striped slide from a hatch on the left side down to the floor -------------
-  const hatch = group(shake, { p: [-2.45, 1.2, 0.4] });
-  mesh(roundedBox(0.12, 1.2, 1.3, 0.05), mat("#2c6248", { roughness: 0.5 }), { parent: hatch });
-  const hatchDoor = group(hatch, { p: [-0.07, 0.6, 0] });
-  mesh(roundedBox(0.08, 1.1, 1.2, 0.04), mat("#e3b45a", { metalness: 0.5, roughness: 0.35 }), { p: [0, -0.55, 0], parent: hatchDoor });
-  const RAMP0 = new THREE.Vector3(MX - 2.6, 1.0, -0.6), RAMP1 = new THREE.Vector3(OUT.x + 0.2, 0.05, OUT.z - 0.6);
+  // ---- the ramp: a candy-striped slide from the machine's outlet down to the rug -------------------
+  // The outlet is a little green spout set into the machine's front-left corner, its mouth turned to
+  // the rug and to the children; the ramp starts inside the mouth, so the toy visibly leaves the
+  // machine. The spout stands still with the ramp (the machine's shake hides in the overlap).
+  const RAMP0 = new THREE.Vector3(MX - 2.75, 1.0, -0.85), RAMP1 = new THREE.Vector3(OUT.x - 0.05, 0.05, OUT.z - 0.35);
+  const rampDir = RAMP1.clone().sub(RAMP0);
+  const rampYaw = Math.atan2(rampDir.x, rampDir.z);
+  const flat = new THREE.Vector3(rampDir.x, 0, rampDir.z).normalize();
+  const spout = group(g, { p: [RAMP0.x, 0, RAMP0.z], r: [0, rampYaw, 0] });
+  const spoutM = mat("#2c6248", { roughness: 0.5 });
+  mesh(roundedBox(1.7, 1.3, 1.2, 0.14), spoutM, { p: [0, 1.5, -0.5], parent: spout, receive: true });
+  mesh(roundedBox(1.86, 0.18, 1.3, 0.06), gold(), { p: [0, 2.2, -0.5], parent: spout });
+  // the mouth: a dark opening in a golden frame
+  mesh(G.box(), mat("#2a1a14", { roughness: 1 }), { p: [0, 1.44, 0.1], s: [1.36, 0.88, 0.02], parent: spout, shadow: false });
+  for (const x of [-0.72, 0.72]) mesh(roundedBox(0.1, 1.0, 0.1, 0.03), gold(), { p: [x, 1.46, 0.12], parent: spout });
+  mesh(roundedBox(1.54, 0.1, 0.1, 0.03), gold(), { p: [0, 1.93, 0.12], parent: spout });
+  // the hatch: a golden flap hinged on top of the mouth, it swings out when the toy pops
+  const hatchDoor = group(spout, { p: [0, 1.88, 0.16] });
+  mesh(roundedBox(1.3, 0.86, 0.06, 0.03), mat("#e3b45a", { metalness: 0.5, roughness: 0.35 }), { p: [0, -0.43, 0], parent: hatchDoor });
+  mesh(G.sphere(10), red, { p: [0, -0.7, 0.05], s: 0.08, parent: hatchDoor, shadow: false });
   {
-    const len = RAMP0.distanceTo(RAMP1);
-    const ramp = group(g, { p: RAMP0.clone().lerp(RAMP1, 0.5).toArray() });
+    const top = RAMP0.clone().addScaledVector(flat, -0.25); // the ramp starts a little inside the mouth
+    const len = top.distanceTo(RAMP1);
+    const ramp = group(g, { p: top.clone().lerp(RAMP1, 0.5).toArray() });
     ramp.rotation.order = "YXZ";
-    const dir = RAMP1.clone().sub(RAMP0);
-    ramp.rotation.y = Math.atan2(dir.x, dir.z);
+    const dir = RAMP1.clone().sub(top);
+    ramp.rotation.y = rampYaw;
     ramp.rotation.x = -Math.atan2(dir.y, Math.hypot(dir.x, dir.z));
     const tex = stripesTexture("#e5343a", "#fffaf0", 8).clone();
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -581,7 +596,7 @@ export function buildMachine(env) {
       running = false;
       shake.position.set(0, 0, 0);
       shake.scale.set(1, 1, 1);
-      hatchDoor.rotation.z = 0;
+      hatchDoor.rotation.x = 0;
       for (const n of needles) n.rotation.z = -0.6;
       if (!output) placeToy(ids);
       if (output) {
@@ -619,7 +634,7 @@ export function buildMachine(env) {
     toy.rotation.set(0, -Math.PI / 2 + 0.4, 0);
     env.fx.puff(stage.world(RAMP0.x, RAMP0.y + 0.8, RAMP0.z), { count: 10, size: 0.5, rise: 1.4, spread: 1.2, life: 1 });
     await task.tween(260, (k) => {
-      hatchDoor.rotation.z = -k * 1.4;
+      hatchDoor.rotation.x = -k * 1.4;
       toy.scale.setScalar(0.01 + k * (TOY_K - 0.01));
     }, ease.outBack);
     env.sfx("slide");
@@ -630,7 +645,7 @@ export function buildMachine(env) {
       rig.feet?.wheels.forEach((w) => (w.rotation.x = -k * 12));
     }, ease.in);
     await arc(task, toy, OUT, 0.5, 300, ease.out);
-    hatchDoor.rotation.z = 0;
+    hatchDoor.rotation.x = 0;
     running = false;
     env.sfx("boing");
     await task.tween(260, (k, raw) => springTo(rig, 1 - Math.sin(raw * Math.PI) * 0.25), ease.linear);
@@ -806,7 +821,7 @@ export function buildMachine(env) {
       offer = null;
       running = false;
       speed = 0;
-      hatchDoor.rotation.z = 0;
+      hatchDoor.rotation.x = 0;
       shake.position.set(0, 0, 0);
       shake.scale.set(1, 1, 1);
     },
@@ -996,10 +1011,10 @@ function buildWorkshop(g, picks) {
   // ---- stockings hanging from the top of the glass frame -------------------------------------------
   const STOCK = ["#c42a33", "#2c6248", "#fbf7f0", "#c42a33", "#2c6248", "#e3b45a"];
   const fur = mat("#ffffff", { roughness: 0.95 });
-  function stocking(x, i) {
+  function stocking(x, i, y = 6.55, z = -4.0) {
     const c = mat(STOCK[i % STOCK.length], { roughness: 0.75 });
     const band = mat(STOCK[i % STOCK.length] === "#fbf7f0" ? "#c42a33" : "#fbf7f0", { roughness: 0.75 });
-    const s = group(src, { p: [x, 6.55, -4.0], r: [0, 0, (rnd() - 0.5) * 0.12] });
+    const s = group(src, { p: [x, y, z], r: [0, 0, (rnd() - 0.5) * 0.12] });
     const f = i % 2 ? 1 : -1; // which way the toe points
     mesh(G.torus(0.3, Math.PI * 2, 10), goldM, { p: [0, -0.03, 0], s: 0.07, parent: s });
     mesh(roundedBox(0.4, 0.62, 0.2, 0.08, 2), c, { p: [0, -0.55, 0], parent: s });
@@ -1336,6 +1351,108 @@ function buildWorkshop(g, picks) {
     cane.rotation.y = 0.6;
     src.add(cane);
   }
+
+  // ---- the far left, by the big tree and the window (#136) -----------------------------------------
+  // On the wall (its face at z -8.7): a swag of garland under the high shelf, stockings on a rail under
+  // the window, a wreath and a picture left of it, a picture and a small tool board right of the tree. On the floor:
+  // piles of presents, a crate of toys, toys left out. All of it outside the play area.
+  const WZ = -8.68;
+  const swag = (x0, x1, y, sag) => {
+    const a = new THREE.Vector3(x0, y, WZ + 0.15), b = new THREE.Vector3(x1, y, WZ + 0.15);
+    const curve = new THREE.QuadraticBezierCurve3(a, a.clone().lerp(b, 0.5).setY(y - sag), b);
+    mesh(new THREE.TubeGeometry(curve, 20, 0.16, 7), garlandM, { parent: src });
+    const n = Math.round(a.distanceTo(b) * 1.4);
+    for (let j = 0; j < n; j++) {
+      const q = curve.getPoint((j + 0.5) / n);
+      bulb(q.x, q.y - 0.18, q.z + 0.12, 0.09);
+    }
+    bow("#e5343a", 0.5, src, [x1, y, WZ + 0.3]);
+  };
+  swag(-21.4, -19.0, 7.1, 0.7);
+  swag(-16.2, -13.0, 7.1, 0.8);
+  swag(-13.0, -10.6, 7.1, 0.7);
+  swag(-10.6, -8.3, 6.95, 0.6);
+  // the wreath, left of the window: fir tufts in a ring, red berries, a bow at the bottom
+  {
+    const W = group(src, { p: [-20.0, 5.9, WZ + 0.2] });
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      mesh(G.sphere(6), garlandM, { p: [Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0], s: [0.3, 0.26, 0.2], r: [i, i * 0.7, a], parent: W });
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + 0.3;
+      mesh(G.sphere(8), mat("#e5343a", { roughness: 0.35 }), { p: [Math.cos(a) * 0.66, Math.sin(a) * 0.66, 0.2], s: 0.08, parent: W });
+    }
+    bow("#e5343a", 0.55, W, [0, -0.62, 0.22]);
+  }
+  // stockings on a little rail under the window
+  mesh(roundedBox(4.0, 0.16, 0.22, 0.05, 2), darkWood, { p: [-17.0, 4.0, WZ + 0.1], parent: src });
+  for (const x of [-16.0, -16.75, -17.5, -18.25]) mesh(G.sphere(8), goldM, { p: [x, 4.0, WZ + 0.24], s: 0.07, parent: src });
+  [-16.0, -16.75, -17.5, -18.25].forEach((x, i) => stocking(x, i + 1, 3.95, WZ + 0.25));
+  // framed pictures: a fir under the stars, and a sleigh under the moon (drawn on canvas)
+  const framed = (x, y, w, h, draw) => {
+    const f = group(src, { p: [x, y, WZ + 0.06] });
+    mesh(roundedBox(w + 0.24, h + 0.24, 0.1, 0.04, 2), goldM, { parent: f });
+    const tex = canvasTexture(128, Math.round((128 * h) / w), draw);
+    mesh(G.plane(), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), { p: [0, 0, 0.06], s: [w, h, 1], parent: f });
+  };
+  framed(-11.0, 4.55, 0.9, 1.15, (c, w, h) => {
+    c.fillStyle = "#1d3566";
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#fbf7f0";
+    c.fillRect(0, h * 0.78, w, h);
+    for (const [x, y] of [[20, 20], [100, 30], [60, 14], [30, 60], [108, 70]]) c.fillRect(x, y, 4, 4);
+    c.fillStyle = "#2f8a5c";
+    for (let i = 0; i < 3; i++) {
+      c.beginPath();
+      c.moveTo(w / 2, h * (0.22 + i * 0.16));
+      c.lineTo(w / 2 - 22 - i * 10, h * (0.46 + i * 0.16));
+      c.lineTo(w / 2 + 22 + i * 10, h * (0.46 + i * 0.16));
+      c.fill();
+    }
+    c.fillStyle = "#ffd21e";
+    c.fillRect(w / 2 - 6, h * 0.18, 12, 12);
+  });
+  framed(-20.0, 4.05, 1.1, 0.85, (c, w, h) => {
+    c.fillStyle = "#c42a33";
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#fff3c4";
+    c.beginPath();
+    c.arc(w * 0.68, h * 0.4, h * 0.26, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#3a1a14";
+    c.fillRect(w * 0.18, h * 0.66, w * 0.42, h * 0.08);
+    c.fillRect(w * 0.18, h * 0.5, w * 0.1, h * 0.18);
+    c.fillRect(w * 0.5, h * 0.42, w * 0.08, h * 0.26);
+  });
+  // a small tool board: a hammer, a wrench, spools of ribbon
+  {
+    const tb = group(src, { p: [-12.4, 5.05, WZ + 0.05] });
+    mesh(roundedBox(1.7, 1.05, 0.06, 0.03, 2), mat("#c9a878", { roughness: 0.9 }), { parent: tb });
+    for (let i = 0; i < 3; i++) mesh(G.cyl(14), mat(["#e5343a", "#2fa35a", "#ffc21e"][i], { roughness: 0.5 }), { p: [-0.5 + i * 0.3, 0.25, 0.14], s: [0.12, 0.22, 0.12], r: [0, 0, Math.PI / 2], parent: tb });
+    mesh(G.cyl(8), wood, { p: [0.45, -0.1, 0.06], s: [0.04, 0.65, 0.04], r: [0, 0, 0.3], parent: tb });
+    mesh(G.box(), iron, { p: [0.55, 0.22, 0.06], s: [0.32, 0.1, 0.08], r: [0, 0, 0.3], parent: tb });
+    mesh(G.box(), iron, { p: [-0.35, -0.22, 0.05], s: [0.6, 0.08, 0.03], r: [0, 0, 0.1], parent: tb });
+    mesh(G.torus(0.35, Math.PI * 2, 12), iron, { p: [-0.7, -0.18, 0.05], s: 0.12, parent: tb });
+  }
+  // on the floor: presents by the tree and under the window, a crate of toys, toys left out
+  pile(src, -10.6, -3.3, 3, 0.85, 3, 0.25);
+  pile(src, -16.4, -6.6, 3, 0.9, 10, 0.1);
+  pile(src, -15.2, -3.4, 2, 0.8, 7, -0.4);
+  pile(src, -12.6, -1.2, 2, 0.75, 12, 0.5);
+  present(src, -11.3, 0, 0.6, 0.8, 0.7, 0.8, 4, 0.3);
+  present(src, -11.3, 0.7, 0.6, 0.5, 0.45, 0.5, 9, -0.2);
+  {
+    const crate = group(src, { p: [-13.6, 0, 0.2], r: [0, 0.35, 0] });
+    mesh(roundedBox(1.5, 0.8, 1.0, 0.04, 2), wood, { p: [0, 0.4, 0], parent: crate });
+    for (const y of [0.22, 0.6]) mesh(G.box(), darkWood, { p: [0, y, 0.51], s: [1.52, 0.1, 0.03], parent: crate });
+    shopToy("teddy", -13.9, 0.6, 0.1, 0.8, 0.5);
+    shopToy("rocket", -13.15, 0.55, 0.25, 0.85, -0.3);
+  }
+  toy(src, anyToy(), -12.1, 0, 1.9, 0.55, 0.7);
+  shopToy("car", -14.4, 0, 1.8, 0.9, 1.1);
+  spinTop(src, -15.6, 0, 0.3, 1.1, "#e5343a", "#fff3dc");
+  shopToy("doll", -16.8, 0, -4.8, 1.0, 0.6);
 
   // ---- bake: one mesh per material ---------------------------------------------------------------------
   src.updateMatrixWorld(true);
