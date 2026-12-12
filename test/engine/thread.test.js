@@ -1,12 +1,12 @@
 // The thread of the Story, Micro Duck's wish (docs/specs/story.md): its beats in order, the clock,
-// the hat, the letter that crosses every workshop, the hosts' worries, the four badges, the stuck
-// gauge of the flight; none of it in a workshop alone.
+// the hat, the letter that crosses every workshop, the hosts' worries, the four badges, the magic
+// of the elastic before the flight's pull; none of it in a workshop alone.
 
 import { test } from "node:test";
 import { IDLE_REMINDERS_BEFORE_TITLE } from "../../web/engine/context.js";
 import assert from "node:assert/strict";
 import { runGame } from "../../web/engine/story.js";
-import { makeContent, createFakeIo, play, bot, limited, MENU, MODE, MODE_KEYS, WAIT, ABORT } from "./fixtures.js";
+import { makeContent, createFakeIo, play, bot, limited, MENU, MODE, MODE_KEYS, WAIT, ABORT, PULL } from "./fixtures.js";
 
 const unhandled = [];
 process.on("unhandledRejection", (e) => unhandled.push(e));
@@ -47,7 +47,9 @@ const STORY_CATS = ["story_eve", "story_goal", "story_letter", "story_stuck", "s
   "story_reveal", "story_wish", "story_alone", "story_earned", "story_hat", "story_sack", "story_friends", "story_quack",
   "story_report", "story_done",
   ...WORKSHOPS.flatMap((w) => [`story_${w}_worry`, ...(w === "mail" ? [] : [`story_${w}_letter`]), `story_${w}_badge`])];
-const stretched = (sim, r) => sim.log.some((e) => e.name === "factory.flightStretch" && (r === undefined || e.args[0] === r));
+const flown = (sim) => sim.log.some((e) => e.name === "factory.takeoff");
+const at = (f, name, arg) => f.log.findIndex((e) => e.name === name && (arg === undefined || e.args[0] === arg));
+const said = (f, cat) => f.log.findIndex((e) => e.name === "say" && e.args[1].category === cat);
 const letterOpen = (sim) => typeof sim.log.filter((e) => e.name === "factory.showLetter").at(-1)?.args[0] === "string";
 
 test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
@@ -67,10 +69,11 @@ test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
     "say:story_wrap_letter", "beat:letter_wrap", "say:story_wrap_badge", "beat:badge:ribbon",
     "clock:23", "say:story_sleigh_worry", "beat:worry", "say:sleigh_intro",
     "say:story_sleigh_letter", "beat:letter_sleigh", "say:story_sleigh_badge", "beat:badge:bell", "say:sleigh_done",
-    // the stuck elastic: the four badges, then his quack
-    "stretch:0.8", "say:story_stuck", "say:story_recall_a", "beat:recall:stamp", "beat:recall:bolt",
+    // before the pull, the elastic gets its magic: the four badges, then his quack; midnight; the
+    // children pull and the sleigh flies at once
+    "say:story_stuck", "say:story_recall_a", "beat:recall:stamp", "beat:recall:bolt",
     "say:story_recall_b", "beat:recall:ribbon", "beat:recall:bell",
-    "duck:spark", "say:story_spark", "clock:24", "stretch:1", "takeoff",
+    "duck:spark", "say:story_spark", "clock:24", "takeoff",
     // the letter: he wishes for friends; he helped everyone, so the hat and the wish; the picture
     "say:story_reveal", `letter:${LETTER}`, "say:story_wish", "letter:null", "say:story_alone", "say:story_earned", "beat:honor",
     "hat:true", "say:story_hat", "say:story_sack", "say:story_friends", "say:story_quack", "say:story_report",
@@ -176,14 +179,13 @@ test("each badge is given once the workshop's game is played, after its duck gag
   }
 });
 
-test("the take-off and the hat ask nothing of the children: a Story left alone from the stuck elastic ends by itself", T, async () => {
+test("the elastic's magic, the take-off and the hat ask nothing of the children: a Story left alone after the release ends by itself", T, async () => {
   let quiet = false;
-  const f = await story({ bot: { silent: (sim) => (quiet ||= stretched(sim)) && !sim.state.picks } });
+  const f = await story({ bot: { silent: (sim) => (quiet ||= flown(sim)) && !sim.state.picks } });
   const b = beats(f);
-  // no input at all between the stuck gauge and the sky, nor in the finale
-  const stuck = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "story_stuck");
-  const sky = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "flight_houses");
-  assert.deepEqual(f.log.slice(stuck, sky).filter((e) => e.name === "input"), []);
+  // no input from the elastic's magic to the sling, nor from the take-off to the sky, nor in the finale
+  assert.deepEqual(f.log.slice(said(f, "story_stuck"), at(f, "factory.flightSling")).filter((e) => e.name === "input"), []);
+  assert.deepEqual(f.log.slice(at(f, "factory.takeoff"), said(f, "flight_houses")).filter((e) => e.name === "input"), []);
   const finale = f.log.findIndex((e) => e.name === "factory.goTo" && e.args[0] === "finale");
   assert.deepEqual(f.log.slice(finale).filter((e) => e.name === "input" && e.args[0].type !== "mode"), []);
   for (const x of ["beat:recall:stamp", "beat:recall:bell", "duck:spark", "takeoff", "beat:honor", "hat:true", "flock:alone", "flock:sack",
@@ -225,45 +227,51 @@ test("the clock is hidden when the Story is left for the menu, or for the title 
   assert.ok(b.indexOf("clock:null") < b.indexOf("title"));
 });
 
-// ---- the flight: the stuck elastic ------------------------------------------------------------------
+// ---- the flight: the magic before the pull ---------------------------------------------------------
 
-test("the Story's elastic sticks short of full: one pull, then the badges and the quack stretch it, midnight, take-off", T, async () => {
+test("the Story's flight: the badges and the quack before the pull, midnight, then one full pull and the take-off", T, async () => {
   const f = await story({ bot: { stopAfter: "takeoff" } });
-  const flight = f.log.findIndex((e) => e.name === "factory.goTo" && e.args[0] === "flight");
-  const stuck = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "story_stuck");
-  const spark = f.log.findIndex((e) => e.name === "factory.duck" && e.args[0] === "spark");
-  const take = f.log.findIndex((e) => e.name === "factory.takeoff");
-  // the elastic can only be pulled to 0.8 in the Story; one pull is taken, not the children's fault
-  assert.deepEqual(f.calls("flightSling")[0], [{ max: 0.8, need: 0.7 }]);
-  assert.equal(f.log.slice(flight, stuck).filter((e) => e.name === "input" && e.args[0].type === "pull").length, 1);
-  assert.equal(f.calls("flightHop").length, 0);
-  // stuck at 0.8; after the spark and its line, midnight strikes and the take-off line starts as it
-  // stretches fully; then the take-off at once
-  const s08 = f.log.findIndex((e) => e.name === "factory.flightStretch" && e.args[0] === 0.8);
-  const s1 = f.log.findIndex((e) => e.name === "factory.flightStretch" && e.args[0] === 1);
-  const midnight = f.log.findIndex((e) => e.name === "factory.setClock" && e.args[0] === 24);
-  const line = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "takeoff");
-  assert.ok(flight < s08 && s08 < spark && spark < midnight && midnight < line && line < s1 && s1 < take);
+  const flight = at(f, "factory.goTo", "flight");
+  const sling = at(f, "factory.flightSling");
+  const pull = f.log.findIndex((e) => e.name === "input" && e.args[0].type === "pull");
+  const take = at(f, "factory.takeoff");
+  // the magic comes first, and nothing is asked of the children until the sling is offered
+  assert.ok(flight < said(f, "story_stuck") && said(f, "story_stuck") < at(f, "factory.storyBeat", "recall"));
+  assert.ok(at(f, "factory.duck", "spark") < said(f, "story_spark") && said(f, "story_spark") < at(f, "factory.setClock", 24));
+  assert.ok(at(f, "factory.setClock", 24) < sling && sling < pull && pull < take);
+  assert.ok(!f.cats().includes("flight_intro")); // the spark's line invites the children to pull
+  // the elastic stretches all the way, as in the flight played alone: one pull, no stretch by itself
+  assert.deepEqual(f.calls("flightSling")[0], [{ max: 1, need: 0.7 }]);
+  assert.equal(f.log.filter((e) => e.name === "input" && e.args[0].type === "pull").length, 1);
+  assert.deepEqual(f.calls("flightStretch"), []);
   assert.equal(f.cats().filter((c) => c === "takeoff").length, 1);
 });
 
-test("the Story's elastic: no wait at full stretch, the sleigh flies when the stretch ends", T, async () => {
-  const f = await story({ bot: { stopAfter: "takeoff", silent: (sim) => stretched(sim, 1) } });
-  const s1 = f.log.findIndex((e) => e.name === "factory.flightStretch" && e.args[0] === 1);
-  const take = f.log.findIndex((e) => e.name === "factory.takeoff");
-  const between = f.log.slice(s1, take);
-  assert.ok(!between.some((e) => e.name === "nextInput" || e.name === "factory.setPrompt"));
+test("the Story's flight: nothing between the release and the take-off", T, async () => {
+  const f = await story({ bot: { stopAfter: "takeoff" } });
+  const pull = f.log.findIndex((e) => e.name === "input" && e.args[0].type === "pull");
+  const take = at(f, "factory.takeoff");
+  const between = f.log.slice(pull + 1, take);
+  assert.deepEqual(between.map((e) => e.name), ["factory.setPrompt", "factory.flightSling"]);
+  assert.ok(between.every((e) => e.t === f.log[pull].t), "no time passes between the release and the take-off");
+  assert.ok(said(f, "takeoff") > take); // the take-off line is said over the flight
+});
+
+test("the Story's flight: a weak pull hops and the next pull needs less, as alone", T, async () => {
+  let weak = true;
+  const f = await story({ bot: { stopAfter: "takeoff", wrong: (sim, right) => (right?.type === "pull" && weak ? ((weak = false), PULL(0.3)) : null) } });
+  assert.deepEqual(f.calls("flightHop").map(([p]) => p), [0.3]);
+  assert.deepEqual(f.calls("flightSling").filter(([x]) => x).map(([x]) => x.need), [0.7, 0.5]);
   assert.equal(f.calls("takeoff").length, 1);
-  // the take-off line goes on over the stretch and the take-off, said once
-  assert.equal(f.cats().filter((c) => c === "takeoff").length, 1);
 });
 
-test("the Story's elastic: Escape while pulling still goes back to the menu", T, async () => {
+test("the Story's flight: Escape while pulling still goes back to the menu", T, async () => {
   const f = await play({
-    script: [bot({ menu: "1", silent: (sim) => sim.state.sling?.max < 1 })],
-    noise: [{ on: "factory.flightSling", match: (r) => r?.max === 0.8, inputs: [MENU] }],
+    script: [bot({ menu: "1", silent: (sim) => !!sim.state.sling })],
+    noise: [{ on: "factory.flightSling", match: (r) => r?.max === 1, inputs: [MENU] }],
   }, withLetter());
-  assert.ok(!f.cats().includes("story_stuck"));
+  assert.ok(f.cats().includes("story_spark"));
+  assert.deepEqual(f.calls("takeoff"), []);
   assert.equal(f.cats().filter((c) => c === "menu").length, 2);
   assert.deepEqual(f.calls("setClock").at(-1), [null]);
 });

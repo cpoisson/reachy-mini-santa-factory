@@ -471,16 +471,16 @@
     "Micro Duck climbs out, a letter in his beak. Duck foot stamp. Later."
   ],
   "story_stuck": [
-    "Oh, the elastic stops short. It needs a spark.",
-    "The elastic stops just short. A spark is missing.",
-    "You pull so well. It is not you: a spark is missing.",
-    "One tiny bit of stretch is missing. The elastic is shy."
+    "Oh, the elastic is all floppy. It needs a spark.",
+    "The elastic is still asleep. It needs a spark of magic.",
+    "No magic in the elastic yet. A spark is missing.",
+    "An elastic with no spark launches nothing. Noted."
   ],
   "story_spark": [
-    "Quack! Micro Duck made the spark.",
-    "A magic quack. Planned. Well, almost.",
-    "Quack, and poof, a spark.",
-    "Well done, Micro Duck. Your spark woke the magic."
+    "Quack! There is the spark. Pull the elastic, then let go.",
+    "A magic quack. Planned. Well, almost. Pull hard, then let go.",
+    "Quack, and poof, a spark. Your turn: pull, then let go.",
+    "Well done, Micro Duck. The elastic is full of magic. Pull, then let go."
   ],
   "story_reveal": [
     "Santa opens the mystery letter. Signed: quack quack. It is Micro Duck.",

@@ -1,7 +1,7 @@
 // flight: the sleigh is launched like a stone from a slingshot: the children pull it back on its
-// big elastic and let go (see `launch` below). In the Story the elastic stops short of full,
-// whatever the children do: the magic lacks a spark. The four badges and Micro Duck's quack add
-// their strength, the elastic stretches fully, midnight strikes and the sleigh takes off.
+// big elastic and let go (see `launch` below). In the Story the elastic first lacks its magic: the
+// four badges and Micro Duck's quack give it its spark before the pull, midnight strikes, then the
+// children pull and the sleigh flies on the release, as in the flight played alone.
 // The whole scene is played with the keyboard and the mouse: nothing is asked by voice
 // (`voice: false` in content/scenes.json).
 // Then the delivery, in three lanes of sky: a pick moves the sleigh to that lane at once. Stars and
@@ -94,55 +94,49 @@ export function flightPattern({ houses = 6, random = Math.random, lanes = ["red"
  * The slingshot launch (docs/specs/contract.md, flight): the children pull the sleigh back on its
  * elastic (mouse, touch, or Space held) and let go: `{ type: "pull", power }`, power 0..1 of the
  * elastic's full stretch. Pulled at least `need`, the sleigh flies; less, a little hop
- * (`flightHop`), and each hop makes the next pull easier: it always flies in the end. In the Story
- * the elastic stops at STUCK, short of full: the first pull that would launch it sticks there, the
- * four badges and Micro Duck's quack add their strength; then midnight strikes as the elastic
- * stretches fully by itself, and the sleigh flies the moment the stretch ends: no wait at full stretch.
+ * (`flightHop`), and each hop makes the next pull easier: it always flies in the end. The sleigh
+ * flies the moment it is released, in the Story too: there the magic comes before the pull.
  */
 export const PULL = { need: 0.7, step: 0.2, least: 0.15 };
 const less = (need) => (need - PULL.step < PULL.least ? 0 : Math.round((need - PULL.step) * 100) / 100);
-export const STUCK = 0.8;          // Story: how far the elastic stretches before the badges help
 
 const pullVerdict = (i) => (i.type === "pull" ? "ok" : "not_now");
 
+/** The Story, before the pull: the elastic lacks its magic; the four badges and Micro Duck's quack
+ * give it its spark, he invites the children to pull, and midnight strikes. */
+async function charge(ctx, cfg) {
+  await ctx.say("story_stuck");
+  ctx.look("screen");
+  await recall(ctx, cfg); // the four things he learned, the four badges: then his quack
+  await ctx.act("duck", "spark");
+  await ctx.say("story_spark");
+  ctx.look("front");
+  ctx.fx("setClock", 24);
+}
+
 async function launch(ctx, cfg) {
-  const story = cfg.mode === "story";
-  const max = story ? STUCK : 1;
   let need = Math.min(1, Math.max(PULL.least, Number(cfg.need) || PULL.need));
   ctx.fx("setPicks", null);
   for (;;) {
-    const goal = Math.min(need, max);
-    ctx.fx("flightSling", { max, need: goal });
+    ctx.fx("flightSling", { max: 1, need });
     const x = await ctx.awaitInput((i) => i.type === "pull", { verdict: pullVerdict, prompt: "pull", idle: "flight_pull" });
     const power = Math.min(1, Math.max(0, Number(x.power) || 0));
-    if (power >= goal - 1e-6) break;
+    if (power >= need - 1e-6) break;
     // a weak pull: a funny little hop, never a failure; the next pull needs less
     await ctx.act("flightHop", power);
     await ctx.say("flight_hop");
     need = less(need); // after three hops, any pull flies
   }
   ctx.fx("flightSling", null);
-  if (!story) return false;
-  // the Story: the elastic will not stretch the last bit, however hard they pull
-  await ctx.together(ctx.act("flightStretch", STUCK), ctx.say("story_stuck"));
-  ctx.look("screen");
-  await recall(ctx, cfg); // the four things he learned, the four badges: then his quack
-  await ctx.act("duck", "spark");
-  await ctx.say("story_spark");
-  ctx.look("front");
-  // midnight strikes as the elastic stretches all the way, and the sleigh flies the moment the
-  // stretch ends: the take-off line goes on over the stretch and the take-off
-  ctx.fx("setClock", 24);
-  ctx.chatter("takeoff");
-  await ctx.act("flightStretch", 1);
-  return true;
 }
 
 export async function playFlight(ctx, cfg) {
   await ctx.act("goTo", "flight");
-  if (cfg.intro) await ctx.say("flight_intro");
-  const told = await launch(ctx, cfg); // the Story's take-off line is already being said
-  await ctx.together(ctx.act("takeoff"), told ? ctx.hush() : ctx.say("takeoff"));
+  // the Story: the magic first, and its last line invites the children to pull
+  if (cfg.mode === "story") await charge(ctx, cfg);
+  else if (cfg.intro) await ctx.say("flight_intro");
+  await launch(ctx, cfg);
+  await ctx.together(ctx.act("takeoff"), ctx.say("takeoff")); // the sleigh flies at once, the line over it
   ctx.fx("duck", "ride");
   await ctx.say("duck_ride");
 
