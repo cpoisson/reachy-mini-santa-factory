@@ -1,7 +1,7 @@
 // The duck choir of the finale (#81, #99): after the group picture, every Micro Duck gathers and
 // sings a four-part carol. Seated by voice (the lowest voices sing bass, chorale/voice.js), in four
 // sections from left to right: soprano, alto, tenor, bass; the small ones in front. One duck (Micro
-// Duck when he is there) steps out to the middle, in front of everyone, into a beam of light; after
+// Duck when he is there) steps out to the middle, a short step ahead of the front row, into a beam of light; after
 // a silent count-in, every head nodding on the beat, he sings the first phrase alone. Then the light
 // fades, the whole choir answers with the same phrase, and each beak and head follows its own
 // part's notes. The voices (Pollen's duck chorale, ported) come from the screen's speakers.
@@ -16,7 +16,7 @@ const SAMPLE_RATE = 24000;
 // where the sections stand (the stage's frame), left to right as the children see them
 const SECTION_X = { soprano: -4.7, alto: -1.6, tenor: 1.6, bass: 4.8 };
 const FRONT_Z = 7.6, BACK_Z = 5.9, SPACING = 1.5;
-const SOLO_SPOT = [0, FRONT_Z + 1.9]; // where the soloist sings: in the middle, in front of everyone
+const SOLO_SPOT = [0, FRONT_Z + 0.6]; // where the soloist sings: in the middle, a short step ahead of the front row
 
 /**
  * The solo of a score: the soprano's notes before the first note of any other part (in beats),
