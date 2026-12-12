@@ -3,6 +3,11 @@
 
 import * as THREE from "three";
 
+// Sparkles are a few big soft glints, never a cloud of pixels: callers ask for a count, only this
+// share is drawn, and every colour is warmed a little so nothing turns blue or violet on the snow.
+const GLINT_SHARE = 0.4;
+const GLINT_SIZE = 2.6;
+const GLINT_WARM = "#ffe9a8";
 const PALETTE = ["#e5343a", "#2fa35a", "#ffd21e", "#ffffff", "#5ab4e5", "#ff8fc8"];
 
 export function createFx(world) {
@@ -79,12 +84,16 @@ export function createFx(world) {
       varying vec3 vColor; varying float vAlpha;
       void main() {
         vec2 c = gl_PointCoord - 0.5;
-        float r = length(c);
-        float star = max(0.0, 1.0 - abs(c.x) * 9.0) * max(0.0, 1.0 - abs(c.y) * 1.6)
-                   + max(0.0, 1.0 - abs(c.y) * 9.0) * max(0.0, 1.0 - abs(c.x) * 1.6);
-        float a = (smoothstep(0.5, 0.0, r) * 0.9 + star * 0.6) * vAlpha;
+        float r = length(c) * 2.0;
+        // a soft warm glint: a bright round heart, a faint halo and four long thin rays
+        float core = exp(-r * r * 14.0);
+        float halo = pow(max(0.0, 1.0 - r), 2.0) * 0.3;
+        float rays = exp(-abs(c.x) * 70.0) * exp(-abs(c.y) * 6.0)
+                   + exp(-abs(c.y) * 70.0) * exp(-abs(c.x) * 6.0);
+        float a = (core + halo + rays * 0.55) * vAlpha;
         if (a < 0.01) discard;
-        gl_FragColor = vec4(vColor * a, a);
+        vec3 rgb = mix(vColor, vec3(1.0, 0.96, 0.82), core * 0.5);
+        gl_FragColor = vec4(rgb, a);
       }`,
   });
   const sparks = new THREE.Points(sGeo, sMat);
@@ -95,7 +104,8 @@ export function createFx(world) {
   let spNext = 0;
 
   function sparkle(pos, o = {}) {
-    const n = o.count ?? 40;
+    const raw = o.raw === true; // fireworks keep their own count and size
+    const n = raw ? (o.count ?? 40) : Math.max(1, Math.round((o.count ?? 40) * GLINT_SHARE));
     const colors = o.colors ?? [o.color ?? "#fff3b0"];
     for (let i = 0; i < n; i++) {
       const p = sp[spNext];
@@ -106,19 +116,21 @@ export function createFx(world) {
       p.pos = new THREE.Vector3(pos.x, pos.y, pos.z).addScaledVector(dir, o.radius ? Math.random() * o.radius : 0);
       p.vel = dir.multiplyScalar(speed);
       if (o.up) p.vel.y += o.up;
-      p.gravity = o.gravity ?? 0;
+      p.gravity = o.gravity ?? (raw ? 0 : -0.5); // glitter drifts down slowly
       p.drag = o.drag ?? 0.9;
-      p.life = p.max = (o.life ?? 1.2) * (0.6 + Math.random() * 0.6);
-      p.size = (o.size ?? 0.35) * (0.6 + Math.random() * 0.7);
+      p.life = p.max = (o.life ?? 1.2) * (raw ? 1 : 1.3) * (0.6 + Math.random() * 0.6);
+      p.size = (o.size ?? 0.35) * (raw ? 1 : GLINT_SIZE) * (0.6 + Math.random() * 0.7);
       p.color = new THREE.Color(colors[i % colors.length]);
+      if (!raw) p.color.lerp(col.set(GLINT_WARM), 0.4);
       p.twinkle = Math.random() * 10;
+      p.rate = 4 + Math.random() * 4; // each glint twinkles at its own pace
     }
   }
 
   function firework(pos, colors) {
     const c = colors ?? [PALETTE[(Math.random() * 3) | 0], "#fff6c8"];
-    sparkle(pos, { count: 160, colors: c, speed: 9, even: true, gravity: -3.2, drag: 0.55, life: 1.8, size: 0.55 });
-    sparkle(pos, { count: 40, colors: ["#ffffff"], speed: 3, gravity: -1, life: 0.6, size: 0.9 });
+    sparkle(pos, { raw: true, count: 160, colors: c, speed: 9, even: true, gravity: -3.2, drag: 0.55, life: 1.8, size: 0.55 });
+    sparkle(pos, { raw: true, count: 40, colors: ["#ffffff"], speed: 3, gravity: -1, life: 0.6, size: 0.9 });
   }
 
   // ---- puffs ---------------------------------------------------------------------
@@ -205,9 +217,11 @@ export function createFx(world) {
       sCol[i * 3] = p.color.r;
       sCol[i * 3 + 1] = p.color.g;
       sCol[i * 3 + 2] = p.color.b;
-      sSize[i] = p.size;
       const k = Math.max(0, p.life / p.max);
-      sAlpha[i] = Math.min(1, k * 2.2) * (0.75 + 0.25 * Math.sin(t * 20 + p.twinkle));
+      const tw = 0.5 + 0.5 * Math.sin(t * p.rate + p.twinkle); // 0..1, slow
+      const born = Math.min(1, (1 - k) * 8);
+      sSize[i] = p.size * (0.7 + 0.5 * tw);
+      sAlpha[i] = Math.min(1, k * 2.2) * born * (0.35 + 0.65 * tw);
     }
     if (s || anySpark) {
       for (const a of ["position", "color", "size", "alpha"]) sGeo.attributes[a].needsUpdate = true;
