@@ -86,6 +86,6 @@ export async function playMachine(ctx, cfg) {
   // The Story: the machine reads the mystery letter and makes no toy.
   await letterBeat(ctx, cfg, "machine");
   await badge(ctx, cfg, "machine");
-  await ctx.say("machine_done");
+  if (cfg.mode !== "story") await ctx.say("machine_done"); // in the Story, the badge is the party
   await ctx.act("celebrate");
 }
