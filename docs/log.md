@@ -62,3 +62,4 @@
 - 2026-12-12: nobody plays: four reminders 45 s apart (about three minutes) before the title screen, instead of three 20 s apart; the voice tests wait on real time with a time limit (#120).
 - 2026-12-12: flight: the slingshot builds tension, then snaps (#122): near full the sleigh quivers, the elastic thins more, hums and creaks faster, by hand and when it stretches by itself, and the camera pushes in a little; the Story's full stretch speeds up to its end instead of slowing down, so the take-off follows the tension at once.
 - 2026-12-12: the finale no longer asks the child's wish: no microphone after Santa's sack; `wish_ask` and `wish_nothing` removed in every language (#126).
+- 2026-12-12: the how-to of each game is said once, at its first round, by voice too: the mail, the machine and the sleigh no longer repeat it at every letter, hole or present, and `mail_faster` comes once, when the swaps grow; the first reminder of a silence brings the how-to back (#123).

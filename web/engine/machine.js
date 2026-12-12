@@ -47,10 +47,11 @@ export async function playMachine(ctx, cfg) {
     await ctx.turn.begin();
     offer = gearOffer(picks, ctx.randInt, offer);
     await ctx.act("machineOffer", i, offer);
-    if (i === 0 || ctx.slow) await ctx.say("machine_gear");
+    // The how-to is said once, at the first hole; a silence brings it back.
+    if (i === 0) await ctx.say("machine_gear");
     const left = [...picks];
     for (;;) {
-      const chosen = await ctx.pick([...left]);
+      const chosen = await ctx.pick([...left], { stuck: "machine_gear" });
       if (offer[chosen] === size) {
         ctx.fx("flashPick", chosen, "ok");
         ctx.fx("setPicks", null);
