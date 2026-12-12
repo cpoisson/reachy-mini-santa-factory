@@ -54,3 +54,4 @@
 - 2026-12-12: the real-time flight test reads the computer's clock in the fake io and the bot too, and the bot presses Go only while the window is open: it no longer fails under load (#107).
 - 2026-12-12: the choir's soloist sings a short step ahead of the front row, no longer close to the camera (#99).
 - 2026-12-12: the woolly duck's big hat is oval like his box head and sits on top of it, its band on the head's top edge (#110).
+- 2026-12-12: the Christmas hats' cone faces outward: seen from behind they are no longer hollow (#113).
