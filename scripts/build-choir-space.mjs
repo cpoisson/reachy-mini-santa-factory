@@ -1,0 +1,97 @@
+// Builds the duck choir's Hugging Face Space (#161): a static folder with web/choir.html as its
+// index.html, every module it imports (followed from web/choir-page.js), the duck model, the five
+// carols, the language packs' labels, a Space README and the licence files.
+//
+//   node scripts/build-choir-space.mjs [out]   (default: dist/choir-space)
+
+import { readFile, writeFile, mkdir, cp, rm } from "node:fs/promises";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const WEB = join(ROOT, "web");
+const OUT = resolve(process.argv[2] ?? join(ROOT, "dist/choir-space"));
+const MAP = { three: "vendor/three.module.min.js", "three/addons/": "vendor/addons/" };
+const LANGS = ["fr", "en", "de", "es", "pt"];
+
+/** The page's modules, from its entry: every static import, relative or through the import map. */
+async function modules(entry) {
+  const seen = new Set(), todo = [entry];
+  while (todo.length) {
+    const file = todo.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const src = await readFile(file, "utf8");
+    for (const [, a, b] of src.matchAll(/(?:import|export)\s[^"'`;]*?from\s*["']([^"']+)["']|import\s*["']([^"']+)["']/g)) {
+      const name = a ?? b;
+      if (!name) continue;
+      let path = null;
+      if (name.startsWith(".")) path = resolve(dirname(file), name);
+      else if (MAP[name]) path = join(WEB, MAP[name]);
+      else {
+        const pre = Object.keys(MAP).find((k) => k.endsWith("/") && name.startsWith(k));
+        if (pre) path = join(WEB, MAP[pre], name.slice(pre.length));
+      }
+      if (!path) throw new Error(`${relative(ROOT, file)}: cannot resolve "${name}"`);
+      todo.push(path);
+    }
+  }
+  return [...seen];
+}
+
+const files = [
+  ...(await modules(join(WEB, "choir-page.js"))),
+  ...["microduck.glb", "README.md", ...(await import("../web/factory/choir-pieces.js").then((m) => Object.values(m.CHOIR_PIECES)))].map((f) => join(WEB, "assets", f)),
+  join(WEB, "styles/factory.css"),
+  join(WEB, "vendor/LICENSE-three.txt"),
+  join(WEB, "factory/chorale/LICENSE-APACHE"),
+];
+
+await rm(OUT, { recursive: true, force: true });
+for (const f of files) {
+  const to = join(OUT, relative(WEB, f));
+  await mkdir(dirname(to), { recursive: true });
+  await cp(f, to);
+}
+await cp(join(WEB, "choir.html"), join(OUT, "index.html"));
+// only what the page reads of each language pack: the choir's name and the carols' names
+for (const lang of LANGS) {
+  const pack = JSON.parse(await readFile(join(ROOT, "content", lang, "pack.json"), "utf8"));
+  await mkdir(join(OUT, "content", lang), { recursive: true });
+  await writeFile(join(OUT, "content", lang, "pack.json"), JSON.stringify({ modes: { choir: pack.modes?.choir }, carols: pack.carols }, null, 2) + "\n");
+}
+await cp(join(ROOT, "LICENSE"), join(OUT, "LICENSE"));
+await writeFile(
+  join(OUT, "README.md"),
+  `---
+title: Micro Duck Choir
+emoji: 🦆
+colorFrom: blue
+colorTo: red
+sdk: static
+license: mit
+short_description: Micro Ducks sing four-part Christmas carols in the snow.
+---
+
+# Micro Duck Choir
+
+Pick a carol: the Micro Ducks gather in the snow, one sings the first phrase alone in a beam of
+light, then the whole choir answers in four parts. The voices are synthesised in the browser.
+Tap a card to start the sound; \`?mute=1\` keeps it silent.
+
+From [Santa's Toy Factory](https://github.com/cpoisson/reachy-mini-santa-factory), a Christmas game
+hosted by the Reachy Mini robot.
+
+## Licences
+
+- The page's code: MIT (\`LICENSE\`). three.js: MIT (\`vendor/LICENSE-three.txt\`).
+- \`assets/microduck.glb\`: adapted from the Micro Duck meshes of
+  [pollen-robotics/microduck_rl](https://github.com/pollen-robotics/microduck_rl), copyright Pollen
+  Robotics, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (\`assets/README.md\`).
+- \`factory/chorale/\`: a JavaScript port of the duck chorale of
+  [pollen-robotics/microduck](https://github.com/pollen-robotics/microduck), copyright Pollen
+  Robotics, Apache 2.0 (\`factory/chorale/LICENSE-APACHE\`).
+- The carols are in the public domain; the four-part MIDI arrangements in \`assets/\` are the game's own.
+`,
+);
+console.log(`${files.length + LANGS.length + 3} files in ${relative(process.cwd(), OUT) || OUT}`);
