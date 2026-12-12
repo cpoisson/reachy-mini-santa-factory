@@ -7,7 +7,7 @@
 /** Scenes the engine plays, with the numbers each one needs in Story and solo. */
 const NEEDS = {
   mail: ["letters"],
-  machine: ["toys"],
+  machine: [],
   wrap: ["rounds"],
   sleigh: ["rows"],
   flight: ["houses"],

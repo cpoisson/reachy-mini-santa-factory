@@ -250,38 +250,69 @@ test("a name shown on two picks is ambiguous: no pick; another word said still c
   assert.equal(shownNames({ red: "bear" }, {}), null, "no word for the part: nothing nameable");
 });
 
-test("by voice with the engine: the machine game played by naming the parts makes the toys asked for", T, async () => {
-  const { toyWords } = packOf("fr");
+// ---- the machine: a gear named by its size --------------------------------------------------------
+// What a child says for a gear the machine shows, in each language (besides the pack's words).
+const GEARS_SAID = {
+  fr: { small: ["le tout petit", "la petite"], medium: ["le moyen", "la moyenne"], big: ["le gros", "le plus grand", "l'énorme"] },
+  en: { small: ["the little one", "the tiny one"], medium: ["the medium one"], big: ["the biggest", "the large one"] },
+  de: { small: ["das Kleine", "das kleinste"], medium: ["das mittelgroße"], big: ["das Große", "das größte"] },
+  es: { small: ["el pequeño", "el chiquito"], medium: ["el mediano"], big: ["el grande", "el más grande"] },
+  pt: { small: ["a pequena", "a pequenina"], medium: ["a média"], big: ["a grande", "a enorme"] },
+};
+const LAYOUTS = [{ red: "small", green: "medium", yellow: "big" }, { red: "big", green: "small", yellow: "medium" }];
+
+for (const lang of LANGS) {
+  test(`${lang}: at the machine, a gear named by its size goes to its place; the places still work`, () => {
+    const picks = picksOf(lang);
+    const { gearWords } = packOf(lang);
+    for (const layout of LAYOUTS) {
+      const shown = shownNames(layout, gearWords);
+      for (const [id, size] of Object.entries(layout)) {
+        for (const said of [...GEARS_SAID[lang][size], ...gearWords[size]]) {
+          assert.deepEqual(actionToInput({ type: "pick", id: said }, { picks, shown }), { type: "pick", id }, `${lang} « ${said} »`);
+        }
+      }
+      for (const [id, phrases] of Object.entries(SAID[lang])) {
+        for (const said of phrases) assert.equal(pickOf(said, withShown(picks, shown)), id, `${lang} « ${said} »`);
+      }
+    }
+    assert.equal(actionToInput({ type: "pick", id: gearWords.big[0] }, { picks }), null, "nothing shown: no gear name");
+  });
+}
+
+test("by voice with the engine: the gear puzzle played by naming the sizes", T, async () => {
+  const { gearWords } = packOf("fr");
   const content = makeContent({ settings: { playMode: "voice" } });
   content.picks = picksOf("fr");
-  const wanted = { head: "rabbit", body: "stripes", feet: "flippers" };
-  const pickOfPart = (slot) => Object.entries(TOYS.parts[slot]).find(([, part]) => part === wanted[slot])[0];
   const said = [];
-  const byName = (sim, right) => {
-    const slot = sim.state.stage;
-    if (right?.type !== "pick" || !slot) return undefined;
-    const word = NAMED.fr[wanted[slot]][0];
+  const bySize = (sim, right) => {
+    const offer = sim.state.offer;
+    if (right?.type !== "pick" || !offer) return undefined;
+    const word = gearWords[offer[right.id]][0];
     said.push(word);
-    return actionToInput({ type: "pick", id: word }, { picks: content.picks, shown: shownNames(TOYS.parts[slot], toyWords) }) ?? ABORT;
+    return actionToInput({ type: "pick", id: word }, { picks: content.picks, shown: shownNames(offer, gearWords) }) ?? ABORT;
   };
-  const f = await play({ script: [bot({ menu: MODE_KEYS.machine, stopAfter: "machine_done", wrong: byName })] }, content);
-  assert.ok(said.includes("lapin") && said.includes("les rayures") && said.includes("les palmes"), said.join(", "));
-  const fed = f.log.filter((e) => e.name === "factory.machineFeed").map((e) => e.args);
-  assert.ok(fed.length >= 3);
-  for (const [slot, pick] of fed) assert.equal(pick, pickOfPart(slot), `${slot}: ${pick}`);
+  const f = await play({ script: [bot({ menu: MODE_KEYS.machine, stopAfter: "machine_done", wrong: bySize })] }, content);
+  assert.deepEqual([...new Set(said)].sort(), ["le grand", "le moyen", "le petit"], said.join(", "));
+  const pegs = f.log.find((e) => e.name === "factory.machineGears").args[0];
+  const offers = f.log.filter((e) => e.name === "factory.machineOffer" && e.args[1]).map((e) => e.args[1]);
+  const fits = f.log.filter((e) => e.name === "factory.machineFit").map((e) => e.args);
+  assert.equal(fits.length, 3);
+  for (const [i, pick] of fits) assert.equal(offers[i][pick], pegs[i]);
 });
 
 test("by voice, the guide is told what to have the children say, in phrases long enough to be heard", () => {
   const guide = JSON.parse(readFileSync(new URL("../content/fr/guide.json", import.meta.url), "utf8"));
-  const { go, toyWords } = packOf("fr");
+  const { go, toyWords, gearWords } = packOf("fr");
   const opts = { page: guide.page, go, toyWords };
   assert.match(voiceDetail("door_ask", opts), /« abracadabra »/);
   assert.match(voiceDetail("machine_go", opts), /abracadabra/);
   assert.match(voiceDetail("mail_find", opts), /« à gauche », « au milieu » ou « à droite »/);
   assert.equal(voiceDetail("mail_bad", opts), voiceDetail("mail_find", opts), "after a wrong sack, the child picks again");
-  assert.match(voiceDetail("machine_head", { ...opts, shown: TOYS.parts.head }), /le nounours à gauche, le lapin au milieu, le dragon à droite/);
-  assert.match(voiceDetail("machine_feet", { ...opts, shown: TOYS.parts.feet }), /les roulettes à gauche, la fusée au milieu, les palmes à droite/);
-  assert.equal(voiceDetail("machine_head", opts), voiceDetail("mail_find", opts), "nothing shown known: the places");
+  const words = { ...opts, toyWords: gearWords };
+  assert.match(voiceDetail("machine_gear", { ...words, shown: { red: "big", green: "small", yellow: "medium" } }), /le grand à gauche, le petit au milieu, le moyen à droite/);
+  assert.match(voiceDetail("machine_gear_big", { ...words, shown: { red: "small", green: "medium", yellow: "big" } }), /le petit à gauche, le moyen au milieu, le grand à droite/);
+  assert.equal(voiceDetail("machine_gear", words), voiceDetail("mail_find", opts), "nothing shown known: the places");
   for (const category of ["mail_good", "machine_toy", "idle", "arrival", "turn"]) assert.equal(voiceDetail(category, opts), null, category);
   assert.equal(voiceDetail("door_ask", { ...opts, page: {} }), null, "a pack without the texts: nothing added");
 });
