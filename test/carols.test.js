@@ -53,14 +53,14 @@ test("each carol opens with a solo, then the whole choir answers with the same t
   }
 });
 
-test("the piece is one setting: We Wish You a Merry Christmas by default, an unknown name sings it", () => {
-  assert.equal(DEFAULT_CHOIR_PIECE, "we_wish_you");
-  assert.equal(SETTINGS.choirPiece, "we_wish_you");
+test("the piece is one setting: Jingle Bells by default, an unknown name sings it", () => {
+  assert.equal(DEFAULT_CHOIR_PIECE, "jingle_bells");
+  assert.equal(SETTINGS.choirPiece, "jingle_bells");
   const io = { factory: {}, signal: new AbortController().signal };
-  assert.equal(createContext(io, { settings: {} }).settings.choirPiece, "we_wish_you");
-  assert.equal(choirPiece("jingle_bells"), "jingle_bells");
+  assert.equal(createContext(io, { settings: {} }).settings.choirPiece, "jingle_bells");
+  assert.equal(choirPiece("we_wish_you"), "we_wish_you");
   assert.equal(choirPiece("les_anges"), "les_anges");
-  assert.equal(choirPiece("silent_night"), "we_wish_you");
-  assert.equal(choirPiece(undefined), "we_wish_you");
-  assert.equal(choirPiece("toString"), "we_wish_you");
+  assert.equal(choirPiece("silent_night"), "jingle_bells");
+  assert.equal(choirPiece(undefined), "jingle_bells");
+  assert.equal(choirPiece("toString"), "jingle_bells");
 });
