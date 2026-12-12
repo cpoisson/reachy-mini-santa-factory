@@ -109,7 +109,7 @@ export function createContext(io, content) {
   function fill(text, vars = {}) {
     return text.replace(/\{(\w+)\}/g, (m, key) => {
       if (key === "numero") return numberWords(vars.numero ?? st.turn, numbers);
-      if (key === "record" || key === "nombre") return vars[key] != null ? numberWords(vars[key], numbers) : m;
+      if (key === "nombre") return vars[key] != null ? numberWords(vars[key], numbers) : m;
       return vars[key] != null ? String(vars[key]) : m;
     });
   }
@@ -179,6 +179,13 @@ export function createContext(io, content) {
   };
 
   // ---- input ----------------------------------------------------------------------
+  // A scene with `voice: false` (content/scenes.json) is played with the keyboard and the mouse
+  // only: every wait tells the io so (`voice: false`), and the io keeps the microphone closed and
+  // takes no voice action for it (web/voice-play.js).
+  let voice = true;
+  /** Whether the children may play the current scene by voice. */
+  const setVoice = (on) => { voice = on !== false; };
+  const nextInput = (options) => io.nextInput(voice ? options : { ...options, voice: false });
   const touch = () => { st.quiet = 0; st.quietMs = 0; };
   async function silence() {
     st.quiet++;
@@ -206,7 +213,7 @@ export function createContext(io, content) {
   async function drain({ menu = true } = {}) {
     let sawMenu = false;
     for (let i = 0; i < MAX_DRAIN; i++) {
-      const x = await guard(io.nextInput({ timeoutMs: 0 }));
+      const x = await guard(nextInput({ timeoutMs: 0 }));
       if (!x) break;
       touch();
       if (x.type === "menu") sawMenu = true;
@@ -217,19 +224,21 @@ export function createContext(io, content) {
   /**
    * Waits for an accepted input; the others are ignored. After idleMs of silence, a reminder, then
    * the wait goes on; at the third in a row, back to the title screen. `menu`: true leaves for the
-   * menu, false ignores the request, "return" hands it to the caller.
+   * menu, false ignores the request, "return" hands it to the caller. `onIdle()` is called at each
+   * reminder, just before its line (a hint on screen).
    */
-  async function awaitInput(accept, { idle = "idle", menu = true, prompt = null, verdict = null } = {}) {
+  async function awaitInput(accept, { idle = "idle", menu = true, prompt = null, verdict = null, onIdle = null } = {}) {
     const own = verdict ?? ((x) => (accept(x) ? "ok" : "not_now"));
     const judge = (x) => (x?.type === "menu" ? (menu === true ? "ok" : "not_now") : own(x));
     if (prompt) fx("setPrompt", prompt);
     try {
       for (;;) {
         if ((await drain({ menu })) && menu === "return") return { type: "menu" };
-        const x = await guard(io.nextInput({ timeoutMs: idleMs, verdict: judge }));
+        const x = await guard(nextInput({ timeoutMs: idleMs, verdict: judge }));
         if (!x) {
           // An input refused during the wait was kept by the io: it is no silence.
           if ((await drain({ menu })) && menu === "return") return { type: "menu" };
+          try { onIdle?.(); } catch { /* a failing hint never blocks the game */ }
           await say(idle);
           await silence();
           continue;
@@ -287,7 +296,7 @@ export function createContext(io, content) {
       }
       if (queue.length === 0) break;
       const wait = Math.max(1, Math.ceil(queue[0].t - elapsed()));
-      const x = await guard(io.nextInput({ timeoutMs: wait, verdict }));
+      const x = await guard(nextInput({ timeoutMs: wait, verdict }));
       if (!x) {
         const quiet = elapsed() - quietFrom;
         quietFrom = elapsed();
@@ -327,6 +336,7 @@ export function createContext(io, content) {
     io, factory, content, signal, settings, players, idleMs, pickIds, st, slow, now,
     guard, dispose, randInt, randomItem, together, act, fx, look, say, sometimes, chatter, hush, fill,
     turn, awaitInput, pick, go, timeline, drain, endOfRound, touch, noteSilence, load, save, cleanScene,
+    nextInput, setVoice,
     Quit, ToMenu, ToTitle,
     toyName: (toy) => toyName(toy, content.toyNames),
     partName: (slot, pick) => partName(slot, pick, content.toyNames),

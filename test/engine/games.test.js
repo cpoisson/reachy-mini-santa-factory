@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeContent, play, bot, limited, PICK, GO, MENU, MODE, MODE_KEYS, WAIT, ABORT, seeded, flightTarget } from "./fixtures.js";
+import { makeContent, play, bot, limited, PICK, PULL, GO, MENU, MODE, MODE_KEYS, WAIT, ABORT, seeded, flightTarget } from "./fixtures.js";
 import { followSack, mailLevel } from "../../web/engine/mail.js";
 import { MAX_TOYS } from "../../web/engine/machine.js";
-import { offBeat } from "../../web/engine/wrap.js";
-import { swingPeriod, landing } from "../../web/engine/sleigh.js";
+import { ODDITIES, WHEEL_GAGS, MAX_HINT, levelOf } from "../../web/engine/wrap.js";
+import { SHAPES, HELPERS, landing, options, stack, makeLoad } from "../../web/engine/sleigh.js";
 
 const unhandled = [];
 process.on("unhandledRejection", (e) => unhandled.push(e));
@@ -14,6 +14,7 @@ const T = { timeout: 5000 };
 const idx = (arr, x, from = 0) => arr.indexOf(x, from);
 const count = (arr, x) => arr.filter((y) => y === x).length;
 const shown = (calls) => calls.filter(([x]) => x !== null && x !== false); // what is put on screen, not the clearing
+const PICKS = ["red", "green", "yellow"];
 const others = (id) => ["red", "green", "yellow"].filter((x) => x !== id);
 const GAMES = ["mail", "machine", "wrap", "sleigh", "flight"];
 const voice = () => makeContent({ settings: { playMode: "voice" } });
@@ -36,7 +37,6 @@ const story = (options = {}, content = makeContent()) =>
 for (const id of GAMES) {
   test(`${id}: played to the end alone, with its intro and its party`, T, async () => {
     const c = makeContent();
-    scene(c, "wrap").solo.rounds = 4; // alone, wrap has no end: here it has
     const f = await solo(id, {}, c);
     assert.ok(f.cats().includes(`${id}_intro`));
     assert.ok(f.cats().includes(`${id}_done`));
@@ -64,7 +64,7 @@ test("the Story goes through every scene in order, and ends on the menu", T, asy
 test("a Story played with random keys at random times always reaches its end (autoplay)", T, async () => {
   for (let seed = 1; seed <= 12; seed++) {
     const r = seeded(1000 + seed);
-    const keys = [PICK("red"), PICK("green"), PICK("yellow"), GO];
+    const keys = [PICK("red"), PICK("green"), PICK("yellow"), GO, PULL(0.3), PULL(1)];
     let chose = false;
     // like ?autoplay: a key the wait accepts, now and then nothing for a while
     const monkey = (sim) => {
@@ -73,7 +73,7 @@ test("a Story played with random keys at random times always reaches its end (au
       const ok = keys.filter((k) => !sim.verdict || sim.verdict(k) === "ok");
       return r() < 0.25 || ok.length === 0 ? WAIT(1e9) : ok[Math.floor(r() * ok.length)];
     };
-    const f = await play({ script: [monkey], random: seeded(seed), drop: () => r() * 2 - 1 });
+    const f = await play({ script: [monkey], random: seeded(seed) });
     assert.ok(f.cats().includes("bye"), `seed ${seed}`);
     assert.ok(f.log.length < 20000, `seed ${seed}: no runaway`);
   }
@@ -315,180 +315,344 @@ test("machine: alone, the duck's gag only comes now and then", T, async () => {
   assert.equal(once.calls("duck").filter(([g]) => g === "pull_lever").length, 1);
 });
 
-// ---- wrap: memory in rhythm -------------------------------------------------------------------
+// ---- wrap: spot the odd parcel ----------------------------------------------------------------
 
-test("wrap: the beat starts, the papers are shown one per beat, then repeated; the sequence grows; the record follows", T, async () => {
+const PLACES = ["red", "green", "yellow"];
+const LEVEL = Object.fromEntries(ODDITIES.map((o) => [o.id, o.level]));
+/** A child who first shows `n` parcels that are not the odd one, at each round. */
+const misses = (n) => {
+  let round = -1, done = 0;
+  return (sim, right) => {
+    if (sim.state.oddAt == null || right?.type !== "pick") return undefined;
+    const runs = sim.state.round;
+    if (runs !== round) { round = runs; done = 0; }
+    const left = sim.state.picks.map((p) => p.id ?? p).filter((id) => id !== right.id);
+    return done++ < n && left.length ? PICK(left[0]) : undefined;
+  };
+};
+
+test("wrap: three rounds in Story, a different oddity each, subtler each time, on a place of the game", T, async () => {
   const f = await story();
-  assert.equal(f.calls("wrapShow").length, 2 + 3 + 4);
-  assert.deepEqual(f.calls("wrapFinish"), [[true], [true], [true]]);
-  assert.equal(f.calls("wrapAdd").length, 9);
-  assert.deepEqual(f.calls("wrapAdd").map(([p]) => p).slice(0, 2), f.calls("wrapShow").map(([p]) => p).slice(0, 2));
-  assert.ok(f.calls("wrapAdd").every(([, onBeat]) => typeof onBeat === "boolean"));
+  const runs = f.calls("wrapRun");
+  assert.equal(runs.length, 3);
+  assert.equal(new Set(runs.map(([odd]) => odd)).size, 3);
+  assert.deepEqual(runs.map(([odd]) => LEVEL[odd]), [1, 2, 3]);
+  assert.ok(runs.every(([, place]) => PLACES.includes(place)));
+  assert.equal(f.calls("wrapReveal").length, 3);
+  assert.equal(f.calls("wrapPerfect").length, 0);
+  const cats = f.cats();
+  assert.equal(count(cats, "wrap_which"), 3);
+  assert.deepEqual(cats.filter((c) => c.startsWith("wrap_odd_")), runs.map(([odd]) => `wrap_odd_${odd}`));
   const t = f.trace();
-  const beat = t.indexOf("factory.wrapBeat");
-  assert.ok(beat < t.findIndex((x) => x.startsWith("factory.wrapShow")));
-  assert.deepEqual(f.calls("wrapBeat")[0], [800]);
-  assert.deepEqual(f.calls("wrapBeat").at(-1), [null]);
-  assert.ok(f.calls("setObjective").some(([o]) => o?.hidden === true));
-  assert.deepEqual(f.calls("setRecord").at(-1), [4]);
-  assert.equal(f.storeValue("santa.wrapRecord"), 4);
-  assert.ok(f.says().some((s) => s.startsWith("wrap_record") && s.endsWith("four")));
+  assert.ok(t.findIndex((x) => x.startsWith("factory.wrapRun")) < idx(t, "say:wrap_which"));
+  assert.ok(idx(t, "say:wrap_which") < idx(t, "factory.wrapReveal"));
 });
 
-test("wrap: a right paper close to the beat earns a star; off the beat it is still right", T, async () => {
-  // all papers red; the presses come 4 beats after the beat started, then half a beat later
-  const f = await play({ script: [MODE("4"), PICK("red"), WAIT(400), PICK("red"), ABORT], random: () => 0, speechMs: 1600 });
-  assert.deepEqual(f.calls("wrapAdd"), [["red", true], ["red", false]]);
-  assert.deepEqual(f.calls("wrapFinish"), [[true]]);
-  // every paper on the beat: the rhythm line
-  const g = await play({ script: [MODE("4"), PICK("red"), WAIT(800), PICK("red"), ABORT], random: () => 0, speechMs: 1600 });
-  assert.deepEqual(g.calls("wrapAdd"), [["red", true], ["red", true]]);
-  assert.ok(g.cats().includes("wrap_rhythm"));
-  assert.equal(offBeat(1000, 0, 800), 200);
-  assert.equal(offBeat(1500, 0, 800), 100);
-  assert.equal(offBeat(-100, 0, 800), 100);
+test("wrap: the pool holds at least eight oddities, three levels, and the levels rise", () => {
+  assert.ok(ODDITIES.length >= 8);
+  for (const level of [1, 2, 3]) assert.ok(ODDITIES.filter((o) => o.level === level).length >= 2);
+  assert.deepEqual([0, 1, 2].map((r) => levelOf(r, 3)), [1, 2, 3]);
+  assert.deepEqual([0, 1, 2, 3, 4].map((r) => levelOf(r, 5)), [1, 1, 2, 2, 3]);
+  assert.equal(levelOf(0, 1), 1);
 });
 
-test("wrap: played by voice, the beat is slower and every right paper is on it", T, async () => {
-  const f = await play({ script: [MODE("4"), PICK("red"), WAIT(400), PICK("red"), ABORT], random: () => 0, speechMs: 1600 }, voice());
-  assert.deepEqual(f.calls("wrapBeat")[0], [1000]);
-  assert.deepEqual(f.calls("wrapAdd"), [["red", true], ["red", true]]);
+test("wrap: the odd parcel lands on every place over the games", T, async () => {
+  const places = new Set();
+  for (let seed = 1; seed <= 12; seed++) {
+    const f = await solo("wrap", { io: { random: seeded(seed) } });
+    for (const [, place] of f.calls("wrapRun")) places.add(place);
+    assert.ok(f.calls("wrapRun").every(([odd]) => odd in LEVEL));
+  }
+  assert.deepEqual([...places].sort(), [...PLACES].sort());
 });
 
-test("wrap: a wrong paper pops into confetti, funny and never sad; the next child restarts short; the record is kept", T, async () => {
-  const f = await story({ bot: { wrong: (sim, right) => (sim.state.shown.length === 3 && sim.state.added.length === 0 ? PICK(others(right.id)[0]) : undefined) } });
-  assert.deepEqual(f.calls("wrapFinish"), [[true], [false], [true]]);
-  assert.equal(f.calls("wrapShow").length, 2 + 3 + 2);
-  assert.equal(count(f.cats(), "wrap_oops"), 1);
-  assert.deepEqual(f.calls("setRecord").filter(([n]) => n !== null).at(-1), [2]);
-  assert.equal(f.storeValue("santa.wrapRecord"), 2);
+test("wrap: a parcel that was not the odd one is perfect: no blame, the hint grows, the round goes on", T, async () => {
+  const f = await story({ bot: { wrong: misses(1) } });
+  assert.equal(f.calls("wrapRun").length, 3);
+  assert.equal(f.calls("wrapPerfect").length, 3);
+  assert.equal(f.calls("wrapReveal").length, 3);
+  assert.equal(count(f.cats(), "wrap_perfect"), 3);
   assert.ok(f.cats().includes("wrap_done"));
-  assert.equal(f.calls("wrapAdd").length, 2 + 0 + 2);
-});
-
-test("wrap: an old record is shown, and only a longer sequence beats it", T, async () => {
-  const f = await story({ io: { store: { "santa.wrapRecord": 5 } } });
-  assert.deepEqual(f.calls("setRecord")[0], [5]);
-  assert.equal(f.storeValue("santa.wrapRecord"), 5);
-  assert.equal(count(f.cats(), "wrap_record"), 0);
-  const beaten = await story({ io: { store: { "santa.wrapRecord": 3 } } });
-  assert.equal(beaten.storeValue("santa.wrapRecord"), 4);
-});
-
-test("wrap: the sequence stops growing at max", T, async () => {
-  const c = makeContent();
-  scene(c, "wrap").story.rounds = 5;
-  scene(c, "wrap").max = 3;
-  const f = await story({}, c);
-  assert.equal(f.calls("wrapShow").length, 2 + 3 + 2 + 3 + 2);
-});
-
-test("wrap: the duck gets wrapped once, not on the first present", T, async () => {
-  const f = await story();
   const t = f.trace();
-  assert.equal(count(t, "factory.duck:wrapped"), 1);
-  assert.ok(idx(t, "factory.duck:wrapped") > idx(t, "factory.wrapFinish"));
-  assert.equal(count(t, "say:duck_wrapped"), 1);
+  const run = t.findIndex((x) => x.startsWith("factory.wrapRun"));
+  const perfect = t.findIndex((x) => x.startsWith("factory.wrapPerfect"));
+  assert.ok(run < perfect && perfect < idx(t, "factory.wrapReveal"));
+  assert.deepEqual(f.calls("wrapHint"), [[1], [1], [1]]);
+  // the parcel that left is no longer offered
+  const [gone] = f.calls("wrapPerfect")[0];
+  const after = f.log.slice(f.log.findIndex((e) => e.name === "factory.wrapPerfect"));
+  const offered = after.find((e) => e.name === "factory.setPicks" && e.args[0]);
+  assert.ok(!offered.args[0].map((p) => p.id ?? p).includes(gone));
 });
 
-test("wrap: alone, rounds go on without end (until Escape), and Escape stops the beat", T, async () => {
-  const f = await play({ script: [MODE("4"), limited(bot(), 60), MENU, ABORT] });
-  assert.ok(f.calls("wrapFinish").length > 5);
-  assert.ok(!f.cats().includes("wrap_done"));
-  assert.deepEqual(f.calls("wrapBeat").at(-1), [null]);
+test("wrap: two perfect parcels, then the odd one is the only one left", T, async () => {
+  const f = await solo("wrap", { bot: { wrong: misses(2) } });
+  const runs = before(f, "wrapRun", "wrap_done").length;
+  assert.equal(before(f, "wrapPerfect", "wrap_done").length, runs * 2);
+  assert.equal(before(f, "wrapReveal", "wrap_done").length, runs);
+  assert.deepEqual(f.calls("wrapHint").slice(0, 2), [[1], [2]]);
+  assert.ok(f.calls("wrapHint").every(([n]) => n >= 1 && n <= MAX_HINT));
 });
 
-// ---- sleigh: the crane ----------------------------------------------------------------------
-
-test("sleigh: a present swings, Go drops it; square on the pile; the crane gets faster as the pile grows", T, async () => {
-  const f = await solo("sleigh");
-  const swings = before(f, "sleighSwing", "sleigh_done");
-  assert.equal(swings.length, 10);
-  assert.ok(swings.every(([size]) => [1, 2, 3].includes(size)));
-  assert.deepEqual(swings.map(([, ms]) => ms), Array.from({ length: 10 }, (_, pile) => swingPeriod({ periodMs: 2400, fastest: 0.6 }, pile, 0)));
-  assert.ok(swings[9][1] < swings[0][1]);
-  assert.equal(f.calls("sleighDrop").length, 10);
-  assert.ok(f.calls("sleighLand").every(([kind, lean]) => kind === "perfect" && lean === 0));
-  assert.equal(count(f.cats(), "sleigh_perfect"), 10);
-  assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 10, total: 10 }]);
-  assert.equal(f.calls("sleighReady").length, 1);
-  assert.equal(count(f.cats().slice(0, f.cats().indexOf("sleigh_done")), "sleigh_go"), 1); // said for the first present only
-  assert.deepEqual(shown(f.calls("setPicks")), []); // Go is the only input
+test("wrap: a silence makes the odd parcel move more, up to the biggest hint, and nothing ever ends the round", T, async () => {
+  let waited = 0;
+  const f = await solo("wrap", { bot: { silent: (sim) => sim.state.oddAt != null && sim.state.round === 1 && waited++ < 6 } });
+  const first = f.log.findIndex((e) => e.name === "factory.wrapReveal");
+  const hints = f.log.slice(0, first).filter((e) => e.name === "factory.wrapHint").map((e) => e.args[0]);
+  assert.deepEqual(hints.slice(0, 3), [1, 2, 3]);
+  assert.ok(hints.every((n) => n <= MAX_HINT));
+  assert.ok(count(f.cats(), "wrap_hint") >= 3);
+  assert.equal(before(f, "wrapReveal", "wrap_done").length, 5);
+  assert.ok(f.cats().includes("wrap_done"));
 });
 
-test("sleigh: the landing: perfect, ok, slip", () => {
-  assert.equal(landing(0.2), "perfect");
-  assert.equal(landing(-0.21), "ok");
-  assert.equal(landing(0.6), "ok");
-  assert.equal(landing(-0.61), "slip");
-  assert.equal(landing(0.8, { perfect: 0.3, ok: 0.85 }), "ok");
+test("wrap: no line of the game blames, and the wrong parcel gets its applause before the next try", T, async () => {
+  const f = await story({ bot: { wrong: misses(1) } });
+  const t = f.trace();
+  const at = t.findIndex((x) => x.startsWith("factory.wrapPerfect"));
+  assert.ok(t.slice(at, at + 4).includes("say:wrap_perfect"));
+  assert.ok(!f.cats().some((c) => /oops|bad|wrong|lost/.test(c) && c.startsWith("wrap")));
 });
 
-test("sleigh: picks do nothing, only Go drops", T, async () => {
-  const f = await play({ script: [MODE("5"), PICK("red"), PICK("yellow"), GO, ABORT] });
+test("wrap: one wheel gag per game, never on the first round", T, async () => {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const f = await story({ io: { random: seeded(seed) } });
+    const gags = f.calls("duck").map(([g]) => g).filter((g) => WHEEL_GAGS.includes(g));
+    assert.equal(gags.length, 1);
+    const t = f.trace();
+    const at = idx(t, `factory.duck:${gags[0]}`);
+    assert.ok(at > idx(t, "factory.wrapReveal"));
+    assert.equal(count(f.cats(), `duck_${gags[0]}`), 1);
+  }
+});
+
+test("wrap: alone, five rounds, then the party; Escape leaves at any time", T, async () => {
+  const f = await solo("wrap");
+  const runs = before(f, "wrapRun", "wrap_done");
+  assert.equal(runs.length, 5);
+  assert.equal(new Set(runs.map(([odd]) => odd)).size, 5);
+  assert.ok(f.cats().includes("wrap_done"));
+  const g = await play({ script: [MODE("4"), MENU, ABORT] });
+  assert.ok(!g.cats().includes("wrap_done"));
+});
+
+// ---- sleigh: the present puzzle -------------------------------------------------------------
+
+/** Where the presents of a load go in the bay they were cut from: the pick of each one, in order. */
+const solution = (load) => load.map(({ shape, col }) => (SHAPES[shape].length > 1 ? (col === 0 ? "red" : "yellow") : PICKS[col]));
+/** A bot option: the child who puts each present where it belongs (the load of a constant random). */
+const solver = (rows, r) => {
+  const places = solution(makeLoad(rows, (n) => Math.min(n - 1, Math.floor(r * n))));
+  return { bot: { place: () => places.shift() }, io: { random: () => r } };
+};
+/** The bay of a run, rebuilt from what the factory was told: the holes filled and the heights at the end. */
+const bay = (f, until = "sleigh_done") => {
+  let heights = [0, 0, 0], holes = 0, piece = null;
+  const end = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === until);
+  for (const e of f.log.slice(0, end < 0 ? undefined : end)) {
+    if (e.name === "factory.sleighPiece") piece = { shape: e.args[0], offered: e.args[1] };
+    if (e.name === "factory.sleighDrop") {
+      const at = piece.offered.find((o) => o.pick === e.args[0]);
+      holes += landing(heights, piece.shape, at.col, 99).holes.length;
+      heights = stack(heights, piece.shape, at.col, at.row);
+    }
+  }
+  return { heights, holes };
+};
+
+test("sleigh: every load is cut out of a full bay: dropped where it belongs, in order, it leaves no hole", () => {
+  for (const rows of [1, 2, 3, 4, 5]) {
+    for (let seed = 1; seed <= 400; seed++) {
+      const r = seeded(seed);
+      const load = makeLoad(rows, (n) => Math.floor(r() * n));
+      let heights = [0, 0, 0];
+      for (const { shape, col, row } of load) {
+        const at = landing(heights, shape, col, rows);
+        assert.deepEqual(at, { row, holes: [], fits: true }, `rows ${rows} seed ${seed}`);
+        // the place it belongs to is one of the places offered
+        assert.ok(options(heights, shape, rows, PICKS).some((o) => o.col === col), `rows ${rows} seed ${seed}`);
+        heights = stack(heights, shape, col, row);
+      }
+      assert.deepEqual(heights, [rows, rows, rows], `rows ${rows} seed ${seed}`);
+      const cells = load.reduce((n, p) => n + SHAPES[p.shape].reduce((a, b) => a + b, 0), 0);
+      assert.equal(cells, 3 * rows);
+      if (rows === 4) assert.ok(load.length >= 6 && load.length <= 8 && new Set(load.map((p) => p.shape)).size >= 3, `seed ${seed}: ${load.length} presents`);
+    }
+  }
+});
+
+test("sleigh: where a present lands, the hole it leaves, the places offered", () => {
+  assert.deepEqual(landing([0, 0, 0], "big", 0, 4), { row: 0, holes: [], fits: true });
+  assert.deepEqual(landing([2, 0, 0], "wide", 0, 4), { row: 2, holes: [{ col: 1, row: 0 }, { col: 1, row: 1 }], fits: true });
+  assert.equal(landing([3, 3, 0], "tall", 0, 4).fits, false);
+  assert.equal(landing([0, 0, 0], "wide", 2, 4).fits, false); // it would stick out of the sleigh
+  // a present one column wide: left, middle, right
+  assert.deepEqual(options([0, 1, 2], "cube", 4, PICKS).map((o) => [o.pick, o.col, o.row]), [["red", 0, 0], ["green", 1, 1], ["yellow", 2, 2]]);
+  // a wide one: against the left side (red) or against the right side (yellow), never the middle
+  for (const shape of ["wide", "big", "ell", "jay"]) {
+    assert.deepEqual(options([0, 0, 0], shape, 4, PICKS).map((o) => [o.pick, o.col]), [["red", 0], ["yellow", 1]], shape);
+  }
+  // a place where it would stick out of the top is not offered
+  assert.deepEqual(options([4, 3, 2], "tall", 4, PICKS).map((o) => o.pick), ["yellow"]);
+  assert.deepEqual(options([4, 3, 3], "tall", 4, PICKS), []);
+  assert.deepEqual(stack([2, 0, 0], "ell", 0, 2), [4, 3, 0]);
+});
+
+test("sleigh: a pick aims, Go drops; every present where it belongs: full rows, no hole, the perfect bay", T, async () => {
+  for (const r of [0, 0.3, 0.5, 0.77, 0.99]) {
+    const f = await solo("sleigh", solver(4, r));
+    assert.deepEqual(f.calls("sleighBay")[0], [4]);
+    const pieces = before(f, "sleighPiece", "sleigh_done");
+    assert.ok(pieces.length >= 5, `${r}: ${pieces.length} presents`);
+    // the next present is announced, the last one has none
+    pieces.forEach(([, , next], i) => assert.equal(next, pieces[i + 1]?.[0] ?? null));
+    assert.equal(before(f, "sleighAim", "sleigh_done").length, pieces.length);
+    assert.equal(before(f, "sleighDrop", "sleigh_done").length, pieces.length);
+    assert.equal(f.calls("sleighFill").length, 0);
+    assert.equal(f.calls("sleighAside").length, 0);
+    assert.deepEqual(bay(f), { heights: [4, 4, 4], holes: 0 });
+    assert.deepEqual(before(f, "sleighRow", "sleigh_done").flatMap(([rows]) => rows), [0, 1, 2, 3]);
+    assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 4, total: 4 }]);
+    assert.equal(before(f, "sleighPerfect", "sleigh_done").length, 1);
+    const cats = f.cats().slice(0, f.cats().indexOf("sleigh_done"));
+    assert.equal(count(cats, "sleigh_perfect"), 1);
+    assert.equal(count(cats, "sleigh_where") + count(cats, "sleigh_side"), 1); // asked for the first present only
+    assert.equal(count(cats, "sleigh_go"), 1); // and Go explained once
+    assert.ok(count(cats, "sleigh_row") >= 1);
+    assert.equal(f.calls("sleighReady").length, 1);
+  }
+});
+
+test("sleigh: the same pick again drops too; Go before any aim, or a place not offered, does nothing", T, async () => {
+  const f = await play({ script: [MODE("5"), GO, PICK("red"), PICK("yellow"), PICK("yellow"), ABORT], random: () => 0 });
+  // (a constant random: the first present is a cube, offered everywhere)
+  assert.deepEqual(f.calls("sleighAim"), [["red"], ["yellow"]]);
+  assert.deepEqual(f.calls("sleighDrop"), [["yellow"]]);
+  assert.equal(f.ios("verdict").find(([x]) => x.type === "go")[1], "not_now");
+  // a constant random whose first present is a wide one
+  const r = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8].find((x) => SHAPES[makeLoad(4, (n) => Math.floor(x * n))[0].shape].length > 1);
+  const wide = await play({ script: [MODE("5"), PICK("green"), PICK("red"), GO, ABORT], random: () => r });
+  const [shape, offered] = wide.calls("sleighPiece")[0];
+  assert.ok(SHAPES[shape].length > 1);
+  assert.deepEqual(offered.map((o) => o.pick), ["red", "yellow"]);
+  assert.deepEqual(shown(wide.calls("setPicks"))[0], [["red", "yellow"]]);
+  assert.equal(wide.ios("verdict").find(([x]) => x.id === "green")[1], "not_now");
+  assert.deepEqual(wide.calls("sleighDrop"), [["red"]]);
+});
+
+test("sleigh: nothing is timed: a present waits as long as it takes", T, async () => {
+  const f = await play({ script: [MODE("5"), WAIT(10 * 60 * 1000), PICK("red"), WAIT(10 * 60 * 1000), GO, ABORT] });
+  assert.equal(f.calls("sleighPiece").length, 2); // the same present was still there, then the next one came
   assert.equal(f.calls("sleighDrop").length, 1);
-  assert.ok(f.ios("verdict").filter(([x]) => x.type === "pick").every(([, v]) => v === "not_now"));
 });
 
-test("sleigh: far off the present slips into the snow and comes back slower; the third time Comète guides it", T, async () => {
-  const offsets = [0.9, -0.95, 0.9];
-  const f = await play({ script: [MODE("5"), GO, GO, GO, ABORT], random: () => 0.5, drop: () => offsets.shift() ?? 0 });
-  assert.deepEqual(f.calls("sleighLand"), [["slip", 0], ["slip", 0], ["ok", 0.6 * 0.45]]);
-  const periods = f.calls("sleighSwing").map(([, ms]) => ms);
-  assert.deepEqual(periods.slice(0, 3), [2400, 3000, 3750]);
-  assert.equal(count(f.cats(), "sleigh_slip"), 2);
-  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 1, total: 10 }]);
+test("sleigh: a hole is never a failure: a helper fills it, the game goes on, the bay ends full and is celebrated", T, async () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    // a child who always answers the last place offered, whatever comes
+    const f = await solo("sleigh", { bot: { place: (p) => p.offered.at(-1).pick }, io: { random: seeded(seed) } });
+    const fills = before(f, "sleighFill", "sleigh_done");
+    const cats = f.cats().slice(0, f.cats().indexOf("sleigh_done"));
+    const b = bay(f);
+    assert.deepEqual(b.heights, [4, 4, 4], `seed ${seed}`);
+    assert.equal(fills.reduce((n, [holes]) => n + holes.length, 0), b.holes, `seed ${seed}`);
+    // the elf and the penguin take turns, each with its line
+    assert.deepEqual(fills.map(([, who]) => who), fills.map((_, i) => HELPERS[i % 2]), `seed ${seed}`);
+    assert.equal(count(cats, "sleigh_hole_elf") + count(cats, "sleigh_hole_penguin"), fills.length, `seed ${seed}`);
+    assert.equal(before(f, "sleighPerfect", "sleigh_done").length, b.holes === 0 ? 1 : 0, `seed ${seed}`);
+    assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 4, total: 4 }], `seed ${seed}`);
+    assert.equal(f.calls("sleighReady").length, 1, `seed ${seed}`);
+    assert.equal(f.calls("celebrate").length, 1, `seed ${seed}`);
+    // a present that fits nowhere any more is put aside, never forced in
+    assert.equal(count(cats, "sleigh_aside"), before(f, "sleighAside", "sleigh_done").length, `seed ${seed}`);
+    for (const [shape, offered] of before(f, "sleighPiece", "sleigh_done")) {
+      for (const o of offered) assert.ok(o.row + Math.max(...SHAPES[shape]) <= 4, `seed ${seed}`);
+    }
+  }
 });
 
-test("sleigh: the pile leans by where each present lands, the big ones more; too far, the top one slides off", T, async () => {
-  // size 3 every time, always a little to the right: 0.3, 0.6, 0.9 -> spill
-  const f = await solo("sleigh", { io: { random: () => 0.99, drop: () => 0.5 } });
-  const lands = f.calls("sleighLand");
-  assert.deepEqual(lands.slice(0, 3).map(([k, lean]) => [k, Math.round(lean * 100) / 100]), [["ok", 0.3], ["ok", 0.6], ["ok", 0.9]]);
-  assert.equal(f.calls("sleighSpill").length, 2); // at most twice a round
-  assert.equal(count(f.cats(), "sleigh_spill"), 2);
-  const t = f.trace();
-  assert.ok(idx(t, "factory.sleighSpill") > idx(t, "factory.sleighLand:ok"));
-  // after a spill the pile is straight again, and a present fewer is counted
-  const afterSpill = lands[3];
-  assert.equal(Math.round(afterSpill[1] * 100) / 100, 0.3);
-  assert.ok(f.calls("setCount").some(([c], i, all) => c && all[i - 1]?.[0] && c.n === all[i - 1][0].n - 1));
-  // the round still ends with every present on the pile
-  assert.deepEqual(before(f, "setCount", "sleigh_done").at(-1), [{ n: 10, total: 10 }]);
-  assert.equal(lands.length, 12);
+test("sleigh: a present that fits nowhere waits for the next trip, and small ones finish the bay", T, async () => {
+  let aside = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const f = await solo("sleigh", { bot: { place: (p) => p.offered.at(-1).pick }, io: { random: seeded(seed) } });
+    const pieces = before(f, "sleighPiece", "sleigh_done");
+    const put = pieces.filter(([, offered]) => offered.length === 0);
+    assert.equal(before(f, "sleighAside", "sleigh_done").length, put.length);
+    aside += put.length;
+  }
+  assert.ok(aside > 0);
 });
 
-test("sleigh: played by voice, the crane swings slower and forgives more", T, async () => {
-  const f = await play({ script: [MODE("5"), GO, ABORT], drop: () => 0.8 }, voice());
-  assert.equal(f.calls("sleighSwing")[0][1], 4400);
-  assert.equal(f.calls("sleighLand")[0][0], "ok");
-  const keys = await play({ script: [MODE("5"), GO, ABORT], drop: () => 0.8 });
-  assert.equal(keys.calls("sleighLand")[0][0], "slip");
+test("sleigh: played by voice, the place said is where it falls, at once: no Go, and the question each time", T, async () => {
+  const f = await solo("sleigh", solver(4, 0.5), voice());
+  const drops = before(f, "sleighDrop", "sleigh_done");
+  assert.ok(drops.length >= 6);
+  assert.equal(f.calls("sleighAim").length, 0);
+  assert.ok(!f.calls("setPrompt").some(([k]) => k === "go"));
+  const cats = f.cats().slice(0, f.cats().indexOf("sleigh_done"));
+  // three places for a narrow present, the two sides for a wide one
+  assert.equal(count(cats, "sleigh_where") + count(cats, "sleigh_side"), drops.length);
+  assert.ok(count(cats, "sleigh_where") > 0 && count(cats, "sleigh_side") > 0);
+  assert.equal(count(cats, "sleigh_go"), 0);
+  assert.equal(before(f, "sleighPerfect", "sleigh_done").length, 1);
 });
 
-test("sleigh: when all are loaded, the reindeer are harnessed; the duck hides in the sack once", T, async () => {
+test("sleigh: when the bay is full, the reindeer are harnessed; the duck is wrapped by mistake once", T, async () => {
   const f = await story();
   assert.equal(f.calls("sleighReady").length, 1);
-  assert.equal(count(f.cats(), "duck_sack"), 1);
-  assert.equal(f.calls("duck").filter(([g]) => g === "hide_in_sack").length, 1);
-  assert.equal(f.calls("sleighLand").length, 5);
+  assert.equal(count(f.cats(), "duck_parcel"), 1);
+  assert.equal(f.calls("duck").filter(([g]) => g === "parcel").length, 1);
+  assert.deepEqual(bay(f).heights, [4, 4, 4]);
+  const t = f.trace();
+  // the gag comes in the middle of the game, between two presents
+  assert.ok(idx(t, "factory.duck:parcel") > idx(t, "factory.sleighDrop:" + f.calls("sleighDrop")[0][0]));
+  assert.ok(idx(t, "factory.duck:parcel") < idx(t, "say:sleigh_done"));
 });
 
 // ---- flight ---------------------------------------------------------------------------------
 
-test("flight: Go fills the gauge, one step leaks every leakMs with no Go", T, async () => {
-  const f = await play({ script: [MODE("6"), GO, GO, WAIT(1500), GO, WAIT(1500), WAIT(1500), WAIT(1500)] });
-  const g = f.calls("flightCharge").map(([r]) => r);
-  assert.deepEqual(g, [0, 0.05, 0.1, 0.05, 0.1, 0.05, 0]);
-  assert.ok(f.calls("setPrompt").some(([k]) => k === "mash"));
-  assert.equal(count(f.cats(), "flight_charge"), 1);
-  assert.equal(f.calls("takeoff").length, 0);
+test("flight: the slingshot: a pull far enough takes off at once", T, async () => {
+  const f = await play({ script: [MODE("6"), PULL(0.9), ABORT] });
+  assert.deepEqual(f.calls("flightSling")[0], [{ max: 1, need: 0.7 }]);
+  assert.equal(f.calls("flightHop").length, 0);
+  assert.equal(f.calls("takeoff").length, 1);
+  assert.ok(f.calls("setPrompt").some(([k]) => k === "pull"));
+});
+
+test("flight: a weak pull is a funny hop, never a failure; each hop asks less, and it always takes off", T, async () => {
+  const f = await play({ script: [MODE("6"), PULL(0.1), PULL(0.4), PULL(0.2), PULL(0.16), ABORT] });
+  assert.deepEqual(f.calls("flightHop").map(([p]) => p), [0.1, 0.4, 0.2]);
+  assert.equal(count(f.cats(), "flight_hop"), 3);
+  // the elastic asks 0.7, then 0.5, 0.3; after the third hop any pull flies
+  assert.deepEqual(f.calls("flightSling").filter(([x]) => x).map(([x]) => x.need), [0.7, 0.5, 0.3, 0]);
+  assert.equal(f.calls("takeoff").length, 1);
+  assert.ok(!f.cats().some((c) => /fail|bad/.test(c)));
+});
+
+test("flight: any run of pulls, however weak, ends in take-off", T, async () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const random = seeded(seed);
+    const pulls = Array.from({ length: 4 }, () => PULL(0.05 + random() * 0.6));
+    const f = await play({ script: [MODE("6"), ...pulls, ABORT] });
+    assert.equal(f.calls("takeoff").length, 1, `seed ${seed}`);
+    assert.ok(f.calls("flightHop").length <= 3, `seed ${seed}`);
+  }
+});
+
+test("flight: the take-off and the sky ask nothing by voice and refuse what is said", T, async () => {
+  const f = await solo("flight", {}, voice());
+  const goTo = f.log.findIndex((e) => e.name === "factory.goTo" && e.args[0] === "flight");
+  const waits = f.log.slice(goTo).filter((e) => e.name === "nextInput" && e.args[0] > 0);
+  assert.ok(waits.length > 10);
+  assert.ok(waits.every((e) => e.args[1] === false));
+  // in another workshop, the voice is asked as usual
+  const m = await solo("mail", {}, voice());
+  assert.ok(m.log.filter((e) => e.name === "nextInput" && e.args[0] > 0).some((e) => e.args[1] === true));
 });
 
 test("flight: take-off, then the sky: stars, clouds and houses come down three lanes; every house delivered", T, async () => {
   const f = await story();
   const t = f.trace();
-  assert.equal(f.calls("flightCharge").at(-1)[0], 1);
+  assert.equal(f.calls("flightStretch").at(-1)[0], 1);
   assert.ok(idx(t, "factory.takeoff") < t.findIndex((x) => x.startsWith("factory.flightSpawn")));
   assert.ok(t.includes("factory.duck:ride") && t.includes("say:takeoff"));
   const spawns = f.calls("flightSpawn");
@@ -514,7 +678,7 @@ test("flight: a star or a cloud counts only in the sleigh's lane; a cloud is a l
     const s = sim.state;
     if (s.menu) return s.flying || sim.cats().includes("flight_intro") ? ABORT : MODE("6");
     if (sim.cats().includes("flight_done")) return ABORT;
-    if (s.prompt === "mash") return GO;
+    if (s.prompt === "pull") return PULL(1);
     if (s.flying && s.picks) {
       const cloud = s.objects.filter((o) => !o.done && o.kind === "cloud" && o.at >= sim.now()).sort((a, b) => a.at - b.at)[0];
       if (cloud && cloud.lane !== s.lane) return PICK(cloud.lane);
@@ -565,7 +729,8 @@ test("flight: nobody plays for long in the sky: reminders, then the title screen
   const c = makeContent();
   scene(c, "flight").solo.houses = 20;
   const f = await solo("flight", { bot: { silent: (sim) => sim.state.flying }, io: { title: true } }, c);
-  assert.equal(count(f.cats(), "idle"), 3);
+  // three silences in a row; a reminder that would talk over the sky's own lines is left out
+  assert.ok(count(f.cats(), "idle") >= 2);
   assert.equal(count(f.cats(), "back_to_title"), 1);
   assert.equal(f.ios("title").length, 1);
   assert.ok(f.cats().indexOf("idle") < f.cats().indexOf("back_to_title"));
@@ -578,14 +743,14 @@ test("flight: Escape in the sky goes back to the menu", T, async () => {
   assert.deepEqual(f.calls("setPicks").at(-1), [null]);
 });
 
-test("flight: played by voice, things come from further and the windows are wide", T, async () => {
+test("flight: in voice mode the flight keeps the pace of the keys; the slow pace still slows it", T, async () => {
   const f = await solo("flight", {}, voice());
   const spawns = f.calls("flightSpawn");
-  assert.ok(spawns.filter(([k]) => k === "house").every(([, , eta]) => eta === 7000));
-  assert.ok(spawns.filter(([k]) => k !== "house").every(([, , eta]) => eta === 4000));
-  const keys = await solo("flight");
-  assert.ok(keys.calls("flightSpawn").filter(([k]) => k === "house").every(([, , eta]) => eta === 4500));
+  assert.ok(spawns.filter(([k]) => k === "house").every(([, , eta]) => eta === 4500));
+  assert.ok(spawns.filter(([k]) => k !== "house").every(([, , eta]) => eta === 2500));
   assert.deepEqual(f.calls("flightDrop").filter(([ok]) => ok).length, 6);
+  const slow = await solo("flight", {}, makeContent({ settings: { playMode: "voice", pace: "slow" } }));
+  assert.ok(slow.calls("flightSpawn").filter(([k]) => k === "house").every(([, , eta]) => eta === 7000));
 });
 
 test("flight: the same random gives the same sky", T, async () => {
@@ -596,14 +761,16 @@ test("flight: the same random gives the same sky", T, async () => {
 
 // ---- finale ---------------------------------------------------------------------------------
 
-test("finale: the duck's letter and hat, Merry Christmas, the fireworks and the big text, the duck waves, bye", T, async () => {
+test("finale: the letter, the hat, the friends, the picture, Merry Christmas, the fireworks and the big text, bye", T, async () => {
   const f = await story();
   const t = f.trace();
   const i = idx(t, "factory.goTo:finale");
   assert.deepEqual(
-    t.slice(i).filter((x) => /^(say|factory\.(finale|duck:|goTo))/.test(x)),
-    ["factory.goTo:finale", "say:story_reveal", "say:story_earned", "say:story_hat", "factory.duck:wave", "say:story_report",
-      "say:merry_christmas", "factory.finale:merry_christmas A", "factory.duck:wave", "say:story_done", "say:bye", "say:menu"]
+    t.slice(i).filter((x) => /^(say|factory\.(finale|flock|duck:|goTo))/.test(x)),
+    ["factory.goTo:finale", "say:story_reveal", "say:story_wish", "say:story_alone", "factory.flock:alone", "say:story_earned",
+      "say:story_hat", "factory.duck:wave", "say:story_sack", "factory.flock:sack", "say:story_friends", "factory.flock:arrive",
+      "say:story_quack", "factory.flock:meet", "say:story_report", "factory.flock:dance", "say:photo", "factory.flock:photo",
+      "say:merry_christmas", "factory.finale:merry_christmas A", "say:story_done", "say:bye", "say:menu"]
       .map((x) => (x.startsWith("factory.finale:") ? t.find((y) => y.startsWith("factory.finale:")) : x)),
   );
   assert.ok(f.calls("finale")[0][0].startsWith("merry_christmas"));
@@ -637,7 +804,7 @@ test("rounds are the numbers of scenes.json", T, async () => {
   const f = await story({}, c);
   assert.equal(f.calls("mailLetter").length, 1);
   assert.equal(f.calls("machineRun").length, 1);
-  assert.equal(f.calls("sleighLand").length, 1);
+  assert.deepEqual(f.calls("sleighBay"), [[1]]);
   assert.equal(f.calls("flightSpawn").filter(([k]) => k === "house").length, 1);
-  assert.equal(f.calls("wrapFinish").length, 1);
+  assert.equal(f.calls("wrapRun").length, 1);
 });

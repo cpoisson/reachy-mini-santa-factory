@@ -404,3 +404,32 @@ test("voice play: when only voice play was lost, game.voice alone is sent again"
   await pause(20);
   assert.deepEqual(results(s.app), [{ id: "c1", ok: true }]);
 });
+
+test("voice play: what the machine shows goes to the app by name (game.options); keys send nothing", async () => {
+  const { app, robot } = setup({ config: VOICE_APP });
+  await robot.start({ lang: "fr", players: [], texts: fr, categories, voicePlay: true });
+  app.calls.length = 0;
+  const names = { red: ["le nounours", "ours"], green: ["le lapin"], yellow: ["le dragon", "dino"] };
+  assert.deepEqual(await robot.setShown(names), { ok: true });
+  assert.deepEqual(await robot.setShown(null), { ok: true });
+  assert.deepEqual(app.calls, [["game.options", { options: names }], ["game.options", { options: null }]]);
+  // An app without game.options: the page goes on (it resolves the names itself).
+  const old = setup({ config: VOICE_APP, handlers: { "game.options": undefined } });
+  await old.robot.start({ lang: "fr", players: [], texts: fr, categories, voicePlay: true });
+  assert.deepEqual(await old.robot.setShown(names), { ok: false });
+  const keys = setup({ config: VOICE_APP });
+  await keys.robot.start({ lang: "fr", players: [], texts: fr, categories, voicePlay: false });
+  assert.deepEqual(await keys.robot.setShown(names), { ok: false });
+  assert.equal(keys.app.methods().includes("game.options"), false);
+});
+
+test("a child starting to speak is told to the page (the wait starts its silence again)", async () => {
+  const { app, robot } = await started({ config: VOICE_APP });
+  let heard = 0;
+  robot.onSpeech(() => heard++);
+  app.notify("conversation.activity", { reason: "user_speech_started" });
+  app.notify("conversation.activity", { reason: "user_speech_stopped" });
+  app.notify("conversation.activity", { reason: "tool_result_ready" });
+  await pause(20);
+  assert.equal(heard, 1);
+});

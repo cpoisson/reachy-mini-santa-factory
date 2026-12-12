@@ -12,8 +12,8 @@
 // play() animates the body only (the factory moves `group` around the scene). Motions:
 // idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack, and on the ice
 // skate, spin, windmill, teeter, belly, bow (setSkates(on) puts his ice skates on); the gag names of the
-// contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever, wrapped,
-// hide_in_sack). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
+// contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever,
+// parcel). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
 // next play() and resolve after one cycle; the others resolve when they end, back to idle.
 
 import * as THREE from "three";
@@ -41,21 +41,22 @@ const ALIAS = {
   slide_in: "slide",
   fall_in_bag: "fall",
   pull_lever: "hang",
-  wrapped: "wiggle",
-  hide_in_sack: "hide",
+  parcel: "hang",
 };
 const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride", "climb", "skate", "spin", "windmill", "teeter", "belly"]);
 const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride: 1000, climb: 600, wave: 1500, fall: 900, wiggle: 1400, jump: 650, cheer: 1300, quack: 900, skate: 1100, spin: 500, windmill: 900, teeter: 400, belly: 400, bow: 1300 };
 // the primitive duck has no skating motions: the nearest of its own
 const PRIMITIVE = { skate: "slide", spin: "wiggle", windmill: "hang", teeter: "hang", belly: "fall", bow: "wave" };
 
-export function createDuck() {
+// `opts`, for the other ducks of the finale (flock.js): { model (a model or its promise, instead of
+// loading one), paint (the primitive duck's colour), scarf (its colour), seed (of the idle brain) }.
+export function createDuck(opts = {}) {
   const root = new THREE.Group();
   root.name = "micro-duck";
   const shadow = contactShadow(root, 1.5, 1.3, 0.6);
   const hop = group(root);
   const body = group(hop, { p: [0, 0.62, 0] });
-  const yellow = mat("#ffd21e", { roughness: 0.45 });
+  const yellow = mat(opts.paint ?? "#ffd21e", { roughness: 0.45 });
   const orange = mat("#ff9a1e", { roughness: 0.5 });
   const grey = mat("#8d97a6", { metalness: 0.35, roughness: 0.35 });
 
@@ -83,7 +84,7 @@ export function createDuck() {
   mesh(G.torus(0.4, Math.PI * 2, 16), mat("#e5343a"), { p: [0, 0.02, 0], s: [0.27, 0.27, 0.26], r: [Math.PI / 2, 0, 0], parent: hat });
   const pom = mesh(G.sphere(10), mat("#ffd21e", { metalness: 0.6, roughness: 0.3 }), { p: [0, 0.34, 0], s: 0.07, parent: tip });
   // scarf, red with a white stripe on its tail
-  const scarf = mat("#e5343a", { roughness: 0.75, rim: true });
+  const scarf = mat(opts.scarf ?? "#e5343a", { roughness: 0.75, rim: true });
   mesh(G.torus(0.35, Math.PI * 2, 16), scarf, { p: [0, 0.68, 0], s: [0.27, 0.27, 0.3], r: [Math.PI / 2, 0, 0], parent: body });
   const tail = mesh(G.rbox(0.2), scarf, { p: [0.14, 0.5, 0.24], s: [0.1, 0.3, 0.05], r: [0.2, 0, 0.3], parent: body });
   mesh(G.box(), white(), { p: [0, -0.3, 0.1], s: [1.02, 0.18, 1.1], parent: tail, shadow: false });
@@ -287,10 +288,10 @@ export function createDuck() {
 
   pose("idle", 0);
   let clock = 0, real = null;
-  loadDuck()
+  (opts.model ? Promise.resolve(opts.model) : loadDuck())
     .then((model) => {
       if (!model) return;
-      real = realDuck(model, crown, scarf, holdAt);
+      real = realDuck(model, crown, scarf, holdAt, opts.seed);
       real.setSkates(skatesOn);
       root.add(real.group);
       hop.visible = false;
@@ -331,7 +332,7 @@ export function createDuck() {
 // mirrored), so the legs are driven in "about +x" angles: hx > 0 swings the thigh back, kx > 0 the
 // shin back, and the ankle keeps the foot flat. Head: head_pitch > 0 nods down, neck_pitch > 0
 // leans back, head_yaw > 0 turns to his left (+x), head_roll > 0 tilts his head to his left.
-function realDuck(model, crown, scarfMat, holdAt) {
+function realDuck(model, crown, scarfMat, holdAt, seed = 0) {
   const S = REAL_SCALE;
   const J = model.joints;
   const root = new THREE.Group();
@@ -345,7 +346,7 @@ function realDuck(model, crown, scarfMat, holdAt) {
   const warm = new Map();
   const hsl = {};
   model.group.traverse((o) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || model.painted) return; // a painted model keeps its own materials
     o.castShadow = true;
     const m0 = o.material;
     if (!warm.has(m0)) {
@@ -476,7 +477,7 @@ function realDuck(model, crown, scarfMat, holdAt) {
     }
     look(clampJ(P.nod, 0.8), clampJ(P.yaw, 1.45), clampJ(P.hroll, 0.42), Math.max(-0.6, Math.min(0.9, P.neck)));
   }
-  const brain = idleBrain();
+  const brain = idleBrain(seed);
   const aimAt = new THREE.Vector3();
   // where "the action" (the middle of the stage) and the camera are, as a head yaw and pitch
   function aim(kind) {
@@ -873,8 +874,8 @@ const IDLE = {
   } },
 };
 
-function idleBrain() {
-  let seed = 7, runs = 0, cur = null, nextAt = 0, prevT = Infinity, lastKind = null;
+function idleBrain(seed0 = 0) {
+  let seed = 7 + seed0, runs = 0, cur = null, nextAt = 0, prevT = Infinity, lastKind = null;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const P = { lift: [0, 0], fwd: [0, 0], foot: [0, 0] };
   function pick(t, onSkates, aim) {
@@ -894,7 +895,7 @@ function idleBrain() {
     pose(t, onSkates, aim) {
       if (t < prevT) {
         runs++;
-        seed = 7 + runs * 101;
+        seed = 7 + seed0 + runs * 101;
         cur = null;
         nextAt = 0.6 + rnd() * 1.2;
       }

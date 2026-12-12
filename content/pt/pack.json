@@ -6,22 +6,26 @@
       "key": "v",
       "label": "Vermelho",
       "spoken": "vermelho",
+      "say": "à esquerda",
       "words": ["vermelha", "coração", "esquerda"]
     },
     "green": {
       "key": "e",
       "label": "Verde",
       "spoken": "verde",
+      "say": "no meio",
       "words": ["árvore", "pinheiro", "meio", "centro"]
     },
     "yellow": {
       "key": "a",
       "label": "Amarelo",
       "spoken": "amarelo",
+      "say": "à direita",
       "words": ["amarela", "estrela", "direita"]
     }
   },
   "go": [
+    "abracadabra",
     "go",
     "vai",
     "vamos",
@@ -40,11 +44,11 @@
     },
     "wrap": {
       "label": "O embrulho",
-      "hint": "Lembra-te dos papéis ao ritmo"
+      "hint": "Encontra o embrulho esquisito"
     },
     "sleigh": {
       "label": "O trenó",
-      "hint": "Empilha os presentes com a grua"
+      "hint": "Arruma os presentes no trenó"
     },
     "flight": {
       "label": "As entregas",
@@ -76,6 +80,17 @@
       }
     }
   },
+  "toyWords": {
+    "bear": ["o ursinho", "ursinho", "urso", "peluche"],
+    "rabbit": ["o coelho", "coelho", "coelhinho", "lebre"],
+    "dragon": ["o dragão", "dragão", "dino", "dinossauro", "monstro"],
+    "spots": ["as bolinhas", "bolinhas", "bolas", "pintas"],
+    "stripes": ["as riscas", "riscas", "riscado", "listras", "zebra"],
+    "spring": ["a molinha", "molinha", "mola", "molas", "boing"],
+    "wheels": ["as rodas", "rodas", "roda", "patins"],
+    "rocket": ["o foguete", "foguete", "foguetes"],
+    "flippers": ["as barbatanas", "barbatanas", "barbatana"]
+  },
   "screen": {
     "title": "A Fábrica de Brinquedos do Pai Natal",
     "go": "Go",
@@ -84,12 +99,12 @@
     "escape": "Esc",
     "next": "Outra vez",
     "mash": "Carrega depressa",
+    "pull": "Puxa",
     "talk": "Fala",
     "player": "Duende",
-    "record": "Recorde",
     "finale": "Feliz Natal",
     "midnight": "Meia-noite",
-    "duckLetter": "Querido Pai Natal,\nnão quero nenhum brinquedo.\nQueria ser um verdadeiro duende.\nQuá",
+    "duckLetter": "Querido Pai Natal,\nnão quero nenhum brinquedo.\nEu queria ter amigos.\nQuá",
     "decorHub": "Hub",
     "decorHubBoard": "Entregas da noite",
     "decorSacks": "Cartas",
@@ -99,7 +114,6 @@
     "decorWrap": "Embrulho",
     "decorSleigh": "Trenó",
     "decorFlight": "Pista de descolagem",
-    "decorMachineRoom": "As grandes máquinas que pensam",
     "shelf1": "Modelo ursinho",
     "shelf2": "Modelo foguete",
     "shelf3": "Modelo comboio",

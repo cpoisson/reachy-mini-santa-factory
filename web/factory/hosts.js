@@ -185,19 +185,21 @@ export function createTampon() {
 
 // ---- Boulon, the elf engineer ------------------------------------------------------------------
 // A chibi elf: a big head with pointed ears and ginger tufts, a bent red hat with goggles, a green
-// tunic with a golden belt, striped legs, curly shoes, a wrench.
-export function createBoulon() {
+// tunic with a golden belt, striped legs, curly shoes, a wrench. `o`: the same elf in other colours
+// for the extras ({ tunic, hat, hair, stripe }; `plain`: no goggles and no wrench).
+export function createBoulon(o = {}) {
   const root = new THREE.Group();
   root.name = "boulon";
   contactShadow(root, 1.7, 1.4, 0.6);
   const hop = group(root);
   const body = group(hop);
-  const green = "#2f8f57", skin = "#f6cfa6";
+  const green = o.tunic ?? "#2f8f57", skin = "#f6cfa6";
+  const hatC = o.hat ?? "#d22f38", hair = o.hair ?? "#c8642a", stripe = o.stripe ?? "#d33a3f";
   // legs and shoes
   for (const x of [-0.17, 0.17]) {
     const leg = group(body, { p: [x, 0, 0] });
     mesh(G.cyl(10), toon("#f4ece0"), { p: [0, 0.3, 0], s: [0.09, 0.42, 0.09], parent: leg });
-    for (const y of [0.18, 0.34]) mesh(G.cyl(10), toon("#d33a3f"), { p: [0, y, 0], s: [0.095, 0.07, 0.095], parent: leg });
+    for (const y of [0.18, 0.34]) mesh(G.cyl(10), toon(stripe), { p: [0, y, 0], s: [0.095, 0.07, 0.095], parent: leg });
     mesh(G.sphere(12), toon("#6b3a22"), { p: [0, 0.07, 0.08], s: [0.14, 0.1, 0.22], parent: leg });
     mesh(G.cone(8), toon("#6b3a22"), { p: [0, 0.15, 0.3], s: [0.05, 0.16, 0.05], r: [-0.9, 0, 0], parent: leg });
     mesh(G.sphere(8), toon("#ffd21e", { metalness: 0.5, roughness: 0.3 }), { p: [0, 0.23, 0.36], s: 0.04, parent: leg, shadow: false });
@@ -217,21 +219,22 @@ export function createBoulon() {
   mesh(G.sphere(12), toon("#f2a184"), { p: [0, -0.12, 0.56], s: [0.1, 0.085, 0.08], parent: head });
   for (const s of [-1, 1]) {
     mesh(G.cone(12), toon(skin), { p: [s * 0.6, 0.06, -0.02], s: [0.11, 0.42, 0.13], r: [0, 0, -s * 1.15], parent: head });
-    for (const [y, z] of [[0.18, 0.12], [0.05, 0.2]]) mesh(G.sphere(8), toon("#c8642a"), { p: [s * 0.52, y, z - 0.25], s: [0.12, 0.14, 0.12], parent: head });
+    for (const [y, z] of [[0.18, 0.12], [0.05, 0.2]]) mesh(G.sphere(8), toon(hair), { p: [s * 0.52, y, z - 0.25], s: [0.12, 0.14, 0.12], parent: head });
   }
   // the hat, bent, with goggles on the brim
   const hat = group(head, { p: [0, 0.34, -0.02], r: [-0.15, 0, 0.1] });
-  mesh(G.cyl(20, 0.62), toon("#d22f38"), { p: [0, 0.3, 0], s: [0.56, 0.6, 0.56], parent: hat });
+  mesh(G.cyl(20, 0.62), toon(hatC), { p: [0, 0.3, 0], s: [0.56, 0.6, 0.56], parent: hat });
   const tip = group(hat, { p: [0, 0.58, 0], r: [0.1, 0, -0.75] });
-  mesh(G.cone(16), toon("#d22f38"), { p: [0, 0.28, 0], s: [0.34, 0.58, 0.34], parent: tip });
+  mesh(G.cone(16), toon(hatC), { p: [0, 0.28, 0], s: [0.34, 0.58, 0.34], parent: tip });
   mesh(G.sphere(12), toon("#f6efe2"), { p: [0, 0.6, 0], s: 0.13, parent: tip });
   mesh(G.torus(0.4, Math.PI * 2, 24), toon("#f6efe2"), { p: [0, 0.02, 0], s: [0.6, 0.6, 0.6], r: [Math.PI / 2, 0, 0], parent: hat });
-  for (const s of [-1, 1]) {
+  for (const s of o.plain ? [] : [-1, 1]) {
     mesh(G.torus(0.28, Math.PI * 2, 18), toon("#b98a3e", { metalness: 0.6, roughness: 0.3 }), { p: [s * 0.2, 0.2, 0.5], s: 0.14, r: [0.35, 0, 0], parent: hat });
     mesh(G.cyl(16), mat("#8fd8ff", { roughness: 0.05, metalness: 0.2, emissive: "#2a6a90", emissiveIntensity: 0.5 }), { p: [s * 0.2, 0.2, 0.5], s: [0.12, 0.03, 0.12], r: [Math.PI / 2 + 0.35, 0, 0], parent: hat });
   }
-  mesh(G.torus(0.2, Math.PI, 12), toon("#5c3a20"), { p: [0, 0.2, 0.5], s: [0.08, 0.06, 0.06], r: [0.35, 0, 0], parent: hat });
+  if (!o.plain) mesh(G.torus(0.2, Math.PI, 12), toon("#5c3a20"), { p: [0, 0.2, 0.5], s: [0.08, 0.06, 0.06], r: [0.35, 0, 0], parent: hat });
   const arms = [arm(body, 1, [0.36, 1.32, 0], 0.62, green, 0.35, skin), arm(body, -1, [-0.36, 1.32, 0], 0.62, green, 0.35, skin)];
+  if (o.plain) return makeRig({ root, hop, body, head, arms, eyes: face.eyes });
   // a wrench in the left hand
   const wrench = group(arms[1].hand, { p: [0, -0.05, 0.08] });
   const steel = toon("#aab3bd", { metalness: 0.7, roughness: 0.3 });

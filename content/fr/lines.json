@@ -213,120 +213,194 @@
     "La machine souffle un petit nuage en forme de cœur. Elle est contente."
   ],
   "wrap_intro": [
-    "Les pingouins montrent les papiers en rythme. Refaites la même suite.",
-    "Écoutez le rythme des pingouins. Retenez les papiers, puis refaites pareil.",
-    "Chez les pingouins, on regarde, on retient, on emballe. En rythme, s'il vous plaît."
+    "Micro Duck court dans la roue, et trois paquets sortent. Trouvez le paquet bizarre.",
+    "Ici, on cherche l'intrus. Un paquet sur trois est emballé de travers.",
+    "Les pingouins emballent très vite. Trop vite : un paquet cache toujours une surprise."
   ],
-  "wrap_watch": [
-    "Regardez bien les pingouins.",
-    "Ouvrez grand les yeux. Les papiers arrivent.",
-    "Les pingouins montrent les papiers. Ils répètent depuis l'été."
+  "wrap_run": [
+    "Cours, Micro Duck. La roue déroule le papier.",
+    "En piste, Micro Duck. Les pingouins attendent leur papier.",
+    "Micro Duck fait tourner la roue. Les pingouins emballent à toute vitesse.",
+    "Et ça tourne. Micro Duck court, le papier file."
   ],
-  "wrap_your_turn": [
-    "À vous. Mêmes papiers, en rythme.",
-    "Votre tour. Refaites la suite, sur le rythme.",
-    "À vous d'emballer, dans le même ordre."
+  "wrap_which": [
+    "Un paquet est bizarre. Dites où il est : à gauche, au milieu, à droite.",
+    "Regardez bien les trois paquets. Dites-moi la place du paquet bizarre.",
+    "Cherchez l'intrus. Il est à gauche, au milieu, ou à droite.",
+    "Un des trois cache quelqu'un. Dites : le paquet de gauche, du milieu, de droite."
   ],
-  "wrap_good": [
-    "Un beau nœud tout rond. Les pingouins applaudissent avec leurs ailes.",
-    "Bravo. Ce cadeau est emballé comme un bonbon.",
-    "Parfait. Les pingouins font une glissade de joie. Ils ne savent pas freiner.",
-    "Quelle mémoire. Meilleure que la mienne, et pourtant je suis un robot.",
-    "Joli paquet. La suite va être un peu plus longue."
+  "wrap_perfect": [
+    "Celui-là est parfait. Les pingouins l'applaudissent. Regardez les autres.",
+    "Un paquet sans défaut. Bravo les pingouins. L'intrus se cache encore.",
+    "Ce paquet-là est impeccable, hop, dans le chariot. Cherchons encore.",
+    "Très beau paquet, rien à dire. Le bizarre gigote un peu plus.",
+    "Parfait, celui-là. Les pingouins sont très fiers. Le coquin est ailleurs."
   ],
-  "wrap_rhythm": [
-    "Pile en rythme. Les pingouins dansent de joie.",
-    "Quel rythme. Une étoile sur chaque papier.",
-    "Tout en musique. Moi, je danse aussi. Avec la tête, c'est déjà bien.",
-    "En rythme parfait. Les pingouins tapent des ailes."
+  "wrap_hint": [
+    "Regardez bien. Un paquet bouge tout seul.",
+    "Un indice : le paquet bizarre gigote de plus en plus.",
+    "Prenez votre temps. Quelque chose dépasse d'un paquet.",
+    "Ouvrez l'œil. Un paquet n'arrive plus à se tenir tranquille."
   ],
-  "wrap_oops": [
-    "Pouf, des confettis. Et un pingouin tout emballé.",
-    "Oh, le papier a éclaté. Un pingouin est devenu un cadeau. Il est ravi.",
-    "Confettis partout. Le pingouin dans le papier est très fier de lui.",
-    "Le papier a fait la fête tout seul. Quel papier indiscipliné.",
-    "Pouf. Ce pingouin ressemble à un bonbon. Il adore ça."
+  "wrap_odd_penguin": [
+    "Un petit pingouin. Les pingouins ont emballé leur cousin.",
+    "C'était un bébé pingouin. Il battait des ailes dans le papier.",
+    "Un pingouin dans le paquet. Il voulait voyager en traîneau."
   ],
-  "wrap_record": [
-    "Nouveau record : {record} papiers. Les pingouins n'en reviennent pas.",
-    "Bravo, {record} papiers de suite. C'est le nouveau record.",
-    "Record battu. {record} papiers de suite. Même moi, je n'y arrive pas.",
-    "Les pingouins notent le record : {record} papiers. Je l'accroche dans mon bureau."
+  "wrap_odd_reindeer": [
+    "Un petit renne. Son nez rouge brillait à travers le papier.",
+    "C'était un renne. Ses bois avaient troué le papier.",
+    "Un renne emballé. Comète va le chercher partout."
   ],
-  "duck_wrapped": [
-    "Micro Duck s'est emballé tout seul. Il veut être un cadeau.",
-    "Ce paquet fait coin coin. Je crois que c'est Micro Duck.",
-    "Micro Duck est emballé avec un nœud sur la tête. Très chic.",
-    "Les pingouins ont emballé Micro Duck. Je ne sais pas à qui l'envoyer."
+  "wrap_odd_snowman": [
+    "Un bonhomme de neige. Vite, dehors, avant qu'il fonde.",
+    "C'était un bonhomme de neige. Sa carotte dépassait du papier.",
+    "Un bonhomme de neige en cadeau. Il aurait mouillé tout le traîneau."
+  ],
+  "wrap_odd_teapot": [
+    "La théière. Les pingouins ont emballé ma théière.",
+    "C'était la théière. Elle fumait dans son paquet.",
+    "La théière de l'atelier. Elle sifflait pour qu'on la sorte."
+  ],
+  "wrap_odd_teddy": [
+    "Un ours à roulettes. Ses oreilles dépassaient du paquet.",
+    "C'était un ours. Il agitait les oreilles pour dire coucou.",
+    "Un ours tout rond. Il roulait encore quand on l'a emballé."
+  ],
+  "wrap_odd_spring": [
+    "Un lapin à ressort. Voilà pourquoi le paquet sautait.",
+    "C'était un lapin à ressort. Impossible de le faire tenir en place.",
+    "Boing. Un lapin à ressort. Le paquet sautillait tout seul."
+  ],
+  "wrap_odd_cat": [
+    "Le chat de la fabrique. Il dormait dans la boîte.",
+    "C'était le chat. Sa queue dépassait, toute noire.",
+    "Un chat emballé. Il fait toujours la sieste au mauvais endroit."
+  ],
+  "wrap_odd_elf": [
+    "Un lutin. Il jouait à cache-cache dans la boîte.",
+    "C'était un lutin. On voyait ses yeux par un petit trou.",
+    "Un lutin emballé. Il a gagné à cache-cache, bravo."
+  ],
+  "wrap_odd_flippers": [
+    "Un dragon à palmes. Ses palmes dépassaient sous le paquet.",
+    "C'était un dragon à palmes. Il voulait partir à pied.",
+    "Un dragon à palmes. Le paquet avait des pieds, bien vu."
+  ],
+  "duck_wheel_loop": [
+    "Micro Duck court trop vite. La roue l'emporte par-dessus.",
+    "Oh là. Micro Duck fait le tour complet de la roue.",
+    "Micro Duck a fait deux loopings. Je classe ça : incident roue.",
+    "Trop vite, Micro Duck. La roue l'a lancé comme une crêpe."
+  ],
+  "duck_wheel_mummy": [
+    "Le papier s'enroule autour de Micro Duck. Une momie de Noël.",
+    "Micro Duck est emballé de la tête aux pattes. Très élégant.",
+    "Oups, le papier a tourné dans le mauvais sens. Bonjour, la momie.",
+    "Micro Duck en papier cadeau. Il ne manque que le nœud."
+  ],
+  "duck_wheel_away": [
+    "La roue s'en va. Micro Duck, reviens, c'est par ici.",
+    "Oh non, la roue s'est sauvée avec Micro Duck dedans.",
+    "Micro Duck part en promenade avec la roue. Il revient avec un cadeau.",
+    "La roue a quitté son poste. Micro Duck aussi, forcément."
   ],
   "wrap_done": [
-    "Tous les cadeaux sont emballés. Ils sentent bon le papier neuf.",
-    "Bravo, les lutins. Les pingouins vous font leur plus beau salut.",
-    "Emballage terminé. On ne voit plus un seul bout de jouet."
+    "Tous les paquets sont vérifiés. Plus un seul passager caché.",
+    "Bravo, les lutins. Quels yeux. Les pingouins vous font leur plus beau salut.",
+    "Emballage terminé. Le chariot est plein de paquets parfaits."
   ],
   "sleigh_intro": [
-    "Voici Comète, responsable du chargement. Go lâche le cadeau sur le traîneau.",
-    "Le cadeau se balance. Appuyez sur Go quand il est au milieu.",
-    "Comète a un diplôme de piles droites. Go au bon moment, bien au milieu.",
-    "Une grue, des cadeaux, un traîneau. Go pour lâcher, bien au milieu."
+    "Voici Comète, responsable du chargement. Chaque cadeau a sa place : gauche, milieu ou droite.",
+    "On range la hotte du traîneau. Dites où va chaque cadeau, bien serré.",
+    "Comète a un diplôme de hottes bien rangées. À vous de choisir les places.",
+    "Des cadeaux de toutes les formes, une seule hotte. Trouvez une place à chacun."
+  ],
+  "sleigh_where": [
+    "Dites où va ce cadeau : à gauche, au milieu ou à droite.",
+    "Ce cadeau attend sa place. À gauche, au milieu ou à droite.",
+    "Le cœur à gauche, le sapin au milieu, l'étoile à droite. À vous.",
+    "Il ne tombera pas sans vous. Gauche, milieu ou droite, à vous de dire.",
+    "Regardez les places qui brillent. Dites celle que vous voulez."
+  ],
+  "sleigh_side": [
+    "Celui-ci est large. Dites à gauche ou à droite.",
+    "Un gros cadeau. Il va contre le bord : à gauche ou à droite.",
+    "Trop large pour le milieu. Le cœur à gauche, ou l'étoile à droite.",
+    "Celui-là prend deux places. À gauche, ou à droite.",
+    "Un large. Comète le veut contre un bord : à gauche ou à droite."
   ],
   "sleigh_go": [
-    "Go pour lâcher le cadeau.",
-    "Attendez le milieu, puis Go.",
-    "Quand il passe au milieu, appuyez sur Go."
+    "Le cadeau est juste au-dessus. Go pour le lâcher.",
+    "Changez de place si vous voulez. Puis Go, et il tombe.",
+    "La grue attend. Appuyez sur Go quand la place vous plaît."
+  ],
+  "sleigh_fit": [
+    "Pile à sa place. Comète tape du sabot.",
+    "Bien calé. Je suis épaté, et je suis difficile.",
+    "Il rentre tout juste. Quel coup d'œil de lutin.",
+    "Posé. Pas un cadeau ne dépasse. Comète range sa règle.",
+    "Pouf, bien au chaud entre ses voisins."
+  ],
+  "sleigh_row": [
+    "Une rangée pleine. Comète la sangle et coche sa liste, deux fois.",
+    "Rangée complète. Le grelot sonne, la sangle se ferme.",
+    "Toute une rangée, bien serrée. Comète respire un peu mieux.",
+    "Clac, la sangle. Cette rangée ne bougera plus jusqu'aux cheminées.",
+    "Une rangée de plus. Comète compte : une, une. Elle compte toujours deux fois."
+  ],
+  "sleigh_hole_elf": [
+    "Un petit trou sous le cadeau. Un lutin s'y glisse avec un mini paquet.",
+    "Il reste une place vide. Un lutin la prend, ravi de voyager.",
+    "Un trou. Parfait, dit un lutin, et il y range un tout petit cadeau."
+  ],
+  "sleigh_hole_penguin": [
+    "Une petite place libre. Un pingouin s'y installe. Il adore les voyages.",
+    "Un trou. Un pingouin saute dedans avec son petit paquet.",
+    "Place vide repérée. Un pingouin la bouche, très fier de lui."
+  ],
+  "sleigh_aside": [
+    "Celui-ci ne rentre plus. Il partira au prochain voyage, en première classe.",
+    "Plus de place pour lui. Comète le garde pour la deuxième tournée.",
+    "Trop grand pour ce qui reste. Il attendra le prochain traîneau, bien au chaud."
+  ],
+  "duck_parcel": [
+    "La grue soulève Micro Duck. Comète cherche canard sur sa liste, deux fois.",
+    "Ce cadeau fait coin coin. Micro Duck voulait voyager dans la hotte.",
+    "Micro Duck au bout de la grue. Je classe ça : incident grue.",
+    "Micro Duck s'est rangé tout seul avec les cadeaux. Presque discret."
   ],
   "sleigh_perfect": [
-    "Pile au milieu. Comète tape du sabot.",
-    "Parfait, bien droit sur la pile. Je suis épaté, et je suis difficile.",
-    "En plein centre. Quel lâcher de lutin.",
-    "Tout droit. La pile est fière d'elle. Moi, je suis fier de vous.",
-    "Au millimètre. Comète sort sa règle. Rien à redire."
-  ],
-  "sleigh_ok": [
-    "Il penche un peu, mais il tient.",
-    "Hop, sur la pile.",
-    "Un peu de travers. Comme mes antennes, et elles sont très élégantes.",
-    "Bien posé. La pile se dandine.",
-    "Il tient. Comète sourit."
-  ],
-  "sleigh_slip": [
-    "Oups, il a glissé dans la neige toute douce. Il revient.",
-    "Plouf, dans la neige. Comète le remet sur le tapis.",
-    "Le cadeau a fait de la luge. Il en avait envie depuis ce matin.",
-    "À côté, dans la neige moelleuse. La grue avait le hoquet. On le refait."
-  ],
-  "sleigh_spill": [
-    "Oups, la pile penchait. Le cadeau du haut glisse dans la neige.",
-    "Le cadeau du haut voulait voir la neige de près. La pile se redresse.",
-    "Trop penché. Un cadeau roule dans la neige toute douce.",
-    "Glissade. Le cadeau du haut se roule dans la neige."
-  ],
-  "duck_sack": [
-    "Ce sac bouge tout seul. Micro Duck veut tant venir faire la tournée.",
-    "Micro Duck se cache dans le sac. Je fais semblant de ne rien voir.",
-    "Ce cadeau a des pattes. C'est Micro Duck, il veut partir en tournée.",
-    "Un sac fait coin coin. Micro Duck rêve de voler avec les rennes."
+    "Pas un seul trou. La hotte parfaite. Comète en perd ses mots, deux fois.",
+    "Hotte parfaite, rangée au millimètre. Même moi, je n'aurais pas fait mieux.",
+    "Tout rentre, sans un trou. Une étoile d'or pour mes lutins."
   ],
   "sleigh_done": [
-    "Le traîneau est plein et bien droit. Comète vous fait un clin d'œil.",
+    "La hotte est pleine et bien sanglée. Comète vous fait un clin d'œil.",
     "Tout est chargé. Les rennes sont attelés. Ils ont fait leurs étirements.",
-    "Bravo, les lutins. Un traîneau aussi bien rangé, c'est rare. Même chez moi."
+    "Bravo, les lutins. Une hotte aussi bien rangée, c'est rare. Même chez moi."
   ],
+
   "flight_intro": [
-    "Le Père Noël est prêt, à l'heure pour une fois. Tapez tous sur Go.",
-    "Pour décoller, il faut de la magie. Tapez sur Go, encore et encore.",
-    "Tout le monde tape sur Go. La magie va soulever le traîneau."
+    "Voici le lance-traîneau. Tirez le traîneau en arrière, puis lâchez tout.",
+    "Pour décoller, tirez le traîneau en arrière, comme un lance-pierre. Puis lâchez.",
+    "Attrapez le traîneau, tirez-le vers vous, ou tenez Espace. Puis lâchez."
   ],
-  "flight_charge": [
-    "Encore, encore. La magie monte.",
-    "Plus vite, les lutins. Le traîneau frétille.",
-    "Ça chauffe. Les rennes grattent la neige.",
-    "Presque. Encore quelques petits coups de Go."
+  "flight_pull": [
+    "Le traîneau attend. Tirez-le en arrière, puis lâchez.",
+    "L'élastique s'ennuie. Il veut qu'on le tire très fort.",
+    "Les rennes sont prêts. Il manque juste un grand coup d'élastique."
+  ],
+  "flight_hop": [
+    "Hop, un petit saut de puce. Tirez plus loin, l'élastique adore ça.",
+    "Boing. Le traîneau a fait un bond de lapin. Encore, plus loin.",
+    "Joli petit saut. Les rennes ont à peine bougé. Tirez plus fort.",
+    "Presque. Le traîneau veut aller plus loin. Encore un grand coup."
   ],
   "takeoff": [
     "Minuit sonne. On s'envole, accrochez vos bonnets.",
     "Dong, minuit. Le traîneau monte dans la nuit.",
-    "Le toit s'ouvre, il est minuit pile. En route pour la tournée.",
+    "L'élastique claque, il est minuit pile. En route pour la tournée.",
     "Minuit. Pile à l'heure, comme prévu. Prévu par moi."
   ],
   "duck_ride": [
@@ -336,9 +410,9 @@
     "Micro Duck est du voyage. Il fait coucou à chaque étoile."
   ],
   "flight_houses": [
-    "Les couleurs changent de couloir. Go lâche le cadeau sur la cheminée.",
-    "Attrapez les étoiles avec les couleurs. Go au-dessus d'une cheminée.",
-    "Rouge, vert, jaune pour changer de couloir. Go pour livrer les maisons."
+    "Les flèches changent de couloir. Go lâche le cadeau sur la cheminée.",
+    "Attrapez les étoiles avec les flèches. Go au-dessus d'une cheminée.",
+    "Gauche, droite pour changer de couloir. Go pour livrer les maisons."
   ],
   "flight_star": [
     "Une étoile de plus.",
@@ -357,7 +431,9 @@
     "Pile dans la cheminée.",
     "Livré. Les fenêtres s'allument.",
     "Bravo. Un enfant va sourire demain matin.",
-    "Plouf, dans la cheminée. Je coche la case."
+    "Plouf, dans la cheminée. Je coche la case.",
+    "Livré. Tout le village sort faire coucou.",
+    "Pile dedans. Le village tire un feu d'artifice."
   ],
   "flight_miss": [
     "Celui-là est tombé dans la neige. Le bonhomme de neige est ravi.",
@@ -385,6 +461,11 @@
     "Je n'ai pas bien entendu. Mes antennes rêvassaient. Garde-le dans ton cœur.",
     "Chut, un vœu silencieux. Ce sont les plus magiques."
   ],
+  "photo": [
+    "Photo de famille. Serrez-vous bien. Même les canards, oui.",
+    "Tout le monde sur la photo. On se serre, et on sourit.",
+    "Allez, la photo de Noël. Personne ne bouge. Micro Duck, surtout toi."
+  ],
   "merry_christmas": [
     "Joyeux Noël à tous les lutins, et au plus petit, Micro Duck !",
     "Joyeux Noël. La fabrique fait la fête. Même moi, je danse.",
@@ -395,7 +476,7 @@
     "Grâce à vous, le traîneau est parti à l'heure, et Micro Duck est lutin.",
     "Lettres, jouets, paquets, traîneau, tournée. Et un nouveau lutin. Vous avez tout fait.",
     "Grâce à vous, Noël est prêt, et à l'heure. Mon registre est ravi.",
-    "Quelle soirée. Même Micro Duck a fini par aider, et il a son bonnet."
+    "Quelle soirée. Micro Duck a son bonnet, et dix copains pour la vie."
   ],
   "story_eve": [
     "Le traîneau part à minuit. Micro Duck, mon apprenti, n'a pas encore son bonnet.",
@@ -410,28 +491,53 @@
     "Micro Duck ressort, une lettre au bec. Patte de canard. Gardons-la."
   ],
   "story_stuck": [
-    "Oh, la jauge est bloquée tout près du haut. Il manque une étincelle.",
-    "Tiens, la magie ne monte plus. Il lui manque une petite étincelle.",
-    "Presque plein, puis plus rien. Ce n'est pas vous : il manque une étincelle.",
-    "Il manque un tout petit cran. La jauge fait sa timide."
+    "Oh, l'élastique ne veut pas s'étirer jusqu'au bout. Il manque une étincelle.",
+    "Tiens, l'élastique bloque tout près du bout. Il lui manque une petite étincelle.",
+    "Vous tirez très fort, bravo. Ce n'est pas vous : il manque une étincelle.",
+    "Il manque un tout petit bout d'élastique. Il fait son timide."
   ],
   "story_spark": [
     "Coin ! Micro Duck a fait jaillir l'étincelle.",
     "Un coin-coin magique. Je l'avais prévu. Non, pas du tout.",
-    "Micro Duck a fait coin, et pouf, une étincelle. La jauge déborde de magie.",
+    "Micro Duck a fait coin, et pouf, une étincelle. L'élastique s'étire jusqu'au bout.",
     "Bravo, Micro Duck. Ta petite étincelle a réveillé toute la magie."
   ],
   "story_reveal": [
     "Le Père Noël ouvre la lettre mystère. Elle est signée Coin. C'est Micro Duck.",
-    "Le Père Noël ouvre la lettre mystère : Micro Duck rêve d'être un vrai lutin.",
     "Des pattes de mouche, ou plutôt de canard. C'est la lettre de Micro Duck.",
-    "La lettre mystère est de Micro Duck. Pas de jouet, il veut être lutin."
+    "La lettre mystère est de Micro Duck. Le Père Noël la lit tout doucement.",
+    "Le Père Noël ouvre la lettre mystère. C'est l'écriture de Micro Duck."
+  ],
+  "story_wish": [
+    "Il a écrit : Cher Père Noël, je voudrais des copains.",
+    "Elle dit : Cher Père Noël, je voudrais des copains. Signé Coin.",
+    "Pas de jouet. Il a écrit : je voudrais des copains."
+  ],
+  "story_alone": [
+    "C'est vrai. Micro Duck est le seul canard de toute la fabrique.",
+    "Le seul canard de la fabrique. Il fait coin, et personne ne répond.",
+    "Pas un autre canard ici. Mes antennes ne l'avaient jamais remarqué."
   ],
   "story_hat": [
-    "Le Père Noël lui donne son bonnet. Micro Duck est un vrai lutin !",
+    "Un canard qui aide comme ça mérite son bonnet. Micro Duck est lutin !",
     "Le voilà lutin. Snif, une paillette dans l'œil, et pas de main pour l'essuyer.",
     "Le bonnet lui va à merveille. Moi, j'ai juste un flocon dans l'œil.",
     "Micro Duck a son bonnet de lutin. Je ne pleure pas, c'est la neige."
+  ],
+  "story_sack": [
+    "Et son vœu, dit le Père Noël. Il ouvre son grand sac.",
+    "Le Père Noël dit : le bonnet, et le vœu aussi. Son sac gigote.",
+    "Qui aide autant mérite aussi son vœu. Regardez, le grand sac remue."
+  ],
+  "story_friends": [
+    "Des canards. Plein de canards, de toutes les couleurs. Je n'ai rien commandé.",
+    "Un canard, deux canards, dix canards. De toutes les couleurs. Mon registre déborde.",
+    "Oh, des canards de toutes les couleurs. Ils sortent du sac en dégringolant."
+  ],
+  "story_quack": [
+    "Micro Duck fait coin. Dix copains répondent coin. Il n'en revient pas.",
+    "Il dit coin tout bas. Dix coins lui répondent. Voilà ses copains.",
+    "Un coin, et dix coins en retour. Gros câlin de canards, tout maladroit."
   ],
   "story_goal": [
     "Mon objectif ce soir : zéro incident. Enfin, à partir de maintenant.",
@@ -464,19 +570,19 @@
     "Boulon est rassuré, normalement. Un boulon doré pour l'apprenti qui sait attendre."
   ],
   "story_wrap_worry": [
-    "Les pingouins se chamaillent. Trop vite, trop lent, et le troisième boude.",
-    "Les pingouins se disputent le rythme. Ils parlent tous les trois en même temps.",
-    "Dispute chez les pingouins. Ils disent oui, non et peut-être, tous ensemble."
+    "Les pingouins emballent trop vite. Tout y passe, même la théière.",
+    "Les pingouins ne regardent plus ce qu'ils emballent. Ils disent oui, non, peut-être.",
+    "Souci chez les pingouins : trop vite, tout emballé. Il leur faut de bons yeux."
   ],
   "story_wrap_letter": [
-    "Oups, les pingouins ont emballé la lettre mystère. Micro Duck la cherche en rythme.",
-    "La lettre mystère est emballée par erreur. Un, deux, trois : Micro Duck la retrouve.",
-    "Les pingouins ont emballé la lettre. Micro Duck tape en rythme, et la voilà."
+    "Oups, la lettre mystère est emballée. Micro Duck vérifie les paquets, un par un.",
+    "La lettre mystère est emballée par erreur. Un paquet, puis l'autre : la voilà.",
+    "Les pingouins ont emballé la lettre. Micro Duck cherche, un paquet à la fois."
   ],
   "story_wrap_badge": [
-    "Les pingouins sont enfin d'accord. Un ruban pour Micro Duck, roi du rythme.",
-    "Oui, oui et oui, disent les pingouins. Un ruban pour Micro Duck, en rythme.",
-    "Plus de dispute. Un ruban pour Micro Duck : il a suivi le rythme."
+    "Les pingouins respirent. Un ruban pour Micro Duck, qui a pris son temps.",
+    "Oui, oui et oui, disent les pingouins. Un ruban pour Micro Duck, si appliqué.",
+    "Plus d'erreur d'emballage. Un ruban pour Micro Duck : une chose à la fois."
   ],
   "story_sleigh_worry": [
     "Comète a peur d'être en retard. Elle compte tout deux fois, deux fois.",
@@ -499,18 +605,18 @@
     "Le timbre brille : il ouvre l'œil. Le boulon brille : il attend son moment."
   ],
   "story_recall_b": [
-    "Puis en rythme, comme les pingouins. Et tout doux, comme chez Comète.",
-    "Le ruban brille : en rythme. Le grelot brille : tout en douceur.",
-    "Un, deux, trois, en rythme. Et tout doucement, sans rien bousculer."
+    "Une chose à la fois, comme chez les pingouins. Et tout doux, comme Comète.",
+    "Le ruban brille : une chose à la fois. Le grelot brille : tout en douceur.",
+    "Une chose, puis l'autre, sans se presser. Et tout doucement, sans rien bousculer."
   ],
   "story_earned": [
-    "Le Père Noël compte quatre insignes. Micro Duck fait déjà un travail de lutin.",
-    "Timbre, boulon, ruban, grelot. Le Père Noël dit : tu es déjà un lutin.",
-    "Le Père Noël voit les quatre insignes. Ce bonnet, Micro Duck l'a gagné."
+    "Le Père Noël compte quatre insignes. Micro Duck a aidé tout le monde.",
+    "Timbre, boulon, ruban, grelot. Ce soir, Micro Duck a aidé toute la fabrique.",
+    "Le Père Noël voit les quatre insignes. Micro Duck a aidé chacun, ce soir."
   ],
   "story_report": [
-    "Mon rapport de la soirée : quatre incidents, un nouveau lutin. Bilan parfait.",
-    "Zéro incident, raté. Un lutin de plus, réussi. Je signe avec une antenne.",
-    "Je classe mes incidents. Finalement, chacun était une très bonne idée."
+    "Rapport : quatre incidents, un lutin, dix canards de plus. Je vais manquer de pages.",
+    "Zéro incident, raté. Un lutin et dix canards de plus, réussi. Je signe.",
+    "Je note : dix canards de plus. Il me faut un plus grand registre."
   ]
 }

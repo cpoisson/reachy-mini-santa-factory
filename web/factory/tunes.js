@@ -378,7 +378,7 @@ export const PROGRAMMES = {
       { rest: 4, chord: "C", beatsPerBar: 4, tempo: 112, texture: "none" },
     ],
   },
-  // wrap, the rhythm game: its metronome ticks on its own beat, so no pulse here (no bass, no
+  // wrap, the wheel and the search for the odd parcel: light and calm, no pulse (no bass, no
   // bells, no plucked chords), slow and sustained, quieter, with long rests
   o_tannenbaum: {
     gain: 0.85,

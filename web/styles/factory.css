@@ -48,7 +48,7 @@
   box-shadow: 0 calc(var(--u) * 0.6) 0 #8a8096, 0 calc(var(--u) * 1) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.45);
 }
 
-/* ---- top left: mode, count, record ------------------------------------------- */
+/* ---- top left: mode, count --------------------------------------------------- */
 .f-left {
   position: absolute;
   top: calc(var(--u) * 3);
@@ -70,7 +70,7 @@
   box-shadow: 0 calc(var(--u) * 0.6) 0 #7a1218, 0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(0, 0, 0, 0.45);
   text-shadow: 0 calc(var(--u) * 0.3) 0 rgba(0, 0, 0, 0.3);
 }
-.f-count, .f-record {
+.f-count {
   font-family: var(--font-fun);
   font-weight: 700;
   font-size: calc(var(--u) * 3.6);
@@ -80,7 +80,6 @@
   background: var(--panel);
   border: calc(var(--u) * 0.25) solid var(--panel-edge);
 }
-.f-record b { color: var(--yellow); font-size: 1.2em; }
 
 /* ---- objective: the row of seals --------------------------------------------- */
 .f-objective {
@@ -189,6 +188,9 @@
 .f-prompt[data-kind="mash"] { animation: go-mash 0.35s ease-in-out infinite; }
 .f-prompt[data-kind="mash"] .f-go-label { background: radial-gradient(circle at 35% 25%, #ffe680, var(--yellow) 55%, #c89200); color: #7a2d12; text-shadow: none; }
 .f-prompt[data-kind="talk"] .f-go-label { background: radial-gradient(circle at 35% 30%, #ff7a8a, #e0245e); }
+.f-prompt[data-kind="pull"] { animation: go-pull 1.1s ease-in-out infinite; }
+.f-prompt[data-kind="pull"] .f-go-label { background: radial-gradient(circle at 35% 25%, #ff8a92, var(--red, #e5343a) 55%, #8f1620); }
+@keyframes go-pull { 0%, 100% { transform: none; } 45% { transform: translateY(calc(var(--u) * 1.6)) scale(1.03, 0.97); } 60% { transform: translateY(calc(var(--u) * -0.6)); } }
 @keyframes go-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.07); } }
 @keyframes go-mash { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(calc(var(--u) * 0.8)) scale(0.95, 1.04); } }
 
@@ -577,6 +579,9 @@
   box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 2) rgba(0, 0, 0, 0.35);
 }
 .f-turn[hidden] ~ .f-tray { top: calc(var(--u) * 27); }
+/* the clock and the tray move up or down with the turn banner, and fade out when they go */
+.f-clock, .f-tray { transition: top 0.4s ease; }
+.f-clock.is-leaving, .f-tray.is-leaving { transition: top 0.4s ease, opacity 0.45s; opacity: 0; }
 .f-tray svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .f-tray-letter {
   width: calc(var(--u) * 7.2);
@@ -624,3 +629,9 @@
 @media (prefers-reduced-motion: reduce) {
   .f-letter, .f-title-flakes i, .f-prompt, .listen-ring, .f-pill.is-next, .f-clock-face, .f-wish, .f-wish-paper, .f-wish-seal, .f-tray-letter, .f-badge, .f-badge-rays { animation: none !important; }
 }
+
+/* the duck's letter is read with no key on screen: Go still ends the pause */
+.f-hud:has(.f-wish:not([hidden])) .f-prompt { visibility: hidden; }
+
+/* the night veil of the one cut (factory.js, goTo): under the HUD, over the picture */
+.f-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: #0a1230; transition: opacity 0.4s ease-in-out; }

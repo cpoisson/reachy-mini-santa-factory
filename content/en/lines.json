@@ -72,7 +72,6 @@
     "Come in, come in. It is nice and warm. I set the heating myself.",
     "There we go. A door that opens right on time. Just like its foreman."
   ],
-
   "mail_intro": [
     "Madame Stamp hides the golden letter in a bag. Follow it with your eyes.",
     "The golden letter drops into a bag. The bags dance. Find it again.",
@@ -129,7 +128,6 @@
     "Micro Duck wanted to mail something in secret. Splash, into the bag.",
     "Madame Stamp nearly stamped Micro Duck. He climbs out, all happy."
   ],
-
   "machine_intro": [
     "This is Bolt, my favourite engineer. A head, a body, some feet, then Go.",
     "Bolt's machine invents toys. A head, a body, some feet.",
@@ -214,124 +212,194 @@
     "What a job. The shelves are overflowing. I will need a bigger factory.",
     "The machine puffs a little heart shaped cloud. It is happy."
   ],
-
   "wrap_intro": [
-    "The penguins show the papers on a beat. Repeat the same row.",
-    "Listen to the penguins' beat. Remember the papers, then do the same.",
-    "With the penguins, we watch, we remember, we wrap. To the beat, please."
+    "Micro Duck runs the wheel, three parcels pop out. Find the odd one.",
+    "Here we hunt the odd one out. One parcel in three is wrapped wrong.",
+    "The penguins wrap very fast. Too fast: one parcel always hides a surprise."
   ],
-  "wrap_watch": [
-    "Watch the penguins closely.",
-    "Open your eyes wide. The papers are coming.",
-    "The penguins show the papers. They have rehearsed since summer."
+  "wrap_run": [
+    "Run, Micro Duck. The wheel unrolls the paper.",
+    "Off you go, Micro Duck. The penguins are waiting for their paper.",
+    "Micro Duck spins the wheel. The penguins wrap at full speed.",
+    "Round it goes. Micro Duck runs, the paper flies."
   ],
-  "wrap_your_turn": [
-    "Your turn. Same papers, on the beat.",
-    "Now you. Repeat the row, on the beat.",
-    "Time to wrap, in the same order."
+  "wrap_which": [
+    "One parcel is odd. Say: on the left, in the middle, on the right.",
+    "Look closely at the three parcels. Tell me the place of the odd one.",
+    "Spot the odd one. On the left, in the middle, or on the right.",
+    "Someone is hiding. Say: the left one, the middle one, or the right one."
   ],
-  "wrap_good": [
-    "A perfect round bow. The penguins clap with their wings.",
-    "Hooray. This present is wrapped like a candy.",
-    "Perfect. The penguins slide for joy. They never learned to brake.",
-    "What a memory. Better than mine, and I am a robot.",
-    "Lovely parcel. The next row will be a little longer."
+  "wrap_perfect": [
+    "That one is perfect. The penguins clap for it. Look at the others.",
+    "A flawless parcel. Well done, penguins. The odd one is still hiding.",
+    "That parcel is spotless, off to the cart. Let us look again.",
+    "Lovely parcel, nothing to say. The odd one wiggles a little more.",
+    "Perfect, that one. The penguins are very proud. The rascal is elsewhere."
   ],
-  "wrap_rhythm": [
-    "Right on the beat. The penguins dance for joy.",
-    "What rhythm. A star on every paper.",
-    "Right with the music. I am dancing too. With my head, it counts.",
-    "Perfect rhythm. The penguins flap their wings."
+  "wrap_hint": [
+    "Look closely. One parcel is moving all by itself.",
+    "A clue: the odd parcel wiggles more and more.",
+    "Take your time. Something is sticking out of a parcel.",
+    "Eyes open. One parcel just cannot keep still."
   ],
-  "wrap_oops": [
-    "Poof, confetti. And one penguin all wrapped up.",
-    "Oh, the paper burst. A penguin turned into a present. He loves it.",
-    "Confetti everywhere. The wrapped penguin is very proud of himself.",
-    "The paper threw a party all by itself. What a cheeky paper.",
-    "Poof. That penguin looks like a candy. He loves it."
+  "wrap_odd_penguin": [
+    "A little penguin. The penguins wrapped their own cousin.",
+    "It was a baby penguin. He was flapping inside the paper.",
+    "A penguin in the parcel. He wanted a ride on the sleigh."
   ],
-  "wrap_record": [
-    "New record: {record} papers. The penguins cannot believe it.",
-    "Hooray, {record} papers in a row. That is the new record.",
-    "Record broken. {record} papers in a row. Even I cannot do that.",
-    "The penguins write down the record: {record} papers. I am framing it."
+  "wrap_odd_reindeer": [
+    "A little reindeer. His red nose was glowing through the paper.",
+    "It was a reindeer. His antlers poked right through the paper.",
+    "A wrapped reindeer. Comet will be looking for him everywhere."
   ],
-  "duck_wrapped": [
-    "Micro Duck wrapped himself up. He wants to be a present.",
-    "This parcel says quack quack. I think it is Micro Duck.",
-    "Micro Duck is wrapped with a bow on his head. Very fancy.",
-    "The penguins wrapped Micro Duck. I am not sure who ordered him."
+  "wrap_odd_snowman": [
+    "A snowman. Quick, outside, before he melts.",
+    "It was a snowman. His carrot nose was sticking out.",
+    "A snowman as a present. He would have soaked the whole sleigh."
+  ],
+  "wrap_odd_teapot": [
+    "The teapot. The penguins wrapped my teapot.",
+    "It was the teapot. It was steaming inside its parcel.",
+    "The workshop teapot. It whistled until somebody let it out."
+  ],
+  "wrap_odd_teddy": [
+    "A bear on wheels. His ears were sticking out of the parcel.",
+    "It was a bear. He wiggled his ears to say hello.",
+    "A round little bear. He was still rolling when they wrapped him."
+  ],
+  "wrap_odd_spring": [
+    "A springy rabbit. That is why the parcel was hopping.",
+    "It was a springy rabbit. Nobody can make him sit still.",
+    "Boing. A springy rabbit. The parcel hopped all by itself."
+  ],
+  "wrap_odd_cat": [
+    "The factory cat. He was asleep in the box.",
+    "It was the cat. His tail was sticking out, all black.",
+    "A wrapped cat. He always naps in the wrong place."
+  ],
+  "wrap_odd_elf": [
+    "An elf. He was playing hide and seek in the box.",
+    "It was an elf. His eyes showed through a little hole.",
+    "A wrapped elf. He wins at hide and seek, bravo."
+  ],
+  "wrap_odd_flippers": [
+    "A dragon with flippers. His flippers stuck out under the parcel.",
+    "It was a dragon with flippers. He wanted to leave on foot.",
+    "A dragon with flippers. The parcel had feet, well spotted."
+  ],
+  "duck_wheel_loop": [
+    "Micro Duck runs too fast. The wheel carries him over the top.",
+    "Oh my. Micro Duck goes all the way round the wheel.",
+    "Micro Duck did two loops. I am filing that under wheel incidents.",
+    "Too fast, Micro Duck. The wheel tossed him like a pancake."
+  ],
+  "duck_wheel_mummy": [
+    "The paper winds around Micro Duck. A Christmas mummy.",
+    "Micro Duck is wrapped from head to toe. Very smart.",
+    "Oops, the paper went the wrong way. Hello, mummy.",
+    "Micro Duck in wrapping paper. Only the bow is missing."
+  ],
+  "duck_wheel_away": [
+    "The wheel is leaving. Micro Duck, come back, it is this way.",
+    "Oh no, the wheel ran away with Micro Duck inside.",
+    "Micro Duck takes the wheel for a walk. He comes back with a present.",
+    "The wheel left its post. So did Micro Duck, of course."
   ],
   "wrap_done": [
-    "Every present is wrapped. They smell of fresh paper.",
-    "Hooray, elves. The penguins give you their best bow.",
-    "Wrapping finished. Not one bit of toy is showing."
+    "Every parcel is checked. Not one hidden passenger left.",
+    "Hooray, elves. What sharp eyes. The penguins give you their best bow.",
+    "Wrapping finished. The cart is full of perfect parcels."
   ],
-
   "sleigh_intro": [
-    "Here is Comet, head of loading. Go drops the present on the sleigh.",
-    "The present swings. Press Go when it is in the middle.",
-    "Comet has a diploma in straight piles. Go when it is in the middle.",
-    "A crane, presents, a sleigh. Go to drop, right in the middle."
+    "Here is Comet, head of loading. Each present goes left, middle or right.",
+    "We pack the sleigh. Say where each present goes, nice and snug.",
+    "Comet has a diploma in tidy sleighs. You choose the places.",
+    "Presents of every shape, and one sleigh. Find a place for each one."
+  ],
+  "sleigh_where": [
+    "Say where this present goes: left, middle or right.",
+    "This present is waiting for its place. Left, middle or right.",
+    "Heart on the left, tree in the middle, star on the right. You choose.",
+    "It will not fall without you. Left, middle or right, you decide.",
+    "Look at the glowing places. Say the one you want."
+  ],
+  "sleigh_side": [
+    "This one is wide. Say left or right.",
+    "A big present. It goes against a side: left or right.",
+    "Too wide for the middle. Heart on the left, or star on the right.",
+    "That one takes two places. On the left, or on the right.",
+    "A wide one. Comet wants it against a side: left or right."
   ],
   "sleigh_go": [
-    "Go to drop the present.",
-    "Wait for the middle, then Go.",
-    "When it passes the middle, press Go."
+    "The present is right above. Press Go to drop it.",
+    "Change the place if you like. Then Go, and down it comes.",
+    "The crane is waiting. Press Go when you like the place."
+  ],
+  "sleigh_fit": [
+    "Right in its place. Comet stamps a hoof.",
+    "Nice and snug. I am impressed, and I am hard to impress.",
+    "It just fits. What a sharp elf eye.",
+    "Done. Not a present sticks out. Comet puts the ruler away.",
+    "Plop, cosy between its neighbours."
+  ],
+  "sleigh_row": [
+    "A full row. Comet straps it and ticks the list, twice.",
+    "Row complete. The bell rings, the strap clicks shut.",
+    "A whole row, nice and tight. Comet breathes a little easier.",
+    "Click goes the strap. This row will not move until the chimneys.",
+    "One more row. Comet counts: one, one. She always counts twice."
+  ],
+  "sleigh_hole_elf": [
+    "A little gap under the present. An elf slips in with a tiny parcel.",
+    "One empty spot left. An elf takes it, happy to travel.",
+    "A gap. Perfect, says an elf, and tucks in a very small present."
+  ],
+  "sleigh_hole_penguin": [
+    "A little free spot. A penguin settles in. He loves travelling.",
+    "A gap. A penguin hops in with his little parcel.",
+    "Empty spot found. A penguin fills it, very proud of himself."
+  ],
+  "sleigh_aside": [
+    "This one does not fit any more. It takes the next trip, first class.",
+    "No room left for it. Comet keeps it for the second round.",
+    "Too big for what is left. It waits for the next sleigh."
+  ],
+  "duck_parcel": [
+    "The crane lifts Micro Duck. Comet looks for duck on the list, twice.",
+    "This present says quack quack. Micro Duck wanted to travel with the load.",
+    "Micro Duck on the end of the crane. I file that: crane incident.",
+    "Micro Duck packed himself in with the presents. Almost discreet."
   ],
   "sleigh_perfect": [
-    "Right in the middle. Comet stamps a hoof.",
-    "Perfect, nice and straight. I am impressed, and I am hard to impress.",
-    "Bullseye. What a drop, little elf.",
-    "Straight as can be. The pile is proud. I am proud of you.",
-    "Bang on. Comet gets out the ruler. Nothing to add."
-  ],
-  "sleigh_ok": [
-    "It leans a little, but it holds.",
-    "Hop, onto the pile.",
-    "A bit crooked. Like my antennas, and they are very stylish.",
-    "Nicely placed. The pile wiggles.",
-    "It holds. Comet smiles."
-  ],
-  "sleigh_slip": [
-    "Oops, it slid into the soft snow. Here it comes again.",
-    "Plop, into the snow. Comet puts it back on the belt.",
-    "The present went sledding. It has wanted to all day.",
-    "Beside it, in the fluffy snow. The crane had the hiccups. Once more."
-  ],
-  "sleigh_spill": [
-    "Oops, the pile was leaning. The top present slides into the snow.",
-    "The top present wanted to see the snow. The pile stands straight again.",
-    "Too wobbly. A present rolls into the soft snow.",
-    "Whee. The top present rolls around in the snow."
-  ],
-  "duck_sack": [
-    "That sack is moving by itself. Micro Duck really wants to come along.",
-    "Micro Duck is hiding in the sack. I am pretending not to see.",
-    "This present has feet. It is Micro Duck, and he wants to ride along.",
-    "A sack says quack. Micro Duck dreams of flying with the reindeer."
+    "Not one gap. The perfect load. Comet is speechless, twice.",
+    "A perfect load, packed to the millimetre. Even I could not do better.",
+    "Everything fits, not one gap. A gold star for my elves."
   ],
   "sleigh_done": [
-    "The sleigh is full and level. Comet gives you a wink.",
+    "The sleigh is full and strapped tight. Comet gives you a wink.",
     "Everything is loaded. The reindeer are hitched. They did their stretches.",
     "Hooray, elves. A sleigh packed this well is rare. Even for me."
   ],
-
   "flight_intro": [
-    "Santa is ready, on time for once. Everyone tap Go to fill the magic.",
-    "To take off, we need magic. Tap Go, again and again.",
-    "Everybody taps Go. The magic will lift the sleigh."
+    "Here is the sleigh launcher. Pull the sleigh back, then let go.",
+    "To take off, pull the sleigh back like a slingshot. Then let go.",
+    "Grab the sleigh, pull it towards you, or hold Space. Then let go."
   ],
-  "flight_charge": [
-    "More, more. The magic is rising.",
-    "Faster, elves. The sleigh is wiggling.",
-    "It is heating up. The reindeer paw the snow.",
-    "Almost. A few more taps on Go."
+  "flight_pull": [
+    "The sleigh is waiting. Pull it back, then let go.",
+    "The elastic is bored. It wants a big, big stretch.",
+    "The reindeer are ready. All we need is one big pull."
+  ],
+  "flight_hop": [
+    "Hop, a tiny flea jump. Pull further, the elastic loves it.",
+    "Boing. The sleigh did a bunny hop. Again, further back.",
+    "A lovely little jump. The reindeer barely noticed. Pull harder.",
+    "Almost. The sleigh wants to go further. One big pull now."
   ],
   "takeoff": [
     "Midnight strikes. Up we go, hold on to your hats.",
     "Dong, midnight. The sleigh climbs into the night.",
-    "The roof opens, it is midnight sharp. Off on the round.",
+    "The elastic snaps, it is midnight sharp. Off on the round.",
     "Midnight. Right on time, as planned. Planned by me."
   ],
   "duck_ride": [
@@ -341,9 +409,9 @@
     "Micro Duck is along for the ride. He waves at every star."
   ],
   "flight_houses": [
-    "The colors switch lanes. Go drops the present down the chimney.",
-    "Catch the stars with the colors. Go above a chimney.",
-    "Red, green, yellow to switch lanes. Go to deliver to the houses."
+    "The arrows switch lanes. Go drops the present down the chimney.",
+    "Catch the stars with the arrows. Go above a chimney.",
+    "Left, right to switch lanes. Go to deliver to the houses."
   ],
   "flight_star": [
     "One more star.",
@@ -362,7 +430,9 @@
     "Right down the chimney.",
     "Delivered. The windows light up.",
     "Hooray. A child will smile tomorrow morning.",
-    "Plop, down the chimney. I tick the box."
+    "Plop, down the chimney. I tick the box.",
+    "Delivered. The whole village comes out to wave.",
+    "Right in. The village sets off fireworks."
   ],
   "flight_miss": [
     "That one landed in the snow. The snowman is delighted.",
@@ -380,7 +450,6 @@
     "The sleigh's garland counts its stars: {nombre}.",
     "And the stars caught: {nombre}. The sky is jealous."
   ],
-
   "wish_ask": [
     "Before the party, tell me. Which present do you dream of?",
     "Little elf secret. Which toy would you love under the tree?",
@@ -390,6 +459,11 @@
     "Your wish is a secret. Santa surely heard it.",
     "I did not quite hear. My antennas were daydreaming. Keep it in your heart.",
     "Shh, a silent wish. Those are the most magical."
+  ],
+  "photo": [
+    "Family picture. Squeeze in close. Yes, the ducks too.",
+    "Everybody in the picture. Squeeze in, and smile.",
+    "Come on, the Christmas picture. Nobody move. Especially you, Micro Duck."
   ],
   "merry_christmas": [
     "Merry Christmas to all the elves, and the smallest one, Micro Duck!",
@@ -401,9 +475,8 @@
     "Thanks to you, the sleigh left on time, and Micro Duck is an elf.",
     "Letters, toys, parcels, sleigh, round. And a new elf. You did it all.",
     "Thanks to you, Christmas is ready, and on time. My logbook is thrilled.",
-    "What a night. Even Micro Duck ended up helping, and he has his hat."
+    "What a night. Micro Duck has his hat, and ten friends for life."
   ],
-
   "story_eve": [
     "The sleigh leaves at midnight. Micro Duck, my apprentice, has no hat yet.",
     "The sleigh flies at midnight. Micro Duck has a scarf, but no hat yet.",
@@ -417,28 +490,53 @@
     "Micro Duck climbs out, a letter in his beak. Duck foot stamp. Later."
   ],
   "story_stuck": [
-    "Oh, the gauge is stuck near the top. It needs a spark.",
-    "Look, the magic stopped rising. It is missing a little spark.",
-    "Almost full, then nothing. It is not you: a spark is missing.",
-    "Just one tiny notch is missing. The gauge is being shy."
+    "Oh, the elastic will not stretch all the way. It needs a spark.",
+    "Look, the elastic stops just short. It is missing a little spark.",
+    "You are pulling so hard, bravo. It is not you: a spark is missing.",
+    "Just one tiny bit of stretch is missing. The elastic is being shy."
   ],
   "story_spark": [
     "Quack! Micro Duck made the spark jump.",
     "A magic quack. I saw that coming. No, I did not.",
-    "Micro Duck said quack, and poof, a spark. The gauge is bursting with magic.",
+    "Micro Duck said quack, and poof, a spark. The elastic stretches all the way.",
     "Well done, Micro Duck. Your little spark woke up all the magic."
   ],
   "story_reveal": [
     "Santa opens the mystery letter. It is signed Quack. It is Micro Duck.",
-    "Santa opens the mystery letter: Micro Duck dreams of being a real elf.",
     "Wobbly writing, or rather wobbly duck writing. It is Micro Duck's letter.",
-    "The mystery letter is Micro Duck's. No toy, he wants to be an elf."
+    "The mystery letter is from Micro Duck. Santa reads it very softly.",
+    "Santa opens the mystery letter. That is Micro Duck's handwriting."
+  ],
+  "story_wish": [
+    "He wrote: Dear Santa, I would like some friends.",
+    "It says: Dear Santa, I would like some friends. Signed, Quack.",
+    "No toy. He wrote: I would like some friends."
+  ],
+  "story_alone": [
+    "It is true. Micro Duck is the only duck in the whole factory.",
+    "The only duck in the factory. He says quack, and nobody answers.",
+    "Not one other duck here. My antennas never noticed."
   ],
   "story_hat": [
-    "Santa gives him a hat. Micro Duck is a real elf!",
+    "A duck who helps like that deserves his hat. Micro Duck is an elf!",
     "He is an elf now. Sniff, a sparkle, and no hand to wipe it.",
     "The hat suits him perfectly. Me, I just have a snowflake in my eye.",
     "Micro Duck has his elf hat. I am not crying, it is the snow."
+  ],
+  "story_sack": [
+    "And his wish, says Santa. He opens his big sack.",
+    "Santa says: the hat, and the wish too. His sack is wriggling.",
+    "A duck who helps that much deserves his wish too. Look, the sack moves."
+  ],
+  "story_friends": [
+    "Ducks. Lots of ducks, in every colour. I did not order any.",
+    "One duck, two ducks, ten ducks. In every colour. My logbook is overflowing.",
+    "Oh, ducks in every colour. They come tumbling out of the sack."
+  ],
+  "story_quack": [
+    "Micro Duck says quack. Ten friends answer quack. He cannot believe it.",
+    "He says quack very softly. Ten quacks answer him. Here are his friends.",
+    "One quack, and ten quacks back. A big duck hug, all clumsy."
   ],
   "story_goal": [
     "My goal tonight: zero incidents. Starting now, that is.",
@@ -471,19 +569,19 @@
     "Bolt is reassured, in theory. A golden bolt for the apprentice who can wait."
   ],
   "story_wrap_worry": [
-    "The penguins are squabbling. Too fast, too slow, and the third one sulks.",
-    "The penguins argue about the beat. All three talk at the same time.",
-    "Trouble with the penguins. They say yes, no and maybe, all at once."
+    "The penguins wrap too fast. Everything goes in, even the teapot.",
+    "The penguins no longer look at what they wrap. They say yes, no, maybe.",
+    "Trouble with the penguins: too fast, all wrapped up. They need sharp eyes."
   ],
   "story_wrap_letter": [
-    "Oops, the penguins wrapped the mystery letter. Micro Duck hunts for it, in rhythm.",
-    "The mystery letter got wrapped by mistake. One, two, three: Micro Duck finds it.",
-    "The penguins wrapped the letter. Micro Duck taps the beat, and there it is."
+    "Oops, the mystery letter got wrapped. Micro Duck checks the parcels, one by one.",
+    "The mystery letter got wrapped by mistake. One parcel, then another: found.",
+    "The penguins wrapped the letter. Micro Duck looks, one parcel at a time."
   ],
   "story_wrap_badge": [
-    "The penguins agree at last. A ribbon for Micro Duck, king of the beat.",
-    "Yes, yes and yes, say the penguins. A ribbon for Micro Duck's rhythm.",
-    "No more squabble. A ribbon for Micro Duck: he followed the beat."
+    "The penguins breathe again. A ribbon for Micro Duck, who took his time.",
+    "Yes, yes and yes, say the penguins. A ribbon for careful Micro Duck.",
+    "No more wrapping mistakes. A ribbon for Micro Duck: one thing at a time."
   ],
   "story_sleigh_worry": [
     "Comet is afraid of being late. She counts everything twice, twice.",
@@ -506,18 +604,18 @@
     "The stamp shines: eyes open. The bolt shines: he waits for his moment."
   ],
   "story_recall_b": [
-    "Then on the beat, like the penguins. And gently, like with Comet.",
-    "The ribbon shines: on the beat. The bell shines: nice and gentle.",
-    "One, two, three, on the beat. And very gently, without bumping anything."
+    "One thing at a time, like with the penguins. And gently, like with Comet.",
+    "The ribbon shines: one thing at a time. The bell shines: nice and gentle.",
+    "One thing, then the next, no rushing. And very gently, without bumping anything."
   ],
   "story_earned": [
-    "Santa counts four badges. Micro Duck is already doing an elf's job.",
-    "Stamp, bolt, ribbon, bell. Santa says: you are an elf already.",
-    "Santa sees the four badges. This hat, Micro Duck has earned it."
+    "Santa counts four badges. Micro Duck helped everyone tonight.",
+    "Stamp, bolt, ribbon, bell. Tonight, Micro Duck helped the whole factory.",
+    "Santa sees the four badges. Micro Duck helped each of us tonight."
   ],
   "story_report": [
-    "My report for tonight: four incidents, one new elf. A perfect result.",
-    "Zero incidents: failed. One more elf: done. I sign with an antenna.",
-    "I am filing my incidents. In the end, each was a very good idea."
+    "Report: four incidents, one elf, ten more ducks. I will run out of pages.",
+    "Zero incidents: failed. One elf and ten more ducks: done. I sign.",
+    "I note: ten more ducks. I need a bigger logbook."
   ]
 }

@@ -2,12 +2,12 @@
 // slot (head, body, feet) on their pick colours; a chosen part drops in and the porthole shows the
 // toy growing on its blueprint; the lever, a drumroll, and the toy slides down the ramp and shows
 // off. The order letter on the easel wishes one part. Behind the glass, the machine room with its
-// gift-wrapped GPUs and the small golden machine.
+// gift-wrapped GPUs, a toy-shop window in its left bay, and the small golden machine.
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
 import { mat, mesh, group, G, gold, addFace, roundedBox, contactShadow, batch } from "./mats.js";
-import { badge, buildGpu, buildSpark, buildGarland, buildBaubles, glowSprite, hangingSign, bow, candyCane, firGeometry } from "./props.js";
+import { badge, buildGpu, buildSpark, buildGarland, buildBaubles, glowSprite, hangingSign, bow, candyCane, firGeometry, buildToy } from "./props.js";
 import { canvasTexture, stripesTexture, paperTexture, dotsTexture } from "./textures.js";
 import { sealGeometry } from "./seals.js";
 import { createBoulon } from "./hosts.js";
@@ -45,8 +45,8 @@ export function buildMachine(env) {
   mesh(G.box(), mat("#1c2338"), { p: [0, 0.05, 0], s: [16, 0.1, 4.6], parent: room, receive: true, shadow: false });
   mesh(G.box(), mat("#1a2236", { roughness: 0.9 }), { p: [0, 3.4, -2.25], s: [16, 6.8, 0.1], parent: room, receive: true, shadow: false });
   const rack = mat("#3a4258", { metalness: 0.4, roughness: 0.45 });
-  // the two GPUs stand right of the machine, above Boulon: the left of the room stays dark and
-  // empty, a clean background for the finished toy on its rug
+  // the two GPUs stand right of the machine, above Boulon; the left bay is a toy-shop window (see
+  // buildWorkshop), dimmer than the finished toy on its rug in front of it
   const RX = 5.0;
   for (const x of [RX - 1.9, RX + 1.9]) mesh(G.box(), rack, { p: [x, 2.4, -0.6], s: [0.2, 4.8, 1.2], parent: room });
   for (const y of [1.2, 3.0]) mesh(G.box(), rack, { p: [RX, y, -0.6], s: [3.8, 0.15, 1.2], parent: room });
@@ -70,7 +70,6 @@ export function buildMachine(env) {
   sparkLight.position.set(0, 3.4, 1.4);
   ped.add(sparkLight);
   buildGarland(room, [-7.5, 5.6, -1.6], [7.5, 5.6, -1.6], 0.8, 16);
-  hangingSign(g, T("decorMachineRoom", "Les grosses machines qui réfléchissent"), { p: [RX + 0.2, 7.05, -4.2], w: 5.6, h: 0.72, bg: "#1d2f4f", fg: "#d6ecff" });
   const glass = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ color: "#bfe4ff", transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.3, depthWrite: false }));
   glass.scale.set(16, 6.4, 1);
   glass.position.set(0, 3.4, -4.3);
@@ -677,9 +676,10 @@ export function buildMachine(env) {
 // A real toy workshop all around: a high shelf of toys and presents along the hall wall under
 // swags of garland with fairy lights, stockings hanging from the glass, a decorated tree on the
 // left, a workbench with its tools under the window on the right, piles of presents in the
-// corners. The room's left bay, right behind the finished toy, only gets a calm shelf up high:
-// low down it stays dark and empty. Everything is static and merged into a few meshes; the only
-// thing that moves is the fairy lights' slow twinkle.
+// corners. The room's left bay is a toy-shop window: shelves of toys, a little tree with a train
+// going round it, a music box and a jack-in-the-box. Everything static is merged into a few
+// meshes; what moves is the fairy lights' slow twinkle and the three small toys of the bay, each
+// baked into a few meshes of its own.
 function buildWorkshop(g, picks) {
   const src = new THREE.Group(); // built here as plain meshes, then baked into `g`
   let seed = 41;
@@ -694,8 +694,8 @@ function buildWorkshop(g, picks) {
   const BULBS = ["#ff4a4a", "#ffc21e", "#52e07f", "#6ab0ff", "#ff9ad5"];
   const bulbs = [[], []];
   let nb = 0;
-  const bulb = (x, y, z) => {
-    bulbs[nb % 2].push([x, y, z, BULBS[(nb * 3) % BULBS.length]]);
+  const bulb = (x, y, z, size = 0.11) => {
+    bulbs[nb % 2].push([x, y, z, BULBS[(nb * 3) % BULBS.length], size]);
     nb++;
   };
 
@@ -866,7 +866,6 @@ function buildWorkshop(g, picks) {
     bulb(p[0], p[1], p[2]);
   }
   const star = mesh(sealGeometry("star", 1, 0.18), mat("#ffd84a", { emissive: "#ffb21e", emissiveIntensity: 1.6, metalness: 0.4, roughness: 0.3 }), { p: [TREE.x, 7.55 * TREE.s + 0.35, TREE.z], s: 0.9, parent: src });
-  void star;
   pile(src, TREE.x + 0.4, TREE.z + 2.0, 3, 0.85, 2, 0.15);
   present(src, TREE.x - 1.7, 0, TREE.z + 1.3, 0.8, 0.6, 0.7, 11, 0.4);
   present(src, TREE.x + 2.2, 0, TREE.z + 1.4, 0.6, 0.9, 0.6, 9, -0.3);
@@ -924,14 +923,187 @@ function buildWorkshop(g, picks) {
     src.add(cane);
   }
 
-  // ---- the room's left bay, behind the toy: one calm shelf up high, nothing low down -------------------
+  // ---- the room's left bay: a toy-shop window ---------------------------------------------------------
+  // Shelves of finished toys against the back under a string of lights, a little tree with a toy
+  // train going round it, a music box and a jack-in-the-box, presents stacked in the corner. It
+  // stays behind the glass and in the room's dim light, so the toy on the rug still reads in front.
   const RS = { y: 3.45, z: -8.4, x0: -7.75, x1: -2.95 };
-  mesh(roundedBox(RS.x1 - RS.x0, 0.14, 0.75, 0.04, 2), darkWood, { p: [(RS.x0 + RS.x1) / 2, RS.y, RS.z], parent: src });
-  for (const x of [RS.x0 + 0.5, RS.x1 - 0.5]) mesh(roundedBox(0.12, 0.45, 0.6, 0.03, 2), darkWood, { p: [x, RS.y - 0.3, RS.z - 0.05], parent: src });
+  const RX0 = (RS.x0 + RS.x1) / 2, RW = RS.x1 - RS.x0;
+  mesh(G.box(), mat("#7e2c38", { roughness: 0.9, emissive: "#4a1a20", emissiveIntensity: 0.35 }), { p: [RX0, 1.95, -8.79], s: [RW + 0.1, 3.8, 0.04], parent: src });
+  for (const x of [RS.x0, (RS.x0 + RS.x1) / 2, RS.x1]) mesh(roundedBox(0.14, 3.4, 0.75, 0.03, 2), darkWood, { p: [x, 1.8, RS.z], parent: src });
+  for (const y of [0.32, 1.27, 2.36, RS.y]) {
+    mesh(roundedBox(RW + 0.2, 0.14, 0.75, 0.04, 2), darkWood, { p: [RX0, y, RS.z], parent: src });
+    mesh(G.box(), goldM, { p: [RX0, y - 0.01, RS.z + 0.38], s: [RW + 0.2, 0.05, 0.02], parent: src });
+  }
+  // a string of lights in small swags along the front of the two middle shelves
+  for (const y of [1.27, 2.36]) {
+    for (let i = 0; i <= 16; i++) {
+      const f = i / 16;
+      bulb(RS.x0 + 0.1 + f * (RW - 0.2), y - 0.1 - 0.12 * Math.abs(Math.sin(f * Math.PI * 4)), RS.z + 0.42, 0.075);
+    }
+  }
+  // a spinning top: two cones point to point, a band and a little handle
+  const spinTop = (parent, x, y, z, s, a, b) => {
+    const t = group(parent, { p: [x, y, z], s });
+    mesh(G.cone(16), mat(a, { roughness: 0.45 }), { p: [0, 0.2, 0], s: [0.32, 0.38, 0.32], r: [Math.PI, 0, 0], parent: t });
+    mesh(G.cone(16), mat(b, { roughness: 0.45 }), { p: [0, 0.5, 0], s: [0.32, 0.22, 0.32], parent: t });
+    mesh(G.cyl(16), goldM, { p: [0, 0.4, 0], s: [0.33, 0.04, 0.33], parent: t });
+    mesh(G.cyl(8), mat("#6b4129"), { p: [0, 0.66, 0], s: [0.04, 0.2, 0.04], parent: t });
+  };
+  const shopToy = (id, x, y, z, s, yaw = 0) => {
+    const t = buildToy(id);
+    t.position.set(x, y, z);
+    t.rotation.y = yaw;
+    t.scale.setScalar(s);
+    src.add(t);
+  };
+  // the lower shelf: one of each, in a row
+  {
+    const y = 1.34, z = RS.z + 0.05;
+    shopToy("teddy", -7.35, y, z, 0.72, 0.2);
+    shopToy("train", -6.55, y, z, 0.62, -0.5);
+    spinTop(src, -5.85, y, z, 0.95, "#e5343a", "#fff3dc");
+    shopToy("robot", -5.0, y, z, 0.72, -0.1);
+    shopToy("drum", -4.3, y, z, 0.7);
+    shopToy("doll", -3.65, y, z, 0.72, -0.2);
+    spinTop(src, -3.2, y, z + 0.1, 0.8, "#2fa35a", "#ffd21e");
+  }
+  // the middle shelf: a rabbit of the factory (the bear and the dragon sit on the top shelf)
+  {
+    const y = 2.43, z = RS.z + 0.05;
+    toy(src, { head: "rabbit", body: "stripes", feet: "wheels" }, -7.3, y, z, 0.36, 0.3);
+    pile(src, -6.4, z, 2, 0.5, 6, 0.1, y);
+    shopToy("doll", -5.7, y, z, 0.7, 0.2);
+    shopToy("teddy", -4.95, y, z, 0.72, -0.1);
+    spinTop(src, -4.25, y, z, 0.85, "#5b7fc4", "#fff3dc");
+    shopToy("rocket", -3.5, y, z, 0.8, -0.3);
+  }
+  // the top shelf, as before
   toy(src, { head: "bear", body: "spots", feet: "wheels" }, -7.0, RS.y + 0.07, RS.z, 0.42, 0.3);
   pile(src, -5.75, RS.z, 2, 0.55, 4, 0.1, RS.y + 0.07);
   toy(src, { head: "dragon", body: "spring", feet: "flippers" }, -4.4, RS.y + 0.07, RS.z, 0.42, -0.3);
   present(src, -3.45, RS.y + 0.07, RS.z, 0.5, 0.5, 0.5, 10, 0.3);
+  // the side of the bay: a wall and three short shelves, their toys turned to the room
+  mesh(G.box(), mat("#7e2c38", { roughness: 0.9, emissive: "#4a1a20", emissiveIntensity: 0.35 }), { p: [-7.97, 3.3, -6.6], s: [0.04, 6.4, 4.4], parent: src });
+  const SS = { x: -7.6, z0: -8.15, z1: -5.75 };
+  mesh(roundedBox(0.7, 3.4, 0.12, 0.03, 2), darkWood, { p: [SS.x, 1.8, SS.z1], parent: src });
+  for (const y of [0.32, 1.27, 2.36, RS.y]) {
+    mesh(roundedBox(0.7, 0.12, SS.z1 - SS.z0, 0.04, 2), darkWood, { p: [SS.x, y, (SS.z0 + SS.z1) / 2], parent: src });
+    mesh(G.box(), goldM, { p: [SS.x + 0.36, y - 0.01, (SS.z0 + SS.z1) / 2], s: [0.02, 0.05, SS.z1 - SS.z0], parent: src });
+  }
+  for (const y of [1.27, 2.36]) {
+    for (let i = 0; i <= 8; i++) {
+      const f = i / 8;
+      bulb(SS.x + 0.4, y - 0.1 - 0.12 * Math.abs(Math.sin(f * Math.PI * 2)), SS.z0 + 0.1 + f * (SS.z1 - SS.z0 - 0.2), 0.075);
+    }
+  }
+  shopToy("teddy", SS.x, 1.34, -7.6, 0.7, 1.0);
+  shopToy("car", SS.x, 1.34, -6.45, 0.6, 0.3);
+  shopToy("rocket", SS.x, 2.43, -7.55, 0.75, 0.8);
+  spinTop(src, SS.x, 2.43, -6.75, 0.85, "#9b6be0", "#fff3dc");
+  shopToy("robot", SS.x, 2.43, -6.15, 0.7, 0.9);
+  shopToy("drum", SS.x, RS.y + 0.07, -7.45, 0.65, 0.4);
+  pile(src, SS.x, -6.35, 2, 0.45, 15, Math.PI / 2, RS.y + 0.07);
+  pile(src, SS.x, -6.95, 3, 0.42, 7, Math.PI / 2, 0.39);
+  // the bottom shelf, just off the floor: presents in a row
+  pile(src, -6.1, RS.z + 0.05, 5, 0.5, 9, 0, 0.39);
+  pile(src, -3.9, RS.z + 0.05, 2, 0.5, 13, 0.1, 0.39);
+
+  // a little tree on the floor of the bay, its own lights and a star, a train going round it
+  const LT = { x: -6.1, z: -6.55, s: 0.36, r: 1.18 };
+  const miniTree = new THREE.Mesh(firGeo, tree.material);
+  miniTree.position.set(LT.x, 0.1, LT.z);
+  miniTree.scale.setScalar(LT.s);
+  g.add(miniTree);
+  const atMini = (y, a, out = 0.85) => {
+    const r = treeR(y) * out * LT.s;
+    return [LT.x + Math.sin(a) * r, 0.1 + y * LT.s, LT.z + Math.cos(a) * r];
+  };
+  TIERS.forEach(([, , y0], ti) => {
+    for (let j = 0; j < 4 - ti; j++) {
+      const p = atMini(y0 + 0.4, (j / Math.max(1, 3 - ti) - 0.5) * 2.0 + ti * 0.4);
+      mesh(G.sphere(10), mat(BAUB[(ti + j * 2) % BAUB.length], { metalness: 0.3, roughness: 0.25 }), { p, s: 0.075, parent: src });
+    }
+  });
+  for (let j = 0; j < 22; j++) {
+    const f = j / 21, y = 2.0 + f * 5.2, a = -1.4 + f * Math.PI * 2 * 2.6;
+    if (Math.cos(a) < -0.1) continue;
+    const p = atMini(y, a, 0.8);
+    bulb(p[0], p[1], p[2], 0.06);
+  }
+  mesh(star.geometry, star.material, { p: [LT.x, 0.1 + 7.55 * LT.s + 0.14, LT.z], s: 0.36, parent: src });
+  // the track: a round wooden bed, two golden rails, sleepers
+  const trackGeos = [new THREE.RingGeometry(LT.r - 0.2, LT.r + 0.2, 48), new THREE.TorusGeometry(LT.r - 0.1, 0.025, 4, 64), new THREE.TorusGeometry(LT.r + 0.1, 0.025, 4, 64)];
+  mesh(trackGeos[0], mat("#4a2e20", { roughness: 0.85 }), { p: [LT.x, 0.12, LT.z], r: [-Math.PI / 2, 0, 0], parent: src });
+  for (const tg of trackGeos.slice(1)) mesh(tg, goldM, { p: [LT.x, 0.17, LT.z], r: [Math.PI / 2, 0, 0], parent: src });
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    mesh(G.box(), wood, { p: [LT.x + Math.sin(a) * LT.r, 0.14, LT.z + Math.cos(a) * LT.r], s: [0.07, 0.04, 0.5], r: [0, a, 0], parent: src });
+  }
+  // presents under the tree, inside the loop
+  present(src, LT.x - 0.45, 0.1, LT.z + 0.5, 0.36, 0.3, 0.32, 3, 0.3);
+  present(src, LT.x + 0.5, 0.1, LT.z + 0.4, 0.3, 0.36, 0.3, 8, -0.4);
+  // a tower of presents in the back corner, by the shelves
+  present(src, -3.45, 0.1, -7.55, 0.8, 0.6, 0.7, 1, 0.15);
+  present(src, -3.45, 0.7, -7.55, 0.6, 0.5, 0.55, 5, -0.25);
+  present(src, -3.45, 1.2, -7.55, 0.42, 0.38, 0.4, 2, 0.4);
+
+  // the moving toys, each baked into a few meshes of its own
+  const bakeMover = (parent, build) => {
+    const tmp = new THREE.Group();
+    build(tmp);
+    tmp.updateMatrixWorld(true);
+    const b = batch();
+    tmp.traverse((o) => {
+      if (o.isMesh && !Array.isArray(o.material)) b.add(o.geometry, o.material, {}, o.matrixWorld);
+    });
+    b.flush(parent, { shadow: false, receive: true });
+  };
+  // the train: an engine and two wagons of presents on the circle (one group turns)
+  const train = group(g, { p: [LT.x, 0.17, LT.z] });
+  const TR = { red: mat("#e5343a"), green: mat("#2fa35a"), yellow: mat("#ffd21e"), dark: mat("#3a3a40") };
+  bakeMover(train, (root) => {
+    const car = (a) => group(root, { p: [Math.sin(a) * LT.r, 0, Math.cos(a) * LT.r], r: [0, a, 0] });
+    const engine = buildToy("train");
+    engine.scale.setScalar(0.5);
+    engine.rotation.y = Math.PI;
+    car(0).add(engine);
+    [-0.48, -0.92].forEach((a, i) => {
+      const w = car(a);
+      mesh(G.rbox(0.1), i ? TR.green : TR.red, { p: [0, 0.14, 0], s: [0.42, 0.16, 0.26], parent: w });
+      for (const x of [-0.13, 0.13]) for (const z of [-0.13, 0.13]) mesh(G.cyl(12), TR.yellow, { p: [x, 0.07, z], s: [0.07, 0.04, 0.07], r: [Math.PI / 2, 0, 0], parent: w });
+      mesh(G.rbox(0.1), i ? TR.yellow : TR.green, { p: [0, 0.32, 0], s: [0.24, 0.2, 0.2], parent: w });
+      mesh(G.box(), i ? TR.red : TR.yellow, { p: [0, 0.32, 0], s: [0.05, 0.21, 0.21], parent: w });
+    });
+  });
+  // the music box: a little dancer turns on its lid
+  const MB = group(src, { p: [-4.7, 0.1, -4.95], r: [0, 0.35, 0] });
+  mesh(roundedBox(0.7, 0.36, 0.5, 0.05, 2), mat("#ff8fc8", { roughness: 0.5 }), { p: [0, 0.18, 0], parent: MB });
+  mesh(G.box(), goldM, { p: [0, 0.3, 0], s: [0.72, 0.04, 0.52], parent: MB });
+  mesh(G.cyl(16), goldM, { p: [0.38, 0.18, 0], s: [0.05, 0.1, 0.05], r: [0, 0, Math.PI / 2], parent: MB });
+  const dancer = group(g, { p: [-4.7, 0.46, -4.95] });
+  bakeMover(dancer, (root) => {
+    mesh(G.cyl(20), mat("#fbf7f0", { roughness: 0.4 }), { p: [0, 0.02, 0], s: [0.2, 0.04, 0.2], parent: root });
+    const d = buildToy("doll");
+    d.scale.setScalar(0.42);
+    d.position.y = 0.04;
+    root.add(d);
+  });
+  // the jack-in-the-box: open lid, a spring, a clown's head that bobs
+  const JB = group(src, { p: [-7.0, 0.1, -5.0], r: [0, 0.5, 0] });
+  mesh(G.box(), paper("stripes:#2fa35a:#fff4e2"), { p: [0, 0.25, 0], s: [0.5, 0.5, 0.5], parent: JB });
+  mesh(G.box(), mat("#e5343a", { roughness: 0.5 }), { p: [0, 0.5, -0.27], s: [0.52, 0.04, 0.5], r: [-1.9, 0, 0], parent: JB });
+  const jack = group(g, { p: [-7.0, 0.6, -5.0], r: [0, 0.8, 0] });
+  bakeMover(jack, (root) => {
+    for (let i = 0; i < 5; i++) mesh(G.torus(0.2, Math.PI * 2, 14), goldM, { p: [0, 0.06 + i * 0.07, 0], s: 0.12, r: [Math.PI / 2, 0, 0], parent: root });
+    const h = group(root, { p: [0, 0.52, 0], r: [0, -0.3, 0] });
+    mesh(G.sphere(16), mat("#fbe3c8", { roughness: 0.5 }), { s: 0.17, parent: h });
+    mesh(G.sphere(10), mat("#e5343a", { roughness: 0.4 }), { p: [0, -0.01, 0.17], s: 0.045, parent: h });
+    addFace(h, 0.17, { eyeY: 0.25, smileY: -0.35, smile: 0.2 });
+    mesh(G.cone(14), mat("#5b7fc4", { roughness: 0.5 }), { p: [0, 0.22, 0], s: [0.14, 0.24, 0.14], r: [0, 0, 0.2], parent: h });
+    mesh(G.sphere(8), mat("#ffd21e"), { p: [-0.05, 0.35, 0], s: 0.045, parent: h });
+    mesh(G.torus(0.35, Math.PI * 2, 14), mat("#fbf7f0", { roughness: 0.8 }), { p: [0, -0.15, 0], s: [0.15, 0.15, 0.15], r: [Math.PI / 2, 0, 0], parent: h });
+  });
 
   // ---- bake: one mesh per material ---------------------------------------------------------------------
   src.updateMatrixWorld(true);
@@ -948,14 +1120,15 @@ function buildWorkshop(g, picks) {
   src.traverse((o) => {
     if (o.isMesh && o.geometry.type === "TubeGeometry") o.geometry.dispose();
   });
+  trackGeos.forEach((tg) => tg.dispose());
 
   const sets = bulbs.map((list) => {
     const m = new THREE.MeshBasicMaterial({ color: "#ffffff" });
     const im = new THREE.InstancedMesh(G.sphere(8), m, list.length);
     const d = new THREE.Object3D(), c = new THREE.Color();
-    list.forEach(([x, y, z, col], i) => {
+    list.forEach(([x, y, z, col, size], i) => {
       d.position.set(x, y, z);
-      d.scale.setScalar(0.11);
+      d.scale.setScalar(size);
       d.updateMatrix();
       im.setMatrixAt(i, d.matrix);
       im.setColorAt(i, c.set(col).multiplyScalar(2.2));
@@ -968,8 +1141,12 @@ function buildWorkshop(g, picks) {
   g.add(starGlow);
 
   return {
-    // the fairy lights breathe slowly, the two sets in turn
+    // the fairy lights breathe slowly, the two sets in turn; in the bay, the train goes round the
+    // tree, the dancer turns and the jack bobs on his spring
     update(t) {
+      train.rotation.y = t * 0.45;
+      dancer.rotation.y = t * 0.9;
+      jack.position.y = 0.6 + Math.abs(Math.sin(t * 1.8)) * 0.08;
       const k = 0.5 + 0.5 * Math.sin(t * 1.6);
       sets[0].color.setScalar(0.55 + 0.45 * k);
       sets[1].color.setScalar(1.0 - 0.45 * k);

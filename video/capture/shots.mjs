@@ -81,42 +81,35 @@ export const SHOTS = [
       [1450, `${F}.machineRun({ head: "yellow", body: "red", feet: "green" })`],
     ],
   },
-  // memory in rhythm, on the music's beat: the penguins show three papers, the same three go on
-  // the present, the bow
+  // spot the odd parcel: Micro Duck's wheel has run, three parcels stand, the reindeer's one bursts open
   {
     name: "wrap",
-    setupMs: 7000,
-    setup: [...go("wrap"), [ms(7000 + 400 - 2 * BEAT), `${F}.wrapBeat(${BEAT})`]],
+    setupMs: 12500,
+    setup: [...go("wrap"), [7000, `${F}.wrapRun("reindeer", "green")`]],
     ms: 4600,
     actions: [
-      [0, `SHOT.camL("wrap", [0, 5.8, 9.8], [0, 1.6, -0.9], [0, 5.1, 8.6], [0, 1.5, -0.7], 4600, "linear")`],
-      [400, `${F}.wrapShow("red")`],
-      [ms(400 + BEAT), `${F}.wrapShow("yellow")`],
-      [ms(400 + 2 * BEAT), `${F}.wrapShow("green")`],
-      [ms(400 + 3 * BEAT), `${F}.wrapAdd("red", true)`],
-      [ms(400 + 4 * BEAT), `${F}.wrapAdd("yellow", true)`],
-      [ms(400 + 5 * BEAT), `${F}.wrapAdd("green", true)`],
-      [ms(400 + 6 * BEAT), `${F}.wrapFinish(true)`],
+      [0, `SHOT.camL("wrap", [0, 7.6, 11.6], [0, 1.0, -1.5], [0, 6.6, 10.2], [0, 1.0, -1.3], 4600, "linear")`],
+      [400, `${F}.wrapHint(2)`],
+      [1800, `${F}.wrapReveal()`],
     ],
   },
-  // the crane: three presents already on the pile, one more swings, drops, the pile wobbles
+  // the sleigh's load bay: two presents already in, a third one is aimed and dropped, the row is strapped
   {
     name: "sleigh",
     setupMs: 15000,
     setup: [
       ...go("sleigh"),
-      ...[0, 1, 2].flatMap((i) => [
-        [6500 + i * 2600, `${F}.sleighSwing(${[2, 3, 1][i]}, 2000)`],
-        [6500 + i * 2600 + 1700, `${F}.sleighDrop()`],
-        [6500 + i * 2600 + 1700, `${F}.sleighLand("${["perfect", "ok", "perfect"][i]}", ${[0, 0.25, 0.3][i]})`],
-      ]),
+      [6500, `${F}.sleighBay(4)`],
+      [7300, `${F}.sleighPiece("big", [{ pick: "red", col: 0, row: 0 }, { pick: "yellow", col: 1, row: 0 }], "tall")`],
+      [9600, `${F}.sleighDrop("red")`],
+      [10900, `${F}.sleighPiece("tall", [{ pick: "red", col: 0, row: 2 }, { pick: "green", col: 1, row: 2 }, { pick: "yellow", col: 2, row: 0 }], "wide")`],
     ],
     ms: 5000,
     actions: [
-      [0, `SHOT.camL("sleigh", [1.0, 5.6, 10.4], [0.4, 3.6, -0.5], [0.8, 5.2, 9.2], [0.3, 3.6, -0.5], 5000, "linear")`],
-      [0, `${F}.sleighSwing(2, 1600)`],
-      [1500, `${F}.sleighDrop()`],
-      [1500, `${F}.sleighLand("ok", 0.6)`],
+      [300, `${F}.sleighAim("green")`],
+      [1100, `${F}.sleighAim("yellow")`],
+      [1900, `${F}.sleighDrop("yellow")`],
+      [3200, `${F}.sleighRow([0, 1])`],
     ],
   },
   // everyone taps Go: the magic gauge fills, the sleigh leaves through the big arch

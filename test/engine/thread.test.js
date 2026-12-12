@@ -32,9 +32,10 @@ function beats(f) {
     else if (e.name === "factory.showLetter") out.push(`letter:${a === null ? "null" : a}`);
     else if (e.name === "factory.duck") out.push(`duck:${a}`);
     else if (e.name === "factory.storyBeat") out.push(`beat:${e.args.join(":")}`);
+    else if (e.name === "factory.flock") out.push(`flock:${a}`);
     else if (e.name === "factory.setStory") out.push(a ? `tray:${a.letter ? "letter" : "-"}:${a.badges.join("+")}` : "tray:null");
     else if (e.name === "factory.goTo") out.push(`goTo:${a}`);
-    else if (e.name === "factory.flightCharge" && a === 1) out.push("charge:1");
+    else if (e.name === "factory.flightStretch") out.push(`stretch:${a}`);
     else if (e.name === "factory.takeoff") out.push("takeoff");
     else if (e.name === "title") out.push("title");
   }
@@ -42,16 +43,17 @@ function beats(f) {
 }
 const WORKSHOPS = ["mail", "machine", "wrap", "sleigh"];
 const STORY_CATS = ["story_eve", "story_goal", "story_letter", "story_stuck", "story_recall_a", "story_recall_b", "story_spark",
-  "story_reveal", "story_earned", "story_hat", "story_report", "story_done",
+  "story_reveal", "story_wish", "story_alone", "story_earned", "story_hat", "story_sack", "story_friends", "story_quack",
+  "story_report", "story_done",
   ...WORKSHOPS.flatMap((w) => [`story_${w}_worry`, ...(w === "mail" ? [] : [`story_${w}_letter`]), `story_${w}_badge`])];
-const charge = (sim) => sim.log.filter((e) => e.name === "factory.flightCharge").at(-1)?.args[0] ?? 0;
+const stretched = (sim, r) => sim.log.some((e) => e.name === "factory.flightStretch" && (r === undefined || e.args[0] === r));
 const letterOpen = (sim) => typeof sim.log.filter((e) => e.name === "factory.showLetter").at(-1)?.args[0] === "string";
 
 test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
   const f = await story();
   const keep = new Set(["hat:false", "hat:true", "clock:19", "clock:21", "clock:22", "clock:23", "clock:24", "clock:null",
-    "say:arrival", "say:duck_bag", "duck:letter", "duck:spark", "charge:1", "takeoff", `letter:${LETTER}`, "letter:null",
-    "say:merry_christmas", "say:bye", ...STORY_CATS.map((c) => `say:${c}`),
+    "say:arrival", "say:duck_bag", "duck:letter", "duck:spark", "stretch:0.8", "stretch:1", "takeoff", `letter:${LETTER}`, "letter:null",
+    "say:merry_christmas", "say:bye", "say:photo", ...STORY_CATS.map((c) => `say:${c}`),
     ...WORKSHOPS.flatMap((w) => [`say:${w}_intro`, `say:${w}_done`])]);
   assert.deepEqual(beats(f).filter((b) => keep.has(b) || b.startsWith("beat:")), [
     "hat:false", "clock:19", "say:arrival", "say:story_eve", "say:story_goal",
@@ -64,12 +66,14 @@ test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
     "say:story_wrap_letter", "beat:letter_wrap", "say:story_wrap_badge", "beat:badge:ribbon", "say:wrap_done",
     "clock:23", "say:story_sleigh_worry", "beat:worry", "say:sleigh_intro",
     "say:story_sleigh_letter", "beat:letter_sleigh", "say:story_sleigh_badge", "beat:badge:bell", "say:sleigh_done",
-    // the stuck gauge: the four badges, then his quack
-    "say:story_stuck", "say:story_recall_a", "beat:recall:stamp", "beat:recall:bolt",
+    // the stuck elastic: the four badges, then his quack
+    "stretch:0.8", "say:story_stuck", "say:story_recall_a", "beat:recall:stamp", "beat:recall:bolt",
     "say:story_recall_b", "beat:recall:ribbon", "beat:recall:bell",
-    "duck:spark", "say:story_spark", "charge:1", "clock:24", "takeoff",
-    "say:story_reveal", `letter:${LETTER}`, "letter:null", "say:story_earned", "beat:honor", "hat:true", "say:story_hat",
-    "say:story_report", "say:merry_christmas", "say:story_done", "say:bye", "clock:null",
+    "duck:spark", "stretch:1", "say:story_spark", "clock:24", "takeoff",
+    // the letter: he wishes for friends; he helped everyone, so the hat and the wish; the picture
+    "say:story_reveal", `letter:${LETTER}`, "say:story_wish", "letter:null", "say:story_alone", "say:story_earned", "beat:honor",
+    "hat:true", "say:story_hat", "say:story_sack", "say:story_friends", "say:story_quack", "say:story_report",
+    "say:photo", "say:merry_christmas", "say:story_done", "say:bye", "clock:null",
   ]);
   // each beat once
   for (const c of STORY_CATS) assert.equal(f.cats().filter((x) => x === c).length, 1, c);
@@ -133,11 +137,11 @@ test("a workshop alone: no beat of the Story, no clock, no letter", T, async () 
     assert.deepEqual(f.calls("storyBeat"), [], id);
     assert.deepEqual(f.calls("setStory"), [], id);
   }
-  // alone, the gauge fills with the taps: twenty taps, full, take-off
+  // alone, the elastic stretches all the way: one pull, take-off, nothing stuck
   const f = await play({ script: [bot({ menu: MODE_KEYS.flight, stopAfter: "takeoff" })] });
-  const taps = f.log.filter((e) => e.name === "input" && e.args[0].type === "go").length;
-  assert.equal(taps, 20);
-  assert.equal(f.calls("flightCharge").at(-1)[0], 1);
+  assert.equal(f.log.filter((e) => e.name === "input" && e.args[0].type === "pull").length, 1);
+  assert.deepEqual(f.calls("flightSling")[0], [{ max: 1, need: 0.7 }]);
+  assert.deepEqual(f.calls("flightStretch"), []);
 });
 
 // ---- the letter and the badges ---------------------------------------------------------------------
@@ -160,19 +164,20 @@ test("the tray: empty at the start, the letter from the mail to the reveal, one 
 test("each badge is given once the workshop's game is played, after its duck gag", T, async () => {
   const f = await story();
   const b = beats(f);
-  for (const [scene, gag, badge] of [["mail", "letter", "stamp"], ["machine", "pull_lever", "bolt"], ["wrap", "wrapped", "ribbon"], ["sleigh", "hide_in_sack", "bell"]]) {
+  for (const [scene, gag, badge] of [["mail", "letter", "stamp"], ["machine", "pull_lever", "bolt"], ["wrap", "wheel_", "ribbon"], ["sleigh", "parcel", "bell"]]) {
     const at = b.indexOf(`beat:badge:${badge}`);
-    assert.ok(b.indexOf(`duck:${gag}`) < at, `${scene}: he blunders first`);
-    assert.ok(b.indexOf(`goTo:${scene}`) < b.indexOf(`duck:${gag}`), scene);
+    const blunder = b.findIndex((x) => x.startsWith(`duck:${gag}`)); // wrap: one of the wheel's gags
+    assert.ok(blunder >= 0 && blunder < at, `${scene}: he blunders first`);
+    assert.ok(b.indexOf(`goTo:${scene}`) < blunder, scene);
     assert.ok(at < b.indexOf(`say:${scene}_done`), scene);
     // the tray shows the badge right after the beat, also when the factory has no animation
     assert.ok(b[at + 1].startsWith("tray:") && b[at + 1].endsWith(badge), scene);
   }
 });
 
-test("the take-off and the hat ask nothing of the children: a Story left alone from the stuck gauge ends by itself", T, async () => {
+test("the take-off and the hat ask nothing of the children: a Story left alone from the stuck elastic ends by itself", T, async () => {
   let quiet = false;
-  const f = await story({ bot: { silent: (sim) => (quiet ||= charge(sim) >= 0.95 && sim.state.prompt === "mash") && !sim.state.picks } });
+  const f = await story({ bot: { silent: (sim) => (quiet ||= stretched(sim)) && !sim.state.picks } });
   const b = beats(f);
   // no input at all between the stuck gauge and the sky, nor in the finale
   const stuck = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "story_stuck");
@@ -180,7 +185,8 @@ test("the take-off and the hat ask nothing of the children: a Story left alone f
   assert.deepEqual(f.log.slice(stuck, sky).filter((e) => e.name === "input"), []);
   const finale = f.log.findIndex((e) => e.name === "factory.goTo" && e.args[0] === "finale");
   assert.deepEqual(f.log.slice(finale).filter((e) => e.name === "input" && e.args[0].type !== "mode"), []);
-  for (const x of ["beat:recall:stamp", "beat:recall:bell", "duck:spark", "takeoff", "beat:honor", "hat:true", "say:story_report", "say:bye"]) assert.ok(b.includes(x), x);
+  for (const x of ["beat:recall:stamp", "beat:recall:bell", "duck:spark", "takeoff", "beat:honor", "hat:true", "flock:alone", "flock:sack",
+    "flock:arrive", "flock:meet", "flock:dance", "flock:photo", "say:story_report", "say:bye"]) assert.ok(b.includes(x), x);
   assert.ok(b.indexOf("beat:recall:bell") < b.indexOf("duck:spark") && b.indexOf("duck:spark") < b.indexOf("takeoff"));
   assert.ok(b.indexOf("beat:honor") < b.indexOf("hat:true"));
 });
@@ -218,42 +224,36 @@ test("the clock is hidden when the Story is left for the menu, or for the title 
   assert.ok(b.indexOf("clock:null") < b.indexOf("title"));
 });
 
-// ---- the flight: the stuck gauge ------------------------------------------------------------------
+// ---- the flight: the stuck elastic ------------------------------------------------------------------
 
-test("the Story's gauge stops one tap short of full; three more taps do nothing, then the spark fills it", T, async () => {
+test("the Story's elastic sticks short of full: one pull, then the badges and the quack stretch it, midnight, release", T, async () => {
   const f = await story({ bot: { stopAfter: "takeoff" } });
   const flight = f.log.findIndex((e) => e.name === "factory.goTo" && e.args[0] === "flight");
   const stuck = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "story_stuck");
   const spark = f.log.findIndex((e) => e.name === "factory.duck" && e.args[0] === "spark");
-  const between = f.log.slice(flight, stuck);
-  // nineteen taps fill nineteen twentieths; three more are taken (ok) but the gauge does not move
-  const taps = between.filter((e) => e.name === "input" && e.args[0].type === "go");
-  assert.equal(taps.length, 19 + 3);
-  assert.ok(between.filter((e) => e.name === "verdict" && e.args[0].type === "go").every((e) => e.args[1] === "ok"));
-  const gauge = between.filter((e) => e.name === "factory.flightCharge").map((e) => e.args[0]);
-  assert.equal(Math.max(...gauge), 19 / 20);
-  assert.equal(gauge.filter((g) => g === 19 / 20).length, 1);
-  // it cannot fill before the spark; it fills after
-  const full = f.log.findIndex((e) => e.name === "factory.flightCharge" && e.args[0] === 1);
-  assert.ok(spark > stuck && full > spark);
-  assert.ok(full < f.log.findIndex((e) => e.name === "factory.takeoff"));
+  const take = f.log.findIndex((e) => e.name === "factory.takeoff");
+  // the elastic can only be pulled to 0.8 in the Story; one pull is taken, not the children's fault
+  assert.deepEqual(f.calls("flightSling")[0], [{ max: 0.8, need: 0.7 }]);
+  assert.equal(f.log.slice(flight, stuck).filter((e) => e.name === "input" && e.args[0].type === "pull").length, 1);
+  assert.equal(f.calls("flightHop").length, 0);
+  // stuck at 0.8, then fully stretched after the spark, then midnight, then the release
+  const s08 = f.log.findIndex((e) => e.name === "factory.flightStretch" && e.args[0] === 0.8);
+  const s1 = f.log.findIndex((e) => e.name === "factory.flightStretch" && e.args[0] === 1);
+  const midnight = f.log.findIndex((e) => e.name === "factory.setClock" && e.args[0] === 24);
+  assert.ok(flight < s08 && s08 < spark && spark < s1 && s1 < midnight && midnight < take);
+  assert.ok(f.log.slice(midnight, take).some((e) => e.name === "factory.setPrompt" && e.args[0] === "go"));
 });
 
-test("the Story's stuck gauge: with no tap, Reachy notices after four seconds; the gauge does not leak", T, async () => {
-  const f = await story({ bot: { stopAfter: "takeoff", silent: (sim) => charge(sim) >= 0.95 && charge(sim) < 1 } });
-  assert.ok(f.cats().includes("story_stuck"));
-  assert.ok(f.ios("nextInput").some(([ms]) => ms === 4000));
-  const flight = f.log.findIndex((e) => e.name === "factory.goTo" && e.args[0] === "flight");
-  const top = f.log.findIndex((e, i) => i > flight && e.name === "factory.flightCharge" && e.args[0] === 0.95);
-  const stuck = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "story_stuck");
-  assert.deepEqual(f.log.slice(top + 1, stuck).filter((e) => e.name === "factory.flightCharge"), []);
-  assert.equal(f.log[stuck].t - f.log[top].t, 4000);
+test("the Story's elastic: with no release, it lets go by itself", T, async () => {
+  const f = await story({ bot: { stopAfter: "takeoff", silent: (sim) => stretched(sim, 1) } });
+  assert.ok(f.ios("nextInput").some(([ms]) => ms === 3500));
+  assert.equal(f.calls("takeoff").length, 1);
 });
 
-test("the Story's stuck gauge: Escape still goes back to the menu", T, async () => {
+test("the Story's elastic: Escape while pulling still goes back to the menu", T, async () => {
   const f = await play({
-    script: [bot({ menu: "1", silent: (sim) => charge(sim) >= 0.95 })],
-    noise: [{ on: "factory.flightCharge", match: (r) => r === 0.95, inputs: [MENU] }],
+    script: [bot({ menu: "1", silent: (sim) => sim.state.sling?.max < 1 })],
+    noise: [{ on: "factory.flightSling", match: (r) => r?.max === 0.8, inputs: [MENU] }],
   }, withLetter());
   assert.ok(!f.cats().includes("story_stuck"));
   assert.equal(f.cats().filter((c) => c === "menu").length, 2);
@@ -262,12 +262,15 @@ test("the Story's stuck gauge: Escape still goes back to the menu", T, async () 
 
 // ---- the finale: the letter ---------------------------------------------------------------------
 
-test("the letter stays a few seconds on screen, or until Go", T, async () => {
+test("the letter stays on screen while it is read, then a few seconds, or until Go", T, async () => {
   const quiet = await story({ bot: { silent: letterOpen } });
   const at = (f, arg) => f.log.find((e) => e.name === "factory.showLetter" && e.args[0] === arg).t;
-  assert.equal(at(quiet, null) - at(quiet, LETTER), 6000);
+  const said = (f, cat) => f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === cat);
+  const shown = (f, arg) => f.log.findIndex((e) => e.name === "factory.showLetter" && e.args[0] === arg);
+  // both lines of the letter are said while it is on screen: whose it is, then what it says
+  for (const f of [quiet]) assert.ok(shown(f, LETTER) < said(f, "story_wish") && said(f, "story_wish") < shown(f, null) && shown(f, null) < said(f, "story_alone"));
   const go = await story();
-  assert.equal(at(go, null) - at(go, LETTER), 0);
+  assert.equal(at(quiet, null) - at(quiet, LETTER) - (at(go, null) - at(go, LETTER)), 3000);
   assert.ok(go.calls("setPrompt").some(([k]) => k === "go"));
 });
 
@@ -285,7 +288,7 @@ test("Escape while the letter is shown: back to the menu, no hat, no clock", T, 
 // ---- a factory without the new methods ---------------------------------------------------------------
 
 test("a factory without the clock, the hat, the letter, the tray or the beats plays the Story all the same", T, async () => {
-  const missing = ["setClock", "duckHat", "showLetter", "setStory", "storyBeat"];
+  const missing = ["setClock", "duckHat", "showLetter", "setStory", "storyBeat", "flock"];
   const fake = createFakeIo({ script: [bot({ menu: "1", stopAfter: "bye" })] });
   const base = fake.io.factory;
   fake.io.factory = new Proxy({}, { get: (_, name) => (missing.includes(name) ? undefined : base[name]) });

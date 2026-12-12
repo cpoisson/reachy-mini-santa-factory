@@ -2,17 +2,17 @@
   "name": "English",
   "macVoice": "Daniel",
   "picks": {
-    "red": { "key": "r", "label": "Red", "spoken": "red", "words": ["heart", "left"] },
-    "green": { "key": "g", "label": "Green", "spoken": "green", "words": ["tree", "middle", "center", "centre"] },
-    "yellow": { "key": "y", "label": "Yellow", "spoken": "yellow", "words": ["star", "right"] }
+    "red": { "key": "r", "label": "Red", "spoken": "red", "say": "on the left", "words": ["heart", "left"] },
+    "green": { "key": "g", "label": "Green", "spoken": "green", "say": "in the middle", "words": ["tree", "middle", "center", "centre"] },
+    "yellow": { "key": "y", "label": "Yellow", "spoken": "yellow", "say": "on the right", "words": ["star", "right"] }
   },
-  "go": ["go", "let's go", "here we go", "off we go", "go go"],
+  "go": ["abracadabra", "go", "let's go", "here we go", "off we go", "go go"],
   "modes": {
     "story": { "label": "Story mode" },
     "mail": { "label": "The mail", "hint": "Find the letter in the bags" },
     "machine": { "label": "The machine", "hint": "Invent your toy" },
-    "wrap": { "label": "The wrapping", "hint": "Remember the papers on the beat" },
-    "sleigh": { "label": "The sleigh", "hint": "Stack the presents with the crane" },
+    "wrap": { "label": "The wrapping", "hint": "Spot the odd parcel" },
+    "sleigh": { "label": "The sleigh", "hint": "Pack the presents in the sleigh" },
     "flight": { "label": "The round", "hint": "Fly and deliver the presents" }
   },
   "toyNames": {
@@ -24,6 +24,17 @@
       "feet": { "red": "on wheels", "green": "with rocket feet", "yellow": "with flippers" }
     }
   },
+  "toyWords": {
+    "bear": ["the teddy bear", "teddy bear", "teddy", "bear", "bear cub"],
+    "rabbit": ["the bunny", "bunny", "rabbit", "bunny rabbit", "hare"],
+    "dragon": ["the dragon", "dragon", "dino", "dinosaur", "monster"],
+    "spots": ["the spots", "spots", "spotty", "dots", "polka dots", "dotty"],
+    "stripes": ["the stripes", "stripes", "stripy", "stripey", "striped", "zebra"],
+    "spring": ["the spring", "spring", "springy", "bouncy", "boing"],
+    "wheels": ["the wheels", "wheels", "wheel", "roller skates"],
+    "rocket": ["the rocket", "rocket", "rockets", "rocket feet"],
+    "flippers": ["the flippers", "flippers", "flipper", "fins"]
+  },
   "screen": {
     "title": "Santa's Toy Factory",
     "go": "Go",
@@ -32,12 +43,12 @@
     "escape": "Esc",
     "next": "Again",
     "mash": "Tap fast",
+    "pull": "Pull",
     "talk": "Speak",
     "player": "Elf",
-    "record": "Record",
     "finale": "Merry Christmas",
     "midnight": "Midnight",
-    "duckLetter": "Dear Santa,\nno toy for me.\nI would like to be a real elf.\nQuack",
+    "duckLetter": "Dear Santa,\nno toy for me.\nI would like some friends.\nQuack",
     "decorHub": "Hub",
     "decorHubBoard": "Tonight's deliveries",
     "decorSacks": "Letters",
@@ -47,7 +58,6 @@
     "decorWrap": "Wrapping",
     "decorSleigh": "Sleigh",
     "decorFlight": "Takeoff runway",
-    "decorMachineRoom": "The big thinking machines",
     "shelf1": "Teddy model",
     "shelf2": "Rocket model",
     "shelf3": "Little train model",

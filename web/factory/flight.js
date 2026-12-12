@@ -1,17 +1,20 @@
-// Take-off and delivery with Santa: the magic gauge fills, the sleigh leaves through the big arch of
-// the sleigh hall and flies over the village. Three lanes in the sky: the picks change lane, fat
+// Take-off and delivery with Santa: the children pull the sleigh back on a giant slingshot
+// (web/factory/sling.js) and let go; it shoots out through the big arch of the sleigh hall and flies
+// over the village (web/factory/village.js). Three lanes in the sky: the picks change lane, fat
 // snow clouds and stars come along the lanes, and cottages whose chimney passes under a lane wait
 // for their present.
 
 import * as THREE from "three";
 import { mat, mesh, group, G, clamp, addFace } from "./mats.js";
-import { buildHouse, buildDecoHouse, buildWrappedBox, firGeometry, glowSprite, smokeStep } from "./props.js";
-import { buildLandTile, buildTower, buildHills, buildFlightSky, LOOP } from "./village.js";
+import { buildHouse, buildWrappedBox, glowSprite, smokeStep } from "./props.js";
+import { buildHills, buildFlightSky, LOOP } from "./village.js";
+import { buildVillageTile, villageFrame, buildCrowd, TILE_KINDS } from "./village-life.js";
 import { snowTexture } from "./textures.js";
 import { sealGeometry } from "./seals.js";
 import { ease } from "./tasks.js";
 import { arc, arcTo, drop } from "./kit.js";
 import { SLEIGH_HOME } from "./sleigh.js";
+import { buildSling, PULL_Z } from "./sling.js";
 
 const CRUISE = new THREE.Vector3(0, 11, -61); // sleigh, in the sleigh stage frame
 // the camera stays behind and above the sleigh, looking down on it: the sleigh a little above the
@@ -21,7 +24,7 @@ const CAM_OFF = new THREE.Vector3(0, 10, 20);
 const LOOK_OFF = new THREE.Vector3(0, -6, -12);
 const LANE_W = 5.8; // between two lanes
 const MEET_Z = -10; // a chimney meets the sleigh ahead of it: the present, thrown, lands just under it
-const SPEED = 12; // units per second of the scrolling ground: everything comes at this speed
+const SPEED = 13.5; // units per second of the scrolling ground: everything comes at this speed
 const FAR = 110; // things further ahead wait, hidden
 const HOUSE_K = 1.0; // low enough for the present to be seen falling into the chimney
 const HOUSE_CH = 1.3 * HOUSE_K; // the chimney, along x from the middle of the cottage
@@ -56,61 +59,19 @@ export function buildFlight(env) {
   groundTex.needsUpdate = true;
   groundTex.repeat.set(SNOW.w / 11.25, (SNOW.near - SNOW.far) / SNOW.tile);
   mesh(G.plane(), new THREE.MeshStandardMaterial({ map: groundTex, color: "#eef4ff", roughness: 0.95 }), { s: [SNOW.w, SNOW.near - SNOW.far, 1], r: [-Math.PI / 2, 0, 0], p: [0, 0.08, (SNOW.near + SNOW.far) / 2], parent: land, shadow: false, receive: true });
-  // a tile spans its z down to z - LOOP; it goes round to the far end once it is behind the camera
+  // a tile spans its z down to z - LOOP; it goes round to the far end once it is behind the camera.
+  // Three kinds of tile in turn (web/factory/village-life.js), so the loop does not show.
   const TILE0 = 45, NTILE = 3;
-  const roadX = (z) => 18 + Math.sin((z / LOOP) * Math.PI * 4) * 3.5; // in the tile's own z, as in village.js
-  const riverX = (z) => -21 + Math.sin((z / LOOP) * Math.PI * 6 + 1) * 4;
-  const LANES_HW = LANE_W + 4; // no fir under the lanes, where the cottages come
-  const NF = 96, NF_OUT = 120; // firs near the lanes, and further out on both sides
-  const firGeo = firGeometry();
-  const firMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
-  const deco = [];
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const dummy = new THREE.Object3D();
-  const tint = new THREE.Color();
   const tiles = [];
   for (let t = 0; t < NTILE; t++) {
-    const tile = buildLandTile();
-    tile.position.z = TILE0 - t * LOOP;
-    land.add(tile);
+    const tile = buildVillageTile(t % TILE_KINDS, t + 1);
+    tile.group.position.z = TILE0 - t * LOOP;
+    land.add(tile.group);
     tiles.push(tile);
-    const houses = [];
-    for (let i = 0; i < 18; i++) {
-      const z = -185 + i * (LOOP / 18);
-      const side = i % 3;
-      const h = buildDecoHouse({ w: 3.2 + rnd() * 1.2 });
-      // along the road on both sides, or across the river
-      const x = side === 0 ? roadX(z) - 4.6 : side === 1 ? roadX(z) + 4.8 : riverX(z) - 7 - rnd() * 3;
-      h.position.set(x, 0, z);
-      h.rotation.y = (side === 1 ? -Math.PI / 2 : side === 0 ? Math.PI / 2 : 0) + (rnd() - 0.5) * 0.3;
-      tile.add(h);
-      houses.push(h);
-    }
-    const tower = buildTower();
-    tower.position.set(29, 0, -105);
-    tower.rotation.y = -0.4;
-    tile.add(tower);
-    houses.push(tower);
-    deco.push(...houses);
-    const free = (x, z) => Math.abs(x - roadX(z)) > 4 && Math.abs(x - riverX(z)) > 5.2 && Math.abs(x) > LANES_HW && houses.every((h) => Math.hypot(h.position.x - x, h.position.z - z) > 4.5);
-    const firPos = [];
-    for (let tries = 0; firPos.length < NF && tries < 3000; tries++) {
-      const x = (rnd() - 0.5) * 90, z = -rnd() * LOOP;
-      if (free(x, z)) firPos.push([x, z]);
-    }
-    for (let i = 0; i < NF_OUT; i++) firPos.push([(i % 2 ? 1 : -1) * (46 + rnd() * 84), -rnd() * LOOP]);
-    const firs = new THREE.InstancedMesh(firGeo, firMat, firPos.length);
-    firPos.forEach(([x, z], i) => {
-      dummy.position.set(x, 0, z);
-      dummy.scale.setScalar(0.7 + (i % 7) * 0.12);
-      dummy.rotation.y = i * 1.3;
-      dummy.updateMatrix();
-      firs.setMatrixAt(i, dummy.matrix);
-      firs.setColorAt(i, tint.setHSL(0, 0, 0.82 + (i % 5) * 0.05));
-    });
-    tile.add(firs);
   }
+  const dummy = new THREE.Object3D();
+  let clock = 0; // the time of the last frame, in seconds
+  const bursts = []; // fireworks to come after a delivery: { at, house, v, colors }
   const hills = buildHills(air);
   const sky = buildFlightSky();
   world.scene.add(sky.group);
@@ -182,6 +143,26 @@ export function buildFlight(env) {
     const ring = mesh(G.torus(0.08, Math.PI * 2, 40), new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }), { p: [1.3, (CRUISE.y - 1.3) / HOUSE_K, 0], s: 1.6, r: [Math.PI / 2, 0, 0], parent: h.group, shadow: false });
     h.beam = beam;
     h.ring = ring;
+    // its own windows (props.js shares one material between all cottages), lit on delivery
+    const winM = h.windows[0].material.clone();
+    h.windows.forEach((w) => (w.material = winM));
+    // the family inside, who come out to wave once their present has landed
+    const fam = [{ x: -0.9, z: 2.9, s: 1.2 }, { x: 0.3, z: 3.1, s: 0.85 }, { x: 1.2, z: 2.8, s: 1.15 }].map((p, i) => ({ ...p, coat: ["#3a78c8", "#e5343a", "#2f8f5b"][i], out: 0, ph: i * 1.3 }));
+    const crowd = buildCrowd(fam);
+    for (const m of crowd.meshes) h.group.add(m);
+    h.family = { fam, crowd, at: -1 };
+    for (const p of fam) {
+      p.pose = (t, q) => {
+        const k = h.family.at < 0 ? 0 : clamp((t - h.family.at - q.ph * 0.15) / 0.6);
+        q.s = (q.base ??= q.s) * (k > 0 ? 1 : 0.0001);
+        q.z = 1.6 + k * (q.zz ??= q.z) - k * 1.6; // out of the door, onto the snow
+        q.yaw = 0;
+        q.armR = [k * (2.6 + Math.sin(t * 9 + q.ph) * 0.4), 0];
+        q.armL = [0.3 + (k > 0.9 && q.ph > 1 ? 2.2 + Math.sin(t * 8) * 0.3 : 0), 0];
+        q.y = k >= 1 ? Math.abs(Math.sin(t * 5 + q.ph)) * 0.3 : 0;
+      };
+    }
+    crowd.update(0);
     h.sky = h.group.getObjectByName("sky-seal") ?? new THREE.Object3D();
     h.pick = p;
     return h;
@@ -193,7 +174,8 @@ export function buildFlight(env) {
       const list = pools.house.get(p.id) ?? [];
       pools.house.set(p.id, list);
       const h = list.pop() ?? buildCottage(p);
-      h.windows.forEach((w) => (w.material.emissiveIntensity = 0));
+      h.windows[0].material.emissiveIntensity = 0;
+      h.family.at = -1;
       return { obj: h.group, house: h };
     }
     const obj = pools[kind].pop() ?? (kind === "cloud" ? buildCloud() : buildStar());
@@ -224,8 +206,8 @@ export function buildFlight(env) {
 
   let airborne = false;
   let flying = false;
-  let charge = 0;
   let sparkleAcc = 0;
+  const sling = buildSling(env);
   let laneIdx = 1, laneFrom = 1, laneT = 1, sleighX = 0;
   const drops = new Set();
 
@@ -250,13 +232,17 @@ export function buildFlight(env) {
     world.look.copy(S.stage.world(c.x + LOOK_OFF.x, c.y + LOOK_OFF.y, c.z + LOOK_OFF.z));
   }
 
-  // out through the big stone arch of the sleigh hall, low over the snowy yard, then up over the
-  // village to the cruise; the camera follows close behind through the arch, then rises
+  // the elastic lets go: the sleigh shoots out through the big stone arch of the sleigh hall from
+  // where it was pulled, low over the snowy yard, then up over the village to the cruise; the
+  // camera follows close behind through the arch, then rises
   async function takeoff(task) {
     if (airborne) return;
     S.setHarness(true);
     S.santa.group.visible = true;
     if (S.crane) S.crane.visible = false;
+    const pulled = sling.stretch;
+    const start = sl.group.position.clone();
+    const braced = S.deer.map((d) => d.group.position.clone());
     flying = true;
     env.shared.flying = true;
     const cam = world.camera;
@@ -267,45 +253,52 @@ export function buildFlight(env) {
       env.shared.flying = true;
       sl.group.position.copy(CRUISE);
       sl.group.rotation.set(0, 0, 0);
-      S.deer.forEach((d, i) => teamPos(d, i, 1, 0));
+      S.deer.forEach((d, i) => {
+        d.group.rotation.set(0, Math.PI, 0);
+        d.legs.forEach((l) => (l.rotation.x = 0));
+        teamPos(d, i, 1, 0);
+      });
       S.aimReins();
       setCruiseCamera();
       pace = 1;
     });
     pace = 0;
-    env.sfx("bells");
     board();
-    // the reindeer paw the ground, the sleigh trembles
-    await task.tween(700, (k, raw) => {
-      sl.group.position.y = SLEIGH_HOME.y + Math.abs(Math.sin(raw * 40)) * 0.06;
-      S.deer.forEach((d) => d.legs.forEach((l, j) => (l.rotation.x = Math.sin(raw * 30 + j * 1.6) * 0.5)));
-    }, ease.linear);
+    sling.snap(-20 - 30 * pulled);
     env.sfx("whoosh");
+    env.sfx("bells");
+    env.fx.sparkle(S.stage.world(start.x, 1.4, start.z + 2.6), { count: 50, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 5, radius: 1.4, life: 1 });
     const path = new THREE.CatmullRomCurve3([
-      SLEIGH_HOME.clone(),
-      new THREE.Vector3(0, 0.6, -6),
-      new THREE.Vector3(0, 2.0, -13),
-      new THREE.Vector3(0, 3.6, -22),
-      new THREE.Vector3(0, 8.5, -38),
+      start,
+      new THREE.Vector3(0, 0.3, -5),
+      new THREE.Vector3(0, 1.2, -11),
+      new THREE.Vector3(0, 2.8, -19),
+      new THREE.Vector3(0, 5.2, -29),
+      new THREE.Vector3(0, 8.8, -41),
       CRUISE.clone(),
     ]);
     // low and close behind through the arch, then up and back to the cruise view
     const chaseNear = new THREE.Vector3(0, 2.4, 8.5), lookNear = new THREE.Vector3(0, 1.2, -10);
     const w = new THREE.Vector3(), off = new THREE.Vector3(), lo = new THREE.Vector3(), desired = new THREE.Vector3(), lookD = new THREE.Vector3();
-    // the ground stands still while the sleigh rushes out of the hall; once it is out, the ground
-    // takes over as the sleigh slows down to its cruise: the land always passes at least at SPEED
+    // the elastic gives all its speed at once: fast out of the hall, slowing down to the cruise. The
+    // ground stands still while the sleigh rushes out; once it is out, the ground takes over as the
+    // sleigh slows down: the land always passes at least at SPEED
     const RISE_MS = 4200;
-    const zOf = (r) => path.getPoint(ease.inOutCubic(clamp(r))).z;
+    const launch = (k) => 1 - (1 - k) ** 2.2;
+    const zOf = (r) => path.getPoint(launch(clamp(r))).z;
     await task.tween(RISE_MS, (k, raw) => {
       const v = ((zOf(raw - 0.005) - zOf(raw + 0.005)) / 0.01) * (1000 / RISE_MS);
-      pace = raw < 0.5 ? 0 : clamp(1 - v / SPEED);
+      pace = raw < 0.35 ? 0 : clamp(1 - v / SPEED);
       sl.group.position.copy(path.getPoint(k));
-      sl.group.rotation.x = Math.sin(clamp((raw - 0.35) / 0.65) * Math.PI) * 0.22;
-      // the team stays narrow under the arch, then spreads out in the air
+      sl.group.rotation.set(Math.sin(clamp((raw - 0.25) / 0.75) * Math.PI) * 0.22, 0, 0);
+      // the reins go slack as the sleigh catches the team up, then the team spreads out in the air
+      const catchUp = ease.out(clamp(raw / 0.12));
       const spread = clamp((k - 0.3) / 0.5);
       S.deer.forEach((d, i) => {
+        d.group.rotation.set(0.26 * pulled * (1 - catchUp), Math.PI, 0);
         d.legs.forEach((l, j) => (l.rotation.x = Math.sin(raw * 40 + j * 1.6 + i) * 0.5));
         teamPos(d, i, spread, 0);
+        if (catchUp < 1) d.group.position.lerpVectors(braced[i].clone().setZ(braced[i].z - (sl.group.position.z - start.z)), d.group.position, catchUp);
       });
       S.aimReins();
       sleighWorld(w);
@@ -314,14 +307,13 @@ export function buildFlight(env) {
       lo.copy(lookNear).lerp(LOOK_OFF, rise);
       desired.copy(w).add(off);
       lookD.copy(w).add(lo);
-      const b = ease.inOut(Math.min(1, raw / 0.22));
+      const b = ease.inOut(Math.min(1, raw / 0.18));
       cam.position.copy(c0).lerp(desired, b);
       world.look.copy(l0).lerp(lookD, b);
       if (Math.random() < 0.6) env.fx.sparkle(w.clone().add(new THREE.Vector3((Math.random() - 0.5) * 3, 0.4, 2.4)), { count: 2, colors: ["#ffd21e", "#fff6c8"], speed: 0.5, life: 1.2, size: 0.4 });
-    }, ease.inOutCubic);
+    }, launch);
     env.sfx("bells");
     airborne = true;
-    charge = 0;
   }
 
   // Micro Duck hops aboard, on the back of the sleigh, facing us, his scarf in the wind
@@ -345,11 +337,20 @@ export function buildFlight(env) {
     });
   }
 
-  function flightCharge(ratio) {
-    const r = clamp(Number(ratio) || 0);
-    if (r > charge + 0.001) env.fx.sparkle(sleighWorld().add(new THREE.Vector3(0, 1.2, 0)), { count: 10, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 2.5, radius: 1.6, life: 0.9 });
-    charge = r;
+  // ---- the slingshot -------------------------------------------------------------------------
+  // `{ max, need }` lets the children pull (Micro Duck hops aboard first); null: no more pulls
+  function flightSling(state) {
+    if (airborne || flying) return;
+    if (state) {
+      S.setHarness(true);
+      S.santa.group.visible = true;
+      board();
+    }
+    sling.set(state ?? null);
   }
+  const flightHop = (task, power) => (airborne ? undefined : sling.hop(task, power));
+  const flightStretch = (task, ratio) => (airborne ? undefined : sling.stretchTo(task, ratio));
+  const pullSling = (task, power) => (airborne ? Promise.resolve(0) : sling.pull(task, power));
 
   // ---- the lanes -------------------------------------------------------------------------------
   async function flightLane(task, pickId) {
@@ -552,8 +553,12 @@ export function buildFlight(env) {
       drop(present);
       env.sfx("ding");
       env.sfx("tada");
-      house.windows.forEach((w) => (w.material.emissiveIntensity = 1.8));
+      house.windows[0].material.emissiveIntensity = 1.8;
+      house.family.at = clock;
       const c = house.chimney.localToWorld(new THREE.Vector3(0, 3, 0));
+      // fireworks over the village, in the colour of the house, gold and white
+      // to the sides of the sleigh, so that it never hides them
+      for (const [i, dx, dy] of [[0, -11, 9], [1, 11, 12], [2, -7, 16], [3, 8, 17]]) bursts.push({ at: clock + 0.1 + i * 0.32, house, v: new THREE.Vector3(dx, dy, -12 - i * 3), colors: [p.color, "#ffd21e", "#ffffff"] });
       env.fx.sparkle(c, { count: 60, colors: ["#ffd21e", "#fff6c8", p.color], speed: 4, up: 2, life: 1.3 });
       // a heart of smoke rises over the cottage, beside the sleigh (right above it, the sleigh would hide it)
       const side = o.lane < (picks.length - 1) / 2 ? -1 : 1;
@@ -582,7 +587,7 @@ export function buildFlight(env) {
     // sleigh it keeps going forward a little, and lands a few steps behind it
     air.attach(present);
     const pz = present.position.z;
-    const under = tiles.find((tl) => pz <= tl.position.z && pz > tl.position.z - LOOP);
+    const under = tiles.find((tl) => pz <= tl.group.position.z && pz > tl.group.position.z - LOOP)?.group;
     under?.attach(present);
     const land = present.position.clone().setY(0.45);
     land.z += 5 - (under ? SPEED * pace : 0); // the ground moves on during the 1 s fall
@@ -593,7 +598,7 @@ export function buildFlight(env) {
   }
 
   // ---- the duck rides along --------------------------------------------------------------------
-  const duckSpot = { x: -4.6, z: 2.4, yaw: 0.5 };
+  const duckSpot = { x: -5.7, z: 1.5, yaw: 0.6 }; // on the open floor, clear of the left post and of the pulled elastic
   async function ride(task, duck) {
     const d = duck.group;
     duck.play("jump");
@@ -617,8 +622,10 @@ export function buildFlight(env) {
     const p = from.clone().project(world.camera);
     const box = world.renderer.domElement.getBoundingClientRect();
     env.sfx("whoosh");
-    env.hud.spark(((p.x + 1) / 2) * box.width, ((1 - p.y) / 2) * box.height, 900);
+    const to = sling.screenPoint();
+    env.hud.spark(((p.x + 1) / 2) * box.width, ((1 - p.y) / 2) * box.height, 900, to);
     await task.wait(900);
+    if (to) sling.spark();
     env.sfx("ding");
     env.fx.sparkle(sleighWorld().add(new THREE.Vector3(0, 1.4, 0)), { count: 30, colors: ["#ffd21e", "#fff6c8"], speed: 3, radius: 1.4, life: 1 });
     await task.wait(400);
@@ -635,6 +642,26 @@ export function buildFlight(env) {
     if (h) h.rotation.z = 0;
   }
 
+  // the camera of the hall eases back and up as the elastic stretches, so the pulled sleigh stays
+  // in the frame (not during a ride or another camera move)
+  const camBase = { pos: stage.cam.pos.clone(), look: stage.cam.look.clone() };
+  const camGoal = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
+  let camK = 0;
+  const camBusy = () => [...env.tasks.live].some((t) => t.tag === "ride" || t.tag === "cam:back" || t.tag === "scene:flight:takeoff");
+  function slingCamera(dt) {
+    const want = sling.stretch;
+    if (camBusy()) {
+      camK = want;
+      return;
+    }
+    if (Math.abs(want - camK) < 0.001 && camK === 0) return;
+    camK += (want - camK) * Math.min(1, dt * 3);
+    camGoal.pos.copy(camBase.pos).add(S.stage.world(0, 1.4 * camK, PULL_Z * 0.55 * camK).sub(S.stage.world(0, 0, 0)));
+    camGoal.look.copy(camBase.look).add(S.stage.world(0, 0.2 * camK, PULL_Z * 0.6 * camK).sub(S.stage.world(0, 0, 0)));
+    world.camera.position.lerp(camGoal.pos, Math.min(1, dt * 4));
+    world.look.lerp(camGoal.look, Math.min(1, dt * 4));
+  }
+
   const tv = new THREE.Vector3();
   return {
     id: "flight",
@@ -645,7 +672,7 @@ export function buildFlight(env) {
     highlight() {},
     clear() {
       clearLive();
-      charge = 0;
+      if (!airborne && !flying) sling.reset();
       sl.tilt.position.set(0, 0, 0);
       sl.tilt.rotation.z = 0;
     },
@@ -653,10 +680,12 @@ export function buildFlight(env) {
       S.setHarness(true);
       S.santa.group.visible = true;
       if (S.crane) S.crane.visible = false;
+      S.loadBay?.(); // played alone, a full load; after the sleigh's game, the presents packed
       if (!airborne) home();
     },
     leave() {
       clearLive();
+      sling.reset();
       home();
       S.santa.group.visible = false;
     },
@@ -664,6 +693,15 @@ export function buildFlight(env) {
       return airborne;
     },
     update(dt, t) {
+      clock = t;
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        if (t < b.at) continue;
+        bursts.splice(i, 1);
+        if (!airborne) continue;
+        env.fx.firework(b.house.group.localToWorld(b.v.clone()), b.colors);
+        env.sfx("firework");
+      }
       sky.group.visible = hills.visible = flying;
       for (const l of laneDots) l.m.visible = airborne;
       if (flying) sky.update(t, world.camera);
@@ -674,12 +712,15 @@ export function buildFlight(env) {
       if (flying) {
         const step = SPEED * pace * dt;
         groundTex.offset.y += step / SNOW.tile;
+        const cam = world.camera;
+        villageFrame(t, world.renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)));
         for (const tl of tiles) {
-          tl.position.z += step;
-          if (tl.position.z > TILE0 + LOOP) tl.position.z -= NTILE * LOOP;
-          tl.visible = tl.position.z > -240; // further, all in the fog
+          const tg = tl.group;
+          tg.position.z += step;
+          if (tg.position.z > TILE0 + LOOP) tg.position.z -= NTILE * LOOP;
+          tg.visible = tg.position.z > -240 && tg.position.z - LOOP < 40; // further, all in the fog; nearer, all behind the camera
+          if (tg.visible) tl.update(dt, t);
         }
-        for (const h of deco) if (h.userData.smoke) smokeStep(h.userData.smoke, dt);
       }
       if (airborne) {
         dotPhase = (dotPhase + SPEED * dt) % DOT_GAP;
@@ -692,7 +733,10 @@ export function buildFlight(env) {
             o.obj.userData.spin.rotation.y = t * 2.5;
             o.obj.position.y += Math.sin(t * 3 + o.lane) * 0.15;
           } else if (o.kind === "cloud") o.obj.userData.body.rotation.z = Math.sin(t * 1.4 + o.lane) * 0.06;
-          else smokeStep(o.house.smoke, dt);
+          else {
+            smokeStep(o.house.smoke, dt);
+            o.house.family.crowd.update(t);
+          }
           if (!o.held && o.obj.position.z > 40) {
             live.delete(o);
             release(o);
@@ -724,19 +768,13 @@ export function buildFlight(env) {
           sparkleAcc = 0;
           env.fx.sparkle(sleighWorld().add(new THREE.Vector3((Math.random() - 0.5) * 3, 0.3, 2.6)), { count: 1, colors: ["#ffd21e", "#fff6c8"], speed: 0.4, life: 1.4, size: 0.45 });
         }
-      } else if (charge > 0) {
-        sl.group.position.y = SLEIGH_HOME.y + charge * 0.5 + Math.sin(t * 8) * 0.05 * charge;
-        sparkleAcc += dt * charge;
-        if (sparkleAcc > 0.05) {
-          sparkleAcc = 0;
-          env.fx.sparkle(sleighWorld().add(new THREE.Vector3((Math.random() - 0.5) * 4, Math.random() * 2, (Math.random() - 0.5) * 5)), { count: 1, colors: ["#ffd21e", "#fff6c8"], speed: 0.6, life: 1, size: 0.4 });
-        }
-      } else if (!flying && sl.group.position.y !== SLEIGH_HOME.y) {
-        sl.group.position.y = SLEIGH_HOME.y;
       }
+      sling.update(dt, t);
+      if (env.current === "flight" && !flying) slingCamera(dt);
     },
-    methods: { takeoff, flightLane, flightSpawn, flightHit, flightDrop },
-    sync: { flightCharge },
+    methods: { takeoff, flightLane, flightSpawn, flightHit, flightDrop, flightHop, flightStretch, pullSling },
+    sync: { flightSling },
+    sling,
     gags: { ride, spark },
   };
 }

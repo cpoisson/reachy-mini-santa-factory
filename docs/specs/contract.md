@@ -35,9 +35,9 @@ child's fault. Warm colours, smiling faces, every scene ends with a small party.
 | `outside` | Arrival in the snow, the factory door | (Reachy speaks) | Go opens the door |
 | `mail` | Mail sorting | Madame Stamp, a postal robot with six arms | the shell game: the golden letter drops into one of three sacks, she shuffles them faster and faster, find the sack |
 | `machine` | The present machine | Boulon, the elf engineer | the toy inventor: choose a head, a body and feet (three choices each), Go pulls the lever, one of 27 toys comes out; the order letter wishes one part, the rest is free; no wrong toy; three toys at most |
-| `wrap` | Wrapping | the penguin wrappers | memory in rhythm: the penguins tap a sequence of papers on the beat, repeat it; in time earns stars; it grows |
-| `sleigh` | Loading the sleigh | Comète, the reindeer in charge of loading | the crane: a present swings over the sleigh, Go drops it; pile them straight, as high as possible |
-| `flight` | Take-off and delivery | Santa | everyone taps Go to take off; then three lanes in the sky: the picks change lane, dodge clouds, catch stars, Go drops the present when a chimney passes under |
+| `wrap` | Wrapping | the penguin wrappers | spot the odd parcel: Micro Duck runs in the wheel that unrolls the paper, three parcels come out, one is wrapped wrong; the children say its place; no timing |
+| `sleigh` | Loading the sleigh | Comète, the reindeer in charge of loading | packing the sleigh: presents of different shapes come one at a time and wait; the children say where each one goes (left, middle, right) to fill the load bay row by row, with no hole |
+| `flight` | Take-off and delivery | Santa | the sleigh is pulled back on a giant slingshot and let go; then three lanes in the sky: the picks change lane, dodge clouds, catch stars, Go drops the present when a chimney passes under. Keys and mouse only, no voice |
 | `finale` | Merry Christmas | everyone | fireworks; nothing to do |
 
 ### The three picks and Go
@@ -48,7 +48,7 @@ Every game is played with **three picks** and **Go**. The picks are `red`, `gree
 | Input | Keys | Mouse / touch | Voice |
 |---|---|---|---|
 | pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` (in the flight, `←` and `→` move the sleigh one lane) | the big button, or the bag / hopper / roll / chimney itself | the colour, the seal or the place said aloud |
-| go | Space | the big Go button | "go" word of the pack |
+| go | Space | the big Go button | the magic word of the pack (`go`, its first word: « abracadabra »), or one of its other words |
 | mode | `1`…`7` on the menu | a card of the menu | the name of the game |
 | menu | Escape (on the menu: back to the title screen) | | |
 | settings | Tab on the title screen | the gear | |
@@ -56,9 +56,43 @@ Every game is played with **three picks** and **Go**. The picks are `red`, `gree
 
 Each pick is also a place on screen, as its arrow: `red` left, `green` middle, `yellow` right. By voice a
 child may name the place ("à gauche", "in the middle", "rechts"): it is the place at the moment they
-answer; in `mail` the sack standing there, whichever sack it is.
+answer; in `mail` the sack standing there, whichever sack it is. In `machine` a child may also name
+the part a pick shows ("le nounours", "the bunny", "die Rakete"): see "Voice" below.
 
-In `sleigh` only `red` (left) and `yellow` (right) are offered.
+### Voice
+
+The robot hears the children through a voice detector that misses very short words: a lone "oui",
+"go", "un", "rouge" is often not heard. Two rules hold for every scene played by voice:
+
+- **No voice-timed mechanic.** A spoken answer is never judged on when it arrives: the game waits
+  (no beat, no swinging target, no window to catch). A scene with a timed mechanic gives voice an
+  untimed path, or is played with the keys and the mouse only. The idle reminders restart when a
+  child starts to speak (the app's `conversation.activity`, `user_speech_started`), so that no
+  reminder cuts in while a child answers.
+- **Spoken answers are phrases.** What the guide asks the children to say is two syllables at least,
+  the launch word three at least (`check-content` counts them): a place for a pick (`say` of each pick
+  in the pack: « à gauche », « au milieu », « à droite »), the name of what the machine shows
+  (`toyWords`, first name: « le nounours »), and for Go a magic word (`go[0]`: « abracadabra »). Short
+  forms and natural phrases are still accepted when they get through ("rouge", "celui de gauche",
+  "le cœur", "nounours", "go").
+
+In voice play the page adds to the [USINE] message of a line that asks something (`detail`, from
+`web/voice-play.js` `voiceDetail`) what the guide must have the children say: `page.voiceGo` for
+`door_ask` and `machine_go`, `page.voicePick` for `mail_find`, `mail_bad`, `mail_hint`, and
+`page.voiceShown` for `machine_head`, `machine_body`, `machine_feet` (the part on each place, by its
+first name in `toyWords`). The Go button shows the magic word instead of "Go" (`setPrompt(kind,
+label)`), its key unchanged.
+
+A toy named by voice: while `machineStage(slot)` shows the parts of a slot, the page knows them
+(`{ red: "bear", … }`, from `content/toys.json`) and their names (`toyWords`); `pickOf` resolves a
+name against the three shown, `withShown`/`shownNames`. A name of a part not shown, or a word that
+names two of them, gives no pick (the page answers `unknown`, the guide asks again with the place).
+The page also sends the names to the app (`game.options { options: { red: [names], … } | null }`)
+so that its `game_pick { name }` resolves them itself; an unresolved name is sent on to the page as
+the pick's `id`.
+
+In `sleigh` the picks are the three columns of the load bay. A present two columns wide is offered
+only `red` (against the left side) and `yellow` (against the right side).
 
 ## Stack
 
@@ -125,9 +159,8 @@ its Promise resolves. None rejects.
 | `setPicks(ids \| null)` | which pick buttons are offered now (`["red","green","yellow"]`, a subset, or `null` for none); each shows its colour, seal and key |
 | `flashPick(id, kind)` | `kind`: `"hint"`, `"ok"`, `"bad"`; lights the button and the matching object of the scene |
 | `setObjective(obj \| null)` | `{ steps: [pickId], done: n, hidden: bool }` : the row of seals to do; `hidden` hides them (memory) |
-| `setPrompt(kind \| null)` | big key to press: `"go"`, `"next"`, `"mash"` (tap again and again), `"talk"` |
+| `setPrompt(kind \| null, label?)` | big key to press: `"go"`, `"next"`, `"pull"` (pull the sleigh back and let go), `"talk"`; `label` replaces the text of the button (by voice: the magic word), the key stays |
 | `setCount({ n, total } \| null)` | "3 / 6" for the current game |
-| `setRecord(n \| null)` | record of the wrap game |
 | `setTurn(n \| null)` | which player plays ("Lutin 3", or the name; text from `texts`) |
 | `setSubtitle(text \| null)` | subtitle of what Reachy says |
 | `setListening(on, kind?)` | microphone open: a big pulsing microphone; `kind: "voice"` a small one next to the buttons |
@@ -140,7 +173,7 @@ its Promise resolves. None rejects.
 | Method | Role |
 |---|---|
 | `host(mood)` → | the host of the current scene: `"hello"`, `"happy"`, `"giggle"`, `"think"`, `"cheer"` |
-| `duck(gag)` → | Micro Duck: `"slide_in"` (outside, on the ice), `"waddle"`, `"fall_in_bag"` (mail), `"pull_lever"` (machine), `"wrapped"` (wrap), `"hide_in_sack"` (sleigh), `"ride"` (flight), `"wave"`, `"idle"`; a gag of another scene plays as `"waddle"`. He never jumps: a gag ends where it left him (the slide by the snowman, then he skates on from there); a gag cut short sends him back to his spot, except on the rink, where he stays where he is; leaving the rink, he stays on the ice until the camera no longer sees him |
+| `duck(gag)` → | Micro Duck: `"slide_in"` (outside, on the ice), `"waddle"`, `"fall_in_bag"` (mail), `"pull_lever"` (machine), `"wheel_loop"`, `"wheel_mummy"`, `"wheel_away"` (wrap: he is carried over the top of his wheel, wound in the paper like a mummy, or rolls away with the wheel), `"parcel"` (sleigh: the crane takes him for a present), `"ride"` (flight), `"wave"`, `"idle"`; a gag of another scene plays as `"waddle"`. He never jumps or vanishes in sight: a gag ends where it left him (the slide by the snowman, then he skates on from there); a gag cut short (by `reset()`, another gag or `goTo()`) gets him up where he is and he walks back to his spot, except on the rink, where he stays where he is; when the camera leaves a scene he stays where he is until it can see neither him nor his new spot, and if it always could, he walks in to his spot from behind the camera; a gag asked meanwhile waits for him. The finale's cast also stays until the camera no longer sees it: back to the title, the camera looks up at the stars and comes down on the rink, and the door swings shut |
 
 ### Per scene
 
@@ -155,28 +188,39 @@ its Promise resolves. None rejects.
 | machine | `machineStage(slot \| null)` → | the three hoppers show the three parts of that slot (`"head"`, `"body"`, `"feet"`), each on its pick's colour; `null` empties them |
 | machine | `machineFeed(slot, pickId)` → | that part drops into the machine; a small window shows the toy growing |
 | machine | `machineRun(toy)` → | the lever goes down, the machine shakes and puffs, the toy `{ head, body, feet }` (pick ids) comes out assembled and shows off (rolls, hops, flies a little) |
-| wrap | `wrapBeat(beatMs \| null)` | the penguins bob on that beat and a soft tick marks it; `null` stops |
-| wrap | `wrapShow(pickId)` → | a penguin lifts that roll of paper, on the beat (resolves after one beat) |
-| wrap | `wrapAdd(pickId, onBeat)` → | a strip of that paper goes on the present; `onBeat` adds a sparkle and a little star on the present |
-| wrap | `wrapFinish(ok)` → | the present gets its bow (`ok`), or the paper pops into confetti and a penguin ends up wearing it |
-| sleigh | `sleighSwing(size, periodMs)` → | a present of size 1, 2 or 3 hangs from Comète's crane and swings left-right over the sleigh, one full swing every `periodMs`; resolves once it swings |
-| sleigh | `sleighDrop()` → `{ offset }` | the crane lets go now; resolves at once with where the present was, from -1 (far left) to 1 (far right), 0 above the middle of the pile |
-| sleigh | `sleighLand(kind, lean)` → | the present lands: `"perfect"` (square on the pile, sparkle), `"ok"` (on the pile, off-centre), `"slip"` (beside the sleigh, softly into the snow drift; Comète puts it back on the belt). The pile then leans by `lean` (-1 to 1) and sways |
-| sleigh | `sleighSpill()` → | the pile leans too far: the top present slides off into the snow, softly, and the pile straightens |
-| sleigh | `sleighReady()` → | the pile is roped, the reindeer are harnessed, bells |
-| flight | `flightCharge(ratio)` | the magic gauge, 0 to 1 |
-| flight | `takeoff()` → | the sleigh leaves through the big arch and rises into the night |
+| wrap | `wrapRun(oddId, pickId)` → | Micro Duck runs in his wheel, the paper unrolls, the penguins wrap and three parcels land on the three places; the one on `pickId` hides `oddId` (`penguin`, `reindeer`, `snowman`, `teapot`, `teddy`, `spring`, `cat`, `elf`, `flippers`) and shows it: something sticks out, or it moves by itself. The parcels are pickables |
+| wrap | `wrapHint(level)` | how much the odd parcel shows, 0 to 3: it wiggles more, one more part comes out, at 3 it rocks and glows |
+| wrap | `wrapPerfect(pickId)` → | that parcel was not the odd one: it is perfect, the penguins applaud it and it flies to the cart |
+| wrap | `wrapReveal()` → | the odd parcel bursts open, the stowaway is free, waves and runs off; the other parcels go to the cart |
+| sleigh | `sleighBay(rows)` → | the load bay of the sleigh is emptied and shown: three columns (the three picks, left to right) and `rows` rows; the camera comes closer |
+| sleigh | `sleighPiece(shape, places, next)` → | a present comes on the belt and the crane holds it above the bay, where it waits. `shape`: `"cube"` (1×1), `"tall"` (1×2), `"wide"` (2×1), `"big"` (2×2), `"ell"` (an L: two columns, the left one two high), `"jay"` (its mirror). `places`: `[{ pick, col, row }]`, where it would land for each pick offered: a ghost of the present glows there, in the colour of the pick, with its seal. `next`: the shape that comes after it, shown waiting on the belt, or `null`. Empty `places`: it fits nowhere (see `sleighAside`) |
+| sleigh | `sleighAim(pick)` | the crane carries the present above that place, whose ghost lights up; the others dim. No promise |
+| sleigh | `sleighDrop(pick)` → | the present falls into that place: a squash, a thump, a puff; the ghosts go |
+| sleigh | `sleighFill(holes, who)` → | the present left holes under it (`[{ col, row }]`): a helper (`"elf"` or `"penguin"`) hops into them with tiny presents and stays. Never shown as a failure |
+| sleigh | `sleighRow(rows)` → | these rows (indexes from the bottom) are full: each one sparkles, a bell rings, a strap closes over it; Comète ticks her list, twice |
+| sleigh | `sleighAside()` → | the present held by the crane fits nowhere any more: the crane puts it on the heap for the next trip |
+| sleigh | `sleighPerfect()` → | the bay is full with no hole: a big star above it, confetti, bells |
+| sleigh | `sleighReady()` → | the load is roped, the reindeer are harnessed, bells |
+| flight | `flightSling(state \| null)` | `{ max, need }`: the slingshot of the hall is armed; the children drag the sleigh back (pointer, touch) or hold Space, the elastic stretches up to `max` (0..1), the gauge shows the stretch against `need`; on release the factory sends `{ type: "pull", power }` and waits for the engine. `null`: no more pulls |
+| flight | `flightHop(power)` → | a weak pull: the sleigh hops forward a little, Santa's hat askew, and springs back onto the elastic |
+| flight | `flightStretch(ratio)` → | the elastic stretches by itself to `ratio` (Story: stuck at 0.8, then full) |
+| flight | `pullSling(power)` → | autoplay only: the factory pulls the elastic itself and resolves with the power it reached |
+| flight | `takeoff()` → | the elastic snaps, the sleigh shoots out through the big arch and rises into the night |
 | flight | `flightLane(pickId)` → | the sleigh glides to that lane (left, middle, right; 0.25 s) |
 | flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
 | flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or onto a roof or a snowman (`!ok`, a puff of snow) |
-| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone waves; resolves after about 12 s |
+| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
+| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
-Timing games (sleigh, flight): the factory owns the motion, the engine owns the rules. The engine never
-guesses a position: it asks (`sleighDrop`) or decides lanes itself (`flightLane`, `flightSpawn`).
+The flight is the only game of timing: the factory owns the motion, the engine owns the rules and
+decides the lanes itself (`flightLane`, `flightSpawn`). In the sleigh nothing is timed: the engine
+knows the bay (`web/engine/sleigh.js`: `landing`, `options`, `stack`) and tells the factory where
+each present lands.
 Toy parts: `content/toys.json` is `{ slots: ["head","body","feet"], parts: { head: { red: "bear", green: "rabbit", yellow: "dragon" }, body: { red: "spots", green: "stripes", yellow: "spring" }, feet: { red: "wheels", green: "rocket", yellow: "flippers" } } }`;
 the factory draws the nine parts by those ids, the packs name them.
-| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone waves; resolves after about 12 s |
+| finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
+| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 `web/demo.html` mounts the factory alone and triggers everything from the keyboard, with no server
 API and no engine (list of keys shown in a corner, only on that page).
@@ -187,9 +231,10 @@ API and no engine (list of keys shown in a corner, only on that page).
 - The factory is a cosy Christmas factory-house: snowy roofs, glowing windows, a big arched door
   with a wreath, smoking chimneys, string lights. The building carries no face and no plaque.
   Inside, shelves of boxes labelled like models, bags of letters labelled with plain words, a big
-  board of deliveries called "Hub". The mail belt comes in through a hatch in the front wall (an
-  arch, a dark tunnel, rubber flaps that swing as a letter passes, a lamp) and leaves into a red
-  post box: no letter appears out of nothing.
+  board of deliveries called "Hub". The mail belt comes in through a hatch in a pier of the front
+  wall and leaves through the same hatch in a short wall that closes the mail room on the side of
+  the wrapping room (an arch, a dark tunnel, rubber flaps that swing as a letter passes, a lamp;
+  both walls go from floor to ceiling in the walls' colours): no letter appears out of nothing.
 - A machine room seen from the machine workshop: one or two GPUs and a small golden DGX Spark,
   each with red ribbons and bows, tinsel on the fans.
 - All decor texts are drawn on canvas textures, so they can come from `texts`.
@@ -208,7 +253,8 @@ soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, 
 `il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 12 % in 250 ms
 while Reachy speaks or the microphone is open; it comes back over two seconds, half a second after. `unlock()` is called on the first key or click (autoplay rules).
 Sound effects (`sfx.play`): `stamp`, `whoosh`, `pop`, `ding`, `bells`, `clunk`, `machine`, `puff`,
-`paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`.
+`paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`. `play(name, opts)`: `quack` takes
+`{ rate }`, its pitch (one voice per duck of the finale).
 `web/sound-demo.html` plays every tune and effect from buttons.
 
 ## Route M: 3D models
@@ -256,7 +302,7 @@ io = {
 ```
 
 `input` is one of `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", key }`,
-`{ type: "menu" }`, `{ type: "stir" }`. The rules of Potion Lab's engine hold unchanged: every wait
+`{ type: "menu" }`, `{ type: "stir" }`, `{ type: "pull", power }` (the slingshot, 0..1). The rules of Potion Lab's engine hold unchanged: every wait
 goes through the abort guard; the buffer is drained (`nextInput({ timeoutMs: 0 })`) before every
 real wait, except inside the flight's sky where inputs are live; `verdict(input)` returns `"ok"`,
 `"not_now"` or `"unknown"`; `{ type: "menu" }` can arrive at any time; a failing voice, gesture or
@@ -264,14 +310,20 @@ animation never blocks the game. Lines are said only through the categories of t
 at once; in the flight's sky a line is said without stopping the game (and dropped if another one is
 being said).
 
+**Scenes without the voice.** A scene of `scenes.json` with `"voice": false` (the flight) is played
+with the keys and the mouse only: every wait of the engine in it passes `nextInput({ …, voice: false })`;
+the page keeps the microphone closed and the listening sign off during such a wait, and refuses every
+voice action (`not_now`); Reachy never tells the children to say something there, and the voice
+mode does not slow the scene down (only `settings.pace: "slow"` does). Reachy still comments.
+
 **Nobody plays.** After `settings.idleMs` (20 s) with no input, a reminder (`idle`); at the third in
 a row, `back_to_title`, the scene is cleared and `io.title()` is called. Any input resets the count.
 
 **Pace.** `settings.pace` is `"normal"` or `"slow"`; when it is not set, the game is slow when
 played by voice (`settings.playMode === "voice"`). Slow, each scene's `slow` numbers of
-`scenes.json` replace its own: the crane swings much slower and forgives more, the wrap's beat is
-slower and every right paper is on it, the sky's things come from further and the houses' windows
-are wide. The shell game is the same.
+`scenes.json` replace its own: in the sleigh a place said is where the present falls, with no Go
+(`direct`), the sky's things come from further and the houses' windows are wide. The shell game and
+the wrap have no timing: they are the same.
 
 **Menu.** `1` Story (all scenes in order), `2`…`6` one workshop alone (`mail`, `machine`, `wrap`,
 `sleigh`, `flight`), in a loop until Escape. With several players the turn passes to the next child
@@ -308,29 +360,37 @@ changes. The flight is for everyone.
    duck's gag, once in the Story (never the first toy) and with `funnyChance` alone: after one or two
    slots `duck("pull_lever")`, the missing parts come at random, `machineRun(toy)` with `duck_lever`,
    then `machine_funny`; no Go for that toy. End: `machine_done`.
-4. `wrap`, memory in rhythm. For each present: `wrapBeat(beatMs)`, the sequence (from `start` papers)
-   shown with `wrapShow`, one per beat (`wrap_watch` for the first present, or slow), `wrap_your_turn`,
-   then repeated (`setObjective({ hidden: true })`). A right paper calls `wrapAdd(pick, onBeat)`:
-   `onBeat` when the press is within `onBeat × beatMs` of a beat of the grid started at `wrapBeat`
-   (measured with `io.now()`); off the beat it is still right. All on the beat: `wrap_rhythm`, else
-   sometimes `wrap_good`; `wrapFinish(true)`, one paper longer, up to `max`. A wrong paper:
-   `wrapFinish(false)`, `wrap_oops` (funny, never sad), the record is shown (`setRecord`, `store`),
-   the next child restarts at `start`. `wrapBeat(null)` once the paper is repeated or the round left.
-   In Story the scene ends after `rounds` presents whatever happens; alone (`rounds: 0`) it goes on
-   until Escape. Once: `duck("wrapped")`, `duck_wrapped`.
-5. `sleigh`, the crane. Go is the only input (`setPicks(null)`). For each present of random size:
-   `sleighSwing(size, periodMs)` (`sleigh_go` for the first, or slow), Go, `sleighDrop()` →
-   `{ offset }`: `|offset| ≤ perfect` (0.2) lands `"perfect"` (`sleigh_perfect`), `≤ ok` (0.6) `"ok"`
-   (sometimes `sleigh_ok`), farther `"slip"`: `sleighLand("slip", lean)`, `sleigh_slip`, the same
-   present swings again 1.25 times slower; at its third drop Comète guides it (`"ok"`). The pile's
-   lean adds `offset × weight` (0.3, 0.45, 0.6 for sizes 1 to 3), kept within -1…1, and goes to
-   `sleighLand(kind, lean)`. Past `spillAt` (0.8): `sleighSpill()`, `sleigh_spill`, the top present
-   is off the pile, the lean is 0 again; twice a round at most. The swing gets 5 % faster per present
-   on the pile (down to `fastest` × `periodMs`). `setCount` is the presents on the pile; the round
-   ends when the pile has them all: `sleighReady()`, `sleigh_done`. Once: `duck("hide_in_sack")`,
-   `duck_sack`.
-6. `flight`: `setPrompt("mash")`, each Go adds `1 / taps` to `flightCharge`; it leaks slowly
-   (one step every `leakMs` with no Go). Full: `takeoff()`, `takeoff` line, `duck("ride")`,
+4. `wrap`, spot the odd parcel. No timing anywhere. For each round: an oddity not seen in this game, of
+   the round's level (1 is seen at once, 3 needs a good look; the level rises over the rounds), on a
+   random place; `wrapRun(oddId, place)` with `wrap_run`, then `wrap_which` and a pick among the places
+   still standing. Not the odd one: `wrapPerfect(pick)` with `wrap_perfect` (that parcel was perfect,
+   never a mistake), the parcel leaves the picks, `wrapHint` one level higher, and the child chooses
+   again. A silence: the reminder is `wrap_hint`, and `wrapHint` rises too (up to 3). The odd one:
+   `wrapReveal()` with `wrap_odd_<oddId>`. The scene ends after `rounds` rounds (Story 3, alone 5).
+   Once, after a round that is not the first: `duck(gag)` with one of the three wheel gags, `duck_<gag>`.
+5. `sleigh`, packing the load bay: three columns (the picks) and `rows` rows (4). Nothing is timed.
+   `sleighBay(rows)`, then the presents of `makeLoad(rows)`: a full bay cut into presents (between
+   half and two thirds as many as cells, four shapes at least when the dice allow), given in an
+   order in which each one finds what it stands on already there, so the load always fits with no
+   hole. For each present: `sleighPiece(shape, places, next)` with the places `options()` offers:
+   left, middle, right for a present one column wide; against the left side (`red`) or the right
+   side (`yellow`) for a wider one; never a place where it would stick out of the bay. For the
+   first present, or slow, `sleigh_where` (or `sleigh_side` for a wide one). With keys, a pick aims
+   (`sleighAim(pick)`, `setPrompt("go")`, `sleigh_go` once); Go, or the same pick again, drops.
+   With `direct` (slow, so by voice) the pick drops at once and Go is never asked. Then
+   `sleighDrop(pick)`. A present that lands across uneven columns leaves holes under it:
+   `sleighFill(holes, who)` with `sleigh_hole_elf` or `sleigh_hole_penguin`, in turn; the holes
+   count as full. A full row: `sleighRow([rows])`, `sleigh_row`, and `setCount` is the full rows;
+   else, with no hole, sometimes `sleigh_fit`. A present that fits nowhere any more:
+   `sleighPiece(shape, [], null)`, `sleighAside()`, `sleigh_aside`, and those of the queue that fit
+   nowhere either are dropped with it; when the queue is empty, cubes come until the bay is full.
+   The bay always ends full. With no hole at all: `sleighPerfect()`, `sleigh_perfect`. Then
+   `sleighReady()`, `sleigh_done`. Once, after the second or third present: `duck("parcel")`,
+   `duck_parcel`.
+6. `flight` (`voice: false`): `flightSling({ max: 1, need })`, `setPrompt("pull")`, reminder
+   `flight_pull`. A pull of at least `need` (0.7) flies; less: `flightHop(power)`, `flight_hop`, and
+   the next pull asks 0.2 less (after three hops any pull flies): it always takes off, never a
+   failure. Then `flightSling(null)`, `takeoff()`, `takeoff` line, `duck("ride")`,
    `duck_ride`. Then the sky, `flight_houses`: the sleigh starts in the middle lane
    (`flightLane("green")`), every pick moves it at once (`flightLane(pick)`). A pattern of rows,
    deterministic with `io.random`, is played on a scheduler that waits for inputs and timers together
@@ -347,16 +407,17 @@ changes. The flight is for everyone.
    `rowMs[0]` to `rowMs[1]`. `setCount` counts the houses passed. End: `flight_done` with
    `{nombre}` presents delivered, `flight_stars` with `{nombre}` stars when there are any. No failure.
    In the Story the take-off follows "The story" below.
-7. `finale` (Story only): `goTo("finale")`, `merry_christmas`, dance (`emote`), `finale(text)`,
-   `duck("wave")`; then `bye` and back to the menu. With `io.listen`, before the finale: `wish_ask`
+7. `finale` (Story only): `goTo("finale")`, the end of the Story ("The story" below), `photo` with
+   `flock("photo")`, `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
+   menu. With `io.listen`, before the finale: `wish_ask`
    (the child says the present they dream of), `io.listen`, Reachy answers by himself.
 
 **Gestures and looks.** The emotion of a line comes from `content/lines.json`. `io.look("screen")`
 before each duck gag and each `machineRun`, `io.look("front")` after the line that follows.
 
 **Autoplay.** `?autoplay` answers every wait with a random input its `verdict` accepts: every game
-ends with such inputs (a slipping present is guided at its third drop, spills are limited, a mistake
-in the wrap ends that present).
+ends with such inputs (in the sleigh any place fills the bay, a hole is filled by a helper; a parcel
+that was not the odd one leaves the picks).
 
 Tests (`test/engine/`): every game played to the end with a fake io on virtual time (`io.now`) and a
 fake factory where each method of the contract exists, resolves and records its call; the ramps; the
@@ -372,8 +433,8 @@ Language pack `content/<lang>/` (French first, the source of the others):
 
 | File | Content |
 |---|---|
-| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, words } }`…, `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
-| `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_perfect`, `sleigh_ok`, `flight_star`, `idle`, `turn`) |
+| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, say, words } }`…, `say`: the phrase the guide asks for by voice, its place, two syllables at least; `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice, the first is the magic word asked for, three syllables at least), `toyWords` (`{ [partId]: [names] }`: what a child may say for each part of `toys.json`, the first is the name the guide uses; never one name for two parts of a slot, nor a word of a pick), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
+| `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `wrap_perfect`, `idle`, `turn`) |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |
 
@@ -394,7 +455,7 @@ with the head. `wish.<slot>` names one wished part alone (`{piece}`). `toyName(t
 
 Writing rules: see [personnalite.md](personnalite.md). `node scripts/check-content.mjs` checks every
 pack against `lines.json` and the placeholders (`{numero}`, `{jouet}`, `{piece}`, `{nombre}`,
-`{record}`, `{prenom}`), and every one of the 27 toy names.
+`{prenom}`), and every one of the 27 toy names.
 
 ## Route R: the robot layer
 
@@ -409,7 +470,8 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
 - `game.config` must answer `app: "santa_factory"`; personality name `chef_atelier_usine`.
 - `say(text, meta)`: the page passes `{ category, detail }` itself (the engine gives them), so the
   lookup of a category from a text (`createDescriber`) goes away.
-- Voice play: the app's tools become `game_pick { pick }`, `game_go`, `game_menu { game }`;
+- Voice play: the app's tools become `game_pick { pick?, name? }` (`name`: the child's own words for
+  what the machine shows), `game_go`, `game_menu { game }`;
   `game.action` carries `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", id }`. `game_pick`
   takes a colour or a place (`left`, `middle`, `right`) and sends the pick id; the page also takes words
   that name a pick in its language (`pickOf` in `web/voice-play.js`, from the pack's `words`).
@@ -433,10 +495,10 @@ interface.
 | outside | It is Christmas Eve, the sleigh leaves at midnight; Micro Duck, the apprentice with no hat yet, slides in. The foreman wants zero incidents tonight | `story_eve` after `arrival`, then `story_goal` | `setClock(19)`, `duckHat(false)`, `setStory({ letter: false, badges: [] })` at the start of the Story |
 | mail | Once every letter is found he climbs out of a bag, a letter in his beak, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later. Before the game, Madame Stamp's worry (a letter is missing); after the letter, the first badge | `story_mail_worry` after `goTo`; `story_letter` after `duck_bag`, then `story_mail_badge` | `storyBeat("worry")` →; `duck("letter")` (instead of `fall_in_bag`); `setStory` with `letter: true`; `storyBeat("badge", "stamp")` → |
 | machine | Boulon's worry (his machine coughed); the game with the lever gag; the machine reads the mystery letter and makes no toy; the second badge | `story_machine_worry` after `goTo`; `story_machine_letter` then `story_machine_badge` before `machine_done` | `setClock(21)` at the start of the scene; `storyBeat("worry")` →, `storyBeat("letter_machine")` →, `storyBeat("badge", "bolt")` → |
-| wrap | The penguins' worry (they bicker about the beat); the game with the wrapped gag; the letter is wrapped by mistake and Micro Duck finds it on the beat; the third badge | `story_wrap_worry`; `story_wrap_letter` then `story_wrap_badge` before `wrap_done` | `setClock(22)`; `storyBeat("worry")` →, `storyBeat("letter_wrap")` →, `storyBeat("badge", "ribbon")` → |
-| sleigh | Comète's worry (being late); the game with the sack gag: he wants to come on the round; Comète weighs the letter, light as a feather then heavy as a big wish; the fourth badge | `story_sleigh_worry`; `story_sleigh_letter` then `story_sleigh_badge` before `sleighReady` | `setClock(23)`; `storyBeat("worry")` →, `storyBeat("letter_sleigh")` →, `storyBeat("badge", "bell")` → |
-| flight | The gauge stops one tap short of full, whatever the children do: the magic lacks a spark. The four badges light up, one lesson each; then Micro Duck quacks, the gauge fills, the sleigh takes off at midnight | `story_stuck`, `story_recall_a`, `story_recall_b`, then `story_spark` | `setClock(24)`, `storyBeat("recall", id)` → four times, `duck("spark")`, `flightCharge(1)` |
-| finale | Santa opens the mystery letter: it is Micro Duck's own, he wishes to be a real elf. Santa counts the four badges: the hat is earned. The foreman's report. Then Merry Christmas | `story_reveal`, `story_earned`, `story_hat`, `story_report` before `merry_christmas` | `setStory` with `letter: false`, `showLetter(text)` → (text: `screen.duckLetter`), `showLetter(null)`, `storyBeat("honor")` →, `duckHat(true)` →, `duck("wave")`; `setStory(null)` when the Story ends or is left |
+| wrap | The penguins' worry (they wrap so fast that they no longer look); the game with a wheel gag; the letter is wrapped by mistake and Micro Duck finds it by checking the parcels one by one; the third badge | `story_wrap_worry`; `story_wrap_letter` then `story_wrap_badge` before `wrap_done` | `setClock(22)`; `storyBeat("worry")` →, `storyBeat("letter_wrap")` →, `storyBeat("badge", "ribbon")` → |
+| sleigh | Comète's worry (being late); the game with the parcel gag: the crane takes him for a present; Comète weighs the letter, light as a feather then heavy as a big wish; the fourth badge | `story_sleigh_worry`; `story_sleigh_letter` then `story_sleigh_badge` before `sleighReady` | `setClock(23)`; `storyBeat("worry")` →, `storyBeat("letter_sleigh")` →, `storyBeat("badge", "bell")` → |
+| flight | The elastic stretches only to 0.8 (`flightSling({ max: 0.8, need: 0.7 })`): the first pull sticks there, the magic lacks a spark, not the children's fault. The four badges light up, one lesson each; then Micro Duck quacks, the elastic stretches fully by itself, midnight strikes, and the children let go (Go, a pull or a click; by itself after 3.5 s) | `story_stuck`, `story_recall_a`, `story_recall_b`, then `story_spark` | `flightStretch(0.8)`, `storyBeat("recall", id)` → four times, `duck("spark")`, `flightStretch(1)`, `setClock(24)`, `setPrompt("go")` |
+| finale | Santa opens the mystery letter: it is Micro Duck's own, he wishes for friends, he is the only duck at the factory. Santa counts the four badges: a duck who helped everyone deserves the hat and his wish. Ten ducks of every colour come out of Santa's sack; his quack is answered; a hug, a line dance under the foreman's report, the group picture. Then Merry Christmas | `story_reveal`, `story_wish` (both with the letter on screen), `story_alone`, `story_earned`, `story_hat`, `story_sack`, `story_friends`, `story_quack`, `story_report`, `photo` before `merry_christmas` | `setStory` with `letter: false`, `showLetter(text)` → (text: `screen.duckLetter`), `showLetter(null)`, `flock("alone")` →, `storyBeat("honor")` →, `duckHat(true)` →, `duck("wave")`, `flock("sack")` →, `flock("arrive")` →, `flock("meet")` →, `flock("dance")` →, `flock("photo")` →; `setStory(null)` when the Story ends or is left |
 
 Additions to route F: `setClock(hour | null)` (a round clock in the HUD, 19 to 24; 24 shows
 midnight and rings), `duckHat(on)` → (Micro Duck with or without his elf hat; `true` is a small
@@ -459,7 +521,7 @@ The thread of the letter and the badges adds two methods to route F, both option
   (`arg`: the badge id): the same bubble ticked, then the badge appears over the host, goes to Micro
   Duck, then to its place on the tray. `"letter_machine"`, `"letter_wrap"`, `"letter_sleigh"`: what
   happens to the letter in that scene; Micro Duck moves and comes back to his spot. `"recall"`
-  (`arg`: a badge id): that badge lights on the tray and sends a spark into the magic gauge.
+  (`arg`: a badge id): that badge lights on the tray and sends a spark into the slingshot's elastic (or the gauge).
   `"honor"`: the four badges light in turn and send a spark to Micro Duck. An unknown name, or a
   beat of another scene, resolves at once. A beat is cancelled by `reset()` and `goTo()` as any
   animation, and leaves nothing behind.

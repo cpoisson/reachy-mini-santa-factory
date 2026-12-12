@@ -1,10 +1,10 @@
-// finale (Story only): the end of Micro Duck's wish, then the fireworks, the big text, everyone
-// waves; nothing to do.
+// finale (Story only): Micro Duck's wish comes true, then the group picture, the fireworks, the big
+// text; nothing to do.
 
 import { carry, honor } from "./thread.js";
 
 const LISTEN_MS = 10000; // how long the microphone waits for a child to start speaking
-const LETTER_MS = 6000;  // how long the duck's letter stays on screen, unless Go comes first
+const LETTER_MS = 3000;  // how long the duck's letter stays on screen once read, unless Go comes first
 
 /** A pause of `ms`, or less when Go comes; Escape leaves for the menu as everywhere. */
 async function pauseOrGo(ctx, ms) {
@@ -28,23 +28,31 @@ async function pauseOrGo(ctx, ms) {
 
 /**
  * The reveal: Santa opens the letter with the duck-foot seal found in the mail. It is Micro Duck's:
- * he asks for no toy, he wishes to be a real elf of the factory. Santa gives him his elf hat.
+ * he asks for no toy, he wishes for friends; he is the only duck of the factory. He helped everyone
+ * all evening (the four badges), so Santa gives him both: his elf hat, and his wish. Ten ducks of
+ * every colour come; he quacks, they all answer, they hug him and dance in a line.
  */
 async function reveal(ctx, cfg) {
   ctx.look("screen");
-  carry(ctx, cfg, false); // the letter leaves his head: Santa opens it
+  carry(ctx, cfg, false); // the letter leaves him: Santa opens it
   await ctx.together(ctx.say("story_reveal"), ctx.act("showLetter", ctx.content.screen?.duckLetter ?? ""));
+  await ctx.say("story_wish"); // what it says, for those who cannot read yet
   await pauseOrGo(ctx, LETTER_MS);
   await ctx.act("showLetter", null);
-  await honor(ctx, cfg); // Santa counts the four badges: the hat is earned
+  await ctx.together(ctx.say("story_alone"), ctx.act("flock", "alone")); // he quacks; nobody answers
+  await honor(ctx, cfg); // Santa counts the four badges: he helped everyone tonight
   await ctx.act("duckHat", true);
   await ctx.together(ctx.say("story_hat"), ctx.act("duck", "wave"));
-  await ctx.say("story_report"); // the evening's report: the incidents, and one new elf
+  await ctx.together(ctx.say("story_sack"), ctx.act("flock", "sack")); // and his wish: Santa's sack
+  await ctx.together(ctx.say("story_friends"), ctx.act("flock", "arrive"));
+  await ctx.together(ctx.say("story_quack"), ctx.act("flock", "meet")); // ten quacks answer his
+  await ctx.together(ctx.say("story_report"), ctx.act("flock", "dance")); // the evening's report
   ctx.look("front");
 }
 
 export async function playFinale(ctx, cfg = {}) {
   const io = ctx.io;
+  ctx.fx("setPrompt", null); // nothing left from the take-off
   await ctx.act("goTo", "finale");
   const story = cfg.mode !== "solo";
   if (story) await reveal(ctx, { ...cfg, mode: "story" });
@@ -64,9 +72,13 @@ export async function playFinale(ctx, cfg = {}) {
     }
     if (!heard) await ctx.say("wish_nothing");
   }
+  // the group picture: everybody squeezes in, a flash, the picture in its frame for a moment
+  ctx.look("screen");
+  await ctx.together(ctx.say("photo"), ctx.act("flock", "photo"));
+  ctx.look("front");
   const text = await ctx.say("merry_christmas");
   const big = ctx.content.screen?.finale ?? text ?? "";
-  await ctx.together(ctx.act("finale", big), ctx.act("duck", "wave"));
+  await ctx.act("finale", big);
   if (story) await ctx.say("story_done");
   await ctx.say("bye");
 }

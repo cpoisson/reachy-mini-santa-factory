@@ -9,11 +9,11 @@ const NEEDS = {
   mail: ["letters"],
   machine: ["toys"],
   wrap: ["rounds"],
-  sleigh: ["presents"],
+  sleigh: ["rows"],
   flight: ["houses"],
 };
 export const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
-const PLACEHOLDERS = new Set(["numero", "jouet", "piece", "nombre", "record", "prenom"]);
+const PLACEHOLDERS = new Set(["numero", "jouet", "piece", "nombre", "prenom"]);
 
 /** Returns a list of human-readable problems (empty when the content is fine). */
 export function validateContent(content, emotions) {
@@ -51,7 +51,7 @@ export function validateContent(content, emotions) {
       for (const mode of ["story", "solo"]) {
         for (const key of NEEDS[sc.id] ?? []) {
           const v = sc[mode]?.[key];
-          if (!Number.isInteger(v) || v < (sc.id === "wrap" && mode === "solo" ? 0 : 1)) add(`scenes.${sc.id}.${mode}.${key}: must be a whole number, got ${JSON.stringify(v)}`);
+          if (!Number.isInteger(v) || v < 1) add(`scenes.${sc.id}.${mode}.${key}: must be a whole number, got ${JSON.stringify(v)}`);
         }
       }
     }
@@ -75,18 +75,16 @@ export function validateContent(content, emotions) {
         if (!Array.isArray(v) || v.length !== 2 || !v.every((x) => x > 0)) add(`scenes.${id}${part === sc ? "" : ".slow"}.${key}: must be [first, last], two positive numbers`);
       }
     };
-    positive("flight", ["taps", "leakMs", "etaMs", "houseEtaMs", "windowMs"]);
+    positive("flight", ["need", "etaMs", "houseEtaMs", "windowMs"]);
+    const fl = scene("flight");
+    if (fl && !(fl.need <= 1)) add("scenes.flight.need: must be at most 1 (the elastic fully stretched)");
+    for (const sc of c.scenes) if ("voice" in sc && typeof sc.voice !== "boolean") add(`scenes.${sc.id}.voice: must be true or false`);
     range("flight", "rowMs");
     range("mail", "swaps");
     range("mail", "stepMs");
-    positive("wrap", ["beatMs"]);
-    positive("sleigh", ["periodMs", "perfect", "ok", "spillAt"]);
-    const sl = scene("sleigh");
-    if (sl && !(sl.ok >= sl.perfect)) add("scenes.sleigh.ok: must be at least perfect");
-    if (sceneIds.has("wrap")) {
-      const w = c.scenes.find((x) => x.id === "wrap");
-      if (!(w.start >= 1)) add("scenes.wrap.start: must be at least 1");
-      if (!(w.max >= w.start)) add("scenes.wrap.max: must be at least start");
+    // the bay of the sleigh must stay on screen
+    for (const mode of ["story", "solo"]) {
+      if (scene("sleigh")?.[mode]?.rows > 5) add(`scenes.sleigh.${mode}.rows: five rows at most`);
     }
     for (const sc of c.scenes) {
       if (sc.menu && typeof c.modes?.[sc.id]?.label !== "string") add(`modes.${sc.id}: missing label`);

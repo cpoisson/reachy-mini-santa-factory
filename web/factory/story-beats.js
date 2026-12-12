@@ -10,7 +10,7 @@ import { canvasTexture, duckLetterTexture } from "./textures.js";
 import { glowSprite, buildWrappedBox } from "./props.js";
 import { drawDuckFoot } from "./seals.js";
 import { ease } from "./tasks.js";
-import { arc, arcTo, walk, drop, scaleTo } from "./kit.js";
+import { arc, arcTo, walk, drop, scaleTo, turnTo } from "./kit.js";
 import { BADGE_IDS } from "./badges.js";
 import { holdInBeak, BEAK_LETTER } from "./duck.js";
 
@@ -21,8 +21,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // ---- textures ---------------------------------------------------------------------------------
 const INK = "#3a2414";
 
-// What worries the host, as a picture: a lost letter, a coughing machine, a beat nobody agrees
-// on, a clock near midnight. `solved` adds a big green tick.
+// What worries the host, as a picture: a lost letter, a coughing machine, a teapot wrapped by
+// mistake, a clock near midnight. `solved` adds a big green tick.
 function drawWorry(g, scene) {
   g.save();
   g.translate(128, 112);
@@ -79,33 +79,47 @@ function drawWorry(g, scene) {
     }
     mark("?", 62, 10);
   } else if (scene === "wrap") {
-    // two notes that do not agree: a red one, a green one upside down, a zigzag between them
-    const note = (x, y, color, flip) => {
-      g.save();
-      g.translate(x, y);
-      if (flip) g.rotate(Math.PI);
-      g.fillStyle = g.strokeStyle = color;
-      g.beginPath();
-      g.ellipse(-8, 26, 20, 15, -0.4, 0, Math.PI * 2);
-      g.fill();
-      g.lineWidth = 8;
-      g.beginPath();
-      g.moveTo(9, 22);
-      g.lineTo(9, -40);
-      g.quadraticCurveTo(30, -30, 30, -6);
-      g.stroke();
-      g.restore();
-    };
-    note(-52, 0, "#e5343a", false);
-    note(56, 6, "#2fa35a", true);
-    g.strokeStyle = "#f0a81e";
-    g.lineWidth = 9;
-    g.beginPath();
-    g.moveTo(4, -46);
-    g.lineTo(-10, -8);
-    g.lineTo(12, -2);
-    g.lineTo(-4, 44);
+    // wrapped too fast, without a look: a parcel with a teapot's spout and handle sticking out
+    g.fillStyle = "#f6f1e6";
+    g.strokeStyle = "#3d6fc4";
+    g.lineWidth = 7;
+    g.beginPath(); // the spout, on the right
+    g.moveTo(8, 28);
+    g.quadraticCurveTo(50, 24, 46, -6);
+    g.lineTo(66, -14);
+    g.quadraticCurveTo(70, 44, 8, 50);
+    g.closePath();
+    g.fill();
     g.stroke();
+    g.lineWidth = 12; // the handle, on the left
+    g.beginPath();
+    g.arc(-84, 14, 22, Math.PI * 0.5, Math.PI * 1.5);
+    g.stroke();
+    g.fillStyle = "#e5343a"; // the parcel
+    g.strokeStyle = INK;
+    g.lineWidth = 6;
+    g.beginPath();
+    g.rect(-84, -26, 96, 82);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#ffd21e"; // its ribbon and its bow
+    g.fillRect(-44, -23, 16, 76);
+    g.fillRect(-81, 6, 90, 16);
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.ellipse(-36 + s * 18, -38, 18, 11, s * -0.4, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+    g.strokeStyle = "#b9c0cc"; // a little steam
+    g.lineWidth = 6;
+    for (const x of [52, 68]) {
+      g.beginPath();
+      g.moveTo(x, -26);
+      g.quadraticCurveTo(x + 10, -38, x, -50);
+      g.stroke();
+    }
+    mark("?", 62, -62, "#e5343a", 64);
   } else {
     // a clock at five to midnight, and an exclamation mark
     g.fillStyle = "#fff6e0";
@@ -459,12 +473,13 @@ export function createStoryBeats(env, S) {
     await walk(task, duck, sp.x, sp.z, sp.yaw);
   }
 
-  // wrap: the penguins wrap everything, the mystery letter too. Three parcels land on the floor;
-  // Micro Duck hops on them on the beat, one, two, three: the flat one is the letter.
+  // wrap: the penguins wrap everything, the mystery letter too. Three parcels land on the three
+  // places; Micro Duck checks them one by one, a hop on each: the flat one is the letter.
   async function letterWrap(task) {
     const s = S.wrap, stage = s.stage, g = stage.group, sp = s.duckSpot;
     const picks = env.picks;
-    const SPOTS = [V(-5.3, 0.42, 3.9), V(-3.95, 0.42, 3.9), V(-2.5, 0.2, 3.9)];
+    const flat = 2; // the last one he checks
+    const SPOTS = (s.places ?? [{ x: -4.3, y: 0.5, z: 2 }, { x: 0, y: 0.5, z: 2 }, { x: 4.3, y: 0.5, z: 2 }]).map((p) => V(p.x, p.y, p.z));
     const parcels = [];
     task.finally(() => {
       landed();
@@ -474,7 +489,7 @@ export function createStoryBeats(env, S) {
     takeLetter(stage);
     sfx("whoosh");
     if (mid) hostPlay("wrap", "happy", mid);
-    const hands = V(0, 4.2, -3.2); // over the middle penguin
+    const hands = V(0, 4.4, -3.6); // over the middle penguin
     const s0 = L.scale.x;
     await Promise.all([
       arc(task, L, hands, 1.4, 650, ease.inOut, [0, Math.PI * 2, 0]),
@@ -484,9 +499,9 @@ export function createStoryBeats(env, S) {
     sfx("paper");
     fx.sparkle(stage.world(hands.x, hands.y, hands.z), { count: 30, colors: ["#ffd21e", "#fff6c8", "#2fa35a"], speed: 3, life: 0.7 });
     L.visible = false;
-    for (let i = 0; i < 3; i++) {
-      const p = buildWrappedBox(picks[[0, 2, 1][i] % picks.length] ?? picks[0], 1);
-      const size = i === 2 ? V(1.5, 0.3, 1.05) : V(0.85, 0.85, 0.85); // the letter makes a flat parcel
+    for (let i = 0; i < SPOTS.length; i++) {
+      const p = buildWrappedBox(picks[i % picks.length] ?? picks[0], 1);
+      const size = i === flat ? V(1.9, 0.36, 1.4) : V(1.3, 1.3, 1.3); // the letter makes a flat parcel
       p.userData.size = size;
       p.scale.copy(size).multiplyScalar(0.3);
       p.position.copy(hands).add(V((i - 1) * 0.5, 0, 0));
@@ -498,50 +513,54 @@ export function createStoryBeats(env, S) {
     await Promise.all(parcels.map(async (p, i) => {
       await task.wait(i * 130);
       sfx("whoosh");
+      const size = p.userData.size;
       await Promise.all([
-        arc(task, p, SPOTS[i], 2.6, 620, ease.in, [Math.PI * 2, 0, 0]),
-        task.tween(620, (k) => p.scale.copy(p.userData.size).multiplyScalar(0.3 + 0.7 * k)),
+        arc(task, p, V(SPOTS[i].x, SPOTS[i].y + size.y / 2, SPOTS[i].z), 2.6, 620, ease.in, [Math.PI * 2, 0, 0]),
+        task.tween(620, (k) => p.scale.copy(size).multiplyScalar(0.3 + 0.7 * k)),
       ]);
-      p.rotation.set(0, (i - 1) * 0.25, 0);
+      p.rotation.set(0, (i - 1) * 0.2, 0);
       sfx("clunk");
     }));
-    // on the beat: one, two, three
+    // one by one: a hop on each parcel, a look, and on to the next
     const d = duck.group;
-    const BEAT = 500;
-    d.rotation.y = 0.15;
-    for (let i = 0; i < 3; i++) {
-      duck.play("jump");
-      await arc(task, d, V(SPOTS[i].x, parcels[i].userData.size.y, SPOTS[i].z), 0.95, 300, ease.inOut);
-      sfx("tick");
+    await walk(task, duck, SPOTS[0].x - 2.0, SPOTS[0].z + 0.4, Math.PI / 2, 5);
+    for (let i = 0; i < SPOTS.length; i++) {
       const p = parcels[i], size = p.userData.size;
-      if (i < 2) {
-        await task.tween(BEAT - 300, (k, raw) => {
-          const q = Math.sin(raw * Math.PI);
-          p.scale.set(size.x * (1 + q * 0.15), size.y * (1 - q * 0.3), size.z * (1 + q * 0.15));
-        }, ease.linear);
-      }
+      duck.play("jump");
+      await arc(task, d, V(SPOTS[i].x, SPOTS[i].y + size.y, SPOTS[i].z), 1.3, i ? 520 : 380, ease.inOut);
+      sfx("clunk");
+      if (i === flat) break;
+      await turnTo(task, d, 0, 160);
+      await task.tween(420, (k, raw) => {
+        const q = Math.sin(raw * Math.PI);
+        p.scale.set(size.x * (1 + q * 0.12), size.y * (1 - q * 0.22), size.z * (1 + q * 0.12));
+        d.position.y = SPOTS[i].y + size.y * (1 - q * 0.22);
+      }, ease.linear);
+      await turnTo(task, d, Math.PI / 2, 160);
     }
-    // the third one: the paper pops, the letter is back
-    const p = parcels[2];
+    // the last one: the paper pops, the letter is back
+    const p = parcels[flat], at = SPOTS[flat];
     sfx("pop");
     sfx("quack");
-    fx.confetti(stage.world(p.position.x, 0.8, p.position.z), { count: 110, colors: [picks[1]?.color ?? "#2fa35a", "#ffffff", "#ffd21e"], speed: 6 });
+    fx.confetti(stage.world(at.x, at.y + 0.6, at.z), { count: 110, colors: [picks[flat % picks.length]?.color ?? "#2fa35a", "#ffffff", "#ffd21e"], speed: 6 });
     drop(p);
-    task.tween(160, (k) => (d.position.y = p.userData.size.y * (1 - k)), ease.in).catch(() => {});
-    L.position.copy(SPOTS[2]).setY(0.5);
+    task.tween(160, (k) => (d.position.y = at.y + p.userData.size.y * (1 - k)), ease.in).catch(() => {});
+    L.position.copy(at).setY(at.y + 0.3);
     L.rotation.set(-0.5, 0, 0);
     L.scale.setScalar(0.9);
     L.visible = true;
-    await arc(task, L, V(SPOTS[2].x, 3.2, 3.6), 0.4, 420, ease.out, [0.5, Math.PI * 2, 0]);
-    await task.wait(350);
+    await arc(task, L, V(at.x - 1.6, 3.6, at.z + 0.6), 0.4, 420, ease.out, [0.5, Math.PI * 2, 0]);
+    await turnTo(task, d, 0, 180);
+    await task.wait(250);
     await giveBack(task, stage, { h: 0.5, ms: 450 });
     duck.play("cheer");
-    for (const q of parcels.slice(0, 2)) env.tasks.run("story:parcel", async (t) => {
+    for (const q of parcels.filter((x) => x !== p)) env.tasks.run("story:parcel", async (t) => {
       t.finally(() => drop(q));
       await scaleTo(t, q, 0.01, 260, ease.in);
     });
     await task.wait(700);
-    await walk(task, duck, sp.x, sp.z, sp.yaw);
+    await arc(task, d, V(at.x - 1.8, 0, at.z + 1.6), 0.8, 380, ease.inOut);
+    await walk(task, duck, sp.x, sp.z, sp.yaw, 5);
   }
 
   // sleigh: Comète weighs the mystery letter against a feather. Lighter than the feather... then
@@ -566,8 +585,14 @@ export function createStoryBeats(env, S) {
   function buildFeather() {
     const f = group(null, { name: "feather" });
     const white = mat("#ffffff", { roughness: 0.9, emissive: "#8899bb", emissiveIntensity: 0.25 });
-    mesh(G.sphere(12), white, { s: [0.13, 0.5, 0.02], parent: f, shadow: false });
-    mesh(G.box(), mat("#c9d3e6"), { p: [0, -0.12, 0], s: [0.025, 0.95, 0.035], parent: f, shadow: false });
+    // a quill and its barbs, slanted on each side: a feather also from the back of the room
+    const blue = mat("#7fb2ff", { roughness: 0.8, emissive: "#3b6bd0", emissiveIntensity: 0.3 });
+    mesh(G.box(), mat("#f0b429", { roughness: 0.5 }), { p: [0, -0.1, 0], s: [0.04, 1.25, 0.05], parent: f, shadow: false });
+    for (let i = 0; i < 7; i++) {
+      const y = -0.28 + i * 0.13, w = 0.3 - Math.abs(i - 2.5) * 0.045;
+      for (const side of [-1, 1]) mesh(G.box(), i % 2 ? blue : white, { p: [side * w * 0.42, y + w * 0.3, 0], s: [w, 0.1, 0.03], r: [0, 0, side * 0.6], parent: f, shadow: false });
+    }
+    f.scale.setScalar(1.25);
     return f;
   }
   async function letterSleigh(task) {
@@ -587,8 +612,8 @@ export function createStoryBeats(env, S) {
     bal.group.scale.setScalar(0.01);
     g.add(bal.group);
     bal.left.add(feather);
-    feather.position.set(0, -0.52, 0.05);
-    feather.rotation.set(-0.9, 0, 1.2);
+    feather.position.set(0, -0.3, 0.05);
+    feather.rotation.set(-0.25, 0, 0.6); // standing in the pan, seen from the room
     hostPlay("sleigh", "think");
     sfx("ding");
     const aside = walk(task, duck, BALANCE.x + 3.3, BALANCE.z + 1.0, -0.6); // he steps aside to watch
@@ -632,7 +657,7 @@ export function createStoryBeats(env, S) {
       await t.tween(2600, (k, raw) => {
         const up = raw < 0.2 ? ease.out(raw / 0.2) : 1 - ((raw - 0.2) / 0.8) * 0.75;
         feather.position.set(f0.x + Math.sin(raw * 9) * 0.5 + raw * 1.2, f0.y + up * 2.6, f0.z + raw * 1.2);
-        feather.rotation.z = 1.2 + Math.sin(raw * 9) * 0.7;
+        feather.rotation.z = 0.6 + Math.sin(raw * 9) * 0.7;
       }, ease.linear);
     });
     await task.tween(650, (k, raw) => tilt(0.42 + Math.sin(raw * 18) * 0.04 * (1 - raw)), ease.linear);
@@ -656,14 +681,18 @@ export function createStoryBeats(env, S) {
     await walk(task, duck, sp.x, sp.z, sp.yaw);
   }
 
-  // flight: one of the four badges lights up on the tray and sends its spark into the magic gauge.
+  // flight: one of the four badges lights up on the tray and sends its spark into the slingshot's
+  // elastic (S.flight.sling), or into the gauge when there is no elastic on screen.
   async function recall(task, badgeId) {
     const at = hud.badgeAt(badgeId);
     hud.lightBadge(badgeId);
     sfx("ding");
     if (duck.group.visible && badgeId === "ribbon") duck.play("wiggle");
-    if (at) await hud.spark(at.x, at.y, 750);
+    const sling = S.flight?.sling;
+    const to = sling?.screenPoint() ?? null;
+    if (at) await hud.spark(at.x, at.y, 750, to);
     else await task.wait(750);
+    if (at && to) sling.spark();
     task.check();
     await task.wait(200);
   }

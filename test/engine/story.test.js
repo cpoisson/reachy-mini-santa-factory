@@ -120,8 +120,9 @@ test("nobody plays in a game: three reminders, the scene is cleared, the title s
     const cats = f.cats();
     const at = cats.indexOf("back_to_title");
     assert.ok(at > 0, id);
-    assert.equal(cats.slice(0, at).filter((c) => c === "idle").length, IDLE, id);
-    assert.equal(cats[at - 1], "idle", id);
+    const reminder = id === "wrap" ? "wrap_hint" : id === "flight" ? "flight_pull" : "idle"; // the odd parcel's hint, the slingshot's own reminder
+    assert.equal(cats.slice(0, at).filter((c) => c === reminder).length, IDLE, id);
+    assert.equal(cats[at - 1], reminder, id);
     const t = f.trace();
     const titleAt = t.indexOf("title");
     assert.ok(t.slice(t.indexOf("say:back_to_title"), titleAt).includes("factory.reset"), id); // cleared before the title
@@ -182,8 +183,12 @@ test("several players: a wrong sack does not change the child, nor repeat the li
 });
 
 test("several players: the sleigh, the machine (each slot) and the wrap pass the turn at each item too", T, async () => {
-  for (const [id, per] of [["machine", 3 * 3], ["sleigh", 10]]) {
+  for (const id of ["machine", "sleigh"]) {
     const f = await play({ script: [bot({ menu: MODE_KEYS[id], stopAfter: `${id}_done` })] }, makeContent({ players: 2 }));
+    // one child for each slot of each toy, and for each present of the sleigh
+    const end = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === `${id}_done`);
+    const per = id === "machine" ? 3 * 3 : f.log.slice(0, end).filter((e) => e.name === "factory.sleighDrop").length;
+    assert.ok(per >= 4, id);
     // (the next pass has already called its first child when the bot stops)
     const lines = turnLines(f);
     assert.equal(lines.length, per + 1, id);
@@ -251,7 +256,7 @@ test("a failing animation does not block the Story", T, async () => {
     script: [bot({ menu: "1", stopAfter: "bye" })],
     factoryOptions: {
       fail: ["duck", "celebrate", "setPicks", "flightSpawn", "flightLane"],
-      reject: ["mailOpen", "mailShuffle", "machineFeed", "machineRun", "wrapAdd", "sleighDrop", "sleighLand", "flightDrop"],
+      reject: ["mailOpen", "mailShuffle", "machineFeed", "machineRun", "wrapRun", "wrapPerfect", "wrapReveal", "sleighPiece", "sleighDrop", "sleighFill", "sleighRow", "flightDrop"],
     },
   });
   assert.ok(f.cats().includes("bye"));
