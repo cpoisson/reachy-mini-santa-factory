@@ -28,6 +28,8 @@ const KEY_MS = 1300; // Space held this long stretches the elastic fully
 const NBULB = 5; // lights on each half of the elastic
 const NDOT = 16; // the trail of lights on the floor, towards the arch
 const MIN_PULL = 0.04; // less is a click, not a pull
+// how tense the elastic is at a stretch: nothing at first, then fast near full
+const tension = (k) => clamp((k - 0.55) / 0.45) ** 2;
 
 // A garland elastic: red, white and green stripes slanting round it. The texture repeats a fixed
 // number of times along the band, so the stripes stretch with it.
@@ -130,6 +132,7 @@ export function buildSling(env) {
     key: false, // Space held
     held: false, // let go, waiting for the engine's answer
     strain: 0, // pulled past the limit: the sleigh shakes, it creaks
+    tense: 0, // the tension near full: the sleigh quivers, the elastic hums, the camera pushes in
     magic: 0, // the Story: sparks received, the elastic glows gold
     notch: 0, // the last creak
     moved: false, // the sling has moved the sleigh and the reindeer (restore them)
@@ -230,8 +233,11 @@ export function buildSling(env) {
     const k = st.stretch;
     const shake = st.strain > 0 ? Math.sin(t * 70) * 0.06 * st.strain : 0;
     const tremble = k > 0.5 ? Math.sin(t * 55) * 0.012 * (k - 0.5) * 2 : 0;
-    sl.group.position.set(home.x + st.side * k + shake, home.y + Math.abs(tremble) * 2, home.z + k * PULL_Z);
-    sl.group.rotation.set(-0.05 * k, 0, shake * 0.3);
+    // near full, the whole sleigh quivers against the elastic
+    const q = st.tense;
+    const quiver = (Math.sin(t * 63) + Math.sin(t * 41) * 0.6) * 0.035 * q;
+    sl.group.position.set(home.x + st.side * k + shake + quiver, home.y + Math.abs(tremble) * 2 + Math.abs(quiver) * 0.4, home.z + k * PULL_Z);
+    sl.group.rotation.set(-0.05 * k - 0.03 * q, 0, shake * 0.3 + Math.sin(t * 47) * 0.02 * q);
     // the reindeer stay where they stand, lean back and dig their hooves in: the reins stretch
     S.deer.forEach((d, i) => {
       const s = i ? 1 : -1;
@@ -256,7 +262,8 @@ export function buildSling(env) {
       mid.addVectors(a, b).multiplyScalar(0.5);
       band.position.copy(mid);
       band.quaternion.setFromUnitVectors(up, dir.normalize());
-      const thin = Math.sqrt(2.4 / Math.max(2.4, len)); // it thins as it stretches
+      // it thins as it stretches, and hums when it is tense
+      const thin = (2.4 / Math.max(2.4, len)) ** 0.8 * (1 + Math.sin(t * 90 + i * 2) * 0.1 * st.tense);
       band.scale.set(BAND_R * thin, len, BAND_R * thin);
       for (let j = 0; j < NBULB; j++) {
         const f = (j + 0.5) / NBULB;
@@ -339,6 +346,10 @@ export function buildSling(env) {
     },
     get held() {
       return st.held;
+    },
+    /** 0..1: how tense the elastic is now (the camera pushes in a little). */
+    get tense() {
+      return st.tense;
     },
     /** `{ max, need }`: shows the slingshot and lets the children pull; null: no more pulls. */
     set(state) {
@@ -445,7 +456,9 @@ export function buildSling(env) {
         sfx("bells");
         st.magic = Math.max(st.magic, 1);
       }
-      await task.tween(to >= 1 ? 1500 : 500, (k) => (st.stretch = st.target = s0 + (to - s0) * k), ease.inOut);
+      // the tension builds faster and faster to the end, where the release comes at once (no
+      // slowing down at full stretch, no beat before the take-off)
+      await task.tween(to >= 1 ? 1500 : 500, (k) => (st.stretch = st.target = s0 + (to - s0) * k), to >= 1 ? ease.in : ease.inOut);
     },
     /** The release: the pouch lets the sleigh go and springs back. */
     snap(velocityZ = -30) {
@@ -456,6 +469,7 @@ export function buildSling(env) {
       st.free = { p: pouch.position.clone(), v: new THREE.Vector3(0, 0, velocityZ) };
       st.stretch = st.target = 0;
       st.magic = 0;
+      st.tense = 0;
       st.moved = false;
       hud.setGauge(null);
       canvas.style.cursor = "";
@@ -478,7 +492,7 @@ export function buildSling(env) {
     reset() {
       st.armed = st.held = st.busy = st.hopping = st.key = false;
       st.drag = null;
-      st.stretch = st.target = st.side = st.strain = st.magic = 0;
+      st.stretch = st.target = st.side = st.strain = st.magic = st.tense = 0;
       st.free = null;
       restore();
       root.visible = false;
@@ -502,21 +516,26 @@ export function buildSling(env) {
       }
       const pulling = Boolean(st.drag) || st.key;
       if (st.key) st.target = Math.min(1.15, st.target + dt / (KEY_MS / 1000));
+      const before = st.stretch;
       if (!st.busy) {
         const want = pulling ? Math.min(st.max, st.target) : st.held ? st.stretch : 0;
-        const before = st.stretch;
         st.stretch += (want - st.stretch) * (1 - Math.exp(-dt * (pulling ? 16 : 10)));
         if (Math.abs(st.stretch - want) < 0.001) st.stretch = want;
         // past the limit, however hard they pull: it shakes and creaks
         const over = pulling && st.target > st.max + 0.03;
         st.strain += ((over ? 1 : 0) - st.strain) * Math.min(1, dt * 8);
         if (over && Math.random() < dt * 6) sfx("tick");
-        // a creak at each notch, faster as it stretches
-        const notch = Math.floor(st.stretch * 10);
-        if (notch > st.notch && st.stretch > before) sfx("tick");
-        st.notch = notch;
         if (!pulling && !st.held) st.side *= Math.exp(-dt * 6);
       }
+      // a creak at each notch, the notches closer and closer near full: by hand and when it
+      // stretches by itself
+      const notch = Math.floor(st.stretch * 10 + tension(st.stretch) * 14);
+      if (notch > st.notch && st.stretch > before) sfx("tick");
+      st.notch = notch;
+      // the tension: full while it is being stretched, a soft hum while it is only held
+      const stretching = pulling || (st.busy && !st.hopping);
+      const tenseTo = tension(st.stretch) * (stretching ? 1 : st.held ? 0.2 : 0);
+      st.tense += (tenseTo - st.tense) * Math.min(1, dt * (tenseTo > st.tense ? 20 : 10));
       if (st.stretch > 0.001 || st.busy || pulling || st.held) st.moved = true;
       if (st.moved && !st.hopping) pose(dt, t);
       drawElastic(t);

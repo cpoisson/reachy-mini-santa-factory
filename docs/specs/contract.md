@@ -201,9 +201,9 @@ its Promise resolves. None rejects.
 | sleigh | `sleighAside()` → | the present held by the crane fits nowhere any more: the crane puts it on the heap for the next trip |
 | sleigh | `sleighPerfect()` → | the bay is full with no hole: a big star above it, bells |
 | sleigh | `sleighReady()` → | the load is roped, the reindeer are harnessed, bells |
-| flight | `flightSling(state \| null)` | `{ max, need }`: the slingshot of the hall is armed; the children drag the sleigh back (pointer, touch) or hold Space, the elastic stretches up to `max` (0..1), the gauge shows the stretch against `need`; on release the factory sends `{ type: "pull", power }` and waits for the engine. `null`: no more pulls |
+| flight | `flightSling(state \| null)` | `{ max, need }`: the slingshot of the hall is armed; the children drag the sleigh back (pointer, touch) or hold Space, the elastic stretches up to `max` (0..1), the gauge shows the stretch against `need`; near full the elastic is tense (the sleigh quivers, the elastic hums and creaks faster, the camera pushes in a little); on release the factory sends `{ type: "pull", power }` and waits for the engine. `null`: no more pulls |
 | flight | `flightHop(power)` → | a weak pull: the sleigh hops forward a little, Santa's hat askew, and springs back onto the elastic |
-| flight | `flightStretch(ratio)` → | the elastic stretches by itself to `ratio` (Story: stuck at 0.8, then full) |
+| flight | `flightStretch(ratio)` → | the elastic stretches by itself to `ratio` (Story: stuck at 0.8, then full, faster and faster to the end, where the take-off follows at once) |
 | flight | `pullSling(power)` → | autoplay only: the factory pulls the elastic itself and resolves with the power it reached |
 | flight | `takeoff()` → | the elastic snaps, the sleigh shoots out through the big arch and rises into the night |
 | flight | `flightLane(pickId)` → | the sleigh glides to that lane (left, middle, right; 0.25 s) |
