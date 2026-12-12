@@ -119,10 +119,11 @@ function dress(crown, kind, tint = "#e5343a") {
       mesh(G.torus(0.3, Math.PI * 2, 16), white(), { ...o, p: [0, 0.22, 0], s: [0.37, 0.37, 0.3], r: [Math.PI / 2, 0, 0] });
       mesh(G.sphere(10), white(), { ...o, p: [0, 0.6, 0], s: 0.13 });
       break;
-    case "bighat": // a woolly hat far too big, down over the eyes
-      mesh(G.sphere(16), wool(tint), { ...o, p: [0, 0.16, 0.04], s: [0.56, 0.46, 0.56] });
-      mesh(G.torus(0.3, Math.PI * 2, 18), white(), { ...o, p: [0, 0.06, 0.04], s: [0.54, 0.54, 0.34], r: [Math.PI / 2 - 0.12, 0, 0] });
-      mesh(G.sphere(10), white(), { ...o, p: [0, 0.68, 0.02], s: 0.18 });
+    case "bighat": // a woolly hat far too big, sitting on the whole top of his box head
+      // the head is about ±0.47 wide and ±0.63 deep: the dome and the band are oval to match
+      mesh(G.sphere(16), wool(tint), { ...o, p: [0, 0.32, 0.02], s: [0.52, 0.42, 0.62] });
+      mesh(G.torus(0.3, Math.PI * 2, 18), white(), { ...o, p: [0, 0.3, 0.02], s: [0.5, 0.66, 0.34], r: [Math.PI / 2, 0, 0] });
+      mesh(G.sphere(10), white(), { ...o, p: [0, 0.78, 0.02], s: 0.18 });
       break;
     case "muffs": // earmuffs
       for (const x of [-0.5, 0.5]) mesh(G.sphere(12), wool(tint === "#e5343a" ? "#fbf7f0" : tint), { ...o, p: [x, 0, 0], s: [0.1, 0.2, 0.2] });
