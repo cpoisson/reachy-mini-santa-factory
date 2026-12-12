@@ -3,6 +3,7 @@
 // gauge of the flight; none of it in a workshop alone.
 
 import { test } from "node:test";
+import { IDLE_REMINDERS_BEFORE_TITLE } from "../../web/engine/context.js";
 import assert from "node:assert/strict";
 import { runGame } from "../../web/engine/story.js";
 import { makeContent, createFakeIo, play, bot, limited, MENU, MODE, MODE_KEYS, WAIT, ABORT } from "./fixtures.js";
@@ -218,7 +219,7 @@ test("the clock is hidden when the Story is left for the menu, or for the title 
     const t = f.trace();
     assert.ok(t.lastIndexOf("factory.setClock") < t.lastIndexOf("factory.goTo:mail"), String(answers));
   }
-  const g = await play({ title: true, script: [MODE("1"), WAIT(60000), MODE("2"), ABORT] }, withLetter());
+  const g = await play({ title: true, script: [MODE("1"), WAIT(IDLE_REMINDERS_BEFORE_TITLE * makeContent().settings.idleMs), MODE("2"), ABORT] }, withLetter());
   const b = beats(g);
   assert.ok(b.includes("title"));
   assert.ok(b.indexOf("clock:null") < b.indexOf("title"));

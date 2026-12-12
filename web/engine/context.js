@@ -12,7 +12,7 @@
 import { numberWords, toyName, partName } from "./words.js";
 
 /** Nobody plays: this many reminders in a row, then `back_to_title`. */
-export const IDLE_REMINDERS_BEFORE_TITLE = 3;
+export const IDLE_REMINDERS_BEFORE_TITLE = 4;
 
 const MAX_DRAIN = 200;
 const PRAISE_PROBABILITY = 0.4; // the small "good" lines are not systematic
@@ -25,7 +25,7 @@ export class ToTitle extends Error {} // nobody plays: back to the title screen
 export function createContext(io, content) {
   const signal = io.signal ?? new AbortController().signal;
   const factory = io.factory ?? {};
-  const settings = { players: 1, idleMs: 20000, ...(content.settings ?? {}) };
+  const settings = { players: 1, idleMs: 45000, ...(content.settings ?? {}) };
   const players = Math.max(1, Math.floor(settings.players));
   const idleMs = settings.idleMs;
   const lines = content.lines ?? {};
