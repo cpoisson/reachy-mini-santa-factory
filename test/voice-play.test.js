@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createInputQueue, actionToInput, pickOf, createMicPolicy, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS, HOLD_MAX_MS, shownNames, withShown, voiceDetail } from "../web/voice-play.js";
 import { runGame, IDLE_REMINDERS_BEFORE_TITLE } from "../web/engine/story.js";
-import { makeContent, createFakeIo, play, bot, MODE_KEYS, ABORT } from "./engine/fixtures.js";
+import { makeContent, createFakeIo, play, bot, MODE_KEYS, ABORT, seeded } from "./engine/fixtures.js";
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = { timeout: 10000 };
@@ -181,14 +181,15 @@ for (const lang of LANGS) {
       if (!input) unheard.push(place[right.id]);
       return input ?? ABORT;
     };
-    const f = await play({ script: [bot({ menu: MODE_KEYS.mail, stopAfter: "mail_done", wrong: byPlace })] }, content);
+    // seeded(4): the letter's sack ends on each of the three places at least once
+    const f = await play({ random: seeded(4), script: [bot({ menu: MODE_KEYS.mail, stopAfter: "mail_done", wrong: byPlace })] }, content);
     assert.deepEqual(unheard, [], "every place understood");
     const letters = content.scenes.find((s) => s.id === "mail").solo.letters;
     const done = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === "mail_done");
     const pass = (name) => f.log.slice(0, done).filter((e) => e.name === `factory.${name}`).map((e) => e.args);
     assert.equal(pass("mailShuffle").length, letters);
     assert.deepEqual(pass("mailOpen").map(([, found]) => found), Array(letters).fill(true), "every place said opened the right sack");
-    assert.ok(f.ios("input").some(([x]) => x.type === "pick" && x.id === "red"), "left was said");
+    for (const id of ["red", "green", "yellow"]) assert.ok(f.ios("input").some(([x]) => x.type === "pick" && x.id === id), `${id} was said`);
   });
 }
 
@@ -549,10 +550,12 @@ test("nobody plays: a refused voice action counts as playing, and the keys go ba
   const idleMs = 200;
   const g = voiceGame({ title: true, idleMs });
   assert.equal(await g.act({ type: "mode", id: "mail" }), "ok");
-  await until(() => g.fake.cats().filter((c) => c === "idle").length === 1, "the first reminder");
+  // the reminders of the mail game: the how-to (said once before, at the first letter), then idle
+  const reminders = () => g.fake.cats().filter((c) => c === "idle" || c === "mail_find").length - 1;
+  await until(() => reminders() === 1, "the first reminder");
   assert.equal(await g.act({ type: "pick", id: "pink" }), "unknown", "a child spoke");
   await until(() => g.titles.length === 1, "the title screen");
-  assert.equal(g.fake.cats().filter((c) => c === "idle").length, 1 + IDLE_REMINDERS_BEFORE_TITLE, "the whole count again after the refusal");
+  assert.equal(reminders(), 1 + IDLE_REMINDERS_BEFORE_TITLE, "the whole count again after the refusal");
   await g.end();
 
   const keys = voiceGame({ title: true, idleMs, voice: false });

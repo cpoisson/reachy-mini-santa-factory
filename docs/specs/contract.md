@@ -243,7 +243,7 @@ API and no engine (list of keys shown in a corner, only on that page).
 
 ```js
 // web/factory/music.js
-export function createMusic() // → { play(tuneId | null, { fadeMs } = {}), duck(on), setVolume(0..1), setEnabled(on), unlock() }
+export function createMusic() // → { play(tuneId | null, { fadeMs } = {}), duck(on), tension(0..1, { rampMs } = {}), setVolume(0..1), setEnabled(on), unlock() }
 // web/factory/sfx.js
 export function createSfx()   // → { play(name), setVolume(0..1), setEnabled(on), unlock() }
 ```
@@ -252,6 +252,18 @@ WebAudio only, no file. Tunes (public-domain melodies, arranged as a music box /
 soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, `silent_night`,
 `il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 12 % in 250 ms
 while Reachy speaks or the microphone is open; it comes back over two seconds, half a second after. `unlock()` is called on the first key or click (autoplay rules).
+Each pass of a tune's programme, and each time a scene comes back, is a new arrangement of the same
+carols (`VARIATIONS` in `tunes.js`): the melody's instrument and register, the accompaniment's
+pattern, the counter-melody, the bells, now and then a key a tone up or down. `tension(level)` says
+how far a round has gone (0..1, reached over `rampMs`): the tune plays up to 10 % faster and the
+programme's tension layers come in through a filter that opens (a soft ostinato, the bass on every
+beat, a rising pad, bells between the beats; in the wrap, a rising pad and a few high glints only).
+At 0 they fade out. The volume, the ducking and the limiter stay as they are.
+The factory drives it itself, from the calls it already gets (`web/factory/tension.js`): the
+progress of `setCount`, the moment of the round (a shuffle, a hint, a present held over the bay, the
+elastic stretching, a house coming), lowered by a success (`mailOpen(…, true)`, `wrapReveal`,
+`sleighRow`), released by `celebrate`, `machineRun`, `sleighReady` and `goTo`. The engine sends
+nothing new.
 Sound effects (`sfx.play`): `stamp`, `whoosh`, `pop`, `ding`, `bells`, `clunk`, `machine`, `puff`,
 `paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`. `play(name, opts)`: `quack` takes
 `{ rate }`, its pitch (one voice per duck of the finale).
@@ -326,6 +338,15 @@ mode does not slow the scene down (only `settings.pace: "slow"` does). Reachy st
 **Nobody plays.** After `settings.idleMs` (45 s) with no input, a reminder (`idle`); at the fourth in
 a row, `back_to_title`, the scene is cleared and `io.title()` is called. Any input resets the count.
 
+**How-to once.** A game says how to play once, at its first round (letter, hole, present); the
+later rounds have a short cue at most, often nothing, with or without the voice. The how-to comes
+back only when a child seems stuck: the first reminder of a silence in a wait of the mail, the
+machine or the sleigh is that game's how-to (`mail_find`, `machine_gear`, `sleigh_where` or
+`sleigh_side` for the present waiting, `sleigh_go` once it is aimed), the next ones `idle`; a wrong
+try is answered by its own line (`mail_bad`, `machine_gear_big`…), the places left still shown. The
+wrap and the flight have their own reminder at every silence (`wrap_hint`, `flight_pull`). The
+on-screen prompts and picks stay at every round.
+
 **Pace.** `settings.pace` is `"normal"` or `"slow"`; when it is not set, the game is slow when
 played by voice (`settings.playMode === "voice"`). Slow, each scene's `slow` numbers of
 `scenes.json` replace its own: in the sleigh a place said is where the present falls, with no Go
@@ -343,11 +364,11 @@ changes. The flight is for everyone.
 1. `outside` (Story only): `goTo`, `duck("slide_in")` while Reachy says `arrival`, he looks at the
    screen; `setPrompt("go")`; Go: `openDoor()`, `door_open`.
 2. `mail`, the shell game. For each letter: `mailLetter(place)`, `mailShuffle(swaps, stepMs)`, then
-   a pick (`mail_watch` before the first letter, `mail_find` after its shuffle, both at every letter
-   when slow). The engine follows the letter's sack through the swaps. Three letters, in the Story
+   a pick (`mail_watch` before the first letter, `mail_find` after its shuffle, the first letter only,
+   slow or not). The engine follows the letter's sack through the swaps. Three letters, in the Story
    and alone (`scenes.json`): letter `i` has `min(swaps[1], swaps[0] + 2·max(0, i − 1))` swaps, one
    every `stepMs[0] − i·(stepMs[0] − stepMs[1])/2` ms (at least `stepMs[1]`): one easy letter (two
-   slow swaps), one faster, one with more swaps; `mail_faster` when it gets faster or longer. The first swap
+   slow swaps), one faster, one with more swaps; `mail_faster` when it gets longer (more swaps). The first swap
    always moves the letter's sack; the same two places are never swapped twice in a row. Right:
    `mailOpen(place, true)`, `mail_good` at once, said while the sack opens. Wrong: `mailOpen(place, false)` (something funny
    pops out), `mail_bad`, then a pick among the places not opened yet; after two wrong sacks
@@ -357,8 +378,8 @@ changes. The flight is for everyone.
    in his beak). End: `mail_done`.
 3. `machine`, the gear puzzle. No timer. `machineGears(sizes)`, the three sizes shuffled on the
    holes, `setCount` of three. For each hole, in order: `machineOffer(peg, offer)`, the three sizes on
-   random hoppers (never the same layout twice in a row), with `machine_gear` for the first hole and
-   at every hole when slow; then picks until the right size: a wrong one gives `machineFit(peg, pick)`
+   random hoppers (never the same layout twice in a row), with `machine_gear` for the first hole only,
+   slow or not; then picks until the right size: a wrong one gives `machineFit(peg, pick)`
    with `machine_gear_big` or `machine_gear_small`, leaves the offer, and with one gear left a hint
    flash; the right one gives `machineFit(peg, pick)`, `sometimes(machine_good)` between holes. Then
    `machineOffer(null, null)`, `machine_go`, Go: `machineRun(toy)` (one part per slot of `toys.json`,
@@ -384,7 +405,7 @@ changes. The flight is for everyone.
    hole. For each present: `sleighPiece(shape, places, next)` with the places `options()` offers:
    left, middle, right for a present one column wide; against the left side (`red`) or the right
    side (`yellow`) for a wider one; never a place where it would stick out of the bay. For the
-   first present, or slow, `sleigh_where` (or `sleigh_side` for a wide one). With keys, a pick aims
+   first present only, slow or not, `sleigh_where` (or `sleigh_side` for a wide one). With keys, a pick aims
    (`sleighAim(pick)`, `setPrompt("go")`, `sleigh_go` once); Go, or the same pick again, drops.
    With `direct` (slow, so by voice) the pick drops at once and Go is never asked. Then
    `sleighDrop(pick)`. A present that lands across uneven columns leaves holes under it:

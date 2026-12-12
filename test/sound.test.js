@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TUNES, TUNE_IDS, PHRASES, PROGRAMMES, buildEvents, buildProgramme, chordInfo, tuneBeats } from "../web/factory/tunes.js";
+import { TUNES, TUNE_IDS, PHRASES, PROGRAMMES, VARIATIONS, TENSION_LAYERS, buildEvents, buildProgramme, chordInfo, tuneBeats, varySection } from "../web/factory/tunes.js";
+import { createTension, TENSION_CALLS } from "../web/factory/tension.js";
 
 const WANTED = ["jingle_bells", "o_tannenbaum", "silent_night", "il_est_ne", "we_wish_you", "deck_the_halls", "good_king"];
 const EFFECTS = ["stamp", "whoosh", "pop", "ding", "bells", "clunk", "machine", "puff", "paper", "bow", "slide", "quack", "tada", "firework", "tick", "boing"];
@@ -46,15 +47,17 @@ for (const [id, p] of Object.entries(PHRASES)) {
 }
 
 const MELODY = new Set(["box", "celesta", "pipe"]);
-const KNOWN = new Set([...MELODY, "harp", "bass", "pad", "counter", "shimmer", "sleigh"]);
+const KNOWN = new Set([...MELODY, "harp", "bass", "pad", "counter", "shimmer", "sleigh", "tick", "riser", "glint"]);
 
-for (const id of WANTED) {
-  test(`${id}: a long programme that breathes and changes colour`, () => {
-    const { events, length, gain } = buildProgramme(id);
+for (const id of WANTED) for (let variant = 0; variant < VARIATIONS.length; variant++) {
+  test(`${id}, variation ${variant}: a long programme that breathes and changes colour`, () => {
+    const { events: all, length, gain } = buildProgramme(id, { variant });
+    const events = all.filter((e) => !e.tense); // what plays with no tension
+    assert.ok(all.every((e) => e.tense === undefined || (e.tense > 0 && e.tense < 1)));
     assert.ok(length >= 75, `one pass lasts ${length.toFixed(0)} s`);
     assert.ok(gain > 0 && gain <= 1);
     assert.ok(events.every((e, i) => i === 0 || events[i - 1].at <= e.at), "sorted");
-    assert.ok(events.every((e) => KNOWN.has(e.voice) && e.at >= 0 && e.at < length && e.dur > 0 && e.vel > 0 && e.vel <= 1));
+    assert.ok(all.every((e) => KNOWN.has(e.voice) && e.at >= 0 && e.at < length && e.dur > 0 && e.vel > 0 && e.vel <= 1));
     const melody = events.filter((e) => MELODY.has(e.voice));
     assert.ok(melody.every((e) => e.midi >= 55 && e.midi <= 91), "melody in a gentle range");
     const parts = PROGRAMMES[id].sections.filter((s) => !s.rest);
@@ -70,9 +73,107 @@ for (const id of WANTED) {
   });
 }
 
-test("the wrap programme stays light: no pulse under the wheel and the search", () => {
-  const { events } = buildProgramme("o_tannenbaum");
-  assert.ok(!events.some((e) => ["bass", "harp", "sleigh", "box", "celesta"].includes(e.voice)));
+test("the wrap programme stays light: no pulse under the wheel and the search, in every variation and tension", () => {
+  for (let variant = 0; variant < VARIATIONS.length; variant++) {
+    const { events } = buildProgramme("o_tannenbaum", { variant });
+    assert.ok(!events.some((e) => ["bass", "harp", "sleigh", "box", "celesta", "tick"].includes(e.voice)));
+    assert.ok(events.some((e) => e.tense && e.voice === "riser"), "its tension is a rising pad");
+  }
+});
+
+test("each pass comes in a new arrangement: instrument, register, accompaniment, counter-melody, key", () => {
+  const sig = (id, variant) => PROGRAMMES[id].sections.filter((s) => !s.rest).map((s) => {
+    const v = varySection(s, VARIATIONS[variant], !!PROGRAMMES[id].calm);
+    return `${v.lead}/${v.octave}/${v.accomp}/${!!v.counter}/${v.key}`;
+  }).join(" ");
+  for (const id of WANTED) {
+    const sigs = VARIATIONS.map((_, k) => sig(id, k));
+    assert.equal(new Set(sigs).size, VARIATIONS.length, `${id}: every variation differs`);
+  }
+  assert.ok(VARIATIONS.some((v) => v.key), "a pass in another key");
+  assert.ok(VARIATIONS.filter((v) => v.accomp).length >= 2, "more than one new rhythm");
+  // a key change moves the whole band, not only the tune
+  const a = buildProgramme("jingle_bells", { variant: 0 }), b = buildProgramme("jingle_bells", { variant: 2 });
+  const firstPad = (p) => p.events.find((e) => e.voice === "pad").midi;
+  assert.equal(firstPad(b) - firstPad(a), VARIATIONS[2].key);
+  // the variant wraps around
+  assert.deepEqual(buildProgramme("deck_the_halls", { variant: VARIATIONS.length + 1 }).events, buildProgramme("deck_the_halls", { variant: 1 }).events);
+});
+
+test("the tension layers fill every bar on the beat grid, in layers that come in one after the other", () => {
+  for (const kind of ["lively", "calm"]) {
+    const t = TENSION_LAYERS[kind].map((l) => l.tense);
+    assert.deepEqual([...t].sort((x, y) => x - y), t, `${kind}: in order`);
+  }
+  for (const id of WANTED) {
+    const prog = PROGRAMMES[id];
+    const { events } = buildProgramme(id, { variant: 0 });
+    let bars = 0, beats = 0;
+    for (const s of prog.sections) {
+      const n = s.rest ? s.rest : Math.min(s.to ?? (TUNES[s.tune] ?? PHRASES[s.tune]).melody.length, (TUNES[s.tune] ?? PHRASES[s.tune]).melody.length) - (s.from ?? 0);
+      const bpb = s.rest ? s.beatsPerBar : (TUNES[s.tune] ?? PHRASES[s.tune]).beatsPerBar;
+      bars += n;
+      beats += n * bpb;
+    }
+    if (prog.calm) {
+      assert.equal(events.filter((e) => e.voice === "riser").length, bars * 3, `${id}: a rising chord on every bar`);
+    } else {
+      assert.equal(events.filter((e) => e.voice === "tick").length, beats * 2, `${id}: the ostinato in eighths, every bar`);
+      assert.equal(events.filter((e) => e.tense && e.voice === "bass").length, beats, `${id}: the bass on every beat`);
+    }
+  }
+});
+
+test("the tension follows a round: it builds up, a success lowers it, the party releases it", () => {
+  const sent = [];
+  const t = createTension((level, ms) => sent.push({ level, ms }));
+  t.on("goTo", ["mail"]);
+  assert.equal(t.level, 0);
+  t.on("setCount", [{ n: 0, total: 3 }]);
+  t.on("mailLetter", ["red"]);
+  const start = t.level;
+  t.on("mailShuffle", [[["red", "green"], ["green", "yellow"]], 900]);
+  const shuffled = t.level;
+  assert.ok(shuffled > start, "the shuffle builds up");
+  assert.equal(sent.at(-1).ms, 1800, "over the length of the shuffle");
+  t.on("mailOpen", ["green", false]);
+  assert.ok(t.level >= shuffled, "a wrong sack keeps it up");
+  t.on("mailOpen", ["red", true]);
+  t.on("setCount", [{ n: 1, total: 3 }]);
+  const after1 = t.level;
+  assert.ok(after1 < shuffled, "the letter found brings it down");
+  t.on("mailLetter", ["red"]);
+  t.on("mailShuffle", [[["red", "green"]], 700]);
+  t.on("setCount", [{ n: 2, total: 3 }]);
+  assert.ok(t.level > shuffled, "later letters go higher");
+  t.on("celebrate");
+  assert.equal(t.level, 0);
+  assert.equal(sent.at(-1).level, 0);
+  // the wrap counts its rounds itself, and never goes over 1
+  t.on("goTo", ["wrap"]);
+  const lv = [];
+  for (let r = 0; r < 5; r++) {
+    t.on("wrapRun", ["cat", "red"]);
+    lv.push(t.level);
+    t.on("wrapHint", [3]);
+    t.on("wrapPerfect", ["green"]);
+    assert.ok(t.level <= 1);
+    t.on("wrapReveal");
+  }
+  assert.ok(lv.every((x, i) => i === 0 || x > lv[i - 1]), "each round starts higher");
+  // the flight: the elastic stretching is the top of the hall
+  t.on("goTo", ["flight"]);
+  t.on("flightSling", [{ max: 1, need: 0.7 }]);
+  const armed = t.level;
+  t.on("flightStretch", [1]);
+  assert.ok(t.level > armed);
+  t.on("takeoff");
+  assert.ok(t.level < armed + 0.1);
+  // unknown calls and odd arguments do nothing
+  t.on("nothing", [1]);
+  t.on("setCount", [null]);
+  t.on("wrapHint", ["x"]);
+  assert.ok(TENSION_CALLS.includes("celebrate") && TENSION_CALLS.includes("mailShuffle"));
 });
 
 test("every section of every programme names a known tune and a valid range", () => {
@@ -101,7 +202,8 @@ test("modules import without touching AudioContext", async () => {
     assert.equal(typeof sfx.createSfx, "function");
     const m = music.createMusic();
     const s = sfx.createSfx();
-    for (const k of ["play", "duck", "setVolume", "setEnabled", "unlock"]) assert.equal(typeof m[k], "function");
+    for (const k of ["play", "duck", "tension", "setVolume", "setEnabled", "unlock"]) assert.equal(typeof m[k], "function");
+    m.tension(0.5); // before any context: kept for later
     for (const k of ["play", "setVolume", "setEnabled", "unlock"]) assert.equal(typeof s[k], "function");
     assert.equal(touched, false);
   } finally {
@@ -141,8 +243,10 @@ test("music and sfx run against a fake AudioContext", async () => {
     m.duck(true);
     m.setVolume(0.1);
     m.setEnabled(true);
+    m.tension(1, { rampMs: 50 });
     m.play("silent_night", { fadeMs: 100 });
     await new Promise((r) => setTimeout(r, 200));
+    m.tension(0, { rampMs: 0 });
     m.duck(false);
     m.duck(true);
     m.play("o_tannenbaum");
