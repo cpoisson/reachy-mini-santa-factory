@@ -415,16 +415,6 @@
     "The sleigh's garland counts its stars: {nombre}.",
     "And the stars caught: {nombre}. The sky is jealous."
   ],
-  "wish_ask": [
-    "Before the party, tell me. Which present do you dream of?",
-    "Little elf secret. Which toy would you love under the tree?",
-    "Santa is listening. So am I, very quietly. What is your dream present?"
-  ],
-  "wish_nothing": [
-    "Your wish is a secret. Santa surely heard it.",
-    "I did not quite hear. My antennas were daydreaming. Keep it in your heart.",
-    "Shh, a silent wish. Those are the most magical."
-  ],
   "photo": [
     "Family picture. Squeeze in close. Yes, the ducks too.",
     "Everybody in the picture. Squeeze in, and smile.",

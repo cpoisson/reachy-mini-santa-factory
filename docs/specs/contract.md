@@ -425,8 +425,7 @@ changes. The flight is for everyone.
    In the Story the take-off follows "The story" below.
 7. `finale` (Story only): `goTo("finale")`, the end of the Story ("The story" below), `photo` with
    `flock("photo")`, `photo_smile`, `flock("shot")` (the flash comes after "smile"), the choir (`choir_gather` with `flock("gather")`, `flock("choir")`, `choir_bravo`; Escape leaves it), `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
-   menu. With `io.listen`, before the finale: `wish_ask`
-   (the child says the present they dream of), `io.listen`, Reachy answers by himself.
+   menu. Nobody is asked anything: the microphone stays closed in the finale.
 
 **Gestures and looks.** The emotion of a line comes from `content/lines.json`. `io.look("screen")`
 before each duck gag and each `machineRun`, `io.look("front")` after the line that follows.

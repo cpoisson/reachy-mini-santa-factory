@@ -3,7 +3,6 @@
 
 import { carry, honor } from "./thread.js";
 
-const LISTEN_MS = 10000; // how long the microphone waits for a child to start speaking
 const LETTER_MS = 3000;  // how long the duck's letter stays on screen once read, unless Go comes first
 
 /** A pause of `ms`, or less when Go comes; Escape leaves for the menu as everywhere. */
@@ -86,27 +85,10 @@ async function reveal(ctx, cfg) {
 }
 
 export async function playFinale(ctx, cfg = {}) {
-  const io = ctx.io;
   ctx.fx("setPrompt", null); // nothing left from the take-off
   await ctx.act("goTo", "finale");
   const story = cfg.mode !== "solo";
   if (story) await reveal(ctx, { ...cfg, mode: "story" });
-  // With a microphone, the child says the present he dreams of; Reachy answers by himself.
-  if (typeof io.listen === "function") {
-    await ctx.say("wish_ask");
-    ctx.fx("setListening", true);
-    let heard = false;
-    try {
-      await ctx.drain({ menu: true });
-      heard = Boolean((await ctx.guard(io.listen({ timeoutMs: LISTEN_MS })))?.heard);
-    } catch (e) {
-      if (e instanceof ctx.Quit || e instanceof ctx.ToMenu || ctx.signal.aborted) throw e;
-      // a failing microphone never blocks the game
-    } finally {
-      ctx.fx("setListening", false);
-    }
-    if (!heard) await ctx.say("wish_nothing");
-  }
   // the group picture: everybody squeezes in and poses, Reachy counts down, and the flash fires
   // right after "smile" (not before the line is said), the picture in its frame for a moment
   ctx.look("screen");

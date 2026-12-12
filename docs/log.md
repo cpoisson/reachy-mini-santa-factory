@@ -59,3 +59,4 @@
 - 2026-12-12: the gears' little windows stand a little proud of the gear's face, no longer in its plane: no more flickering white spots (#116).
 - 2026-12-12: the elves' goggles rest on the hat's cloth above the fur band, no longer half buried in it (#118).
 - 2026-12-12: nobody plays: four reminders 45 s apart (about three minutes) before the title screen, instead of three 20 s apart; the voice tests wait on real time with a time limit (#120).
+- 2026-12-12: the finale no longer asks the child's wish: no microphone after Santa's sack; `wish_ask` and `wish_nothing` removed in every language (#126).

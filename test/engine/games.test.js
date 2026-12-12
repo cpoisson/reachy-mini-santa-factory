@@ -813,16 +813,10 @@ test("finale: the big text comes from the pack screen when it has one", T, async
   assert.deepEqual(f.calls("finale")[0], ["Merry Christmas"]);
 });
 
-test("finale: with a microphone, the child says his wish; no answer is heard kindly", T, async () => {
-  const heard = await story({ io: { listens: [true] } });
-  assert.deepEqual(heard.cats().filter((c) => c === "wish_ask" || c === "wish_nothing"), ["wish_ask"]);
-  assert.equal(heard.ios("listen").length, 1);
-  const silent = await story({ io: { listens: [false] } });
-  assert.deepEqual(silent.cats().filter((c) => c === "wish_ask" || c === "wish_nothing"), ["wish_ask", "wish_nothing"]);
-  const broken = await story({ io: { listens: ["throw"] } });
-  assert.ok(broken.cats().includes("bye"));
-  const none = await story();
-  assert.ok(!none.cats().includes("wish_ask"));
+test("finale: even with a microphone, nobody is asked for a wish", T, async () => {
+  const f = await story({ io: { listens: [true] } });
+  assert.equal(f.ios("listen").length, 0);
+  assert.ok(f.cats().includes("bye"));
 });
 
 // ---- the numbers of Story and solo come from scenes.json ----------------------------------------
