@@ -118,6 +118,6 @@ export async function playMail(ctx, cfg) {
     }
     ctx.look("front");
   }
-  await ctx.say("mail_done");
+  if (cfg.mode !== "story") await ctx.say("mail_done"); // in the Story, the badge is the party
   await ctx.act("celebrate");
 }

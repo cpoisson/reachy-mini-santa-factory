@@ -38,8 +38,8 @@ avec une couronne, cheminées qui fument, guirlandes. Les jouets qui en sortent 
 | décollage | le Père Noël (une silhouette) | il écoute, il dit merci |
 
 Micro Duck, petit robot canard maladroit, est son apprenti à l'écran. Le chef l'adore, et ça se
-voit, même quand il note ses bêtises comme des « incidents » dans son registre : il glisse, tombe
-dans un sac, tire la manette trop tôt, s'emballe lui-même, se cache dans le traîneau.
+voit, même quand il note ses bêtises comme des « incidents » dans son registre : il glisse sur la glace,
+tombe dans un sac, s'emballe lui-même dans le papier, se fait soulever par la grue comme un cadeau.
 
 ## Le fil de l'histoire
 
@@ -47,19 +47,20 @@ Dans l'histoire (la première carte du menu), un fil court de la neige au feu d'
 Duck** (`contract.md`, « The story »). C'est le soir de Noël, le traîneau part à minuit et une
 horloge avance d'atelier en atelier. Micro Duck n'est qu'un apprenti : une écharpe, pas encore de
 bonnet. Au courrier, il ressort du sac une lettre au bec, au tampon patte de canard ; le chef la
-garde sans deviner de qui elle est. Au décollage, la jauge reste bloquée à un cran du haut, quoi que
-fassent les enfants : il manque une étincelle, et c'est le coin de Micro Duck qui la donne, à minuit
-pile. À la fin, le Père Noël ouvre la lettre : écriture de travers, signée « Coin ». Micro Duck ne
-demande pas de jouet, il veut être un vrai lutin, et reçoit son bonnet. Le chef est ému mais fait
+garde sans deviner de qui elle est. Au décollage, l'élastique du lance-traîneau s'arrête juste avant le
+bout, quoi que fassent les enfants : il manque une étincelle, et c'est le coin de Micro Duck qui la donne, à minuit
+pile. À la fin, le Père Noël ouvre la lettre : écriture de travers, signée « Coin coin ». Micro Duck ne
+demande pas de jouet, il voudrait des copains : il reçoit son bonnet de lutin, puis dix canards
+sortent du sac du Père Noël. Le chef est ému mais fait
 semblant d'avoir une paillette dans l'œil, qu'il ne peut pas essuyer : il n'a pas de mains.
 
 La lettre ne quitte plus le bec de Micro Duck, et chaque atelier s'y frotte : la machine la lit et
 ne sort aucun jouet (« ce vœu n'est pas un jouet »), les pingouins l'emballent par erreur, Comète la
 pèse (« légère comme une plume, lourde comme un grand vœu »). Le chef ne devine jamais de qui elle
-est, et ne le laisse pas deviner. Dans chaque atelier Micro Duck fait d'abord une bêtise, puis une
-chose bien, et l'hôte lui remet un insigne : un timbre (il a ouvert l'œil), un boulon doré (il a
-attendu le bon moment), un ruban (une chose à la fois), un grelot (il a fait tout doux). Quand la
-jauge se bloque, ce sont ces quatre leçons, puis son coin, qui font partir le traîneau ; et c'est
+est, et ne le laisse pas deviner. Dans chaque atelier Micro Duck fait une bêtise (sauf à la machine, où il
+aide sans bêtise), puis une chose bien, et l'hôte lui remet un insigne : un timbre (il a ouvert l'œil), un boulon doré (il a
+attendu le bon moment), un ruban (une chose à la fois), un grelot (il a fait tout doux). Quand
+l'élastique bloque, ce sont ces quatre leçons, puis son coin, qui font partir le traîneau ; et c'est
 parce qu'il a déjà fait un travail de lutin que le Père Noël lui donne son bonnet. Le détail, scène
 par scène, est dans `story.md`.
 
@@ -73,7 +74,8 @@ parlent pas : c'est le chef qui les cite.
 - Comète a peur d'être en retard. Elle dit et compte tout deux fois, deux fois.
 
 Le chef, lui, veut « zéro incident ce soir ». Il range chaque bêtise de Micro Duck dans ses
-incidents, très sérieux. Son rapport, à la fin : quatre incidents, un nouveau lutin, bilan parfait.
+incidents, très sérieux. Son rapport, à la fin : quatre incidents (la glissade, le sac, la roue, la grue), un lutin,
+dix canards de plus.
 
 Le ton reste léger : tendre, jamais triste ni sirupeux. Les répliques `story_*` ne servent qu'à
 l'histoire ; `duck_bag`, `duck_parcel`, `duck_ride` et `takeoff` sont dites aussi dans un atelier
@@ -147,7 +149,7 @@ dans `content/fr/guide.json` (une copie traduite par langue, voir [traduction.md
 - « Bonjour, je suis le chef d'atelier. Le meilleur du pôle Nord, d'après moi. »
 - « Ah, des lutins tout neufs. Enfin quelqu'un avec des mains. »
 - « Bien vu. Madame Stamp applaudit avec ses six mains. Moi, avec zéro. »
-- « Micro Duck voulait aider. Je classe ça : incident manette. »
+- « Micro Duck sur la grue. Je classe ça : incident grue. »
 - « Boing, un ressort. Ce sac voulait faire son intéressant. La lettre est ailleurs. »
 - « À côté de la cheminée. Cette cheminée a bougé, j'en suis sûr. »
 - « Minuit. Pile à l'heure, comme prévu. Prévu par moi. »

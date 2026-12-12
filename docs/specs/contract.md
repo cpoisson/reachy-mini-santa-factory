@@ -209,7 +209,7 @@ its Promise resolves. None rejects.
 | flight | `flightLane(pickId)` → | the sleigh glides to that lane (left, middle, right; 0.25 s) |
 | flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
-| flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or onto a roof or a snowman (`!ok`, a puff of snow) |
+| flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or beside it (`!ok`): a funny bounce on the roof, and the present flies back into the sleigh |
 | finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
 | finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol: four silent beats, then every beak and head follows its part, and they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
@@ -368,11 +368,14 @@ changes. The flight is for everyone.
    `machine_done`.
 4. `wrap`, spot the odd parcel. No timing anywhere. For each round: an oddity not seen in this game, of
    the round's level (1 is seen at once, 3 needs a good look; the level rises over the rounds), on a
-   random place; `wrapRun(oddId, place)` with `wrap_run`, then `wrap_which` and a pick among the places
-   still standing. Not the odd one: `wrapPerfect(pick)` with `wrap_perfect` (that parcel was perfect,
+   random place; `wrapRun(oddId, place)` with one line: in the first round, `wrap_intro` (the one line
+   that says how to play) when the scene opens with its intro, else `wrap_which` (a short reminder);
+   in the later rounds, now and then `wrap_run`; then a pick among the places still standing. Not
+   the odd one: `wrapPerfect(pick)` with `wrap_perfect` (that parcel was perfect,
    never a mistake), the parcel leaves the picks, `wrapHint` one level higher, and the child chooses
    again. A silence: the reminder is `wrap_hint`, and `wrapHint` rises too (up to 3). The odd one:
-   `wrapReveal()` with `wrap_odd_<oddId>`. The scene ends after `rounds` rounds (Story 3, alone 5).
+   `wrapReveal()` with `wrap_odd_<oddId>`. The scene ends after `rounds` rounds (Story 3, alone 5),
+   with `wrap_done` when played alone; in the Story the badge ends it.
    Once, after a round that is not the first: `duck(gag)` with one of the three wheel gags, `duck_<gag>`.
 5. `sleigh`, packing the load bay: three columns (the picks) and `rows` rows (4). Nothing is timed.
    `sleighBay(rows)`, then the presents of `makeLoad(rows)`: a full bay cut into presents (between
@@ -404,14 +407,20 @@ changes. The flight is for everyone.
    `flightSpawn(kind, lane, etaMs)` (not awaited) `etaMs` before each arrival. Arriving in the
    sleigh's lane, a star is caught (`flightHit("star", lane)`, sometimes `flight_star`), a cloud
    bumps it (`flightHit("cloud", lane)`, sometimes `flight_cloud`, nothing lost); in another lane,
-   `flightHit("miss", lane)`. A house opens a window of `windowMs` (`setPrompt("go")`): Go in its lane
-   `flightDrop(true)`, in another lane `flightDrop(false)` (sometimes `flight_good`, `flight_miss`);
-   no Go: `flightHit("miss", lane)`. The pattern is fair: about `houses` houses three to five rows
-   apart, in a lane other than the last house's, announced early (`houseEtaMs` > `etaMs`), alone in
-   their row, nothing arriving during their window; at most one cloud per row and never in the
-   house's lane just before it; the first two rows bring stars only; the rows come closer, from
-   `rowMs[0]` to `rowMs[1]`. `setCount` counts the houses passed. End: `flight_done` with
-   `{nombre}` presents delivered, `flight_stars` with `{nombre}` stars when there are any. No failure.
+   `flightHit("miss", lane)`. Three presents to deliver (`houses`, 3), one house at a time: a leg
+   of sky rows, then the house. A house opens a window of `windowMs` (`setPrompt("go")`): Go in its
+   lane `flightDrop(true)` (`setCount` counts the presents delivered, sometimes `flight_good`); in
+   another lane `flightDrop(false)`, `flight_miss`: the present bounces off the roof and back into
+   the sleigh; no Go: `flightHit("miss", lane)`, `flight_pass`. After a miss or a house gone by, the
+   next house comes in the sleigh's lane and its window is 1.6 times longer. The flight goes on,
+   leg after leg, until the three presents are delivered (silence leads to the usual reminders and
+   the title). The pattern is fair: the first leg brings three rows, the next two or three; a house
+   is in a lane other than the last house's (unless it comes to the sleigh's lane), announced early
+   (`houseEtaMs` > `etaMs`), alone in its row, nothing arriving during its window; at most one cloud
+   per row and never in the house's lane just before it; the first two rows of the flight bring
+   stars only; the legs come faster, from `rowMs[0]` to `rowMs[1]`. End: `flight_done` with
+   `{nombre}` presents delivered (three), `flight_stars` with `{nombre}` stars when there are any.
+   No failure.
    In the Story the take-off follows "The story" below.
 7. `finale` (Story only): `goTo("finale")`, the end of the Story ("The story" below), `photo` with
    `flock("photo")`, `photo_smile`, `flock("shot")` (the flash comes after "smile"), the choir (`choir_gather` with `flock("gather")`, `flock("choir")`, `choir_bravo`; Escape leaves it), `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
@@ -501,7 +510,7 @@ interface.
 | outside | It is Christmas Eve, the sleigh leaves at midnight; Micro Duck, the apprentice with no hat yet, slides in. The foreman wants zero incidents tonight | `story_eve` after `arrival`, then `story_goal` | `setClock(19)`, `duckHat(false)`, `setStory({ letter: false, badges: [] })` at the start of the Story |
 | mail | Once every letter is found he climbs out of a bag, a letter in his beak, with a duck-foot seal: nobody knows whose it is; Reachy keeps it for later. Before the game, Madame Stamp's worry (a letter is missing); after the letter, the first badge | `story_mail_worry` after `goTo`; `story_letter` after `duck_bag`, then `story_mail_badge` | `storyBeat("worry")` →; `duck("letter")` (instead of `fall_in_bag`); `setStory` with `letter: true`; `storyBeat("badge", "stamp")` → |
 | machine | Boulon's worry (his machine coughed); the gear puzzle with Micro Duck's gear; the machine reads the mystery letter and makes no toy; the second badge | `story_machine_worry` after `goTo`; `story_machine_letter` then `story_machine_badge` before `machine_done` | `setClock(21)` at the start of the scene; `storyBeat("worry")` →, `storyBeat("letter_machine")` →, `storyBeat("badge", "bolt")` → |
-| wrap | The penguins' worry (they wrap so fast that they no longer look); the game with a wheel gag; the letter is wrapped by mistake and Micro Duck finds it by checking the parcels one by one; the third badge | `story_wrap_worry`; `story_wrap_letter` then `story_wrap_badge` before `wrap_done` | `setClock(22)`; `storyBeat("worry")` →, `storyBeat("letter_wrap")` →, `storyBeat("badge", "ribbon")` → |
+| wrap | The penguins' worry (they wrap so fast that they no longer look); the game with a wheel gag; the letter is wrapped by mistake and Micro Duck finds it by checking the parcels one by one; the third badge | `story_wrap_worry`; `story_wrap_letter` then `story_wrap_badge`, no `wrap_done` | `setClock(22)`; `storyBeat("worry")` →, `storyBeat("letter_wrap")` →, `storyBeat("badge", "ribbon")` → |
 | sleigh | Comète's worry (being late); the game with the parcel gag: the crane takes him for a present; Comète weighs the letter, light as a feather then heavy as a big wish; the fourth badge | `story_sleigh_worry`; `story_sleigh_letter` then `story_sleigh_badge` before `sleighReady` | `setClock(23)`; `storyBeat("worry")` →, `storyBeat("letter_sleigh")` →, `storyBeat("badge", "bell")` → |
 | flight | The elastic stretches only to 0.8 (`flightSling({ max: 0.8, need: 0.7 })`): the first pull sticks there, the magic lacks a spark, not the children's fault. The four badges light up, one lesson each; then Micro Duck quacks, the elastic stretches fully by itself, midnight strikes, and the children let go (Go, a pull or a click; by itself after 3.5 s) | `story_stuck`, `story_recall_a`, `story_recall_b`, then `story_spark` | `flightStretch(0.8)`, `storyBeat("recall", id)` → four times, `duck("spark")`, `flightStretch(1)`, `setClock(24)`, `setPrompt("go")` |
 | finale | Santa opens the mystery letter: it is Micro Duck's own, he wishes for friends, he is the only duck at the factory. Santa counts the four badges: a duck who helped everyone deserves the hat and his wish. Ten ducks of every colour come out of Santa's sack; his quack is answered; a hug, a line dance under the foreman's report, the group picture. Then Merry Christmas | `story_reveal`, `story_wish` (both with the letter on screen), `story_alone`, `story_earned`, `story_hat`, `story_sack`, `story_friends`, `story_quack`, `story_report`, `photo` before `merry_christmas` | `setStory` with `letter: false`, `showLetter(text)` → (text: `screen.duckLetter`), `showLetter(null)`, `flock("alone")` →, `storyBeat("honor")` →, `duckHat(true)` →, `duck("wave")`, `flock("sack")` →, `flock("arrive")` →, `flock("meet")` →, `flock("dance")` →, `flock("photo")` →; `setStory(null)` when the Story ends or is left |

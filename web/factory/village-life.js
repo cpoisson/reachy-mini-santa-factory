@@ -64,8 +64,8 @@ const smokeMat = new THREE.ShaderMaterial({
       float k = fract(uTime * 0.2 + aPhase);
       vec3 p = position + vec3(k * 0.7, k * 4.6, k * 1.5);
       vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
-      gl_PointSize = (1.1 + k * 3.0) * uPx / -mvPosition.z;
-      vA = 0.5 * (1.0 - k) * min(1.0, k * 6.0);
+      gl_PointSize = (1.3 + k * 3.6) * uPx / -mvPosition.z;
+      vA = 0.68 * (1.0 - k) * min(1.0, k * 6.0);
       gl_Position = projectionMatrix * mvPosition;
       #include <fog_vertex>
     }`,
@@ -90,7 +90,7 @@ export function villageFrame(t, px) {
 }
 
 function buildSmoke(points) {
-  const PER = 4;
+  const PER = 5;
   const pos = new Float32Array(points.length * PER * 3);
   const ph = new Float32Array(points.length * PER);
   points.forEach((v, i) => {
@@ -248,11 +248,27 @@ const idle = (ph = 0) => (t, p) => {
   p.lean = Math.sin(t * 0.9 + ph) * 0.05;
 };
 const faceTo = (p, x, z) => (p.yaw = Math.atan2(x - p.x, z - p.z));
+// someone who walks to and fro along a path: from (x0, z0) to (x1, z1) and back, arms swinging
+const stroll = (x0, z0, x1, z1, speed, ph = 0) => {
+  const len = Math.hypot(x1 - x0, z1 - z0);
+  return (t, p) => {
+    const u = ((t * speed) / len + ph) % 2;
+    const k = u < 1 ? u : 2 - u;
+    p.x = x0 + (x1 - x0) * k;
+    p.z = z0 + (z1 - z0) * k;
+    p.yaw = Math.atan2((x1 - x0) * (u < 1 ? 1 : -1), (z1 - z0) * (u < 1 ? 1 : -1));
+    const step = Math.sin(t * speed * 5 + ph * 7);
+    p.armL = [0.2, step * 0.6];
+    p.armR = [0.2, -step * 0.6];
+    p.y = Math.abs(step) * 0.06;
+    p.lean = 0.05;
+  };
+};
 
 // ---- decor pieces (merged into the tile's batch B) -----------------------------------------------
 
 // a cottage of props.js, baked: its parts into B, its windows and its chimney top returned
-function bakeHouse(ctx, x, z, ry, w) {
+function bakeHouse(ctx, x, z, ry, w, lit = false) {
   const h = buildDecoHouse({ w });
   h.position.set(x, 0, z);
   h.rotation.y = ry;
@@ -267,6 +283,16 @@ function bakeHouse(ctx, x, z, ry, w) {
     else ctx.B.add(m.geometry, m.material, {}, m.matrixWorld);
   });
   ctx.taken.push({ x, z, r: w * 0.75 + 1 });
+  // a string of lights along the front gable, in one colour or in all of them
+  if (lit) {
+    const rise = w * 0.42, d = 3, n = 9;
+    const one = lit === true ? null : lit;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n;
+      const px = -w / 2 + k * w, py = 3 + rise * (1 - Math.abs(2 * k - 1)) + 0.12;
+      ctx.bulbs.push({ p: new THREE.Vector3(px, py, d / 2 + 0.18).applyMatrix4(h.matrixWorld), color: one ?? BULB_COLORS[i % BULB_COLORS.length], r: 0.15 });
+    }
+  }
 }
 
 function snowman(ctx, x, z, ry, scarf) {
@@ -611,6 +637,100 @@ function train(ctx, cx, cz, ax, az) {
   });
 }
 
+// little animals that run about: dogs (one follows each walker who has one) and rabbits that hop.
+// One InstancedMesh per kind; `pose(t, a)` sets x, z, y, yaw of each animal every frame.
+let dogGeo = null, rabbitGeo = null;
+function dogGeometry() {
+  dogGeo ??= painted([
+    [G.capsule(1), "#8a5a3a", [0, 0.5, 0], [0.22, 0.32, 0.22], [Math.PI / 2, 0, 0]],
+    [G.sphere(10), "#8a5a3a", [0, 0.78, -0.48], [0.22, 0.2, 0.24]],
+    [G.sphere(8), "#2a1a14", [0, 0.76, -0.7], [0.06, 0.06, 0.06]],
+    [G.sphere(8), "#5a3826", [-0.15, 0.82, -0.42], [0.06, 0.16, 0.1], [0, 0, 0.5]],
+    [G.sphere(8), "#5a3826", [0.15, 0.82, -0.42], [0.06, 0.16, 0.1], [0, 0, -0.5]],
+    [G.cyl(5), "#8a5a3a", [0, 0.72, 0.5], [0.05, 0.4, 0.05], [0.8, 0, 0]],
+    [G.torus(0.35, Math.PI * 2, 10), "#e5343a", [0, 0.68, -0.32], [0.2, 0.2, 0.2], [Math.PI / 2.4, 0, 0]],
+    ...[[-0.12, -0.25], [0.12, -0.25], [-0.12, 0.25], [0.12, 0.25]].map(([x, z]) => [G.cyl(5), "#6a4a32", [x, 0.2, z], [0.06, 0.4, 0.06]]),
+  ]);
+  return dogGeo;
+}
+function rabbitGeometry() {
+  rabbitGeo ??= painted([
+    [G.sphere(10), "#f4f4f8", [0, 0.26, 0], [0.22, 0.2, 0.28]],
+    [G.sphere(10), "#f4f4f8", [0, 0.42, -0.22], [0.14, 0.13, 0.14]],
+    [G.sphere(6), "#ffffff", [0, 0.3, 0.27], [0.08, 0.08, 0.08]],
+    [G.sphere(6), "#ffc8d8", [-0.05, 0.66, -0.2], [0.035, 0.16, 0.05]],
+    [G.sphere(6), "#ffc8d8", [0.05, 0.66, -0.2], [0.035, 0.16, 0.05]],
+    [G.sphere(6), "#1d1a22", [0, 0.44, -0.35], [0.03, 0.03, 0.03]],
+  ]);
+  return rabbitGeo;
+}
+function critters(ctx, geo, list) {
+  if (!list.length) return;
+  const m = new THREE.InstancedMesh(geo, paintMat(), list.length);
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  m.frustumCulled = false;
+  ctx.group.add(m);
+  const d = new THREE.Object3D();
+  for (const a of list) Object.assign(a, { y: 0, yaw: 0, s: a.s ?? 1 });
+  ctx.moving.push((dt, t) => {
+    list.forEach((a, i) => {
+      a.pose(t, a);
+      d.position.set(a.x, a.y, a.z);
+      d.rotation.set(a.tilt ?? 0, a.yaw, 0);
+      d.scale.setScalar(a.s);
+      d.updateMatrix();
+      m.setMatrixAt(i, d.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+  });
+}
+
+// a horse pulls a little sleigh up and down the road, its bells and its lantern glowing
+function horseSleigh(ctx, z0, z1, ph) {
+  const { group } = ctx;
+  const horse = new THREE.Mesh(painted([
+    [G.capsule(1), "#6a4a32", [0, 1.35, 0], [0.42, 0.75, 0.42], [Math.PI / 2, 0, 0]],
+    [G.cyl(8), "#6a4a32", [0, 1.95, -0.85], [0.2, 0.9, 0.24], [-0.6, 0, 0]],
+    [roundedBox(0.32, 0.36, 0.7, 0.1), "#6a4a32", [0, 2.3, -1.25], [1, 1, 1], [0.35, 0, 0]],
+    [G.box(), "#2a1a14", [0, 2.2, -0.75], [0.08, 0.5, 0.5], [-0.6, 0, 0]],
+    [G.torus(0.3, Math.PI * 2, 12), "#e5343a", [0, 1.75, -0.65], [0.42, 0.42, 0.42], [Math.PI / 2.6, 0, 0]],
+    ...[[-0.22, -0.55], [0.22, -0.55], [-0.22, 0.55], [0.22, 0.55]].map(([x, z]) => [G.cyl(6), "#3a2418", [x, 0.55, z], [0.09, 1.1, 0.09]]),
+  ]), paintMat());
+  const sleigh = new THREE.Mesh(painted([
+    [roundedBox(1.5, 0.7, 2.2, 0.15), "#e5343a", [0, 0.75, 0]],
+    [roundedBox(1.5, 0.9, 0.3, 0.1), "#e5343a", [0, 1.2, 1.0]],
+    [roundedBox(1.2, 0.3, 0.8, 0.08), "#2f8f5b", [0, 1.15, 0.2]],
+    [G.box(), "#f2b83a", [-0.7, 0.2, 0], [0.08, 0.08, 2.6]],
+    [G.box(), "#f2b83a", [0.7, 0.2, 0], [0.08, 0.08, 2.6]],
+    [roundedBox(0.5, 0.45, 0.5, 0.05), "#3a78c8", [0.3, 1.45, 0.5]],
+    [roundedBox(0.4, 0.35, 0.4, 0.05), "#f2b83a", [-0.3, 1.4, 0.6]],
+    [G.cyl(6), "#2a2834", [0.75, 1.3, -0.9], [0.04, 1.0, 0.04]],
+    [G.sphere(8), "#ffe08a", [0.75, 1.85, -0.9], [0.16, 0.2, 0.16]],
+  ]), paintMat());
+  group.add(horse, sleigh);
+  const people = [{ x: 0, z: 0, s: 1.1, coat: "#2f8f5b", pose: null }];
+  const span = z0 - z1;
+  ctx.moving.push((dt, t) => {
+    const u = ((t * 3.2) / span + ph) % 2; // to the far end, and back
+    const k = u < 1 ? u : 2 - u;
+    const dir = u < 1 ? -1 : 1; // -1: towards -z
+    const z = z0 - span * k;
+    const side = dir < 0 ? -0.9 : 0.9; // on its side of the road
+    const x = roadX(z) + side;
+    const yaw = dir < 0 ? 0 : Math.PI; // the nose (-z) the way it goes
+    const trot = Math.abs(Math.sin(t * 9)) * 0.08;
+    horse.position.set(x, trot, z + dir * 1.8);
+    horse.rotation.y = yaw;
+    sleigh.position.set(x, 0, z - dir * 0.6);
+    sleigh.rotation.y = yaw;
+    people[0].x = x;
+    people[0].z = z - dir * 0.35;
+    people[0].yaw = dir < 0 ? Math.PI : 0;
+    people[0].y = 0.75;
+  });
+  return people;
+}
+
 // ---- the tile ---------------------------------------------------------------------------------
 
 export function buildVillageTile(kind, seed = 1) {
@@ -711,21 +831,27 @@ export function buildVillageTile(kind, seed = 1) {
   }
   // the cottages: along the road on both sides, across the river, in rows that are never the same
   const rows = [
-    { at: (z) => roadX(z) - 4.6, ry: Math.PI / 2, step: 14 },
-    { at: (z) => roadX(z) + 4.9, ry: -Math.PI / 2, step: kind === 0 ? 16 : 13 },
-    { at: (z) => riverX(z) - 7.2, ry: 0.2, step: 17 },
-    { at: (z) => riverX(z) + 6.6, ry: -Math.PI / 2 + 0.1, step: 19 },
+    { at: (z) => roadX(z) - 4.6, ry: Math.PI / 2, step: 9 },
+    { at: (z) => roadX(z) + 4.9, ry: -Math.PI / 2, step: kind === 0 ? 12 : 9 },
+    { at: (z) => riverX(z) - 7.2, ry: 0.2, step: 11 },
+    { at: (z) => riverX(z) + 6.6, ry: -Math.PI / 2 + 0.1, step: 12 },
+    // a second street behind each side, so the village goes on beyond the road and the river
+    { at: (z) => roadX(z) + 12.5, ry: -Math.PI / 2, step: 11 },
+    { at: (z) => riverX(z) - 14.5, ry: Math.PI / 2, step: 11 },
+    { at: (z) => roadX(z) + 20, ry: -Math.PI / 2 + 0.3, step: 16 },
+    { at: (z) => riverX(z) - 22, ry: Math.PI / 2 - 0.3, step: 16 },
   ];
+  const lights = [true, true, "#ffd21e", "#fff1c8", "#ff4a4a", false];
   for (const row of rows) {
     for (let z = -6 - rnd() * 6; z > -LOOP + 6; z -= row.step * (0.7 + rnd() * 0.6)) {
       const x = row.at(z);
       const w = 3.0 + rnd() * 1.3;
       if (Math.abs(x) < CLEAR + w * 0.6 || !inside(z) || !ctx.taken.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + w * 0.75)) continue;
-      bakeHouse(ctx, x, z, row.ry + (rnd() - 0.5) * 0.25, w);
+      bakeHouse(ctx, x, z, row.ry + (rnd() - 0.5) * 0.25, w, lights[Math.floor(rnd() * lights.length)]);
     }
   }
   // a few farms further out, so the sides are not bare
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 6; i++) {
     const x = (i % 2 ? 1 : -1) * (44 + rnd() * 26), z = -10 - rnd() * (LOOP - 20);
     if (ctx.taken.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + 4)) bakeHouse(ctx, x, z, rnd() * 6.28, 3.4 + rnd());
   }
@@ -763,6 +889,85 @@ export function buildVillageTile(kind, seed = 1) {
     });
     if (ballMesh) ballMesh.instanceMatrix.needsUpdate = true;
   };
+  // villagers out for a walk: along the road and the river banks, some with their dog
+  const dogs = [];
+  const walk = (x0, z0, x1, z1, speed, ph, withDog) => {
+    const who = { x: x0, z: z0, s: 1.05 + rnd() * 0.15, pose: stroll(x0, z0, x1, z1, speed, ph) };
+    people.push(who);
+    if (withDog) {
+      const side = rnd() < 0.5 ? -0.8 : 0.8;
+      dogs.push({ s: 0.9, pose: (t, a) => {
+        a.x = who.x + side + Math.sin(t * 3 + ph) * 0.3;
+        a.z = who.z - 0.6;
+        a.yaw = who.yaw + Math.PI; // the nose (-z) forward
+        a.y = Math.abs(Math.sin(t * 11 + ph)) * 0.18;
+      } });
+    }
+  };
+  for (let i = 0; i < 7; i++) {
+    const z0 = -8 - rnd() * 40 - i * 20, z1 = Math.max(-LOOP + 6, z0 - 25 - rnd() * 20);
+    const road = i % 2 === 0;
+    const f = road ? roadX : riverX;
+    const off = road ? (i % 4 ? -2.4 : 2.4) : (i % 3 ? 3.6 : -3.6);
+    walk(f(z0) + off, z0, f(z1) + off, z1, 1.1 + rnd() * 0.5, rnd() * 2, rnd() < 0.6);
+  }
+  // children who cross the fields with their sleds, from one side of the village to the other
+  const sleds = [];
+  for (let i = 0; i < 5; i++) {
+    const z = -14 - i * 34 - rnd() * 12;
+    const from = i % 2 ? 15 : -15;
+    const who = { x: from, z, s: 0.85, pose: stroll(from, z, -from, z + (rnd() - 0.5) * 6, 1.3 + rnd() * 0.3, rnd() * 2) };
+    people.push(who);
+    sleds.push(who);
+    if (rnd() < 0.7) dogs.push({ s: 0.75, pose: (t, a) => {
+      a.x = who.x + Math.sin(t * 2.4 + i) * 1.4;
+      a.z = who.z + 1.2 + Math.cos(t * 2.4 + i) * 0.8;
+      a.yaw = who.yaw + Math.PI + Math.cos(t * 2.4 + i) * 0.6;
+      a.y = Math.abs(Math.sin(t * 12 + i)) * 0.22;
+    } });
+  }
+  const sledMesh = new THREE.InstancedMesh(painted([
+    [roundedBox(0.7, 0.12, 1.3, 0.04), "#c8402a", [0, 0.3, 0]],
+    [G.box(), "#f2b83a", [-0.3, 0.12, 0], [0.06, 0.06, 1.5]],
+    [G.box(), "#f2b83a", [0.3, 0.12, 0], [0.06, 0.06, 1.5]],
+    [roundedBox(0.45, 0.4, 0.45, 0.05), "#3a78c8", [0, 0.58, 0.2]],
+  ]), paintMat(), Math.max(1, sleds.length));
+  sledMesh.frustumCulled = false;
+  ctx.group.add(sledMesh);
+  ctx.moving.push(() => {
+    sleds.forEach((who, i) => {
+      // pulled behind the child, on a rope
+      d.position.set(who.x - Math.sin(who.yaw) * 1.3, 0, who.z - Math.cos(who.yaw) * 1.3);
+      d.rotation.set(0, who.yaw, 0);
+      d.scale.setScalar(1);
+      d.updateMatrix();
+      sledMesh.setMatrixAt(i, d.matrix);
+    });
+    sledMesh.instanceMatrix.needsUpdate = true;
+  });
+  critters(ctx, dogGeometry(), dogs);
+  // rabbits that hop about in the snow, here and there
+  const rabbits = [];
+  for (let tries = 0; rabbits.length < 16 && tries < 600; tries++) {
+    const x = (rnd() - 0.5) * 70, z = -8 - rnd() * (LOOP - 16);
+    // small and on the move: they may hop under the lanes too
+    const open = Math.abs(x) < CLEAR - 1 ? ctx.taken.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + 1.5) : free(x, z, 1.5);
+    if (!open) continue;
+    const r = 1.2 + rnd() * 1.6, sp = 0.5 + rnd() * 0.5, ph = rnd() * 6.28;
+    rabbits.push({ s: 0.9 + rnd() * 0.3, pose: (t, a) => {
+      const u = t * sp + ph;
+      const hop = Math.max(0, Math.sin(t * 7 + ph));
+      a.x = x + Math.cos(u) * r;
+      a.z = z + Math.sin(u) * r;
+      a.yaw = -u; // along its round
+      a.y = hop * 0.35;
+      a.tilt = -hop * 0.25;
+    } });
+  }
+  critters(ctx, rabbitGeometry(), rabbits);
+  // the horse-drawn sleigh on the road
+  people.push(...horseSleigh(ctx, -10, -LOOP + 10, kind * 0.6));
+
   // firs, wherever there is room, and thick further out
   const firPos = [];
   for (let tries = 0; firPos.length < 65 && tries < 2500; tries++) {

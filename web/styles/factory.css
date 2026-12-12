@@ -372,6 +372,7 @@
   margin: 0;
   max-width: calc(var(--u) * 160);
   text-align: center;
+  text-wrap: balance; /* on a narrow screen, two even lines rather than one word left alone */
   font-family: var(--font-fun);
   font-weight: 700;
   font-size: calc(var(--u) * 10);

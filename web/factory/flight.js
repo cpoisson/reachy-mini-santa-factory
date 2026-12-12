@@ -2,7 +2,7 @@
 // (web/factory/sling.js) and let go; it shoots out through the big arch of the sleigh hall and flies
 // over the village (web/factory/village.js). Three lanes in the sky: the picks change lane, fat
 // snow clouds and stars come along the lanes, and cottages whose chimney passes under a lane wait
-// for their present.
+// for their present. A present that misses bounces off the roof and back into the sleigh.
 
 import * as THREE from "three";
 import { mat, mesh, group, G, clamp, addFace } from "./mats.js";
@@ -80,6 +80,29 @@ export function buildFlight(env) {
   const airZ = S.stage.world(0, 0, CRUISE.z).z;
   const outsideLand = world.scene.children.filter((o) => o.isMesh && !box.setFromObject(o).isEmpty() && box.min.z < airZ && box.max.y < 20);
   let pace = 0; // 0..1 of SPEED: the ground starts scrolling once the sleigh is out of the hall
+
+  // snow falling through the night air, around the sleigh and down to the village
+  const FLAKES = 900, FB = { x: 46, y0: -1, y1: 26, z0: -110, z1: 24 };
+  const flakePos = new Float32Array(FLAKES * 3);
+  for (let i = 0; i < FLAKES; i++) flakePos.set([(Math.random() - 0.5) * 2 * FB.x, FB.y0 + Math.random() * (FB.y1 - FB.y0), FB.z0 + Math.random() * (FB.z1 - FB.z0)], i * 3);
+  const flakeGeo = new THREE.BufferGeometry();
+  flakeGeo.setAttribute("position", new THREE.BufferAttribute(flakePos, 3));
+  const flakes = new THREE.Points(flakeGeo, new THREE.PointsMaterial({ color: "#f4f8ff", size: 0.22, transparent: true, opacity: 0.85, depthWrite: false }));
+  flakes.frustumCulled = false;
+  air.add(flakes);
+  function snowStep(dt, t) {
+    const a = flakeGeo.attributes.position.array;
+    const fwd = SPEED * Math.max(pace, 0.15) * 0.6 * dt; // they come at the sleigh as it flies
+    for (let i = 0; i < FLAKES; i++) {
+      const o = i * 3;
+      a[o] += Math.sin(t * 0.7 + i) * 0.4 * dt;
+      a[o + 1] -= (1.2 + (i % 5) * 0.25) * dt;
+      a[o + 2] += fwd;
+      if (a[o + 1] < FB.y0) a[o + 1] += FB.y1 - FB.y0;
+      if (a[o + 2] > FB.z1) a[o + 2] -= FB.z1 - FB.z0;
+    }
+    flakeGeo.attributes.position.needsUpdate = true;
+  }
 
   // ---- the three lanes: rows of soft lights in the sky, the sleigh's lane glows warmer ------------
   const NDOT = 16, DOT_GAP = 6;
@@ -318,18 +341,23 @@ export function buildFlight(env) {
 
   // Micro Duck hops aboard, on the back of the sleigh, facing us, his scarf in the wind
   const ABOARD = new THREE.Vector3(0.95, 1.6, 1.05);
+  // once aboard he stays seated, from the hall to the sky: no gag and no walk takes him off
+  const aboard = () => env.duck?.group.parent === sl.tilt && env.duck.group.visible;
+  function seat(duck) {
+    const d = duck.group;
+    if (d.parent !== sl.tilt) sl.tilt.attach(d);
+    d.position.copy(ABOARD);
+    d.rotation.set(0, 0, 0);
+    d.scale.setScalar(0.8);
+    duck.play("ride");
+  }
   function board() {
     const duck = env.duck;
     const d = duck?.group;
     if (!d || !d.visible || d.parent !== g) return;
+    env.tasks.abort("duck:home"); // on his way to his spot, he hops aboard from where he is
     env.tasks.run("flight:board", async (t) => {
-      t.finally(() => {
-        if (d.parent !== sl.tilt) sl.tilt.attach(d);
-        d.position.copy(ABOARD);
-        d.rotation.set(0, 0, 0);
-        d.scale.setScalar(0.8);
-        duck.play("ride");
-      });
+      t.finally(() => seat(duck));
       duck.play("jump");
       sl.tilt.attach(d);
       await arc(t, d, ABOARD, 2, 700, ease.inOut);
@@ -510,10 +538,10 @@ export function buildFlight(env) {
   }
 
   // a present falls from the sleigh: into the chimney under it, or onto a roof
-  function houseUnder() {
+  function houseUnder(anyLane = false) {
     let best = null, bd = Infinity;
     for (const o of live) {
-      if (o.kind !== "house" || o.lane !== laneIdx || o.held) continue;
+      if (o.kind !== "house" || (!anyLane && o.lane !== laneIdx) || o.held) continue;
       const z = o.obj.position.z;
       if (z < MEET_Z - 9 || z > MEET_Z + 9) continue;
       const d = Math.abs(z - MEET_Z);
@@ -531,7 +559,7 @@ export function buildFlight(env) {
     present.position.copy(sl.group.position).add(new THREE.Vector3(0, 1.0, 0.6));
     g.add(present);
     drops.add(present);
-    const o = houseUnder();
+    const o = ok ? houseUnder() : houseUnder(true);
     task.finally(() => {
       drops.delete(present);
       drop(present);
@@ -570,43 +598,52 @@ export function buildFlight(env) {
       await task.wait(500);
       return;
     }
+    // a miss, a funny moment: the present bounces off the roof (or off a puff of snow), turns a
+    // somersault and flies back into the sleigh, where Micro Duck catches it
+    const seat = (v) => v.copy(sl.group.position).add(new THREE.Vector3(0.3, 1.2, 0.8));
     if (o) {
-      // on the roof, a bounce, then softly into the snow, and it goes away with the house
       const house = o.house;
-      const roof = (v) => toG(house.group.localToWorld(v.set(-1.4, 5.0, 0.8)));
-      await arcTo(task, present, roof, 1.0, 500, ease.in);
+      const roof = (v) => toG(house.group.localToWorld(v.set(-1.0, 4.6, 0.6)));
+      await arcTo(task, present, roof, 1.0, 480, ease.in);
       env.sfx("boing");
-      house.group.attach(present);
-      await arc(task, present, new THREE.Vector3(-4.0, 0.4, 1.4), 1.4, 700, ease.in, [0, 1, 2]);
-      env.sfx("puff");
-      env.fx.puff(house.group.localToWorld(new THREE.Vector3(-4.0, 0.4, 1.4)), { count: 8, size: 0.5, rise: 0.8, spread: 1.2 });
-      await task.wait(300);
-      return;
+      env.fx.puff(house.group.localToWorld(new THREE.Vector3(-1.0, 4.6, 0.6)), { count: 8, size: 0.45, rise: 0.6, spread: 1.0, color: "#ffffff" });
+      await task.tween(160, (k) => present.scale.set(1 + k * 0.3, 1 - k * 0.35, 1 + k * 0.3));
+      present.scale.setScalar(1);
+    } else {
+      const fall = present.position.clone().add(new THREE.Vector3(0, -5, -2));
+      await arc(task, present, fall, 0.4, 450, ease.in);
+      env.sfx("boing");
+      env.fx.puff(present.getWorldPosition(new THREE.Vector3()), { count: 8, size: 0.45, rise: 0.6, spread: 1.0, color: "#ffffff" });
     }
-    // nothing under it: it lands softly in the snow and goes away with the ground; thrown from the
-    // sleigh it keeps going forward a little, and lands a few steps behind it
-    air.attach(present);
-    const pz = present.position.z;
-    const under = tiles.find((tl) => pz <= tl.group.position.z && pz > tl.group.position.z - LOOP)?.group;
-    under?.attach(present);
-    const land = present.position.clone().setY(0.45);
-    land.z += 5 - (under ? SPEED * pace : 0); // the ground moves on during the 1 s fall
-    await arc(task, present, land, 0.5, 1000, ease.in, [1, 0.5, 0]);
-    env.sfx("puff");
-    env.fx.puff(present.getWorldPosition(new THREE.Vector3()), { count: 8, size: 0.5, rise: 0.8 });
-    await task.wait(200);
+    const r0 = present.rotation.x;
+    const from = present.position.clone();
+    const to = new THREE.Vector3();
+    await task.tween(800, (k) => {
+      seat(to);
+      present.position.lerpVectors(from, to, k);
+      present.position.y += Math.sin(Math.PI * k) * 4.5;
+      present.rotation.x = r0 + k * Math.PI * 2;
+    }, ease.inOut);
+    env.sfx("pop");
+    env.fx.sparkle(sleighWorld().add(new THREE.Vector3(0.3, 1.4, 0.8)), { count: 20, colors: ["#ffd21e", "#fff6c8", p.color], speed: 2, life: 0.7 });
+    if (aboard()) env.duck.play("wiggle");
+    await task.tween(200, (k) => present.scale.setScalar(Math.max(0.001, 1 - k)));
+    await task.wait(150);
+    // back in the bay: the next house is ready for it
   }
 
   // ---- the duck rides along --------------------------------------------------------------------
   const duckSpot = { x: -5.7, z: 1.5, yaw: 0.6 }; // on the open floor, clear of the left post and of the pulled elastic
   async function ride(task, duck) {
     const d = duck.group;
-    duck.play("jump");
     env.sfx("quack");
-    sl.tilt.attach(d);
-    await arc(task, d, ABOARD, 2, 800, ease.inOut);
-    d.rotation.set(0, 0, 0);
-    await duck.play("ride");
+    task.finally(() => seat(duck));
+    if (!aboard()) {
+      duck.play("jump");
+      sl.tilt.attach(d);
+      await arc(task, d, ABOARD, 2, 800, ease.inOut);
+    }
+    seat(duck); // seated already, he stays there: the ride waves a wing, his scarf in the wind
     await task.wait(1200);
     return "stay";
   }
@@ -692,6 +729,7 @@ export function buildFlight(env) {
     get airborne() {
       return airborne;
     },
+    aboard,
     update(dt, t) {
       clock = t;
       for (let i = bursts.length - 1; i >= 0; i--) {
@@ -709,7 +747,9 @@ export function buildFlight(env) {
       const over = flying && g.visible;
       land.visible = over;
       for (const o of outsideLand) o.visible = !over;
+      flakes.visible = flying;
       if (flying) {
+        snowStep(dt, t);
         const step = SPEED * pace * dt;
         groundTex.offset.y += step / SNOW.tile;
         const cam = world.camera;
