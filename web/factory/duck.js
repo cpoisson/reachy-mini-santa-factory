@@ -19,6 +19,7 @@
 import * as THREE from "three";
 import { mat, mesh, group, G, white, addFace, blinker, addRim, contactShadow, roundedBox } from "./mats.js";
 import { loadDuck, setJoint } from "./models.js";
+import { christmasHat } from "./hats.js";
 
 // The mystery letter of the Story, held in his beak by its top edge: a small card, its face (the
 // duck-foot seal) turned up towards the cameras, which look down on him, and hanging below his eye,
@@ -74,15 +75,10 @@ export function createDuck(opts = {}) {
   const holdAt = group(crown, { p: [0, -0.06, 0.38], name: "duck-beak" });
   mesh(G.sphere(12), orange, { p: [0, 0.02, 0.06], s: [0.17, 0.05, 0.14], parent: beak });
   const jaw = mesh(G.sphere(12), orange, { p: [0, -0.04, 0.04], s: [0.14, 0.04, 0.11], parent: beak });
-  // elf hat: a green cone with a bent tip, a red cuff and a little golden bell
+  // elf hat: a soft green Christmas hat flopping to the side, a white fur band, a pompom
   const HAT_REST = { p: new THREE.Vector3(0, 0.22, -0.02), r: new THREE.Euler(-0.25, 0, 0.12) };
-  const hat = group(crown, { p: HAT_REST.p.toArray(), r: [HAT_REST.r.x, HAT_REST.r.y, HAT_REST.r.z] });
-  const elf = mat("#2fa35a", { roughness: 0.6 });
-  mesh(G.cyl(16, 0.55), elf, { p: [0, 0.16, 0], s: [0.25, 0.3, 0.25], parent: hat });
-  const tip = group(hat, { p: [0, 0.3, 0], r: [0, 0, -0.7] });
-  mesh(G.cone(12), elf, { p: [0, 0.16, 0], s: [0.14, 0.34, 0.14], parent: tip });
-  mesh(G.torus(0.4, Math.PI * 2, 16), mat("#e5343a"), { p: [0, 0.02, 0], s: [0.27, 0.27, 0.26], r: [Math.PI / 2, 0, 0], parent: hat });
-  const pom = mesh(G.sphere(10), mat("#ffd21e", { metalness: 0.6, roughness: 0.3 }), { p: [0, 0.34, 0], s: 0.07, parent: tip });
+  const { group: hat, tip, pom } = christmasHat(crown, { color: "#2fa35a", r: 0.25, h: 0.62, bend: 0.62, p: HAT_REST.p.toArray(), rot: [HAT_REST.r.x, HAT_REST.r.y, HAT_REST.r.z] });
+  const POM = pom.position.clone();
   // scarf, red with a white stripe on its tail
   const scarf = mat(opts.scarf ?? "#e5343a", { roughness: 0.75, rim: true });
   mesh(G.torus(0.35, Math.PI * 2, 16), scarf, { p: [0, 0.68, 0], s: [0.27, 0.27, 0.3], r: [Math.PI / 2, 0, 0], parent: body });
@@ -262,8 +258,8 @@ export function createDuck(opts = {}) {
       pose(PRIMITIVE[mode] ?? mode, e);
       light.material.emissiveIntensity = 0.8 + Math.sin(e * 4) * 0.4;
     }
-    tip.rotation.z = -0.7 + Math.sin(clock * 3) * 0.08;
-    pom.position.x = Math.sin(clock * 3) * 0.015;
+    tip.rotation.z = Math.sin(clock * 3) * 0.08;
+    pom.position.x = POM.x + Math.sin(clock * 3) * 0.015;
   }
 
   function play(name) {
