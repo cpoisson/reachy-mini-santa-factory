@@ -129,50 +129,38 @@
     "La Señora Sello casi sella a Micro Duck. Sale muy contento."
   ],
   "machine_intro": [
-    "Este es Tuerca, mi ingeniero favorito. Una cabeza, un cuerpo, unos pies, y Go.",
-    "La máquina de Tuerca inventa juguetes. Una cabeza, un cuerpo, unos pies.",
-    "Con Tuerca, ustedes inventan el juguete. Tres piezas, y Go para la palanca.",
-    "Tuerca tiene veintisiete juguetes en su máquina. Elijan las piezas, y luego Go."
+    "La máquina de Tuerca ha perdido tres engranajes. Vamos a ponerlos.",
+    "Tuerca estornudó. Tres engranajes salieron volando de la máquina.",
+    "Para hacer un juguete, la máquina debe girar. Faltan tres engranajes.",
+    "Tres huecos en la máquina. Encontrad el engranaje justo para cada uno."
   ],
-  "machine_order": [
-    "Esta carta pide {piece}. Lo demás lo inventan ustedes.",
-    "Un niño quiere {piece}. Para lo demás, confía en ustedes.",
-    "Pedido del día: {piece}. Lo demás es una sorpresa.",
-    "La carta dice: {piece}. Inventen todo lo demás.",
-    "Tuerca lee la carta: {piece}. Lo demás les toca a ustedes."
+  "machine_gear": [
+    "El hueco que brilla espera su engranaje. El pequeño, el mediano o el grande.",
+    "Mirad el hueco que brilla. Elegid el engranaje del tamaño justo.",
+    "Encontrad el engranaje que cabe en el hueco que brilla."
   ],
-  "machine_free": [
-    "Esta vez no hay pedido. Inventen el juguete que quieran.",
-    "Carta en blanco. Papá Noel se olvidó de escribir. Inventen lo que les guste.",
-    "Ningún pedido. La máquina espera sus ideas."
+  "machine_gear_big": [
+    "Demasiado grande. Ese es para la rueda del trineo.",
+    "Bonk. Demasiado grande para este hueco. Rueda y rueda y rueda.",
+    "Demasiado grande. Lo guardo para el reloj de Papá Noel."
   ],
-  "machine_head": [
-    "Primero, una cabeza.",
-    "Elijan una cabeza.",
-    "Una cabeza para empezar. Muy importante, una cabeza."
-  ],
-  "machine_body": [
-    "Ahora, el cuerpo.",
-    "Elijan un cuerpo.",
-    "Y aquí están los cuerpos."
-  ],
-  "machine_feet": [
-    "Y para terminar, los pies.",
-    "Elijan unos pies. Yo no tengo.",
-    "Ahora, los pies."
+  "machine_gear_small": [
+    "Demasiado pequeño. Baila ahí dentro como un guisante.",
+    "Ding, demasiado pequeño. Irá en el reloj de un duende.",
+    "Demasiado pequeño. Ese es para la máquina de Micro Duck."
   ],
   "machine_good": [
-    "Clac, la pieza está en su sitio.",
-    "Va girando, va ronroneando. Buena elección, yo no lo habría hecho mejor.",
-    "Perfecto. Tuerca levanta su destornillador.",
-    "La máquina dice ñam. Le gusta esta pieza.",
-    "Bien visto. Otro trocito de magia.",
-    "Ding. Tuerca está orgullosísimo. Yo también, pero lo disimulo mejor."
+    "Clac, ya está en su sitio. Gira.",
+    "Perfecto. La máquina ya ronronea.",
+    "Justo del tamaño bueno. Tuerca levanta su destornillador.",
+    "Ding. Gira. Yo no lo habría hecho mejor.",
+    "Bien visto. Otro poquito de magia.",
+    "Encaja. Tuerca está orgulloso. Yo también, pero lo disimulo mejor."
   ],
   "machine_go": [
-    "Todo listo. Go, para tirar de la gran palanca.",
-    "Las tres piezas ya están dentro. Pulsen Go.",
-    "Tuerca cruza los dedos. Yo, las antenas. Go para la palanca."
+    "Todos los engranajes están en su sitio. Go, para arrancar la máquina.",
+    "Todo gira redondo. Pulsad Go.",
+    "Tuerca cruza los dedos. Yo, las antenas. Go para arrancar."
   ],
   "machine_toy": [
     "Y aquí está {jouet}. Tuerca llora de alegría.",
@@ -181,35 +169,15 @@
     "Puf, {jouet}. A nadie se le había ocurrido.",
     "Aquí está {jouet}. Tuerca lo dibuja en su libreta."
   ],
-  "machine_wish_yes": [
-    "Aquí está {jouet}, como en la carta.",
-    "Tachán, {jouet}. Pedido perfecto. Lo firmo con la antena.",
-    "Vaya, {jouet}. Un niño saltará de alegría.",
-    "Pedido logrado: {jouet}. Tuerca está orgullosísimo."
-  ],
-  "machine_wish_surprise": [
-    "Oh, {jouet}. No estaba previsto, pero es aún mejor.",
-    "Sorpresa, {jouet}. A la carta le va a encantar.",
-    "Aquí está {jouet}. Mejor que el pedido, creo yo.",
-    "Vaya, {jouet}. Tuerca no se lo cree, es genial."
-  ],
-  "duck_lever": [
-    "Oh no, Micro Duck tiró de la palanca él solito.",
-    "Micro Duck, espera. Demasiado tarde, ya tiró de la palanca.",
-    "Micro Duck quería ayudar. Lo apunto: incidente de palanca.",
-    "Cuac cuac, crac. Micro Duck apretó la palanca."
-  ],
-  "machine_funny": [
-    "Vaya, {jouet}. No estaba previsto, pero es genial.",
-    "Oh, {jouet}. Qué regalo sorpresa tan bonito.",
-    "Aquí está {jouet}. Micro Duck dice que fue adrede.",
-    "Ja, {jouet}. El regalo más divertido del año.",
-    "Ahí va {jouet}. Tuerca lo apunta en su libreta."
+  "duck_gear": [
+    "Micro Duck espera a que brille el hueco. Luego trae el engranaje.",
+    "Micro Duck esperó el momento justo. Entrega perfecta, cero incidentes.",
+    "Mirad, Micro Duck lleva el engranaje en la cabeza. Esperó su turno."
   ],
   "machine_done": [
-    "Bravo, todos los pedidos están listos. La máquina se echa una siestecita.",
-    "Ya no quedan pedidos. Tuerca guarda su destornillador y silba.",
-    "Qué trabajazo. Los estantes están a reventar. Voy a necesitar otra fábrica.",
+    "Bravo, la máquina va como un reloj. Tuerca guarda su destornillador.",
+    "Arreglada y contenta. La máquina se echa una siesta.",
+    "Qué trabajo. Lo apunto en mi cuaderno: reparación perfecta.",
     "La máquina suelta una nubecita con forma de corazón. Está contenta."
   ],
   "wrap_intro": [

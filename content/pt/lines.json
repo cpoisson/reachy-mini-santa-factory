@@ -129,50 +129,38 @@
     "A Dona Carimbo quase carimbou o Micro Duck. Ele sai todo contente."
   ],
   "machine_intro": [
-    "Este é o Parafuso, o meu engenheiro preferido. Cabeça, corpo, pés, depois Go.",
-    "A máquina do Parafuso inventa brinquedos. Uma cabeça, um corpo, uns pés.",
-    "Com o Parafuso, vocês inventam o brinquedo. Três peças, depois Go na alavanca.",
-    "O Parafuso tem vinte e sete brinquedos na máquina. Escolham as peças, depois Go."
+    "A máquina do Parafuso perdeu três engrenagens. Vamos pô-las no lugar.",
+    "O Parafuso espirrou. Três engrenagens saltaram da máquina.",
+    "Para fazer um brinquedo, a máquina tem de rodar. Faltam três engrenagens.",
+    "Três buracos na máquina. Encontrem a engrenagem certa para cada um."
   ],
-  "machine_order": [
-    "Esta carta pede {piece}. O resto são vocês que inventam.",
-    "Uma criança pediu {piece}. Para o resto, confia em vocês.",
-    "Encomenda do dia: {piece}. O resto é surpresa.",
-    "A carta diz: {piece}. Inventem o resto todo.",
-    "O Parafuso lê a carta: {piece}. O resto é convosco."
+  "machine_gear": [
+    "O buraco que brilha espera. A pequena, a média ou a grande.",
+    "Olhem para o buraco que brilha. Escolham a engrenagem do tamanho certo.",
+    "Encontrem a engrenagem que cabe no buraco que brilha."
   ],
-  "machine_free": [
-    "Desta vez não há encomenda. Inventem o brinquedo que quiserem.",
-    "Carta em branco. O Pai Natal esqueceu-se de escrever. Inventem o que vos apetecer.",
-    "Nenhuma encomenda. A máquina espera pelas vossas ideias."
+  "machine_gear_big": [
+    "Grande demais. Essa é para a roda do trenó.",
+    "Bonk. Grande demais para este buraco. Rola, rola, rola.",
+    "Grande demais. Guardo-a para o relógio do Pai Natal."
   ],
-  "machine_head": [
-    "Primeiro, uma cabeça.",
-    "Escolham uma cabeça.",
-    "Uma cabeça para começar. Muito importante, uma cabeça."
-  ],
-  "machine_body": [
-    "Agora, o corpo.",
-    "Escolham um corpo.",
-    "E aqui estão os corpos."
-  ],
-  "machine_feet": [
-    "E para acabar, os pés.",
-    "Escolham uns pés. Eu não tenho.",
-    "Agora, os pés."
+  "machine_gear_small": [
+    "Pequena demais. Dança lá dentro como uma ervilha.",
+    "Ding, pequena demais. Vai para o relógio de um duende.",
+    "Pequena demais. Essa é para a máquina do Micro Duck."
   ],
   "machine_good": [
-    "Clac, a peça encaixou.",
-    "Roda e ronrona. Boa escolha, eu não faria melhor.",
-    "Perfeito. O Parafuso levanta a chave de fendas.",
-    "A máquina diz nham. Gostou desta peça.",
-    "Boa. Mais um bocadinho de magia.",
-    "Ding. O Parafuso está todo orgulhoso. Eu também, mas disfarço melhor."
+    "Clac, está no lugar. Roda.",
+    "Perfeito. A máquina já ronrona.",
+    "Mesmo do tamanho certo. O Parafuso levanta a chave de fendas.",
+    "Ding. Roda. Eu não teria feito melhor.",
+    "Bem visto. Mais um bocadinho de magia.",
+    "Encaixa. O Parafuso está todo orgulhoso. Eu também, mas disfarço melhor."
   ],
   "machine_go": [
-    "Está tudo pronto. Go, para puxar a grande alavanca.",
-    "As três peças estão lá dentro. Carreguem em Go.",
-    "O Parafuso cruza os dedos. Eu cruzo as antenas. Go para a alavanca."
+    "Todas as engrenagens estão no lugar. Go, para ligar a máquina.",
+    "Tudo roda certinho. Carreguem em Go.",
+    "O Parafuso cruza os dedos. Eu, as antenas. Go para ligar."
   ],
   "machine_toy": [
     "E aqui está {jouet}. O Parafuso chora de alegria.",
@@ -181,35 +169,15 @@
     "Puf, aqui está {jouet}. Ninguém se tinha lembrado.",
     "Aqui está {jouet}. O Parafuso desenha-o no caderno."
   ],
-  "machine_wish_yes": [
-    "Aqui está {jouet}, como na carta.",
-    "Tcharam, {jouet}. Encomenda perfeita. Assino com a antena.",
-    "Aqui vem {jouet}. Uma criança vai saltar de alegria.",
-    "Encomenda conseguida: {jouet}. O Parafuso está todo orgulhoso."
-  ],
-  "machine_wish_surprise": [
-    "Oh, {jouet}. Não estava previsto, mas é ainda melhor.",
-    "Surpresa, {jouet}. A carta vai adorar.",
-    "Aqui está {jouet}. Melhor que a encomenda, acho eu.",
-    "Olhem, {jouet}. O Parafuso nem acredita, é genial."
-  ],
-  "duck_lever": [
-    "Oh não, o Micro Duck puxou a alavanca sozinho.",
-    "Micro Duck, espera. Tarde demais, já puxou a alavanca.",
-    "O Micro Duck queria ajudar. Registo: incidente da alavanca.",
-    "Quá quá, crac. O Micro Duck carregou na alavanca."
-  ],
-  "machine_funny": [
-    "Olhem, {jouet}. Não estava previsto, mas é genial.",
-    "Oh, {jouet}. Uma criança vai adorar este presente surpresa.",
-    "Olha, {jouet}. Foi de propósito, diz o Micro Duck.",
-    "Ah, {jouet}. O presente mais engraçado do ano.",
-    "Aqui está {jouet}. O Parafuso anota isto no caderno."
+  "duck_gear": [
+    "O Micro Duck espera que o buraco brilhe. Depois traz a engrenagem.",
+    "O Micro Duck esperou o momento certo. Entrega perfeita, zero incidentes.",
+    "Olhem, o Micro Duck leva a engrenagem na cabeça. Esperou a sua vez."
   ],
   "machine_done": [
-    "Bravo, todas as encomendas estão prontas. A máquina faz uma sestinha.",
-    "Já não há encomendas. O Parafuso guarda a chave de fendas a assobiar.",
-    "Que trabalho. As prateleiras estão a abarrotar. Vou precisar de outra fábrica.",
+    "Viva, a máquina trabalha como um relógio. O Parafuso arruma a ferramenta.",
+    "Arranjada e contente. A máquina faz uma soneca.",
+    "Que trabalho. Escrevo no meu caderno: reparação perfeita.",
     "A máquina solta uma nuvenzinha em forma de coração. Está contente."
   ],
   "wrap_intro": [

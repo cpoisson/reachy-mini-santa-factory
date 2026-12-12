@@ -78,8 +78,8 @@ test("Escape pressed during a speech is not lost", T, async () => {
 });
 
 test("Escape pressed during an animation is not lost either", T, async () => {
-  const f = await play({ script: [MODE("3"), bot(), ABORT], noise: [{ on: "factory.machineOrder", inputs: [MENU] }] });
-  assert.equal(f.calls("machineFeed").length, 0);
+  const f = await play({ script: [MODE("3"), bot(), ABORT], noise: [{ on: "factory.machineGears", inputs: [MENU] }] });
+  assert.equal(f.calls("machineFit").length, 0);
   assert.equal(count(f.cats(), "menu"), 2);
 });
 
@@ -182,22 +182,22 @@ test("several players: a wrong sack does not change the child, nor repeat the li
   assert.equal(t.slice(from, second).filter((x) => x.startsWith("factory.mailOpen")).length, 3);
 });
 
-test("several players: the sleigh, the machine (each slot) and the wrap pass the turn at each item too", T, async () => {
+test("several players: the sleigh, the machine (each gear) and the wrap pass the turn at each item too", T, async () => {
   for (const id of ["machine", "sleigh"]) {
     const f = await play({ script: [bot({ menu: MODE_KEYS[id], stopAfter: `${id}_done` })] }, makeContent({ players: 2 }));
-    // one child for each slot of each toy, and for each present of the sleigh
+    // one child for each gear of the machine, and for each present of the sleigh
     const end = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === `${id}_done`);
-    const per = id === "machine" ? 3 * 3 : f.log.slice(0, end).filter((e) => e.name === "factory.sleighDrop").length;
-    assert.ok(per >= 4, id);
+    const per = id === "machine" ? 3 : f.log.slice(0, end).filter((e) => e.name === "factory.sleighDrop").length;
+    assert.ok(per >= 3, id);
     // (the next pass has already called its first child when the bot stops)
     const lines = turnLines(f);
     assert.equal(lines.length, per + 1, id);
     assert.ok(lines.every((x, i) => x === (i % 2 === 0 ? "one" : "two")), id);
   }
   const f = await play({ script: [bot({ menu: "1", stopAfter: "wrap_done" })] }, makeContent({ players: 2 }));
-  // mail 3, machine 2 toys of three slots, wrap 3: twelve children in a row
-  assert.ok(turnLines(f).length >= 12);
-  assert.deepEqual(turnLines(f).slice(0, 12), Array.from({ length: 12 }, (_, i) => (i % 2 === 0 ? "one" : "two")));
+  // mail 3, machine 3 gears, wrap 3: nine children in a row
+  assert.ok(turnLines(f).length >= 9);
+  assert.deepEqual(turnLines(f).slice(0, 9), Array.from({ length: 9 }, (_, i) => (i % 2 === 0 ? "one" : "two")));
 });
 
 test("several players: the flight is for everyone, no turn", T, async () => {
@@ -208,7 +208,7 @@ test("several players: the flight is for everyone, no turn", T, async () => {
 test("several players in Story: the turn goes on from one scene to the next", T, async () => {
   const f = await play({ script: [bot({ menu: "1", stopAfter: "bye" })] }, makeContent({ players: 2 }));
   const lines = turnLines(f);
-  assert.ok(lines.length >= 4 + 2 + 3 + 6); // three letters at the mail
+  assert.ok(lines.length >= 3 + 3 + 3 + 3); // three letters, three gears, three rounds, the sleigh
   assert.ok(lines.every((x, i) => x === (i % 2 === 0 ? "one" : "two")));
 });
 

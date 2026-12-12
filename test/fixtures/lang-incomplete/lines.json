@@ -1,5 +1,5 @@
 {
   "welcome": ["Hello, little elves.", "Come in, it is warm.", "Hello. Do you like toys?", "Welcome to the factory, 2 times.", "Hooray! Hooray!"],
-  "machine_order": ["New order: {toy}.", "A letter asks for something.", "Order of the day: {jouet}."],
+  "machine_toy": ["Here is {toy}.", "A toy comes out.", "Look, {piece}."],
   "turn": ["Elf number {numero}, your turn."]
 }

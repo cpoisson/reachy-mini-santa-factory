@@ -35,6 +35,11 @@
     "rocket": ["die Rakete", "Rakete", "Raketen", "Raketenfüße", "Raketenfüßen"],
     "flippers": ["die Flossen", "Flossen", "Flosse", "Schwimmflossen"]
   },
+  "gearWords": {
+    "small": ["das kleine", "klein", "kleine", "kleinste", "winzig"],
+    "medium": ["das mittelgroße", "mittelgroß", "mittelgroße", "mittel"],
+    "big": ["das große", "groß", "große", "größte", "riesig", "riesengroß"]
+  },
   "screen": {
     "title": "Die Spielzeugfabrik des Weihnachtsmanns",
     "go": "Go",

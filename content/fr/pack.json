@@ -35,6 +35,11 @@
     "rocket": ["la fusée", "fusée", "fusées", "réacteur"],
     "flippers": ["les palmes", "palmes", "palme", "nageoires"]
   },
+  "gearWords": {
+    "small": ["le petit", "petit", "petite", "tout petit", "minuscule"],
+    "medium": ["le moyen", "moyen", "moyenne"],
+    "big": ["le grand", "grand", "grande", "gros", "énorme", "géant"]
+  },
   "screen": {
     "title": "La Fabrique à jouets du Père Noël",
     "go": "Go",
