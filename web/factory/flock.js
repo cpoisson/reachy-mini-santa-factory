@@ -20,7 +20,7 @@ export const FRIENDS = [
   { id: "twinA", paint: "#ffd21e", scarf: "#2fa35a", s: 0.7, wear: "beanie", tint: "#2fa35a", voice: 1.12 },
   { id: "twinB", paint: "#ffd21e", scarf: "#3d7bff", s: 0.7, wear: "beanie", tint: "#3d7bff", voice: 1.18 },
   { id: "dancer", paint: "#ff6b5e", scarf: "#fbf7f0", s: 0.76, wear: "bobble", voice: 1.45 },
-  { id: "woolly", paint: "#2fc4b6", scarf: "#ffb23e", s: 0.72, wear: "bighat", tint: "#ff7a3d", voice: 0.95 },
+  { id: "woolly", paint: "#2fc4b6", scarf: "#ffb23e", s: 0.72, wear: "antlers", voice: 0.95 },
   { id: "fast", paint: "#ff8a2a", scarf: "#3d3a8c", s: 0.62, wear: "cap", tint: "#3d3a8c", voice: 1.6 },
   { id: "skater", paint: "#5db8ff", scarf: "#ff9ec4", s: 0.8, wear: "muffs", tint: "#ff9ec4", voice: 1.05, skates: true },
   { id: "clumsy", paint: "#5ec46a", scarf: "#ffd21e", s: 0.84, wear: "snow", voice: 0.85 },
@@ -119,12 +119,27 @@ function dress(crown, kind, tint = "#e5343a") {
       mesh(G.torus(0.3, Math.PI * 2, 16), white(), { ...o, p: [0, 0.22, 0], s: [0.37, 0.37, 0.3], r: [Math.PI / 2, 0, 0] });
       mesh(G.sphere(10), white(), { ...o, p: [0, 0.6, 0], s: 0.13 });
       break;
-    case "bighat": // a woolly hat far too big, sitting on the whole top of his box head
-      // the head is about ±0.47 wide and ±0.63 deep: the dome and the band are oval to match
-      mesh(G.sphere(16), wool(tint), { ...o, p: [0, 0.32, 0.02], s: [0.52, 0.42, 0.62] });
-      mesh(G.torus(0.3, Math.PI * 2, 18), white(), { ...o, p: [0, 0.3, 0.02], s: [0.5, 0.66, 0.34], r: [Math.PI / 2, 0, 0] });
-      mesh(G.sphere(10), white(), { ...o, p: [0, 0.78, 0.02], s: 0.18 });
+    case "antlers": { // a reindeer headband: soft felt antlers on a red band, a sprig of holly
+      // the head is about ±0.47 wide and ±0.63 deep, its top rounded up to 0.3: the band is an arch
+      // over it from side to side, behind the eye, which is on the front face
+      mesh(G.torus(0.16, Math.PI, 28), mat(tint, { roughness: 0.7 }), { ...o, p: [0, 0, 0.06], s: [0.51, 0.34, 0.45] });
+      const felt = wool("#a0643a");
+      for (const side of [-1, 1]) { // each antler leans out, a little back, two tines pointing out and forward
+        const a = group(g, { p: [side * 0.27, 0.29, 0.06], r: [-0.12, 0, -side * 0.3] });
+        mesh(G.capsule(3.2), felt, { ...o, parent: a, p: [0, 0.17, 0], s: 0.065 });
+        const tip = group(a, { p: [0, 0.3, 0], r: [0, 0, -side * 0.55] });
+        mesh(G.capsule(1.6), felt, { ...o, parent: tip, p: [0, 0.07, 0], s: 0.05 });
+        for (const [y, rx, rz] of [[0.1, 0.8, 0.7], [0.21, 0.35, 1.15]]) {
+          const t = group(a, { p: [0, y, 0], r: [rx, 0, -side * rz] });
+          mesh(G.capsule(1.4), felt, { ...o, parent: t, p: [0, 0.07, 0], s: 0.042 });
+        }
+      }
+      // the holly, on the band at the foot of his left antler, towards the front
+      const holly = group(g, { p: [0.12, 0.355, 0.15], r: [0.5, 0, 0] });
+      for (const s of [-1, 1]) mesh(G.sphere(10), mat("#2f9a4a", { roughness: 0.6 }), { ...o, parent: holly, p: [s * 0.08, 0, 0], s: [0.09, 0.02, 0.045], r: [0, s * 0.4, 0] });
+      for (const [x, z] of [[-0.02, 0.03], [0.025, 0.035], [0, -0.01]]) mesh(G.sphere(10), mat("#e5343a", { roughness: 0.35 }), { ...o, parent: holly, p: [x, 0.03, z], s: 0.035 });
       break;
+    }
     case "muffs": // earmuffs
       for (const x of [-0.5, 0.5]) mesh(G.sphere(12), wool(tint === "#e5343a" ? "#fbf7f0" : tint), { ...o, p: [x, 0, 0], s: [0.1, 0.2, 0.2] });
       mesh(G.torus(0.07, Math.PI, 16), mat("#3a302c", { roughness: 0.5 }), { ...o, p: [0, 0, 0], s: [0.5, 0.42, 0.5] });
