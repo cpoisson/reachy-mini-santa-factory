@@ -252,12 +252,31 @@ showMute();
 const credit = el(
   "div",
   "c-credit",
-  `Micro Duck <a href="https://github.com/pollen-robotics/microduck_rl" target="_blank" rel="noopener">model</a> and duck ` +
-    `<a href="https://github.com/pollen-robotics/microduck" target="_blank" rel="noopener">chorale</a> by Pollen Robotics: ` +
-    `<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> / ` +
-    `<a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a>`,
+  `Micro Duck <a href="https://github.com/pollen-robotics/microduck_rl" target="_blank" rel="noopener">model</a> (CC BY-NC-SA 4.0) and duck ` +
+    `<a href="https://github.com/pollen-robotics/microduck" target="_blank" rel="noopener">chorale</a> (Apache 2.0) by Pollen Robotics`,
 );
 root.append(carols, mute, credit);
+
+// the lit card: `?carol=<id>` lights one; the arrows move it, Enter or 1 to 5 sing
+const cards = [...row.children];
+let lit = Math.max(0, cards.findIndex((b) => b.dataset.piece === params.get("carol")));
+const light = (i) => {
+  lit = (i + cards.length) % cards.length;
+  cards.forEach((b, j) => b.classList.toggle("is-lit", j === lit));
+};
+if (params.has("carol")) light(lit);
+addEventListener("keydown", (e) => {
+  if (busy || e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = Number(e.key);
+  if (e.key === "ArrowRight") light(lit + 1);
+  else if (e.key === "ArrowLeft") light(lit - 1);
+  else if (e.key === "Enter" || e.key === " ") sing(cards[lit].dataset.piece);
+  else if (n >= 1 && n <= cards.length) {
+    light(n - 1);
+    sing(cards[lit].dataset.piece);
+  } else return;
+  e.preventDefault();
+});
 
 let busy = false;
 async function sing(piece) {
@@ -273,4 +292,4 @@ async function sing(piece) {
   carols.hidden = false;
   busy = false;
 }
-choir.prepare(); // the first score fetched while the children choose
+choir.prepare(cards[lit].dataset.piece); // the first score fetched while the children choose

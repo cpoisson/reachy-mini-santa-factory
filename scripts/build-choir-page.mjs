@@ -1,8 +1,8 @@
-// Builds the duck choir's Hugging Face Space (#161): a static folder with web/choir.html as its
+// Builds the duck choir's page (#161): a self-contained static folder, relative paths only, that works from any subfolder of a static site, with web/choir.html as its
 // index.html, every module it imports (followed from web/choir-page.js), the duck model, the five
-// carols, the language packs' labels, a Space README and the licence files.
+// carols, the language packs' labels, a credits note and the licence files.
 //
-//   node scripts/build-choir-space.mjs [out]   (default: dist/choir-space)
+//   node scripts/build-choir-page.mjs [out]   (default: dist/microduck-xmas-choir; copy that folder as is into any subfolder of a static site)
 
 import { readFile, writeFile, mkdir, cp, rm } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = join(ROOT, "web");
-const OUT = resolve(process.argv[2] ?? join(ROOT, "dist/choir-space"));
+const OUT = resolve(process.argv[2] ?? join(ROOT, "dist/microduck-xmas-choir"));
 const MAP = { three: "vendor/three.module.min.js", "three/addons/": "vendor/addons/" };
 const LANGS = ["fr", "en", "de", "es", "pt"];
 
@@ -62,36 +62,26 @@ for (const lang of LANGS) {
 }
 await cp(join(ROOT, "LICENSE"), join(OUT, "LICENSE"));
 await writeFile(
-  join(OUT, "README.md"),
-  `---
-title: Micro Duck Choir
-emoji: 🦆
-colorFrom: blue
-colorTo: red
-sdk: static
-license: mit
-short_description: Micro Ducks sing four-part Christmas carols in the snow.
----
-
-# Micro Duck Choir
+  join(OUT, "CREDITS.md"),
+  `# Micro Duck Choir
 
 Pick a carol: the Micro Ducks gather in the snow, one sings the first phrase alone in a beam of
 light, then the whole choir answers in four parts. The voices are synthesised in the browser.
-Tap a card to start the sound; \`?mute=1\` keeps it silent.
-
-From [Santa's Toy Factory](https://github.com/cpoisson/reachy-mini-santa-factory), a Christmas game
-hosted by the Reachy Mini robot.
-
-## Licences
+From Santa's Toy Factory (https://github.com/cpoisson/reachy-mini-santa-factory).
 
 - The page's code: MIT (\`LICENSE\`). three.js: MIT (\`vendor/LICENSE-three.txt\`).
 - \`assets/microduck.glb\`: adapted from the Micro Duck meshes of
-  [pollen-robotics/microduck_rl](https://github.com/pollen-robotics/microduck_rl), copyright Pollen
-  Robotics, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (\`assets/README.md\`).
+  https://github.com/pollen-robotics/microduck_rl, copyright Pollen Robotics, CC BY-NC-SA 4.0
+  (\`assets/README.md\`).
 - \`factory/chorale/\`: a JavaScript port of the duck chorale of
-  [pollen-robotics/microduck](https://github.com/pollen-robotics/microduck), copyright Pollen
-  Robotics, Apache 2.0 (\`factory/chorale/LICENSE-APACHE\`).
+  https://github.com/pollen-robotics/microduck, copyright Pollen Robotics, Apache 2.0
+  (\`factory/chorale/LICENSE-APACHE\`).
 - The carols are in the public domain; the four-part MIDI arrangements in \`assets/\` are the game's own.
 `,
 );
+// relative paths only: the folder works wherever it is copied
+for (const f of files.filter((f) => /\.(js|css)$/.test(f) && !f.includes("vendor"))) {
+  const src = await readFile(join(OUT, relative(WEB, f)), "utf8");
+  if (/(?:from\s*|import\(|url\()\s*["']?\/(?!\/)/.test(src)) throw new Error(`${relative(WEB, f)}: an absolute path`);
+}
 console.log(`${files.length + LANGS.length + 3} files in ${relative(process.cwd(), OUT) || OUT}`);
