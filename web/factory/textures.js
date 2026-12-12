@@ -1,4 +1,4 @@
-// Every texture of the factory is drawn here on a canvas: no image file.
+// Every texture of the factory is made here, on a canvas or byte by byte: no image file.
 
 import * as THREE from "three";
 import { drawSeal, drawDuckFoot } from "./seals.js";
@@ -69,17 +69,32 @@ export function drawSmiley(g, x, y, r, ink = "#3a2414", cheeks = "rgba(255,120,1
   g.restore();
 }
 
+// The soft round glow of every halo, lamp and window pool. Written byte by byte, not drawn on a
+// canvas: a translucent canvas goes through the browser's premultiply, unpremultiply and upload,
+// and on the play-test screen its texels lost a colour channel here and there, which showed as
+// red, green and blue speckles inside every glow (#111). Here the colour is white everywhere
+// and only the alpha fades, with the canvas gradient's stops.
 export const glowTexture = () =>
-  cached("glow", () =>
-    canvasTexture(128, 128, (g, w) => {
-      const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-      r.addColorStop(0, "rgba(255,255,255,1)");
-      r.addColorStop(0.25, "rgba(255,255,255,0.55)");
-      r.addColorStop(1, "rgba(255,255,255,0)");
-      g.fillStyle = r;
-      g.fillRect(0, 0, w, w);
-    }),
-  );
+  cached("glow", () => {
+    const n = 128;
+    const data = new Uint8Array(n * n * 4);
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const t = Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2);
+        const a = t < 0.25 ? 1 - (t / 0.25) * 0.45 : t < 1 ? 0.55 * (1 - (t - 0.25) / 0.75) : 0;
+        const i = (y * n + x) * 4;
+        data[i] = data[i + 1] = data[i + 2] = 255;
+        data[i + 3] = Math.round(a * 255);
+      }
+    }
+    const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.needsUpdate = true;
+    return t;
+  });
 
 // White disc, coloured ring, coloured seal: the badge of a pick on bags, hoppers, chimneys.
 export function badgeTexture(pick) {
