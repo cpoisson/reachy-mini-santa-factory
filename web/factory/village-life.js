@@ -15,6 +15,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { mat, G, roundedBox, batch } from "./mats.js";
 import { canvasTexture, stripesTexture, glowTexture } from "./textures.js";
 import { buildDecoHouse, firGeometry } from "./props.js";
+import { houseSeed } from "./houses.js";
 import { buildLandTile, buildTower, LOOP, roadX, riverX } from "./village.js";
 import { sealGeometry } from "./seals.js";
 
@@ -267,9 +268,11 @@ const stroll = (x0, z0, x1, z1, speed, ph = 0) => {
 
 // ---- decor pieces (merged into the tile's batch B) -----------------------------------------------
 
-// a cottage of props.js, baked: its parts into B, its windows and its chimney top returned
+// a cottage of houses.js, baked: its parts into one painted geometry (one draw call for all the
+// cottages of the tile, whatever their colours), its windows and its chimney top returned. Its
+// variant comes from where it stands: the same cottage there on every run.
 function bakeHouse(ctx, x, z, ry, w, lit = false) {
-  const h = buildDecoHouse({ w });
+  const h = buildDecoHouse({ w, seed: houseSeed(Math.round(x * 10), Math.round(z * 10)) });
   h.position.set(x, 0, z);
   h.rotation.y = ry;
   h.updateMatrixWorld(true);
@@ -280,19 +283,35 @@ function bakeHouse(ctx, x, z, ry, w, lit = false) {
     if (m.isSprite) m.material.dispose();
     if (!m.isMesh) return;
     if (m.material === win) ctx.windows.push(m.matrixWorld.clone());
-    else ctx.B.add(m.geometry, m.material, {}, m.matrixWorld);
+    else ctx.houses.push(paintedPart(m.geometry, m.material.color, m.matrixWorld));
   });
   ctx.taken.push({ x, z, r: w * 0.75 + 1 });
-  // a string of lights along the front gable, in one colour or in all of them
+  // a string of lights along the front edge of the roof, in one colour or in all of them
   if (lit) {
-    const rise = w * 0.42, d = 3, n = 9;
     const one = lit === true ? null : lit;
+    const edge = h.userData.edge;
+    const seg = edge.slice(1).map((p, i) => p.distanceTo(edge[i]));
+    const total = seg.reduce((a, b) => a + b, 0);
+    const n = Math.max(8, Math.round(total / 0.55));
     for (let i = 0; i <= n; i++) {
-      const k = i / n;
-      const px = -w / 2 + k * w, py = 3 + rise * (1 - Math.abs(2 * k - 1)) + 0.12;
-      ctx.bulbs.push({ p: new THREE.Vector3(px, py, d / 2 + 0.18).applyMatrix4(h.matrixWorld), color: one ?? BULB_COLORS[i % BULB_COLORS.length], r: 0.15 });
+      let k = (i / n) * total, j = 0;
+      while (j < seg.length - 1 && k > seg[j]) k -= seg[j++];
+      const p = edge[j].clone().lerp(edge[j + 1], Math.min(1, k / seg[j]));
+      ctx.bulbs.push({ p: p.applyMatrix4(h.matrixWorld), color: one ?? BULB_COLORS[i % BULB_COLORS.length], r: 0.15 });
     }
   }
+}
+// a part of a cottage, its colour in its vertices, moved to where it stands
+function paintedPart(geo, color, matrix) {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  for (const k of Object.keys(g.attributes)) if (!["position", "normal"].includes(k)) g.deleteAttribute(k);
+  g.clearGroups();
+  g.applyMatrix4(matrix);
+  const n = g.attributes.position.count;
+  const cols = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) cols.set([color.r, color.g, color.b], i * 3);
+  g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+  return g;
 }
 
 function snowman(ctx, x, z, ry, scarf) {
@@ -738,7 +757,7 @@ export function buildVillageTile(kind, seed = 1) {
   let s = 1000 + seed * 7919;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const group = buildLandTile();
-  const ctx = { group, B: batch(), bulbs: [], windows: [], smoke: [], taken: [], moving: [] };
+  const ctx = { group, B: batch(), bulbs: [], windows: [], smoke: [], taken: [], moving: [], houses: [] };
   const people = [];
   const free = (x, z, r = 2) =>
     Math.abs(x) > CLEAR + r * 0.5 && Math.abs(x - roadX(z)) > 2.4 + r && Math.abs(x - riverX(z)) > 3.8 + r && ctx.taken.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + r);
@@ -991,6 +1010,11 @@ export function buildVillageTile(kind, seed = 1) {
   group.add(firs);
 
   ctx.B.flush(group, { shadow: false, receive: false });
+  if (ctx.houses.length) {
+    const houses = new THREE.Mesh(mergeGeometries(ctx.houses, false), mat("#ffffff", { vertexColors: true, roughness: 0.8 }));
+    ctx.houses.forEach((g) => g.dispose());
+    group.add(houses);
+  }
   const wins = buildWindows(ctx.windows);
   const bulbs = buildBulbs(ctx.bulbs);
   const crowd = buildCrowd(people);
