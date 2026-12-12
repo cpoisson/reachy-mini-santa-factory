@@ -5,7 +5,8 @@
 // bells) redone sample by sample, with a small room reverb. The cut of src/lib.rs sits on it:
 // - 0 to SN_END: "Silent Night", its first two bars at 66 BPM (a gentle music-box start);
 // - SN_END to JB_END: "Jingle Bells", the whole tune at 132 BPM (one Silent Night beat is two
-//   of Jingle Bells): the verse light, the chorus with the whole band;
+//   of Jingle Bells): the verse light, the chorus with the whole band, and its last two bars
+//   once more as a tag (22 bars);
 // - then the last chord rings, a glockenspiel run goes up and the sleigh bells shake, to END.
 // Output: media/music.wav, 48 kHz stereo 16-bit, integrated loudness -16 LUFS (BS.1770, gated),
 // peaks checked. Prints the numbers.
@@ -18,9 +19,10 @@ const JB = TUNES.jingle_bells;
 const SN_BEAT = 60 / SN.tempo; // 0.909 s
 const JB_BEAT = 60 / JB.tempo; // 0.4545 s
 const SN_END = 6 * SN_BEAT; // two bars of 3 beats: 5.4545 s
-const JB_BARS = JB.melody.length; // 20
-const JB_END = SN_END + JB_BARS * 4 * JB_BEAT; // 41.818 s
-const END = 45.0;
+const TAG = 2; // the last two bars are played twice
+const JB_BARS = JB.melody.length + TAG; // 22
+const JB_END = SN_END + JB_BARS * 4 * JB_BEAT; // 45.455 s
+const END = 48.8;
 const TARGET_LUFS = -16;
 
 const N = Math.ceil(END * SR);
@@ -131,8 +133,10 @@ for (const e of buildEvents(SN)) {
 // the sleigh bells come in over the last beat, softly then louder: the sleigh is coming
 for (let k = 0; k < 8; k++) sleigh(SN_END - SN_BEAT + k * (SN_BEAT / 8), 0.25 + 0.6 * (k / 7));
 
-// ---- 2. Jingle Bells: the verse (bars 1-4) light, the chorus (bars 5-20) full ----
-for (const e of buildEvents(JB)) {
+// ---- 2. Jingle Bells: the verse (bars 1-4) light, the chorus (bars 5-20) full, the tag ----
+const jb = buildEvents(JB);
+const tag = jb.filter((e) => Math.floor(e.t / 4) >= JB.melody.length - TAG).map((e) => ({ ...e, t: e.t + TAG * 4 }));
+for (const e of [...jb, ...tag]) {
   const bar = Math.floor(e.t / 4);
   const verse = bar < 4;
   play(e, SN_END + e.t * JB_BEAT, JB_BEAT, verse ? { lead: 1, harp: 0.8, bass: 0.6, sleigh: 0.8 } : { lead: 1.1, harp: 1, bass: 1, sleigh: 1.2 });
