@@ -36,6 +36,7 @@
     "flippers": ["the flippers", "flippers", "flipper", "fins"]
   },
   "screen": {
+    "episodes": "Or pick an episode",
     "title": "Santa's Toy Factory",
     "go": "Go",
     "space": "Space",

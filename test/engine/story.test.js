@@ -20,9 +20,24 @@ test("start: welcome, then the menu: Story on 1, the five workshops on 2 to 6", 
   assert.deepEqual(f.cats().slice(0, 3), ["welcome", "menu", "mail_intro"]);
   const menu = f.calls("showMenu")[0][0];
   assert.deepEqual(menu.map((m) => [m.key, m.id]), [["1", "story"], ["2", "mail"], ["3", "machine"], ["4", "wrap"], ["5", "sleigh"], ["6", "flight"]]);
-  assert.deepEqual(menu[1], { key: "2", id: "mail", label: "Label mail", hint: "Hint mail" });
+  assert.deepEqual(menu[0], { key: "1", id: "story", episode: false, label: "Label story", hint: "Hint story" });
+  assert.deepEqual(menu[1], { key: "2", id: "mail", episode: true, label: "Label mail", hint: "Hint mail" });
   assert.deepEqual(f.calls("showMenu")[1], [null]);
   assert.deepEqual(MODE_KEYS, Object.fromEntries(menu.map((m) => [m.id, m.key])));
+});
+
+test("an episode starts the Story at that workshop and chains on to the end", T, async () => {
+  const f = await play({ script: [bot({ menu: "4", episode: true, stopAfter: "bye" })] });
+  const scenes = f.calls("goTo").map(([id]) => id);
+  assert.deepEqual(scenes, ["wrap", "sleigh", "flight", "finale"]);
+  const trays = f.log.filter((e) => e.name === "factory.setStory" && e.args[0]);
+  assert.deepEqual(trays[1].args[0], { letter: true, badges: ["stamp", "bolt"] }); // what the earlier workshops gave him
+  assert.ok(f.cats().includes("story_earned")); // the finale is the Story's
+});
+
+test("the first episode is the whole Story from its first workshop's scene on", T, async () => {
+  const f = await play({ script: [bot({ menu: "2", episode: true, stopAfter: "bye" })] });
+  assert.deepEqual(f.calls("goTo").map(([id]) => id), ["mail", "machine", "wrap", "sleigh", "flight", "finale"]);
 });
 
 test("start after a title screen: no welcome line", T, async () => {

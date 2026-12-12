@@ -23,7 +23,7 @@
   "situations": {
     "title": "O ecrã de entrada está visível, o jogo ainda não começou: as crianças estão a instalar-se. É a noite de Natal e o trenó parte à meia-noite. Diz uma só frase curta: apresenta-te com um pouco de orgulho, ou conta uma pequena trapalhada do Micro Duck, diferente de cada vez. Por vezes, lembra que é preciso carregar em Go para começar.",
     "welcome": "As crianças acabam de chegar: são os teus duendes de hoje. Recebe-as com alegria e um pouco de orgulho de chefe: estavas à espera de reforços.",
-    "menu": "O menu está visível: cada oficina tem um número, para escolher no teclado ou no ecrã. O um é a história: a fábrica toda, por ordem.",
+    "menu": "O menu está visível: a história, a fábrica toda por ordem, ou um episódio à escolha, para tocar no ecrã. Um episódio começa nessa oficina e segue sozinho até ao fim.",
     "idle": "Ninguém joga há algum tempo. Faz um pequeno lembrete alegre, sem censura: brinca contigo mesmo ou com a fábrica, nunca com as crianças.",
     "back_to_title": "Ninguém jogou durante três lembretes: o jogo volta ao ecrã de entrada e já não estás a ouvir. Para voltar, é preciso carregar em Go.",
     "turn": "É a vez de outro duende jogar.",

@@ -92,6 +92,7 @@
     "flippers": ["las aletas", "aletas", "aleta"]
   },
   "screen": {
+    "episodes": "O elige un episodio",
     "title": "La Fábrica de Juguetes de Papá Noel",
     "go": "Go",
     "space": "Espacio",

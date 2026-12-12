@@ -49,7 +49,7 @@ Every game is played with **three picks** and **Go**. The picks are `red`, `gree
 |---|---|---|---|
 | pick | the letter of the colour in the language pack (`r` `v` `j` in French); also `←` `↓` `→` (in the flight, `←` and `→` move the sleigh one lane) | the big button, or the bag / hopper / roll / chimney itself | the colour, the seal or the place said aloud |
 | go | Space | the big Go button | the magic word of the pack (`go`, its first word: « abracadabra »), or one of its other words |
-| mode | `1`…`7` on the menu | a card of the menu | the name of the game |
+| mode | a card of the menu (the keys `1`…`7` still answer, none is shown) | a card of the menu | the name of the game |
 | menu | Escape (on the menu: back to the title screen) | | |
 | settings | Tab on the title screen | the gear | |
 | talk | `p` held (30 s at most) | | |
@@ -154,7 +154,7 @@ its Promise resolves. None rejects.
 | `goTo(sceneId)` → | the camera rides to that scene (2 to 4 s); the scene's music starts (`sound.music.play(scenes[id].music)`) |
 | `reset()` → | clears the current scene's props (letters, parts, presents) and the HUD, keeps the camera where it is |
 | `showTitle(on)` | title screen over the `outside` scene: the name of the game and the Go button |
-| `showMenu(modes \| null)` | full-screen menu `[{ key, id, label, hint }]` |
+| `showMenu(modes \| null)` | full-screen menu `[{ key, id, episode, label, hint }]`: the Story card, then one episode card per workshop (`episode: true`), no number shown. An episode starts the Story at that workshop and chains on to the end |
 | `setMode({ id, label } \| null)` | banner of the current game |
 | `setPicks(ids \| null)` | which pick buttons are offered now (`["red","green","yellow"]`, a subset, or `null` for none); each shows its colour, seal and key |
 | `flashPick(id, kind)` | `kind`: `"hint"`, `"ok"`, `"bad"`; lights the button and the matching object of the scene |

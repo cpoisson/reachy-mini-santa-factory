@@ -36,6 +36,7 @@
     "flippers": ["die Flossen", "Flossen", "Flosse", "Schwimmflossen"]
   },
   "screen": {
+    "episodes": "Oder such dir eine Folge aus",
     "title": "Die Spielzeugfabrik des Weihnachtsmanns",
     "go": "Go",
     "space": "Leertaste",

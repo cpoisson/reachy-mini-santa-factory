@@ -49,7 +49,10 @@ export const PICK = (id) => ({ type: "pick", id });
 export const GO = { type: "go" };
 export const PULL = (power = 1) => ({ type: "pull", power });
 export const MENU = { type: "menu" };
-export const MODE = (key) => ({ type: "mode", key });
+// A workshop key plays that workshop alone (`alone`: the old solo loop most tests are written for);
+// EPISODE is what the menu now sends: the Story started at that workshop.
+export const MODE = (key) => (key === "1" ? { type: "mode", key } : { type: "mode", key, alone: true });
+export const EPISODE = (key) => ({ type: "mode", key });
 export const WAIT = (ms) => ({ wait: ms });
 export const ABORT = { abort: true };
 
@@ -146,7 +149,7 @@ export function flightTarget(s, t) {
  * input instead (a mistake); `stopAfter` is a category: once it has been said, the bot ends the run
  * at the next wait (the signal aborts). `silent(sim, right)`: true lets the time pass instead.
  */
-export function bot({ menu = null, stopAfter = null, wrong = null, silent = null, choose = null, place = null } = {}) {
+export function bot({ menu = null, episode = false, stopAfter = null, wrong = null, silent = null, choose = null, place = null } = {}) {
   let chose = false;
   return (sim) => {
     const s = sim.state;
@@ -154,7 +157,7 @@ export function bot({ menu = null, stopAfter = null, wrong = null, silent = null
     if (s.menu) {
       if (!menu || chose) return ABORT; // the game is over, back on the menu
       chose = true;
-      return MODE(menu);
+      return episode ? EPISODE(menu) : MODE(menu);
     }
     let right;
     if (s.flying && s.picks) {

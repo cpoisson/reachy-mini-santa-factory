@@ -16,10 +16,10 @@
     "Bonjour à tous. Je suis le chef d'atelier. Oui, le célèbre."
   ],
   "menu": [
-    "Choisissez un atelier. Appuyez sur son numéro, je m'occupe du reste.",
-    "Voici les ateliers. Un numéro, et on y va.",
-    "Choisissez un atelier sur l'écran. Le un, c'est toute l'histoire.",
-    "Chaque atelier a son numéro. Le un, c'est la grande visite. Guidée par moi."
+    "Choisissez l'histoire, ou un épisode. Je m'occupe du reste.",
+    "Voici l'histoire et les épisodes. Un seul choix, et on y va.",
+    "L'histoire commence au début. Un épisode commence où vous voulez.",
+    "Chaque épisode continue tout seul jusqu'à la fin. Guidé par moi."
   ],
   "idle": [
     "Les cheminées fument doucement. La fabrique attend vos cadeaux.",

@@ -23,7 +23,7 @@
   "situations": {
     "title": "L'écran d'accueil est affiché, le jeu n'a pas commencé : les enfants s'installent. C'est le soir de Noël et le traîneau part à minuit. Dis une seule phrase courte : présente-toi avec un brin de fierté, ou raconte une petite bêtise de Micro Duck, différente à chaque fois. Parfois, rappelle qu'il faut appuyer sur Go pour commencer.",
     "welcome": "Les enfants viennent d'arriver : ce sont tes lutins pour aujourd'hui. Accueille-les avec joie et un brin de fierté de chef : tu attendais du renfort.",
-    "menu": "Le menu est affiché : chaque atelier a un numéro, à choisir au clavier ou sur l'écran. Le un, c'est l'histoire : toute la fabrique, dans l'ordre.",
+    "menu": "Le menu est affiché : l'histoire, toute la fabrique dans l'ordre, ou un épisode au choix, à toucher sur l'écran. Un épisode commence à cet atelier et continue tout seul jusqu'à la fin.",
     "idle": "Personne n'a joué depuis un moment. Fais un petit rappel joyeux, sans reproche : plaisante sur toi-même ou sur la fabrique, jamais sur les enfants.",
     "back_to_title": "Personne n'a joué depuis trois rappels : le jeu retourne à l'écran d'accueil et tu n'écoutes plus. Pour revenir, il faut appuyer sur Go.",
     "turn": "C'est au tour d'un autre lutin de jouer.",

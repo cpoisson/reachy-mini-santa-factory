@@ -155,8 +155,8 @@ export function createHud(root, { picks, T, onInput }) {
     }, 380);
   }
 
-  // The menu: the Story is a big open storybook on the left; the five workshops hang as baubles
-  // from a garland on the right, each with its icon, its name and its key.
+  // The menu: the Story is a big open storybook on the left; the five episodes hang as baubles
+  // from a garland on the right, each with its icon and its name. No number: a click, or a word.
   const BAUBLE = ["#d8343a", "#2e9a55", "#e0a12a", "#3a6fc4", "#9b3fb0"];
   // a long name goes on two lines, cut at the space nearest its middle, so that the tags of a
   // row never meet (German, Spanish and Portuguese names are the longest)
@@ -186,11 +186,11 @@ export function createHud(root, { picks, T, onInput }) {
     const label = String(story.label ?? story.id ?? "");
     const longest = Math.max(4, ...label.split(/\s+/).map((w) => w.length));
     book.style.setProperty("--len", String(longest));
-    book.innerHTML = `<span class="f-book"><span class="f-book-page f-book-art"><img src="${STORY_PICTURE}" alt=""></span><span class="f-book-page f-book-text"><span class="f-book-title">${esc(label)}</span>${story.hint ? `<span class="f-book-hint">${esc(story.hint)}</span>` : ""}<span class="keycap">${esc(keyOf(story, storyAt))}</span></span></span><span class="f-book-ribbon"></span>`;
+    book.innerHTML = `<span class="f-book"><span class="f-book-page f-book-art"><img src="${STORY_PICTURE}" alt=""></span><span class="f-book-page f-book-text"><span class="f-book-title">${esc(label)}</span>${story.hint ? `<span class="f-book-hint">${esc(story.hint)}</span>` : ""}</span></span><span class="f-book-ribbon"></span>`;
     book.addEventListener("click", choose(story, storyAt));
 
     const tree = el("div", "f-shops");
-    tree.innerHTML = `<svg class="f-shops-garland" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M-4 4 Q50 28 104 4" /><path class="f-needles" d="M-4 4 Q50 28 104 4" /></svg>`;
+    tree.innerHTML = `<svg class="f-shops-garland" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M-4 4 Q50 28 104 4" /><path class="f-needles" d="M-4 4 Q50 28 104 4" /></svg><span class="f-shops-title">${esc(T("episodes", "Un épisode"))}</span>`;
     rest.forEach((m, j) => {
       const i = items.indexOf(m);
       const b = el("button", "f-shop");
@@ -201,7 +201,7 @@ export function createHud(root, { picks, T, onInput }) {
       // hang it from the garland: its curve (viewBox 100x20 over (W + 6)u x 8u, from -3u) at this x
       const W = 80, t = (((j + 0.5) * W) / rest.length / ((W + 6) / 100) + 3 / ((W + 6) / 100) + 4) / 108;
       b.style.setProperty("--top", String(((4 + 48 * t * (1 - t)) * 0.4 - 0.5).toFixed(2)));
-      b.innerHTML = `<span class="f-shop-string"></span><span class="f-shop-ball"><span class="f-shop-cap"></span>${workshopIcons[m.id] ?? ""}</span><span class="f-shop-tag"><span class="keycap">${esc(keyOf(m, i))}</span><span class="f-shop-name">${tagLines(String(m.label ?? m.id ?? ""))}</span></span>`;
+      b.innerHTML = `<span class="f-shop-string"></span><span class="f-shop-ball"><span class="f-shop-cap"></span>${workshopIcons[m.id] ?? ""}</span><span class="f-shop-tag"><span class="f-shop-name">${tagLines(String(m.label ?? m.id ?? ""))}</span></span>`;
       b.addEventListener("click", choose(m, i));
       tree.append(b);
     });

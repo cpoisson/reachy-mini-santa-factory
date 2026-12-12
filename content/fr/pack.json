@@ -36,6 +36,7 @@
     "flippers": ["les palmes", "palmes", "palme", "nageoires"]
   },
   "screen": {
+    "episodes": "Ou choisis un épisode",
     "title": "La Fabrique à jouets du Père Noël",
     "go": "Go",
     "space": "Espace",
