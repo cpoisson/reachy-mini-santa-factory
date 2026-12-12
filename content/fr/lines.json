@@ -415,16 +415,6 @@
     "La guirlande du traîneau compte ses étoiles : {nombre}.",
     "Et les étoiles attrapées : {nombre}. Le ciel est jaloux."
   ],
-  "wish_ask": [
-    "Avant la fête, dis-moi. De quel cadeau tu rêves ?",
-    "Petit secret de lutin. Quel jouet te ferait plaisir sous le sapin ?",
-    "Le Père Noël t'écoute. Qu'est-ce qui te ferait plaisir à Noël ?"
-  ],
-  "wish_nothing": [
-    "Ton vœu est à toi. Tu peux le garder secret.",
-    "Je n'ai pas bien entendu. Mes antennes rêvassaient. Garde-le dans ton cœur.",
-    "Chut. On peut aussi faire un vœu tout bas."
-  ],
   "photo": [
     "Photo de famille. On se serre. Les canards aussi.",
     "Tout le monde sur la photo. On se serre, et on sourit.",

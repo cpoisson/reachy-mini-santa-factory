@@ -70,8 +70,6 @@
   "flight_pass": { "emotion": "understanding1" },
   "flight_done": { "emotion": "success2", "info": true, "gesture": true },
   "flight_stars": { "emotion": "proud2", "info": true },
-  "wish_ask": { "emotion": "loving1" },
-  "wish_nothing": { "emotion": "understanding1" },
   "photo": { "emotion": "enthusiastic1", "info": true },
   "photo_smile": { "emotion": "enthusiastic1", "info": true },
   "merry_christmas": { "emotion": "dance1", "gesture": true },

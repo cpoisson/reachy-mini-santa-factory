@@ -415,16 +415,6 @@
     "Die Girlande des Schlittens zählt ihre Sterne: {nombre}.",
     "Und die gefangenen Sterne: {nombre}. Der Himmel ist neidisch."
   ],
-  "wish_ask": [
-    "Vor dem Fest sag mir eins. Welches Geschenk wünschst du dir am meisten?",
-    "Kleines Wichtel-Geheimnis. Welches Spielzeug möchtest du unterm Baum finden?",
-    "Der Weihnachtsmann hört zu. Ich auch, ganz leise. Was ist dein Traumgeschenk?"
-  ],
-  "wish_nothing": [
-    "Dein Wunsch bleibt ein Geheimnis. Der Weihnachtsmann hat ihn bestimmt gehört.",
-    "Ich habe nicht gut gehört. Meine Antennen haben geträumt. Behalte ihn in deinem Herzen.",
-    "Pst, ein stiller Wunsch. Das sind die zauberhaftesten."
-  ],
   "photo": [
     "Familienfoto. Rückt schön zusammen. Ja, die Enten auch.",
     "Alle aufs Foto. Zusammenrücken, und lächeln.",

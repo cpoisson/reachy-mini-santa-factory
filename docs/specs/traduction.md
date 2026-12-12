@@ -76,8 +76,7 @@ enfants de quatre à dix ans :
 - au plus un point d'exclamation ;
 - pas de chiffres (écrire les nombres en lettres), pas d'abréviations, pas de parenthèses ni de
   crochets, pas de points de suspension, pas d'émojis, pas de mots en capitales ;
-- pas de question : personne ne peut répondre. Seule exception : `wish_ask`, qui doit finir par une
-  question ;
+- pas de question : personne ne peut répondre ;
 - au moins trois variantes par catégorie, cinq pour `mail_good`, `mail_bad`, `machine_good`,
   `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `idle` et `turn` ;
 - les noms de jouets se composent de leurs pièces (`toyNames`) et gardent leur article (« un ours à

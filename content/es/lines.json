@@ -415,16 +415,6 @@
     "La guirnalda del trineo cuenta sus estrellas: {nombre}.",
     "Y las estrellas atrapadas: {nombre}. El cielo tiene envidia."
   ],
-  "wish_ask": [
-    "Antes de la fiesta, dime. ¿Qué regalo sueñas con tener?",
-    "Secreto de duende. ¿Qué juguete te gustaría encontrar bajo el árbol?",
-    "Papá Noel escucha. Yo también, calladito. ¿Cuál es tu regalo soñado?"
-  ],
-  "wish_nothing": [
-    "Tu deseo es un secreto. Seguro que Papá Noel lo oyó.",
-    "No oí bien. Mis antenas estaban soñando. Guárdalo en el corazón.",
-    "Chist, un deseo en silencio. Son los más mágicos."
-  ],
   "photo": [
     "Foto de familia. Júntense bien. Sí, los patos también.",
     "Todos en la foto. Bien juntitos, y a sonreír.",

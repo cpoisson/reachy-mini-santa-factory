@@ -245,7 +245,6 @@ test("an aborted signal resolves runGame, wherever the game waits", T, async () 
       factoryOptions: { hang: ["goTo"] },
     },
     "in the title screen": { title: true, script: [MENU], noise: [{ on: "title", abort: true }] },
-    "in the microphone": { script: [bot({ menu: "1" })], listens: [true], noise: [{ on: "say", match: /^wish_ask/, abort: true }] },
   };
   for (const [name, options] of Object.entries(cases)) {
     await play(options); // play() fails when runGame does not return

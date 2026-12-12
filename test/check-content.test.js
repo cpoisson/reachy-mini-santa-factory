@@ -68,12 +68,11 @@ test("an incomplete language pack gets the list of what is missing or wrong", ()
   found(/catégorie « machine_toy » variante 2: placeholder « \{jouet\} » manquant/);
 });
 
-test("lines: words are counted with the longest toy name, and only wish_ask asks", () => {
+test("lines: words are counted with the longest toy name, and no line asks", () => {
   // the longest French toy is six words ("un dragon à rayures à roulettes")
   has(broken((f) => { f.pack.toyNames.parts.head.red = "un ours (brun)"; }), /pièce « toyNames\.parts\.head\.red »: parenthèse/);
   has(broken((f) => { f.pack.toyNames.toy = { red: "{head} {body} {feet}", green: "{head} {body} {feet}" }; }), /« toyNames\.toy\.yellow » manquant/);
   has(broken((f) => { f.lines.machine_toy[0] = "Et voilà {jouet}, tout beau, tout neuf, tout brillant, tout doux."; }), /machine_toy » variante 1: 16 mots/);
-  has(broken((f) => { f.lines.wish_ask[0] = "Dis-moi ton cadeau de rêve."; }), /wish_ask » variante 1: la réplique doit finir par une question/);
   has(broken((f) => { f.lines.idle[0] = "Tu es là ?"; }), /idle » variante 1: question interdite/);
   has(broken((f) => { f.lines.bye[0] = "Au revoir, les LUTINS."; }), /mot en capitales « LUTINS. »/);
   has(broken((f) => { f.lines.bye[0] = "Au revoir (les lutins)."; }), /parenthèse ou crochet interdit/);
