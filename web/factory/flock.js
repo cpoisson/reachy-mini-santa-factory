@@ -9,7 +9,7 @@
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { createDuck } from "./duck.js";
+import { createDuck, isJaw } from "./duck.js";
 import { loadDuck } from "./models.js";
 import { mat, mesh, group, G, white, addRim } from "./mats.js";
 
@@ -32,21 +32,24 @@ let template = null;
 const loadTemplate = () => (template ??= loadDuck().then((m) => (m ? bake(m) : null)).catch(() => null));
 
 // Same colours as Micro Duck (duck.js): the light greys of the printed shell are the paint, the
-// other greys become warm charcoals, the coloured parts keep their colour.
+// other greys become warm charcoals, the coloured parts keep their colour. The beak (the lower
+// shell of the head, duck.js) stays a mesh of its own, so that it can open when they sing.
 function bake(model) {
   const hsl = {}, c = new THREE.Color();
+  model.group.updateMatrixWorld(true);
   const bodies = [];
   model.group.traverse((o) => {
     if (!o.isMesh) bodies.push(o);
   });
   for (const body of bodies) {
-    const parts = { paint: [], rest: [] };
+    const parts = { paint: [], rest: [], jaw: [] };
+    const head = body.userData?.joint === "head_roll" ? new THREE.Box3().setFromObject(body) : null;
     for (const child of body.children) {
       if (!child.isMesh) continue;
       c.copy(child.material.color).getHSL(hsl);
-      let kind = "rest";
+      let kind = head && isJaw(new THREE.Box3().setFromObject(child), head) ? "jaw" : "rest";
       if (hsl.s < 0.18) {
-        if (hsl.l > 0.6) {
+        if (hsl.l > 0.6 && kind !== "jaw") {
           kind = "paint";
           c.setRGB(1, 1, 1);
         } else c.set(hsl.l > 0.4 ? "#c9b69c" : hsl.l > 0.22 ? "#6e5f55" : "#3a302c");
@@ -62,7 +65,7 @@ function bake(model) {
       g.setAttribute("color", new THREE.BufferAttribute(col, 3));
       parts[kind].push({ child, g });
     }
-    for (const kind of ["paint", "rest"]) {
+    for (const kind of ["paint", "rest", "jaw"]) {
       const list = parts[kind];
       if (!list.length) continue;
       const indexed = list.every((p) => p.g.index);

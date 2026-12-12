@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseMidi, ensemble, PARTS } from "../web/factory/chorale/midi.js";
 import { seat, singer, hash, render, lineCursor, duration } from "../web/factory/chorale/voice.js";
-import { buildMidi, BPM } from "../scripts/build-choir-midi.mjs";
+import { buildMidi, BPM, TUTTI } from "../scripts/build-choir-midi.mjs";
 
 const FILE = new URL("../web/assets/choir-les-anges.mid", import.meta.url);
 const bytes = readFileSync(FILE);
@@ -25,6 +25,24 @@ test("the carol: four parts in the ducks' ranges, one tempo, the same length, un
     assert.equal(notes.at(-1).start + notes.at(-1).beats, score.beats, part);
   }
   assert.ok(duration(score) > 30 && duration(score) < 60);
+});
+
+test("the carol opens with a solo: the soprano line alone, then the whole choir from the tutti", () => {
+  const first = (part) => Math.min(...score.notes.filter((n) => n.part === part).map((n) => n.start));
+  assert.equal(first("soprano"), 0);
+  for (const part of ["alto", "tenor", "bass"]) assert.equal(first(part), TUTTI, part);
+  // the choir answers with the tune the soloist sang
+  const tune = (from) => score.notes.filter((n) => n.part === "soprano" && n.start >= from && n.start < from + TUTTI).map((n) => [n.start - from, n.midi, n.beats]);
+  assert.deepEqual(tune(TUTTI), tune(0));
+});
+
+test("a singer with its own notes sings those, not its part's", () => {
+  const solo = [{ part: "soprano", start: 0, beats: 1, midi: 72, level: 0.8 }];
+  const s = singer(hash("solo"), "bass", 0);
+  const quiet = render(score, [{ ...s, notes: [] }], { sr: 8000, room: 0, tailS: 0 });
+  assert.ok(quiet.every((v) => v === 0));
+  const one = render({ ...score, notes: solo, beats: 1 }, [{ ...s, notes: solo }], { sr: 8000, room: 0, tailS: 0.2 });
+  assert.ok(one.some((v) => Math.abs(v) > 0.1));
 });
 
 // a small file: tracks in any order, `[name, [[startTick, endTick, pitch, velocity]]]`

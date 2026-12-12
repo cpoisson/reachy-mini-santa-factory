@@ -6,7 +6,8 @@
 // Version 2.0 (see LICENSE-APACHE in this folder). This file is a modified version: rewritten in
 // JavaScript; its own seeded random (so a seed is not the same duck as on the robots); the voice
 // rendered offline into a buffer that Web Audio plays; no speaker rolloff (a screen's speakers are
-// full range); vowels are always "ah" (a MIDI file has none); more ducks than parts sing in groups.
+// full range); vowels are always "ah" (a MIDI file has none); more ducks than parts sing in groups;
+// a singer can sing a line of its own (a solo, then its part).
 //
 // What is kept, and why (from the original's notes):
 // - The note is absolute (A4 = 440 Hz, equal temperament): four ducks in their own tunings would
@@ -108,7 +109,10 @@ export function seat(registers) {
   return out;
 }
 
-/** One singer: its part, its personality, and the spread it brings (a few cents, a few ms). */
+/**
+ * One singer: its part, its personality, and the spread it brings (a few cents, a few ms). A
+ * singer may be given its own `notes` (a solo, then its part): it sings those instead of its part's.
+ */
 export function singer(seed, part, rank = 0) {
   const r = variantRng(seed, "chorale-seat", rank);
   return { part, p: personality(seed), seed, detuneCents: r.uniform(-5, 5), onsetS: r.uniform(-0.015, 0.015) };
@@ -171,7 +175,7 @@ export const TAU = { level: LEVEL_TAU_S, open: OPEN_TAU_S };
 function* sing(score, s, sr, total) {
   const p = s.p;
   const out = new Float32Array(total);
-  const notes = score.notes.filter((n) => n.part === s.part);
+  const notes = s.notes ?? score.notes.filter((n) => n.part === s.part);
   if (!notes.length) return out;
   const cursor = lineCursor(notes, score.bpm);
   const detune = 2 ** (s.detuneCents / 1200);

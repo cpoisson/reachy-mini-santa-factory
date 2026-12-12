@@ -16,7 +16,8 @@
 // parcel). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
 // next play() and resolve after one cycle; the others resolve when they end, back to idle.
 // sing: the choir (chorale/); sing(state) gives what the beak and head do now, { open (0..1, the
-// beak, already at the note's level), reach (0..1, how high in his part), beat (0..1, a nod on the
+// beak, already at the note's level: on the real duck the lower shell of his head opens, hinged at
+// the back), reach (0..1, how high in his part), beat (0..1, a nod on the
 // beat), sway (-1..1) }, or null.
 
 import * as THREE from "three";
@@ -27,6 +28,17 @@ import { christmasHat } from "./hats.js";
 // The mystery letter of the Story, held in his beak by its top edge: a small card, its face (the
 // duck-foot seal) turned up towards the cameras, which look down on him, and hanging below his eye,
 // in front of his scarf. `grip`: how much of it is inside the beak.
+/**
+ * Whether a part of the real duck's head (its box, in the model's frame) is his beak: the lower
+ * shell and its chin plate, as wide as the head and below its middle. The upper shell, the face
+ * with the eye and the parts inside are not.
+ */
+export function isJaw(box, head) {
+  const w = head.max.x - head.min.x, h = head.max.y - head.min.y;
+  return box.max.x - box.min.x > 0.8 * w && box.max.y < head.min.y + 0.55 * h;
+}
+const JAW_OPEN = 0.3; // radians, the beak wide open
+
 export const BEAK_LETTER = { w: 0.74, h: 0.52, d: 0.02, tilt: -0.62, roll: 0.12, grip: 0.05 };
 /** Puts `obj` (a box of BEAK_LETTER's size, or any child) in his beak: it follows every head move. */
 export function holdInBeak(duck, obj) {
@@ -78,9 +90,6 @@ export function createDuck(opts = {}) {
   const holdAt = group(crown, { p: [0, -0.06, 0.38], name: "duck-beak" });
   mesh(G.sphere(12), orange, { p: [0, 0.02, 0.06], s: [0.17, 0.05, 0.14], parent: beak });
   const jaw = mesh(G.sphere(12), orange, { p: [0, -0.04, 0.04], s: [0.14, 0.04, 0.11], parent: beak });
-  // the real duck's open beak when he sings: dark, at the seam under his eye (placed with the model)
-  const mouth = mesh(G.sphere(14), mat("#2a0d12", { roughness: 1 }), { s: [0.22, 0.01, 0.05], parent: crown, shadow: false });
-  mouth.visible = false;
   let voice = null;
   // elf hat: a soft green Christmas hat flopping to the side, a white fur band, a pompom
   const HAT_REST = { p: new THREE.Vector3(0, 0.22, -0.02), r: new THREE.Euler(-0.25, 0, 0.12) };
@@ -267,8 +276,6 @@ export function createDuck(opts = {}) {
     const up = real ? real.lift() : 0;
     shadow.scale.set(1.5 - up * 0.6, 1.3 - up * 0.5, 1);
     if (real) real.pose(mode, e, clock);
-    mouth.visible = !!real && mode === "sing" && (voice?.open ?? 0) > 0.03;
-    if (mouth.visible) mouth.scale.y = 0.02 + 0.12 * voice.open;
     else {
       blink.update(dt);
       pose(PRIMITIVE[mode] ?? mode, e);
@@ -304,7 +311,6 @@ export function createDuck(opts = {}) {
     .then((model) => {
       if (!model) return;
       real = realDuck(model, crown, scarf, holdAt, opts.seed, () => voice);
-      mouth.position.set(0, -0.2, 0.6);
       real.setSkates(skatesOn);
       root.add(real.group);
       hop.visible = false;
@@ -405,6 +411,24 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null
   // with one round eye in the middle of its front (y −0.12…0.19); the seam of its lower shell, at
   // the front under the eye, is his mouth. Measured on the GLB, as the hat's top of the head.
   holdAt.position.set(0, -0.2, 0.55);
+  // the beak that sings: the lower shell (and its chin plate), on a hinge at the back of the seam
+  const jawParts = J.head_roll.children.filter((c) => c.isMesh && (c.userData.flock ? c.userData.flock === "jaw" : isJaw(new THREE.Box3().setFromObject(c), headBox)));
+  let jaw = null;
+  if (jawParts.length) {
+    const jb = new THREE.Box3();
+    for (const c of jawParts) jb.expandByObject(c);
+    const hinge = anchor(J.head_roll, new THREE.Vector3(headCentre.x, jb.max.y - 0.004, jb.min.z + 0.006), 1);
+    for (const c of jawParts) hinge.attach(c);
+    // a pink tongue in the lower shell: the open beak reads as a mouth, not as the servos inside
+    const d = jb.max.z - jb.min.z, w = jb.max.x - jb.min.x;
+    mesh(roundedBox(w * 0.7, 0.008, d * 0.55, 0.004), mat("#e0607a", { roughness: 0.55 }), { p: [0, -0.007, d * 0.55], parent: hinge, shadow: false });
+    jaw = { hinge, rest: hinge.quaternion.clone(), q: new THREE.Quaternion(), x: new THREE.Vector3(1, 0, 0) };
+  }
+  // 0 shut, 1 wide open: the front drops (about the model's x, his left)
+  function beak(k) {
+    if (!jaw) return;
+    jaw.hinge.quaternion.copy(jaw.rest).multiply(jaw.q.setFromAxisAngle(jaw.x, JAW_OPEN * Math.max(0, Math.min(1, k))));
+  }
   // a red scarf round the bottom of the neck, its tail flying behind
   const neck = ownBox(J.neck_pitch);
   const nc = neck.getCenter(new THREE.Vector3());
@@ -506,6 +530,7 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null
   }
 
   function pose(m, t, clock) {
+    beak(0);
     hop.position.set(0, 0, 0);
     hop.rotation.set(0, 0, 0);
     hop.scale.setScalar(1);
@@ -685,6 +710,7 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null
         P.neck = -0.16 * open - 0.08 * reach + 0.06 * beat;
         P.hroll = -0.12 * sway;
         stand(P);
+        beak(open);
         break;
       }
       case "quack": {
@@ -695,6 +721,7 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null
         leg(1, 0, 0.15 * (1 - env), 0.1 * env);
         leg(-1, 0, 0.15 * (1 - env), 0.1 * env);
         look(-0.38 * env, shake * 0.08, shake * 0.14, 0.12 * env);
+        beak(env * (0.6 + 0.4 * Math.abs(Math.sin(t * 18)))); // two quick snaps
         break;
       }
     }
