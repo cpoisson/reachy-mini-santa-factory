@@ -2,7 +2,7 @@
 //!
 //! Reachy Mini, the foreman, at his desk on Christmas Eve: the room lights up and he wakes; the
 //! camera dives into his TV, where the game plays: Micro Duck's slide on the rink, the five
-//! workshops (cutting back to Reachy reacting), the launch (the doors open, the elastic, the
+//! workshops, the launch (the doors open, the elastic, the
 //! sleigh flies on the release), the ten ducks, the hug and the photo, the duck choir (the solo,
 //! then everyone); the end card is Reachy beside his TV.
 //!

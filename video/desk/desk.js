@@ -640,22 +640,22 @@ async function reachy() {
     const c = src.color.clone();
     o.userData.src = "#" + c.getHexString() + (src.opacity < 1 ? "/" + src.opacity : "");
     const part = inBody(o);
-    // satin injection-moulded plastic, in the model's own colours with the darks pushed down so
-    // the parts read: the white shells warm and satin, the base and the glasses' frames charcoal,
-    // the lenses dark glass, the antennas' mounts grey
+    // matte, as the rest of the set (the game's soft toy look): the model's own colours with the
+    // darks pushed down so the parts read: the white shells warm, the base and the glasses' frames
+    // charcoal, the lenses dark, the antennas' mounts grey; no gloss, no strong highlight
     const hex = o.userData.src.slice(1, 7);
     const white = (o.userData.white = c.r > 0.99 && c.g > 0.99 && part === "body");
     const LOOK = {
-      "7a7a7a": ["#1c1e23", 0.32, 0.8], // the glasses' frame, round both lenses, and the bridge
-      "585858": ["#2b2e35", 0.35, 0.7], // the ring inside each frame
-      "bbbbbb": ["#3a3f48", 0.25, 1.0], // the lens's own face, behind the glass
-      "959595": ["#45484f", 0.55, 0.3], // the base and the dark inner parts
-      "8c9195": ["#5a5f66", 0.5, 0.3],
-      "b1b7bc": ["#8d939a", 0.4, 0.4],
+      "7a7a7a": ["#1c1e23", 0.75, 0], // the glasses' frame, round both lenses, and the bridge
+      "585858": ["#2b2e35", 0.75, 0], // the ring inside each frame
+      "bbbbbb": ["#3a3f48", 0.6, 0], // the lens's own face, behind the glass
+      "959595": ["#45484f", 0.85, 0], // the base and the dark inner parts
+      "8c9195": ["#5a5f66", 0.85, 0],
+      "b1b7bc": ["#8d939a", 0.85, 0],
     };
-    let [col, rough, coat] = LOOK[hex] ?? [c, 0.5, 0.25];
-    if (white) [col, rough, coat] = ["#e9e4da", 0.5, 0.45];
-    if (part === "antenna" && (hex === "ffffff" || hex === "dce2e7")) [col, rough, coat] = [hex === "ffffff" ? "#7c8189" : "#9aa0a7", 0.4, 0.5];
+    let [col, rough, coat] = LOOK[hex] ?? [c, 0.85, 0];
+    if (white) [col, rough, coat] = ["#e9e4da", 0.85, 0];
+    if (part === "antenna" && (hex === "ffffff" || hex === "dce2e7")) [col, rough, coat] = [hex === "ffffff" ? "#7c8189" : "#9aa0a7", 0.75, 0];
     const m = new THREE.MeshPhysicalMaterial({
       color: col,
       roughness: rough,
@@ -665,20 +665,20 @@ async function reachy() {
       opacity: src.opacity,
       side: THREE.DoubleSide,
     });
-    if (src.opacity < 1) Object.assign(m, { color: new THREE.Color("#c8d4e0"), opacity: 0.22, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false });
+    // the lenses' glass: soft, a faint sheen, no mirror highlight
+    if (src.opacity < 1) Object.assign(m, { color: new THREE.Color("#b8c4d0"), opacity: 0.16, roughness: 0.45, clearcoat: 0, depthWrite: false });
     if (part === "antenna" && c.r < 0.05) m.color.set("#26262b");
-    addRim(m, white ? 0.22 : 0.5);
+    addRim(m, white ? 0.25 : 0.35); // the game's characters' soft rim
     // the faceted CAD mesh, shaded smoothly with its edges kept
     o.geometry = toCreasedNormals(o.geometry, Math.PI / 5);
     o.material = m;
     // the panel lines of the white shells: their sharp creases, drawn thin and dark
     if (white && o.geometry.attributes.position.count > 5000) {
-      const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, num("crease", 38)), new THREE.LineBasicMaterial({ color: "#5d5449", transparent: true, opacity: num("lines", 0.55) }));
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, num("crease", 38)), new THREE.LineBasicMaterial({ color: "#5d5449", transparent: true, opacity: num("lines", 0.35) }));
       e.raycast = () => {};
       o.add(e);
     }
     if ((params.get("hl") ?? "").split(",").includes(o.userData.src.slice(1, 7))) { m.color.set("#ff00ff"); m.emissive?.set("#550055"); }
-    if (o.geometry.attributes.position.count > 20) outline(o, part === "antenna" ? antInk : ink);
   }
   const root = group(scene, { p: REACHY_AT });
   root.add(r);
@@ -691,8 +691,8 @@ async function reachy() {
 
   // his antennas: a rod along each of the model's own, a little thicker than the real one,
   // so it reads on a phone, dark with a warm edge
-  const rodM = new THREE.MeshPhysicalMaterial({ color: "#1e1e24", roughness: 0.3, clearcoat: 0.6 });
-  addRim(rodM, 2);
+  const rodM = new THREE.MeshPhysicalMaterial({ color: "#1e1e24", roughness: 0.6 });
+  addRim(rodM, 1.2);
   for (const a of [J.left_antenna, J.right_antenna]) {
     const rod = a.children.find((c) => c.isMesh && c.material.color.r < 0.2 && c.geometry.attributes.position.count > 100);
     if (!rod) continue;
@@ -708,7 +708,6 @@ async function reachy() {
     const stick = mesh(geo, rodM, { parent: a });
     stick.position.copy(lo).add(hi).multiplyScalar(0.5);
     stick.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hi.clone().sub(lo).normalize());
-    outline(stick, antInk);
     info.rodLen = len;
   }
 
@@ -961,7 +960,6 @@ function fittedHat(head, shell, ants, ink) {
   const cloth = mat("#d22f38", { roughness: 0.8, rim: true });
   cloth.side = THREE.DoubleSide;
   const cone = mesh(g, cloth, { parent: hat });
-  outline(cone, ink);
   // the fur band: a soft tube laid along the brim, just outside it
   const loop = brim.map((p) => {
     const out = p.clone().sub(base).setY(0).normalize();
@@ -969,9 +967,7 @@ function fittedHat(head, shell, ants, ink) {
   });
   const fur = mat("#fbf7f0", { roughness: 0.95, rim: true });
   const band = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loop, true), 96, num("furR", 0.0058), 12, true), fur, { parent: hat });
-  outline(band, ink);
   const pom = mesh(G.sphere(16), fur, { p: spine.getPointAt(1).toArray(), s: 0.0095, parent: hat });
-  outline(pom, ink);
   head.attach(hat);
   return hat;
 }
@@ -988,13 +984,18 @@ function pose({ yaw = POSE.yaw, head = 0, nod = POSE.nod, tilt = POSE.tilt, antL
   h.position.copy(rest.p);
   h.quaternion.copy(rest.q);
   root.updateMatrixWorld(true);
+  // the head at the robot's standard rest height (the SDK's rest pose: the head frame 0.177 m over
+  // the base, level; the model's zero pose has it at 0.1496 m), and `lift` more, straight up
+  const upL = new THREE.Vector3(0, 1, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(h.parent.matrixWorld).invert()).normalize();
+  h.position.addScaledVector(upL, HEAD_UP + lift);
+  root.updateMatrixWorld(true);
   const hc = ownBox(h).getCenter(new THREE.Vector3());
   const up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0).applyQuaternion(root.quaternion), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(root.quaternion);
-  if (lift) h.position.y += lift; // the head rises out of the body (the Stewart platform), metres
   rotateAbout(h, hc, up, head);
   rotateAbout(h, hc, side, nod);
   rotateAbout(h, hc, fwd, tilt);
 }
+const HEAD_UP = num("headUp", 0.177 - 0.1496);
 const REACHY_AT = [num("rx", -0.3), 0, num("rz", 0.1)];
 const POSE = { body: num("body", 1.1), yaw: num("yaw", -0.2), antL: num("antL", -0.2), antR: num("antR", 0.2), nod: num("nod", -0.05), tilt: num("tilt", 0.08) };
 

@@ -1,11 +1,11 @@
-// Films the desk scenes of the promo (cut.mjs: wake, push1, react, proud, watch, card) frame by
+// Films the desk scenes of the promo (cut.mjs: wake, push1, watch, card) frame by
 // frame in headless Chrome, muted, at 1920x1080 and 30 fps, into footage/en/desk-<name>.mp4:
 //   node desk/film.mjs [name ...]          (from video/, after capture/shoot.mjs and voice/render.py)
 // Each frame sets the camera, the room's lights, the TV's picture (a frame of the game's own
 // footage, footage/en/<shot>.mp4) and Reachy's pose, then renders (desk.js, window.deskFrame).
 // Reachy is animated here by hand: the model only has its joints (yaw_body, the antennas), the head
 // is turned, nodded and tilted about its own middle. His antennas wiggle with the loudness of his
-// line (voice/out/<id>.wav, read, never played), spring up when he is proud, droop at an incident.
+// line (voice/out/<id>.wav, read, never played), and sway on their own.
 import { createServer } from "node:http";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
@@ -74,9 +74,9 @@ let TVCAM = null; // the camera at the end of a push: the screen fills the frame
 const cam = (c) => [...c.pos, ...c.look, c.fov];
 const camMix = (a, b, k) => [...lerp3(a.pos, b.pos, k), ...lerp3(a.look, b.look, k), lerp(a.fov, b.fov, k)];
 
-// his resting bearing: head up, antennas raised a little from the model's splay, the head risen
-// a few millimetres out of the body; a proud, cheerful foreman, never sagging
-const REST = { nod: -0.16, tilt: 0.06, ant: -0.1, lift: 0.004 };
+// his resting bearing: the robot's standard rest pose (the head at its rest height, desk.js, and
+// level), the antennas raised a little from the model's splay; a proud, cheerful foreman
+const REST = { nod: 0, tilt: 0.03, ant: -0.1, lift: 0 };
 // always alive: the antennas sway on their own, the head bobs and rocks a little
 function idle(g, p) {
   const s = (f, ph = 0) => Math.sin(2 * Math.PI * f * g + ph);
@@ -96,7 +96,7 @@ function talk(g, p) {
   p = idle(g, p);
   return { ...p, antL: p.antL + 0.16 * e * Math.sin(w), antR: p.antR + 0.16 * e * Math.sin(w + 2.2), nod: p.nod + 0.035 * e * Math.sin(2 * Math.PI * 1.9 * g) };
 }
-const LOOK_CAM = -0.2, LOOK_TV = 0.42; // the body's yaw: towards the camera, towards the TV
+const LOOK_CAM = -0.7, LOOK_TV = 0.42; // the body's yaw: towards the camera, towards the TV
 
 // the TV's picture at global second g, for a desk scene
 function tvAt(name, g, scene) {
@@ -121,33 +121,13 @@ const STATES = {
     const ant = lerp(0.95, REST.ant, clamp(spring(g, 1.1, 2.6, 5), -0.3, 1.35));
     let p = { yaw: lerp(LOOK_CAM + 0.15, LOOK_CAM, clamp(up)), nod: lerp(0.42, REST.nod, up), tilt: lerp(0.18, REST.tilt, clamp(up)), antL: ant, antR: ant, lift: REST.lift * clamp(up) };
     p = talk(g, p);
-    p.yaw = lerp(p.yaw, LOOK_TV, smooth(g, s.end - 0.55, s.end));
     const c = camMix({ ...WIDE, pos: [WIDE.pos[0] - 0.02, WIDE.pos[1] + 0.02, WIDE.pos[2] + 0.12] }, WIDE, smooth(g, 0, s.end));
     return { cam: c, room, tv: tvAt("wake", g, s), tvGlow: smooth(g, 1.3, 1.6), reachy: p };
   },
   push1(g, s) {
-    const k = smooth(g, s.at, s.end);
-    return { cam: camMix(WIDE, TVCAM, k * k), room: 1, tv: tvAt("push1", g, s), reachy: talk(g, { yaw: LOOK_TV }) };
-  },
-  react(g, s) {
-    const t = g - s.at;
-    // the crash on the TV: the antennas droop, the head tilts; then an aside to the camera
-    // a quick wince, then they spring back up, a little past their rest
-    const droop = t < 0.8 ? smooth(t, 0.0, 0.2) : 1 - spring(t, 0.8, 2.4, 5);
-    const turn = smooth(t, 0.4, 0.75);
-    const ant = REST.ant + 0.8 * droop;
-    const p = { yaw: lerp(LOOK_TV, LOOK_CAM, turn), nod: lerp(0.08, REST.nod, turn), tilt: REST.tilt + 0.14 * clamp(droop), antL: ant, antR: ant };
-    const c = camMix(CLOSE, { ...CLOSE, pos: [CLOSE.pos[0] + 0.01, CLOSE.pos[1] - 0.01, CLOSE.pos[2] - 0.08] }, smooth(g, s.at, s.end));
-    return { cam: c, room: 1, tv: tvAt("react", g, s), reachy: talk(g, p) };
-  },
-  proud(g, s) {
-    const t = g - s.at;
-    // proud: the antennas spring up straight, the head rises, a nod of approval
-    const sp = spring(t, 0.1, 2.2, 4);
-    const nod = Math.sin(clamp((t - 0.4) / 0.4) * Math.PI) * 0.14;
-    const p = { yaw: lerp(LOOK_TV, LOOK_CAM, smooth(t, 0, 0.3)), nod: REST.nod - 0.04 + nod, tilt: 0.02, antL: REST.ant - 0.14 * sp, antR: REST.ant - 0.14 * sp, lift: REST.lift + 0.005 * smooth(t, 0.05, 0.3) };
-    const c = camMix({ ...CLOSE, pos: [CLOSE.pos[0], CLOSE.pos[1] + 0.01, CLOSE.pos[2] - 0.04] }, { ...CLOSE, pos: [CLOSE.pos[0] - 0.02, CLOSE.pos[1] + 0.01, CLOSE.pos[2] - 0.12] }, smooth(g, s.at, s.end));
-    return { cam: c, room: 1, tv: tvAt("proud", g, s), reachy: talk(g, p) };
+    // after his welcome he turns, body and head, to the TV, and the camera dives in
+    const k = smooth(g, s.at + 0.25, s.end);
+    return { cam: camMix(WIDE, TVCAM, k * k), room: 1, tv: tvAt("push1", g, s), reachy: talk(g, { yaw: lerp(LOOK_CAM, LOOK_TV, clamp(spring(g, s.at + 0.05, 1.6, 5), 0, 1.08)) }) };
   },
   watch(g, s) {
     const t = g - s.at, len = s.end - s.at, pushAt = len - 1.05;
