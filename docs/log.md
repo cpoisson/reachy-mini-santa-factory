@@ -88,3 +88,4 @@
 - 2026-12-12: video (#13): Reachy upbeat in the promo (head up, antennas raised and always swaying, springier moves) and a Santa hat fitted to his head shell, between the antennas.
 - 2026-12-12: video (#13): the promo's arrival line follows the game's new one ("Everything shines. I supervised."), re-voiced; every line levelled before the mix.
 - 2026-12-12: video (#13): the promo opens with the owner's three lines for Reachy (video only, not in the game), on the wake, the dive into the TV and Micro Duck's slide; the intro is two bars longer (67.2 s).
+- 2026-12-12: video (#13): the promo's voice is the owner's seven-line script (who Reachy is, the mission, the workshops, the flight, the ducks' song, an invitation to play), in place of the game's lines; the workshops' line is cut at its pauses, one piece per workshop.

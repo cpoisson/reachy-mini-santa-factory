@@ -3,7 +3,7 @@
 // - media/music.wav (music/render.mjs, run with the cut's TAG_AT and END: see below);
 // - the duck choir, the game's own voices recorded by the capture next to the choir shot
 //   (footage/en/choir-choir.wav and .json), laid so that its beats fall on the filmed beaks;
-//   it sings alone, then goes down under Reachy's bravo and out;
+//   it sings alone, then goes down under Reachy's last line and out;
 // - Reachy's lines (voice/out/<id>.wav, voice/render.py) at their cues (cut.mjs), the music
 //   ducked under them.
 // Output: media/soundtrack.wav, 48 kHz stereo 16-bit, -16 LUFS integrated (BS.1770, gated), true
@@ -101,7 +101,7 @@ for (const [g0, g1, c0] of CHOIR_SOUND) {
     if (j < 0 || i < 0 || i >= cx.length) continue;
     const g = j / SR;
     const xf = Math.min(1, (j - (j0 - XF)) / XF, j1 < N ? (j1 - j) / XF : 1);
-    // full while it sings alone; down 9 dB under the bravo, then out
+    // full while it sings alone; down 9 dB under his last line, then out
     const k = g < CARD_AT + 0.3 ? 1 : g < CARD_AT + 0.8 ? 1 - (1 - db(-9)) * ((g - CARD_AT - 0.3) / 0.5) : db(-9) * Math.max(0, 1 - (g - CARD_AT - 0.8) / 2.2);
     cL[j] += cx[i] * k * xf * 0.98;
     cR[j] += cx[i] * k * xf;

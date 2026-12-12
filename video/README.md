@@ -10,8 +10,8 @@ TV. The camera dives into the TV and cuts back to him reacting.
   camera, the antennas wiggle with his voice, spring up when he is proud and droop at an incident.
 - **The game** on the TV and full screen is real footage. It is filmed from the running game, muted,
   on a virtual clock (`capture/`).
-- **The voice** is Reachy's opening (three lines of the video's own) and his lines from the English pack, in his conversation voice: Qwen3-TTS
-  CustomVoice, speaker Aiden (#94). They are rendered offline (`voice/render.py`).
+- **The voice** is Reachy's script for the video (the owner's words: who he is, the mission, the game in one sweep, an invitation to play), seven lines with gaps the music carries, in his conversation voice: Qwen3-TTS
+  CustomVoice, speaker Aiden (#94). They are rendered offline (`voice/render.py`); the workshops' line is cut in three at its pauses (`voice/split.py`, which also transcribes every line, to check it).
 - **The music** is the game's own: the notes of `web/factory/tunes.js` and the instruments of
   `web/factory/music.js`, rendered offline (`music/render.mjs`).
 - **The choir** is the game's duck choir, with the voices the game renders. The capture records
@@ -40,13 +40,13 @@ TV. The camera dives into the TV and cuts back to him reacting.
 | wake | 0-6.5 | the dark room lights up, the TV comes on, Reachy wakes; the title; "Hey, I'm Reachy, Santa's factory foreman!", then to us: "Little elves, I need you to get every present delivered on time for Christmas!" |
 | push1, rink | 6.5-13.6 | into the TV: Micro Duck's slide on the rink, into the snowman; "Micro Duck is already here, helping. Let's join him!" |
 | react | 13.6-16.4 | antennas droop, then spring back up |
-| mail, machine | 16.4-23.6 | the sacks ("Found it!"), the gear machine and its toy |
+| mail, machine | 16.4-23.6 | the sacks, the gear machine and its toy: "Sort the letters," "build the toys," |
 | proud | 23.6-25.5 | antennas spring up, a nod |
-| wrap, sleigh, lanes | 25.5-36.4 | the odd parcel (the reindeer line), the load bay, the flight |
-| watch, launch | 36.4-43.6 | over his shoulder, into the TV: the doors open, the pull, the sleigh flies on the release ("Midnight strikes…") |
-| friends, hug, photo | 43.6-52.7 | the ten ducks, the hug, the photo ("Family picture…") |
+| wrap, sleigh, lanes | 25.5-36.4 | the odd parcel ("wrap the parcels…"), the load bay, the flight |
+| watch, launch | 36.4-43.6 | over his shoulder, into the TV: the doors open, the pull, the sleigh flies on the release ("…then fly the sleigh, a present down every chimney!") |
+| friends, hug, photo | 43.6-52.7 | the ten ducks ("And when the job's done, the ducks sing for you."), the hug, the photo |
 | solo, tutti | 52.7-62.0 | the duck choir: the soloist sings the first phrase, the whole choir answers (a cut of six exact bars) |
-| card | 62.0-67.2 | Reachy beside his TV, the choir singing on it: "Bravo, choir! Even my antennas danced."; "A game for Reachy Mini" |
+| card | 62.0-67.2 | Reachy beside his TV, the choir singing on it: "Santa's counting on you. Come and play!"; "A game for Reachy Mini" |
 
 ## Make it
 
@@ -57,6 +57,7 @@ ROBOT=mock PORT=4344 node server/index.js
 node capture/shoot.mjs rink mail machine wrap sleigh lanes launch friends hug photo choir --lang en
 node capture/stills.mjs outside sling-full --lang en --out desk/frames
 uv run --with mlx-audio==0.6.10 --with soundfile --with librosa python voice/render.py
+uv run --with faster-whisper --with soundfile --with librosa python voice/split.py
 # 3. the timeline, the desk scenes, the sound
 node cut.mjs
 node desk/film.mjs

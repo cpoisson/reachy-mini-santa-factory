@@ -69,16 +69,19 @@ export const TV = {
   card: { shot: "choir", src: beatSrc(TUTTI_TO) }, // the choir sings on
 };
 
-// Reachy's lines (voice/out/<id>.wav, voice/render.py): when each starts.
+// Reachy's lines (voice/out/<id>.wav, voice/render.py): when each starts. Few of them, so the music
+// carries the gaps: who he is, the mission, the workshops in one line said across them, the flight,
+// the ducks' song, the invitation.
 export const VOICE = [
   { id: "hello", at: 1.7 }, // Hey, I'm Reachy, Santa's factory foreman! (as he wakes)
   { id: "mission", at: 4.4 }, // Little elves, I need you to ... (to us, then into the TV)
   { id: "join", at: jb(0) + 0.45 }, // Micro Duck is already here, helping. Let's join him! (the slide)
-  { id: "mail", at: jb(4) + 2.35 },
-  { id: "wrap", at: jb(10) + 0.05 },
-  { id: "takeoff", at: jb(16.5) + 2.3 },
-  { id: "photo", at: jb(22) + 0.2 },
-  { id: "bravo", at: CARD_AT + 0.6 },
+  { id: "craft-1", at: jb(4) + 0.5 }, // Sort the letters, (the mail)
+  { id: "craft-2", at: jb(6) + 0.5 }, // build the toys, (the machine)
+  { id: "craft-3", at: jb(9) + 0.5 }, // wrap the parcels… (the wrapping)
+  { id: "fly", at: jb(16.5) - 0.3 }, // …then fly the sleigh, a present down every chimney! (the launch)
+  { id: "sing", at: jb(19) + 0.6 }, // And when the job's done, the ducks sing for you. (the ducks)
+  { id: "play", at: CARD_AT + 0.8 }, // Santa's counting on you. Come and play! (the end card)
 ];
 
 // The title over the waking room, and the end card's line, in global seconds.
