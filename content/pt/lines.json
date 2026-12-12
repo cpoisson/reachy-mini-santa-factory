@@ -436,6 +436,17 @@
     "Silêncio na fábrica. As minhas antenas marcam o compasso.",
     "O coro de Natal. Pequenos à frente, grandes atrás. Como cantores a sério."
   ],
+  "choir_choose": [
+    "O coro está pronto. Escolham uma canção, e eu abro a cortina.",
+    "Cinco canções no programa. Escolham uma, e ouvimos.",
+    "Escolham uma canção. Os patos ensaiaram a semana toda. Bem, um pouco."
+  ],
+  "choir_intro": [
+    "Senhoras e senhores: {chant}, pelo coro dos patos.",
+    "Silêncio na fábrica. Aqui está {chant}.",
+    "O coro canta {chant}. E eu dirijo, sem mãos.",
+    "Aqui está {chant}. O Micro Duck ensaiou muito."
+  ],
   "choir_bravo": [
     "Bravo, coro! Até as minhas antenas dançaram.",
     "Que coro. Escrevo no meu registo: maravilhoso.",

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runGame } from "../../web/engine/story.js";
 import { IDLE_REMINDERS_BEFORE_TITLE } from "../../web/engine/context.js";
-import { makeContent, createFakeIo, play, bot, limited, PICK, GO, MENU, MODE, MODE_KEYS, WAIT, ABORT } from "./fixtures.js";
+import { makeContent, createFakeIo, play, bot, limited, PICK, GO, MENU, MODE, MODE_KEYS, CAROLS, WAIT, ABORT } from "./fixtures.js";
 
 const unhandled = [];
 process.on("unhandledRejection", (e) => unhandled.push(e));
@@ -329,31 +329,76 @@ test("never the same variant twice in a row for a category", T, async () => {
 
 // ---- the duck choir --------------------------------------------------------------------------------
 
-test("the choir from the menu: the finale's stage, the ducks gather and sing, bravo, bye, the menu again", T, async () => {
-  for (const pick of [MODE(MODE_KEYS.choir), { type: "mode", key: MODE_KEYS.choir }]) {
-    const f = await play({ script: [pick, MODE("2"), ABORT] });
-    const t = f.trace().filter((x) => /^(say|factory\.(goTo|flock|duckHat|setStory|setClock))/.test(x));
-    assert.deepEqual(t.slice(0, 9), ["say:welcome", "say:menu", "factory.duckHat", "factory.goTo:finale",
-      "say:choir_gather", "factory.flock:gather", "factory.flock:choir", "say:choir_bravo", "say:bye"]);
-    assert.equal(f.calls("showMenu").filter(([m]) => m).length, 2); // once over, the menu
-    assert.deepEqual(f.calls("setStory"), []); // no letter, no badge: not the Story
-    assert.deepEqual(f.calls("goTo").slice(1), [["mail"]]);
+const CHOIR_TRACE = /^(say|factory\.(goTo|flock|duckHat|setStory|setClock|showCarols))/;
+
+test("the choir from the menu: five cards, the first lit; each card plays its carol, then the menu", T, async () => {
+  assert.deepEqual(CAROLS, ["jingle_bells", "we_wish_you", "deck_the_halls", "o_tannenbaum", "les_anges"]);
+  for (const [i, id] of CAROLS.entries()) {
+    // a card by its key, by its id (voice) and by a touch (the HUD sends both)
+    for (const card of [{ type: "mode", key: String(i + 1) }, { type: "mode", id }, { type: "mode", key: String(i + 1), id }]) {
+      const f = await play({ script: [MODE(MODE_KEYS.choir), card, MODE("2"), ABORT] });
+      const t = f.trace().filter((x) => CHOIR_TRACE.test(x));
+      assert.deepEqual(t.slice(0, 9), ["say:welcome", "say:menu", "factory.duckHat", "factory.showCarols", "say:choir_choose",
+        "factory.showCarols", "factory.goTo:finale", "say:choir_intro", "factory.flock:gather"], id);
+      const page = f.calls("showCarols")[0][0];
+      assert.equal(page.title, "Label choir");
+      assert.deepEqual(page.cards, CAROLS.map((c, k) => ({ key: String(k + 1), id: c, label: `Carol ${c}` })));
+      assert.equal(page.at, 0, "the first card is lit");
+      assert.deepEqual(f.calls("showCarols").at(-1), [null], "the page goes once a card is picked");
+      // the ducks gather and sing the picked carol, and Reachy names it in one line, then is quiet
+      assert.deepEqual(f.calls("flock"), [["gather", id], ["choir", id]]);
+      assert.match(f.says()[f.cats().indexOf("choir_intro")], new RegExp(`Carol ${id}$`));
+      const concert = f.cats().slice(f.cats().indexOf("choir_choose") + 1, f.cats().lastIndexOf("menu"));
+      assert.deepEqual(concert, ["choir_intro"], "one line, no bravo, no bye");
+      // then the menu again, and no Story: no letter, no badge, no photo, no clock
+      assert.equal(f.calls("showMenu").filter(([m]) => m).length, 2);
+      assert.deepEqual(f.calls("setStory"), []);
+      assert.ok(!f.cats().some((c) => /^(photo|story_)/.test(c)));
+      assert.deepEqual(f.calls("goTo").slice(1), [["mail"]]);
+    }
   }
 });
 
-test("the Story never plays the choir's menu scene: it sings in the finale, once", T, async () => {
+test("the carols page: left and right move the light around the cards, Go sings the lit one", T, async () => {
+  const f = await play({ script: [MODE(MODE_KEYS.choir), PICK("yellow"), PICK("yellow"), PICK("red"), GO, ABORT] });
+  assert.deepEqual(f.calls("showCarols").filter(([p]) => p).map(([p]) => p.at), [0, 1, 2, 1]);
+  assert.deepEqual(f.calls("flock"), [["gather", "we_wish_you"], ["choir", "we_wish_you"]]);
+  const g = await play({ script: [MODE(MODE_KEYS.choir), PICK("red"), GO, ABORT] });
+  assert.deepEqual(g.calls("showCarols").filter(([p]) => p).map(([p]) => p.at), [0, 4], "left of the first: the last");
+  assert.deepEqual(g.calls("flock")[1], ["choir", "les_anges"]);
+});
+
+test("the carols page: other keys and games are refused; Escape goes back to the menu", T, async () => {
+  const f = await play({ script: [MODE(MODE_KEYS.choir), MODE("9"), { type: "mode", id: "mail" }, PICK("green"), MENU, MODE("2"), ABORT] });
+  const verdicts = f.ios("verdict").map(([, v]) => v);
+  assert.deepEqual(verdicts.slice(1, 4), ["unknown", "unknown", "not_now"]);
+  assert.deepEqual(f.calls("showCarols").at(-1), [null]);
+  assert.deepEqual(f.calls("goTo").map(([id]) => id), ["mail"], "never on the stage");
+  assert.deepEqual(f.calls("flock"), []);
+  assert.equal(count(f.cats(), "menu"), 2);
+});
+
+test("the Story never plays the choir's menu scene: it sings in the finale, once, the setting's piece", T, async () => {
   const f = await play({ script: [bot({ menu: "1", stopAfter: "bye" })] });
   assert.deepEqual(f.calls("goTo").map(([id]) => id), ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"]);
-  assert.equal(f.calls("flock").filter(([s]) => s === "choir").length, 1);
+  // no piece given: the factory sings `settings.choirPiece`
+  assert.deepEqual(f.calls("flock").filter(([s]) => s === "gather" || s === "choir"), [["gather"], ["choir"]]);
+  assert.deepEqual(f.calls("showCarols"), []);
+});
+
+test("after a concert, the Story's finale still sings the setting's piece", T, async () => {
+  const f = await play({ script: [MODE(MODE_KEYS.choir), MODE("3"), bot({ menu: "1", stopAfter: "bye" })] });
+  const sung = f.calls("flock").filter(([s]) => s === "choir");
+  assert.deepEqual(sung, [["choir", "deck_the_halls"], ["choir"]]);
 });
 
 test("Escape during the choir goes back to the menu", T, async () => {
   const f = await play({
-    script: [MODE(MODE_KEYS.choir), WAIT(5000), MODE("2"), ABORT],
+    script: [MODE(MODE_KEYS.choir), GO, WAIT(5000), MODE("2"), ABORT],
     noise: [{ on: "factory.flock", match: /^choir$/, inputs: [MENU] }],
     factoryOptions: { hang: ["flock:choir"] },
   });
-  assert.ok(!f.cats().includes("choir_bravo"));
+  assert.deepEqual(f.calls("flock").at(-1), ["choir", "jingle_bells"]);
   assert.equal(count(f.cats(), "menu"), 2);
   assert.deepEqual(f.calls("goTo").at(-1), ["mail"]);
 });

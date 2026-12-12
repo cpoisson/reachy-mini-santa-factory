@@ -13,7 +13,7 @@ const NEEDS = {
   flight: ["houses"],
 };
 export const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
-const PLACEHOLDERS = new Set(["numero", "jouet", "piece", "nombre", "prenom"]);
+const PLACEHOLDERS = new Set(["numero", "jouet", "piece", "nombre", "prenom", "chant"]);
 
 /** Returns a list of human-readable problems (empty when the content is fine). */
 export function validateContent(content, emotions) {
@@ -80,6 +80,11 @@ export function validateContent(content, emotions) {
     if (fl && !(fl.need <= 1)) add("scenes.flight.need: must be at most 1 (the elastic fully stretched)");
     for (const sc of c.scenes) if ("voice" in sc && typeof sc.voice !== "boolean") add(`scenes.${sc.id}.voice: must be true or false`);
     for (const sc of c.scenes) if ("inStory" in sc && typeof sc.inStory !== "boolean") add(`scenes.${sc.id}.inStory: must be true or false`);
+    // the concert's carols (choir): piece names of web/factory/choir-pieces.js (a carol the pack does
+    // not name shows its id: check-content asks for every name)
+    for (const sc of c.scenes) {
+      if ("carols" in sc && (!Array.isArray(sc.carols) || !sc.carols.every((id) => typeof id === "string" && id))) add(`scenes.${sc.id}.carols: must be a list of piece names`);
+    }
     range("flight", "rowMs");
     range("mail", "swaps");
     range("mail", "stepMs");

@@ -96,6 +96,8 @@
     "photo_smile": "The countdown of the picture, right before the flash: \"one, two, three, smile\". The line must end on the word \"smile\", because the flash fires right after it.",
     "merry_christmas": "The final party begins: fireworks, everybody dances, Micro Duck in his brand new elf hat, in the middle of his friends. Wish everyone a merry Christmas.",
     "choir_gather": "All the ducks line up as a choir in front of the door, in four groups, from the highest voices to the lowest: the little ones in front, the big ones behind. They are going to sing a Christmas carol in four parts, \"Angels We Have Heard on High\". Announce the choir, like a very proud choirmaster.",
+    "choir_choose": "The choir's page is on screen: five Christmas songs, each on a card, to touch on the screen. The ducks will sing the one the children pick. Invite them to pick one; if they play by voice, they can tell you its name: then call game_menu with that name.",
+    "choir_intro": "The children picked a song. All the ducks line up as a choir in front of the door, and the soloist will sing alone in the light before the whole choir answers. Announce the song in one sentence, like a very proud choirmaster, then let them sing without a word.",
     "choir_bravo": "The duck choir has just finished its Christmas carol, and all the ducks bow. Congratulate them, amazed.",
     "story_done": "The factory story is over: the children did it all, from the mail to the round; the sleigh left at midnight, Micro Duck became a real elf and he found friends. Thank them.",
     "story_eve": "It is Christmas Eve: Santa's sleigh leaves at midnight, and a clock shows it on the screen. Micro Duck is only an apprentice: he has a scarf, but no elf hat yet. Announce it with enthusiasm.",

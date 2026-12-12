@@ -1,5 +1,6 @@
 // finale (Story only): Micro Duck's wish comes true, then the group picture, the duck choir, the
-// fireworks, the big text; nothing to do. choir (from the menu): the duck choir alone.
+// fireworks, the big text; nothing to do. choir (from the menu): the children pick a carol, the
+// duck choir sings it.
 
 import { carry, honor } from "./thread.js";
 
@@ -52,12 +53,61 @@ async function choir(ctx) {
   await ctx.say("choir_bravo");
 }
 
-/** The choir alone, from the menu: on the finale's stage. */
-export async function playChoir(ctx) {
+/**
+ * The page of carols (`carols` of the choir in scenes.json, their names in the pack's `carols`): one
+ * card each, the first one lit. ← and → (the left and right picks) move the light and Go sings the lit
+ * card; a card's key (1, 2…), a touch on it or its name said aloud sings it at once. Escape: the menu.
+ */
+async function chooseCarol(ctx, carols) {
+  const names = ctx.content.carols ?? {};
+  const cards = carols.map((id, i) => ({ key: String(i + 1), id, label: names[id]?.label ?? id }));
+  const left = ctx.pickIds[0], right = ctx.pickIds.at(-1);
+  const card = (x) => (x.type === "mode" ? cards.find((c) => c.key === String(x.key ?? "") || c.id === x.id) ?? null : null);
+  const moves = (x) => x.type === "pick" && (x.id === left || x.id === right);
+  let at = 0;
+  const title = ctx.content.modes?.choir?.label ?? "";
+  const show = () => ctx.fx("showCarols", { title, cards, at });
+  show();
+  try {
+    await ctx.say("choir_choose");
+    for (;;) {
+      const x = await ctx.awaitInput((i) => Boolean(card(i)) || i.type === "go" || moves(i), {
+        verdict: (i) => (card(i) || i.type === "go" || moves(i) ? "ok" : i.type === "mode" ? "unknown" : "not_now"),
+      });
+      if (x.type === "go") return cards[at];
+      if (moves(x)) {
+        at = (at + (x.id === left ? -1 : 1) + cards.length) % cards.length;
+        show();
+        continue;
+      }
+      return card(x);
+    }
+  } finally {
+    ctx.fx("showCarols", null);
+  }
+}
+
+/**
+ * The concert, from the menu: the children pick a carol, and the ducks sing it on the finale's stage.
+ * Reachy names it in one line while they gather, then lets them sing; back to the menu at the end.
+ * The piece goes to the factory with the step (`flock("gather" | "choir", piece)`): the setting
+ * `choirPiece`, which the Story's finale sings, never changes.
+ */
+export async function playChoir(ctx, cfg = {}) {
   ctx.fx("setPrompt", null);
-  await ctx.act("goTo", "finale"); // Micro Duck already wears his hat (story.js)
-  await choir(ctx);
-  await ctx.say("bye");
+  const carols = Array.isArray(cfg.carols) ? cfg.carols : [];
+  if (!carols.length) { // no shelf of carols: the finale's choir, as it is
+    await ctx.act("goTo", "finale"); // Micro Duck already wears his hat (story.js)
+    await choir(ctx);
+    await ctx.say("bye");
+    return;
+  }
+  const carol = await chooseCarol(ctx, carols);
+  await ctx.act("goTo", "finale");
+  ctx.look("screen");
+  await ctx.together(ctx.say("choir_intro", { chant: carol.label }), ctx.act("flock", "gather", carol.id));
+  await untilDone(ctx, ctx.act("flock", "choir", carol.id));
+  ctx.look("front");
 }
 
 /**

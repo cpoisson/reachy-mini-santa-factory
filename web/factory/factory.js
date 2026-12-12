@@ -676,6 +676,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, choir
     reset: safeP(reset),
     showTitle: safe(showTitle),
     showMenu: safe((modes) => hud.showMenu(modes)),
+    showCarols: safe((page) => hud.showCarols(page)),
     setMode: safe((m) => hud.setMode(m)),
     setPicks: safe((ids) => hud.setPicks(ids)),
     flashPick: safe(flashPick),
@@ -750,7 +751,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, choir
     flightDrop: method("flight", "flightDrop"),
     // the answer to Micro Duck's wish, one beat at a time: "alone", "sack", "arrive", "meet", "dance",
     // "photo", "shot"; then the choir: "gather" (everyone to their section), "choir" (the carol)
-    flock: safeP((step) => (current === "finale" ? tasks.run("scene:finale:flock", (task) => S.finale.methods.flock(task, String(step))) : Promise.resolve())),
+    flock: safeP((step, piece) => (current === "finale" ? tasks.run("scene:finale:flock", (task) => S.finale.methods.flock(task, String(step), piece)) : Promise.resolve())),
     finale: safeP((text) => tasks.run("scene:finale:finale", (task) => S.finale.methods.finale(task, text || T("finale", "Joyeux Noël")))),
     onInput(cb) {
       if (typeof cb !== "function") return () => {};

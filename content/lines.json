@@ -74,6 +74,8 @@
   "photo_smile": { "emotion": "enthusiastic1", "info": true },
   "merry_christmas": { "emotion": "dance1", "gesture": true },
   "choir_gather": { "emotion": "enthusiastic1", "info": true },
+  "choir_choose": { "emotion": "helpful1", "info": true },
+  "choir_intro": { "emotion": "proud1", "info": true },
   "choir_bravo": { "emotion": "amazed1", "gesture": true },
   "story_done": { "emotion": "grateful1", "gesture": true },
   "story_eve": { "emotion": "enthusiastic1", "info": true },
