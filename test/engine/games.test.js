@@ -649,18 +649,18 @@ test("flight: the take-off and the sky ask nothing by voice and refuse what is s
   assert.ok(m.log.filter((e) => e.name === "nextInput" && e.args[0] > 0).some((e) => e.args[1] === true));
 });
 
-test("flight: take-off, then the sky: stars, clouds and houses come down three lanes; every house delivered", T, async () => {
+test("flight: take-off, then the sky: stars, clouds and houses come down three lanes; three presents delivered", T, async () => {
   const f = await story();
   const t = f.trace();
   assert.equal(f.calls("flightStretch").at(-1)[0], 1);
   assert.ok(idx(t, "factory.takeoff") < t.findIndex((x) => x.startsWith("factory.flightSpawn")));
   assert.ok(t.includes("factory.duck:ride") && t.includes("say:takeoff"));
   const spawns = f.calls("flightSpawn");
-  assert.equal(spawns.filter(([k]) => k === "house").length, 4);
+  assert.equal(spawns.filter(([k]) => k === "house").length, 3);
   assert.ok(spawns.every(([k, lane, eta]) => ["star", "cloud", "house"].includes(k) && ["red", "green", "yellow"].includes(lane) && eta > 0));
-  assert.deepEqual(f.calls("flightDrop"), [[true], [true], [true], [true]]);
-  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 4, total: 4 }]);
-  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("four")));
+  assert.deepEqual(f.calls("flightDrop"), [[true], [true], [true]]);
+  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 3, total: 3 }]);
+  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("three")));
   // the sleigh starts in the middle lane; each pick moves it at once
   assert.deepEqual(f.calls("flightLane")[0], ["green"]);
   const picks = f.log.filter((e) => e.name === "input" && e.args[0].type === "pick" && f.log.indexOf(e) > f.log.findIndex((x) => x.name === "factory.takeoff"));
@@ -680,6 +680,8 @@ test("flight: a star or a cloud counts only in the sleigh's lane; a cloud is a l
     if (sim.cats().includes("flight_done")) return ABORT;
     if (s.prompt === "pull") return PULL(1);
     if (s.flying && s.picks) {
+      const { house } = flightTarget(s, sim.now());
+      if (house) return s.lane === house.lane ? GO : PICK(house.lane);
       const cloud = s.objects.filter((o) => !o.done && o.kind === "cloud" && o.at >= sim.now()).sort((a, b) => a.at - b.at)[0];
       if (cloud && cloud.lane !== s.lane) return PICK(cloud.lane);
     }
@@ -688,12 +690,11 @@ test("flight: a star or a cloud counts only in the sleigh's lane; a cloud is a l
   const f = await play({ script: [cloudy] });
   const hits = f.calls("flightHit");
   assert.ok(hits.some(([k]) => k === "cloud"));
-  assert.deepEqual(f.calls("flightDrop"), []); // nobody pressed Go: the houses went by
-  assert.equal(hits.filter(([k]) => k === "miss").length >= 6, true);
-  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("zero")));
+  assert.deepEqual(f.calls("flightDrop"), [[true], [true], [true]]); // clouds lose nothing
+  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("three")));
 });
 
-test("flight: Go over a house in another lane drops the present beside the chimney; nobody fails", T, async () => {
+test("flight: Go over a house in another lane: the present bounces back, another house comes; nobody fails", T, async () => {
   let n = 0;
   const f = await story({
     bot: { wrong: (sim, right) => {
@@ -706,22 +707,32 @@ test("flight: Go over a house in another lane drops the present beside the chimn
     } },
   });
   assert.equal(f.calls("flightDrop")[0][0], false);
-  assert.ok(f.calls("flightDrop").filter(([ok]) => !ok).length >= 1);
-  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 4, total: 4 }]);
-  assert.ok(f.cats().includes("flight_done"));
+  const misses = f.calls("flightDrop").filter(([ok]) => !ok).length;
+  assert.ok(misses >= 1);
+  assert.ok(f.cats().includes("flight_miss")); // always a funny line: the present comes back
+  // the flight goes on until the three presents are delivered: one more house per miss
+  assert.equal(f.calls("flightDrop").filter(([ok]) => ok).length, 3);
+  assert.equal(f.calls("flightSpawn").filter(([k]) => k === "house").length, 3 + misses);
+  assert.deepEqual(shown(f.calls("setCount")).at(-1), [{ n: 3, total: 3 }]);
+  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("three")));
 });
 
-test("flight: a house's window: Go is shown while it is open; with no Go the house goes by", T, async () => {
-  const f = await story({ bot: { silent: (sim) => sim.state.flying } });
-  assert.equal(f.calls("flightDrop").length, 0);
+test("flight: a house's window: Go is shown while it is open; with no Go the house goes by and the next comes in the sleigh's lane", T, async () => {
+  // the first two houses go by: the child plays once the third is on its way
+  const f = await story({ bot: { silent: (sim) => sim.state.flying && sim.state.objects.filter((o) => o.kind === "house").length < 3 } });
+  const takeoff = f.log.findIndex((x) => x.name === "factory.takeoff");
   const done = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "flight_done");
-  const prompts = f.log.filter((e, i) => e.name === "factory.setPrompt" && i > f.log.findIndex((x) => x.name === "factory.takeoff") && i < done);
-  assert.equal(prompts.filter((e) => e.args[0] === "go").length, 4);
-  // each window stays open windowMs, then the house goes by
-  const opens = prompts.filter((e) => e.args[0] === "go").map((e) => e.t);
-  const misses = f.log.filter((e) => e.name === "factory.flightHit" && e.args[0] === "miss" && e.args[1] && opens.some((o) => e.t === o + 1400));
-  assert.equal(misses.length >= 4, true);
-  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("zero")));
+  const opens = f.log.filter((e, i) => e.name === "factory.setPrompt" && e.args[0] === "go" && i > takeoff && i < done).map((e) => e.t);
+  // each of the two windows stays open, then the house goes by: a kind word, no present lost
+  const gone = f.log.filter((e) => e.name === "factory.flightHit" && e.args[0] === "miss" && opens.some((o) => e.t === o + 1400 || e.t === o + 2240));
+  assert.ok(gone.length >= 2);
+  assert.ok(count(f.cats(), "flight_pass") >= 2);
+  // after a house that went by, the next comes in the sleigh's lane (it never moved: green), its window longer
+  const houses = f.calls("flightSpawn").filter(([k]) => k === "house");
+  assert.deepEqual(houses.slice(1, 3).map(([, lane]) => lane), ["green", "green"]);
+  assert.ok(gone.some((e) => opens.some((o) => e.t === o + 2240)));
+  assert.deepEqual(f.calls("flightDrop"), [[true], [true], [true]]);
+  assert.ok(f.says().some((s) => s.startsWith("flight_done") && s.endsWith("three")));
   assert.ok(!f.cats().includes("back_to_title"));
 });
 
@@ -748,7 +759,7 @@ test("flight: in voice mode the flight keeps the pace of the keys; the slow pace
   const spawns = f.calls("flightSpawn");
   assert.ok(spawns.filter(([k]) => k === "house").every(([, , eta]) => eta === 4500));
   assert.ok(spawns.filter(([k]) => k !== "house").every(([, , eta]) => eta === 2500));
-  assert.deepEqual(f.calls("flightDrop").filter(([ok]) => ok).length, 6);
+  assert.deepEqual(f.calls("flightDrop").filter(([ok]) => ok).length, 3);
   const slow = await solo("flight", {}, makeContent({ settings: { playMode: "voice", pace: "slow" } }));
   assert.ok(slow.calls("flightSpawn").filter(([k]) => k === "house").every(([, , eta]) => eta === 7000));
 });

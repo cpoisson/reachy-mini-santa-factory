@@ -10,7 +10,7 @@
   { "id": "sleigh", "host": "comete", "music": "we_wish_you", "menu": true,
     "story": { "rows": 4 }, "solo": { "rows": 4 }, "direct": false, "slow": { "direct": true } },
   { "id": "flight", "host": "santa", "music": "jingle_bells", "menu": true, "voice": false,
-    "story": { "houses": 4 }, "solo": { "houses": 6 }, "need": 0.7,
+    "story": { "houses": 3 }, "solo": { "houses": 3 }, "need": 0.7,
     "rowMs": [1500, 900], "etaMs": 2500, "houseEtaMs": 4500, "windowMs": 1400,
     "slow": { "rowMs": [3000, 2200], "etaMs": 4000, "houseEtaMs": 7000, "windowMs": 4000 } },
   { "id": "finale", "host": null, "music": "we_wish_you", "menu": false }

@@ -409,9 +409,9 @@
     "Micro Duck is along for the ride. He waves at every star."
   ],
   "flight_houses": [
-    "The arrows switch lanes. Go drops the present down the chimney.",
-    "Catch the stars with the arrows. Go above a chimney.",
-    "Left, right to switch lanes. Go to deliver to the houses."
+    "Three presents to deliver. The arrows switch lanes, Go drops the present.",
+    "Three presents in the sleigh. Go above a chimney.",
+    "Left, right to switch lanes. Go to deliver our three presents."
   ],
   "flight_star": [
     "One more star.",
@@ -435,15 +435,20 @@
     "Right in. The village sets off fireworks."
   ],
   "flight_miss": [
-    "That one landed in the snow. The snowman is delighted.",
-    "Oops, on the roof. The house cat will love it.",
-    "The present slid down the roof. That roof is far too slippery.",
-    "Next to the chimney. That chimney moved, I am sure of it."
+    "Boing, on the roof. The present bounces right back into the sleigh.",
+    "Oops, just beside. Micro Duck catches the present with his beak.",
+    "The present slid down the roof like a slide. Back it comes, happy.",
+    "Missed the chimney. It moved, I am sure of it. The present comes back."
+  ],
+  "flight_pass": [
+    "That house is still asleep. The present waits for the next one.",
+    "No matter, another house is coming. The present stays nice and warm.",
+    "That chimney was shy. The next one will be the right one."
   ],
   "flight_done": [
-    "Presents delivered tonight: {nombre}. Every house is glowing.",
-    "Round finished. The present counter shows {nombre}.",
-    "Santa counts the delivered presents: {nombre}. Thank you, elves."
+    "All {nombre} presents delivered. Every house is glowing.",
+    "Round finished. The counter shows {nombre} presents delivered.",
+    "Santa counts: {nombre} presents delivered. Thank you, elves."
   ],
   "flight_stars": [
     "Stars caught on the way: {nombre}. What a garland.",

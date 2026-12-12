@@ -409,9 +409,9 @@
     "Micro Duck fliegt mit. Er winkt jedem Stern zu."
   ],
   "flight_houses": [
-    "Die Pfeile wechseln die Spur. Go lässt das Geschenk in den Schornstein fallen.",
-    "Fangt die Sterne mit den Pfeilen. Go über einem Schornstein.",
-    "Links, rechts wechselt die Spur. Go beliefert die Häuser."
+    "Drei Geschenke zum Liefern. Die Pfeile wechseln die Spur, Go wirft das Geschenk.",
+    "Drei Geschenke im Schlitten. Go über einem Schornstein.",
+    "Links, rechts wechselt die Spur. Go liefert unsere drei Geschenke."
   ],
   "flight_star": [
     "Ein Stern mehr.",
@@ -435,15 +435,20 @@
     "Volltreffer. Das Dorf zündet ein Feuerwerk."
   ],
   "flight_miss": [
-    "Dieses ist in den Schnee gefallen. Der Schneemann freut sich riesig.",
-    "Hoppla, aufs Dach. Die Katze im Haus wird es lieben.",
-    "Das Geschenk ist übers Dach gerutscht. Das Dach ist viel zu glatt.",
-    "Neben den Schornstein. Der Schornstein hat sich bewegt, ganz sicher."
+    "Boing, aufs Dach. Das Geschenk hüpft direkt zurück in den Schlitten.",
+    "Hoppla, daneben. Micro Duck fängt das Geschenk mit dem Schnabel.",
+    "Das Geschenk ist das Dach hinuntergerutscht. Fröhlich kommt es zurück.",
+    "Schornstein verfehlt. Er hat sich bewegt, ganz sicher. Das Geschenk kommt zurück."
+  ],
+  "flight_pass": [
+    "Dieses Haus schläft noch. Das Geschenk wartet auf das nächste.",
+    "Macht nichts, ein anderes Haus kommt. Das Geschenk bleibt schön warm.",
+    "Dieser Schornstein war schüchtern. Der nächste ist der richtige."
   ],
   "flight_done": [
-    "Geschenke heute Nacht geliefert: {nombre}. Alle Häuser leuchten.",
-    "Tour beendet. Der Geschenkezähler zeigt {nombre}.",
-    "Der Weihnachtsmann zählt die gelieferten Geschenke: {nombre}. Danke, ihr Wichtel."
+    "Alle {nombre} Geschenke sind geliefert. Alle Häuser leuchten.",
+    "Tour beendet. Der Zähler zeigt {nombre} gelieferte Geschenke.",
+    "Der Weihnachtsmann zählt: {nombre} Geschenke geliefert. Danke, ihr Wichtel."
   ],
   "flight_stars": [
     "Unterwegs gefangene Sterne: {nombre}. Was für eine Girlande.",

@@ -73,6 +73,7 @@
   "flight_cloud": { "emotion": "laughing2" },
   "flight_good": { "emotion": "cheerful1" },
   "flight_miss": { "emotion": "oops2" },
+  "flight_pass": { "emotion": "understanding1" },
   "flight_done": { "emotion": "success2", "info": true, "gesture": true },
   "flight_stars": { "emotion": "proud2", "info": true },
   "wish_ask": { "emotion": "loving1" },
