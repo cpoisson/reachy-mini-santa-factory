@@ -446,7 +446,6 @@ export function buildSling(env) {
         st.magic = Math.max(st.magic, 1);
       }
       await task.tween(to >= 1 ? 1500 : 500, (k) => (st.stretch = st.target = s0 + (to - s0) * k), ease.inOut);
-      if (to >= 1) fx.sparkle(S.stage.world(pouch.position.x, pouch.position.y + 0.6, pouch.position.z), { count: 80, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 4, radius: 1.6, life: 1.3 });
     },
     /** The release: the pouch lets the sleigh go and springs back. */
     snap(velocityZ = -30) {
@@ -474,7 +473,6 @@ export function buildSling(env) {
     spark() {
       st.magic++;
       env.sfx("ding");
-      fx.sparkle(S.stage.world(pouch.position.x, pouch.position.y + 0.3, pouch.position.z), { count: 30, colors: ["#ffd21e", "#fff6c8"], speed: 2.6, radius: 0.8, life: 0.9 });
     },
     /** Everything back: no pull, the sleigh and the reindeer as the hall had them. */
     reset() {
@@ -526,12 +524,6 @@ export function buildSling(env) {
       hint.visible = st.armed && !pulling && st.stretch < 0.05;
       if (hint.visible) chevrons.forEach((c, i) => (c.material.opacity = 0.35 + 0.5 * Math.max(0, Math.sin(t * 4 - i * 0.9))));
       if (st.armed || st.held || pulling) hud.setGauge(st.stretch / full());
-      // tension sparkles along the elastic
-      if (st.stretch > 0.35 && Math.random() < dt * 14 * st.stretch) {
-        const i = Math.random() < 0.5 ? 0 : 1;
-        a.copy(anchors[i]).lerp(b.set(pouch.position.x + (i ? 1 : -1) * POUCH_HW, pouch.position.y, pouch.position.z), Math.random());
-        fx.sparkle(g.localToWorld(a.clone()), { count: 1, colors: st.magic ? ["#ffd21e", "#fff6c8"] : ["#ffffff", "#ffe9a0", "#ff8fc8"], speed: 0.6, life: 0.7, size: 0.35 });
-      }
     },
   };
 }

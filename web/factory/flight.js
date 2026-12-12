@@ -229,7 +229,6 @@ export function buildFlight(env) {
 
   let airborne = false;
   let flying = false;
-  let sparkleAcc = 0;
   const sling = buildSling(env);
   let laneIdx = 1, laneFrom = 1, laneT = 1, sleighX = 0;
   const drops = new Set();
@@ -290,7 +289,6 @@ export function buildFlight(env) {
     sling.snap(-20 - 30 * pulled);
     env.sfx("whoosh");
     env.sfx("bells");
-    env.fx.sparkle(S.stage.world(start.x, 1.4, start.z + 2.6), { count: 50, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 5, radius: 1.4, life: 1 });
     const path = new THREE.CatmullRomCurve3([
       start,
       new THREE.Vector3(0, 0.3, -5),
@@ -333,7 +331,6 @@ export function buildFlight(env) {
       const b = ease.inOut(Math.min(1, raw / 0.18));
       cam.position.copy(c0).lerp(desired, b);
       world.look.copy(l0).lerp(lookD, b);
-      if (Math.random() < 0.6) env.fx.sparkle(w.clone().add(new THREE.Vector3((Math.random() - 0.5) * 3, 0.4, 2.4)), { count: 2, colors: ["#ffd21e", "#fff6c8"], speed: 0.5, life: 1.2, size: 0.4 });
     }, launch);
     env.sfx("bells");
     airborne = true;
@@ -473,7 +470,6 @@ export function buildFlight(env) {
         release(o);
       }
       env.sfx("ding");
-      env.fx.sparkle(from, { count: 40, colors: ["#ffd21e", "#fff6c8", "#ffffff"], speed: 3.5, life: 0.9 });
       // it flies into the string of stars behind the sleigh
       const s = trailStar();
       g.add(s);
@@ -481,7 +477,6 @@ export function buildFlight(env) {
       trail.unshift(s);
       if (trail.length > TRAIL_MAX) {
         const old = trail.pop();
-        env.fx.sparkle(old.getWorldPosition(new THREE.Vector3()), { count: 12, colors: ["#ffd21e"], speed: 1.5, life: 0.6 });
         drop(old);
       }
       s.userData.join = 0;
@@ -498,7 +493,6 @@ export function buildFlight(env) {
       env.sfx("boing");
       const at = sw.clone().add(new THREE.Vector3(0, 1.6, -0.6));
       env.fx.puff(at, { count: 16, size: 0.7, rise: 1.0, spread: 3.2, life: 1.2, color: "#ffffff" });
-      env.fx.sparkle(at, { count: 30, colors: ["#ffffff", "#dfe9ff"], speed: 3, life: 1 });
       const h = hat();
       const h0 = h ? { z: h.rotation.z, x: h.position.x } : null;
       task.finally(() => {
@@ -587,7 +581,6 @@ export function buildFlight(env) {
       // fireworks over the village, in the colour of the house, gold and white
       // to the sides of the sleigh, so that it never hides them
       for (const [i, dx, dy] of [[0, -11, 9], [1, 11, 12], [2, -7, 16], [3, 8, 17]]) bursts.push({ at: clock + 0.1 + i * 0.32, house, v: new THREE.Vector3(dx, dy, -12 - i * 3), colors: [p.color, "#ffd21e", "#ffffff"] });
-      env.fx.sparkle(c, { count: 60, colors: ["#ffd21e", "#fff6c8", p.color], speed: 4, up: 2, life: 1.3 });
       // a heart of smoke rises over the cottage, beside the sleigh (right above it, the sleigh would hide it)
       const side = o.lane < (picks.length - 1) / 2 ? -1 : 1;
       const center = c.clone().add(new THREE.Vector3(side * 2.8, 1.4, 0));
@@ -625,7 +618,6 @@ export function buildFlight(env) {
       present.rotation.x = r0 + k * Math.PI * 2;
     }, ease.inOut);
     env.sfx("pop");
-    env.fx.sparkle(sleighWorld().add(new THREE.Vector3(0.3, 1.4, 0.8)), { count: 20, colors: ["#ffd21e", "#fff6c8", p.color], speed: 2, life: 0.7 });
     if (aboard()) env.duck.play("wiggle");
     await task.tween(200, (k) => present.scale.setScalar(Math.max(0.001, 1 - k)));
     await task.wait(150);
@@ -655,7 +647,6 @@ export function buildFlight(env) {
     env.sfx("quack");
     await task.wait(300);
     const from = duck.head.getWorldPosition(new THREE.Vector3());
-    env.fx.sparkle(from, { count: 40, colors: ["#fff6c8", "#ffd21e", "#ff8fc8"], speed: 3, life: 0.9 });
     const p = from.clone().project(world.camera);
     const box = world.renderer.domElement.getBoundingClientRect();
     env.sfx("whoosh");
@@ -664,7 +655,6 @@ export function buildFlight(env) {
     await task.wait(900);
     if (to) sling.spark();
     env.sfx("ding");
-    env.fx.sparkle(sleighWorld().add(new THREE.Vector3(0, 1.4, 0)), { count: 30, colors: ["#ffd21e", "#fff6c8"], speed: 3, radius: 1.4, life: 1 });
     await task.wait(400);
   }
 
@@ -737,7 +727,6 @@ export function buildFlight(env) {
         if (t < b.at) continue;
         bursts.splice(i, 1);
         if (!airborne) continue;
-        env.fx.firework(b.house.group.localToWorld(b.v.clone()), b.colors);
         env.sfx("firework");
       }
       sky.group.visible = hills.visible = flying;
@@ -803,11 +792,6 @@ export function buildFlight(env) {
           s.position.lerp(tv, j < 1 ? 0.18 : 0.4);
           s.userData.spin.rotation.y = t * 3 + i;
         });
-        sparkleAcc += dt;
-        if (sparkleAcc > 0.08) {
-          sparkleAcc = 0;
-          env.fx.sparkle(sleighWorld().add(new THREE.Vector3((Math.random() - 0.5) * 3, 0.3, 2.6)), { count: 1, colors: ["#ffd21e", "#fff6c8"], speed: 0.4, life: 1.4, size: 0.45 });
-        }
       }
       sling.update(dt, t);
       if (env.current === "flight" && !flying) slingCamera(dt);
