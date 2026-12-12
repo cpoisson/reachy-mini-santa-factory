@@ -40,3 +40,4 @@
 
 - 2026-12-12: menu: the start menu shows no number: the Story, or an episode. An episode starts the Story at that workshop (the letter and the earlier badges already on Micro Duck) and chains on to the end; the menu lines and the guide in the five languages follow (#74).
 - 2026-12-12: machine: the lever game becomes a gear puzzle: three holes of three sizes, the children fit the right gear in each, a wrong one bounces off with a joke, Go spins the gears and one toy comes out, no timer; `machineGears`, `machineOffer`, `machineFit` replace `machineOrder`, `machineStage` and `machineFeed`; gear sizes by voice (`gearWords` in the pack); Micro Duck brings one gear (`hand_gear`, `duck_gear`) instead of pulling the lever; the machine's line categories change, in the five languages; presents, toys and small trees around the GPUs and on the left of the room, #71.
+- 2026-12-12: content check: one exclamation counts as one in Spanish, ¡…! (#91)
