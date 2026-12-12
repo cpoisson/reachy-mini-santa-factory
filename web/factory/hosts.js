@@ -8,6 +8,7 @@ import { mat, mesh, group, G, addFace, blinker, lathe, roundedBox, contactShadow
 import { sealGeometry } from "./seals.js";
 import { buildReindeer, bow } from "./props.js";
 import { ease } from "./tasks.js";
+import { christmasHat } from "./hats.js";
 
 export const MOODS = ["hello", "happy", "giggle", "think", "cheer"];
 
@@ -221,13 +222,8 @@ export function createBoulon(o = {}) {
     mesh(G.cone(12), toon(skin), { p: [s * 0.6, 0.06, -0.02], s: [0.11, 0.42, 0.13], r: [0, 0, -s * 1.15], parent: head });
     for (const [y, z] of [[0.18, 0.12], [0.05, 0.2]]) mesh(G.sphere(8), toon(hair), { p: [s * 0.52, y, z - 0.25], s: [0.12, 0.14, 0.12], parent: head });
   }
-  // the hat, bent, with goggles on the brim
-  const hat = group(head, { p: [0, 0.34, -0.02], r: [-0.15, 0, 0.1] });
-  mesh(G.cyl(20, 0.62), toon(hatC), { p: [0, 0.3, 0], s: [0.56, 0.6, 0.56], parent: hat });
-  const tip = group(hat, { p: [0, 0.58, 0], r: [0.1, 0, -0.75] });
-  mesh(G.cone(16), toon(hatC), { p: [0, 0.28, 0], s: [0.34, 0.58, 0.34], parent: tip });
-  mesh(G.sphere(12), toon("#f6efe2"), { p: [0, 0.6, 0], s: 0.13, parent: tip });
-  mesh(G.torus(0.4, Math.PI * 2, 24), toon("#f6efe2"), { p: [0, 0.02, 0], s: [0.6, 0.6, 0.6], r: [Math.PI / 2, 0, 0], parent: hat });
+  // a soft Christmas hat flopping over to the side, a fur band, a pompom, goggles on the front
+  const { group: hat } = christmasHat(head, { color: hatC, fur: "#f6efe2", r: 0.56, h: 1.3, bend: 0.62, material: toon, p: [0, 0.34, -0.02], rot: [-0.15, 0, 0.1] });
   for (const s of o.plain ? [] : [-1, 1]) {
     mesh(G.torus(0.28, Math.PI * 2, 18), toon("#b98a3e", { metalness: 0.6, roughness: 0.3 }), { p: [s * 0.2, 0.2, 0.5], s: 0.14, r: [0.35, 0, 0], parent: hat });
     mesh(G.cyl(16), mat("#8fd8ff", { roughness: 0.05, metalness: 0.2, emissive: "#2a6a90", emissiveIntensity: 0.5 }), { p: [s * 0.2, 0.2, 0.5], s: [0.12, 0.03, 0.12], r: [Math.PI / 2 + 0.35, 0, 0], parent: hat });
@@ -363,12 +359,7 @@ export function createSanta() {
   }
   mesh(G.sphere(12), toon("#f2a184"), { p: [0, 0.02, 0.5], s: [0.1, 0.09, 0.08], parent: head });
   // the hat
-  const hat = group(head, { p: [0, 0.32, -0.02], r: [-0.1, 0, 0], name: "santa-hat" });
-  mesh(G.cyl(20, 0.6), toon(red), { p: [0, 0.22, 0], s: [0.5, 0.44, 0.5], parent: hat });
-  const tip = group(hat, { p: [0, 0.42, 0], r: [-0.5, 0, -0.35] });
-  mesh(G.cone(16), toon(red), { p: [0, 0.26, 0], s: [0.3, 0.55, 0.3], parent: tip });
-  mesh(G.sphere(12), toon(fur, { roughness: 0.95 }), { p: [0, 0.56, 0], s: 0.15, parent: tip });
-  mesh(G.torus(0.42, Math.PI * 2, 24), toon(fur, { roughness: 0.95 }), { s: [0.54, 0.54, 0.54], r: [Math.PI / 2, 0, 0], parent: hat });
+  christmasHat(head, { color: red, fur, r: 0.52, h: 1.15, bend: 0.6, material: toon, p: [0, 0.32, -0.02], rot: [-0.1, 0.5, 0], name: "santa-hat" });
   const arms = [-1, 1].map((side) => {
     const a = arm(body, side, [side * 0.92, 1.72, 0], 0.95, red, 0.45, "#2a5a40", 0.2);
     mesh(G.torus(0.4, Math.PI * 2, 16), toon(fur, { roughness: 0.95 }), { p: [0, -0.8, 0], s: 0.19, r: [Math.PI / 2, 0, 0], parent: a.pivot });

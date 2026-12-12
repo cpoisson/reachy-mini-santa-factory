@@ -81,10 +81,10 @@ export async function playMail(ctx, cfg) {
       const chosen = await ctx.pick([...left]);
       if (chosen === letter) {
         ctx.fx("flashPick", letter, "ok");
-        await ctx.act("mailOpen", letter, true);
+        // Praise at once, in a few words, while the sack opens.
+        await ctx.together(ctx.say("mail_good"), ctx.act("mailOpen", letter, true));
         found++;
         ctx.fx("setCount", { n: found, total: letters });
-        await ctx.sometimes("mail_good");
         break;
       }
       // Something funny pops out of that sack; the letter is in one of the others.

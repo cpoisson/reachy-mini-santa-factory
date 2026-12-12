@@ -885,3 +885,191 @@ export function signTexture(text, o = {}) {
     }),
   );
 }
+
+// ---- the hall's banners and the Elf of the month -------------------------------------------------
+// A cloth banner: a coloured field with a gold border and a seal in the middle (heart, tree, star),
+// a swallowtail cut at the bottom (the cut is in the alpha).
+export function bannerTexture(color, seal) {
+  return cached(`banner:${color}:${seal}`, () =>
+    canvasTexture(256, 512, (g, w, h) => {
+      const cut = h * 0.16;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(w, 0);
+      g.lineTo(w, h);
+      g.lineTo(w / 2, h - cut);
+      g.lineTo(0, h);
+      g.closePath();
+      g.fillStyle = color;
+      g.fill();
+      g.save();
+      g.clip();
+      // soft folds
+      for (let i = 0; i < 5; i++) {
+        const x = (i + 0.5) * (w / 5);
+        const gr = g.createLinearGradient(x - w / 10, 0, x + w / 10, 0);
+        gr.addColorStop(0, "rgba(0,0,0,0)");
+        gr.addColorStop(0.5, "rgba(0,0,0,0.12)");
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr;
+        g.fillRect(x - w / 10, 0, w / 5, h);
+      }
+      g.restore();
+      g.strokeStyle = "#f2c14e";
+      g.lineWidth = 12;
+      g.beginPath();
+      g.moveTo(16, 10);
+      g.lineTo(w - 16, 10);
+      g.lineTo(w - 16, h - 26);
+      g.lineTo(w / 2, h - cut - 14);
+      g.lineTo(16, h - 26);
+      g.closePath();
+      g.stroke();
+      drawSeal(g, seal, w / 2, h * 0.4, w * 0.62, "#fbefd2", "#f2c14e", 6);
+    }),
+  );
+}
+
+// Micro Duck's portrait, painted for the Elf of the month frame: a warm red ground with gold stars,
+// his cream box head and big round eye, the orange beak, the elf hat, the red scarf, a gold medal.
+export function duckPortraitTexture() {
+  return cached("duck-portrait", () =>
+    canvasTexture(384, 480, (g, w, h) => {
+      const bg = g.createRadialGradient(w / 2, h * 0.42, 20, w / 2, h * 0.45, h * 0.7);
+      bg.addColorStop(0, "#d8484a");
+      bg.addColorStop(1, "#7e1a22");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+      const r = seeded(7);
+      for (let i = 0; i < 16; i++) drawSeal(g, "star", r() * w, r() * h * 0.9, 14 + r() * 16, "rgba(255,214,120,0.55)");
+      const cx = w / 2;
+      // shoulders: the body and the scarf
+      g.fillStyle = "#f3ead8";
+      g.beginPath();
+      g.roundRect(cx - 120, h * 0.74, 240, h * 0.4, 50);
+      g.fill();
+      g.fillStyle = "#e5343a";
+      g.beginPath();
+      g.roundRect(cx - 118, h * 0.7, 236, 46, 22);
+      g.fill();
+      g.beginPath();
+      g.roundRect(cx + 34, h * 0.72, 44, 110, 14);
+      g.fill();
+      g.fillStyle = "#fbf7f0";
+      g.fillRect(cx + 34, h * 0.72 + 80, 44, 14);
+      // the head: a cream rounded box, a grey rim
+      g.fillStyle = "#5a5660";
+      g.beginPath();
+      g.roundRect(cx - 112, h * 0.3, 224, 196, 46);
+      g.fill();
+      g.fillStyle = "#f6eedd";
+      g.beginPath();
+      g.roundRect(cx - 104, h * 0.3 + 6, 208, 184, 40);
+      g.fill();
+      // the big round eye, a lens with two catch-lights
+      const ey = h * 0.3 + 80;
+      g.fillStyle = "#f08a2a";
+      g.beginPath();
+      g.arc(cx, ey, 58, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#2a2430";
+      g.beginPath();
+      g.arc(cx, ey, 44, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#4a6aa8";
+      g.beginPath();
+      g.arc(cx, ey, 26, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.arc(cx - 14, ey - 16, 11, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.arc(cx + 14, ey + 12, 5, 0, Math.PI * 2);
+      g.fill();
+      // the beak, and a happy little mouth line
+      g.fillStyle = "#f59a32";
+      g.beginPath();
+      g.ellipse(cx, ey + 82, 46, 18, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#b5601a";
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(cx, ey + 72, 30, 0.25 * Math.PI, 0.75 * Math.PI);
+      g.stroke();
+      // pink cheeks
+      g.fillStyle = "rgba(255,120,140,0.5)";
+      for (const s of [-1, 1]) {
+        g.beginPath();
+        g.ellipse(cx + s * 76, ey + 46, 18, 11, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      // the elf hat: a green bent cone, a white fur band, a pompom
+      const hy = h * 0.3 + 8;
+      g.fillStyle = "#2fa35a";
+      g.beginPath();
+      g.moveTo(cx - 100, hy);
+      g.quadraticCurveTo(cx - 40, hy - 150, cx + 70, hy - 150);
+      g.quadraticCurveTo(cx + 130, hy - 150, cx + 150, hy - 96);
+      g.quadraticCurveTo(cx + 70, hy - 110, cx + 100, hy);
+      g.closePath();
+      g.fill();
+      g.fillStyle = "rgba(0,0,0,0.12)";
+      g.beginPath();
+      g.moveTo(cx + 20, hy);
+      g.quadraticCurveTo(cx + 60, hy - 110, cx + 140, hy - 110);
+      g.quadraticCurveTo(cx + 70, hy - 100, cx + 100, hy);
+      g.fill();
+      g.fillStyle = "#fbf7f0";
+      g.beginPath();
+      g.roundRect(cx - 116, hy - 22, 232, 42, 21);
+      g.fill();
+      g.beginPath();
+      g.arc(cx + 152, hy - 92, 24, 0, Math.PI * 2);
+      g.fill();
+      // the gold medal on his scarf
+      g.fillStyle = "#c8323c";
+      g.beginPath();
+      g.moveTo(cx - 66, h * 0.72);
+      g.lineTo(cx - 48, h * 0.86);
+      g.lineTo(cx - 30, h * 0.72);
+      g.fill();
+      g.fillStyle = "#ffd21e";
+      g.strokeStyle = "#b98a1e";
+      g.lineWidth = 5;
+      g.beginPath();
+      g.arc(cx - 48, h * 0.88, 30, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      drawSeal(g, "star", cx - 48, h * 0.88, 36, "#fff3b0");
+    }),
+  );
+}
+
+// A brass plaque: a gold plate, a darker rim, the caption in dark brown.
+export function plaqueTexture(text) {
+  return cached(`plaque:${text}`, () =>
+    canvasTexture(768, 160, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, "#ffe08a");
+      gr.addColorStop(0.5, "#e8b44a");
+      gr.addColorStop(1, "#c08a2a");
+      g.fillStyle = gr;
+      g.beginPath();
+      g.roundRect(0, 0, w, h, 28);
+      g.fill();
+      g.strokeStyle = "#8a5a18";
+      g.lineWidth = 8;
+      g.beginPath();
+      g.roundRect(14, 14, w - 28, h - 28, 18);
+      g.stroke();
+      const size = fitText(g, text, w - 90, h * 0.5, "bold", FONT);
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = "rgba(255,255,255,0.4)";
+      g.fillText(text, w / 2, h / 2 + size * 0.06 + 2);
+      g.fillStyle = "#4a2a10";
+      g.fillText(text, w / 2, h / 2 + size * 0.06);
+    }),
+  );
+}
