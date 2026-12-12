@@ -423,21 +423,61 @@ function logbook() {
 }
 
 // a mug of hot cocoa, marshmallows on top, a curl of steam
-function mug() {
-  const g = group(scene, { p: [-0.07, 0, 0.2], r: [0, -0.6, 0] });
-  const body = lathe([[0.001, 0], [0.036, 0], [0.04, 0.01], [0.04, 0.09], [0.036, 0.09], [0.034, 0.012], [0.001, 0.012]].map(([x, y]) => new THREE.Vector2(x, y)), 32);
-  mesh(body, mat("#c92f38", { roughness: 0.35 }), { parent: g, receive: true });
-  mesh(G.cyl(32), mat("#fbf7f0", { roughness: 0.35 }), { p: [0, 0.05, 0], s: [0.0405, 0.018, 0.0405], parent: g });
-  mesh(G.cyl(24), mat("#5a2e1a", { roughness: 0.25 }), { p: [0, 0.078, 0], s: [0.035, 0.002, 0.035], parent: g });
-  mesh(G.torus(0.22, Math.PI, 16), mat("#c92f38", { roughness: 0.35 }), { p: [0.04, 0.05, 0], s: 0.022, r: [0, 0, -Math.PI / 2], parent: g });
-  for (const [x, z, a] of [[-0.012, 0.006, 0.3], [0.011, -0.008, 1.1], [0.006, 0.014, 2]])
-    mesh(G.rbox(0.25), mat("#fff8f0", { roughness: 0.9 }), { p: [x, 0.083, z], s: 0.014, r: [0.2, a, 0.1], parent: g });
-  for (let i = 0; i < 3; i++) {
-    const s = glowSprite("#fff6ea", 0.05 + i * 0.02, 0.06);
-    s.material.blending = THREE.NormalBlending;
-    s.position.set(-0.07 + i * 0.006, 0.12 + i * 0.035, 0.2);
-    scene.add(s);
+// Santa's snack, where the cocoa was: a plate of Christmas cookies (a gingerbread man, an iced
+// star, a round one with sprinkles) and a glass of milk
+function snack() {
+  const g = group(scene, { p: [num("snackX", -0.05), 0, num("snackZ", 0.23)], r: [0, 0.3, 0] });
+  // the plate: white, a red rim, a soft dish
+  const plate = lathe([[0.001, 0], [0.05, 0], [0.068, 0.008], [0.075, 0.011], [0.072, 0.012], [0.062, 0.006], [0.001, 0.005]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
+  mesh(plate, mat("#fbf7f0", { roughness: 0.3 }), { parent: g, receive: true });
+  mesh(G.torus(0.06, Math.PI * 2, 40), mat("#d8303a", { roughness: 0.35 }), { p: [0, 0.0105, 0], s: [0.0715, 0.0715, 0.0715], r: [Math.PI / 2, 0, 0], parent: g, shadow: false });
+  const dough = mat("#c98b4a", { roughness: 0.8 }), icing = mat("#fff8ee", { roughness: 0.6 });
+  const flat = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.0012, bevelSize: 0.0012, bevelSegments: 2, curveSegments: 10 });
+  // the gingerbread man
+  {
+    const sh = new THREE.Shape();
+    sh.absarc(0, 0.022, 0.009, 0, Math.PI * 2);
+    const body = new THREE.Shape();
+    body.moveTo(-0.007, 0.013); body.lineTo(-0.02, 0.01); body.quadraticCurveTo(-0.024, 0.004, -0.019, 0.002); body.lineTo(-0.008, 0.003);
+    body.lineTo(-0.016, -0.02); body.quadraticCurveTo(-0.012, -0.026, -0.006, -0.021); body.lineTo(0, -0.01);
+    body.lineTo(0.006, -0.021); body.quadraticCurveTo(0.012, -0.026, 0.016, -0.02); body.lineTo(0.008, 0.003);
+    body.lineTo(0.019, 0.002); body.quadraticCurveTo(0.024, 0.004, 0.02, 0.01); body.lineTo(0.007, 0.013); body.closePath();
+    const man = group(g, { p: [-0.018, 0.012, 0.012], r: [-Math.PI / 2, 0, 0.4] });
+    mesh(flat(sh, 0.004), dough, { parent: man });
+    mesh(flat(body, 0.004), dough, { parent: man });
+    for (const [x, y] of [[-0.003, 0.024], [0.003, 0.024], [0, 0.006], [0, -0.001]]) mesh(G.sphere(8), icing, { p: [x, y, 0.0055], s: 0.0016, parent: man, shadow: false });
+    mesh(G.torus(0.25, Math.PI, 12), icing, { p: [0, 0.019, 0.0053], s: 0.004, r: [0, 0, Math.PI], parent: man, shadow: false });
   }
+  // the iced star, leaning on the others
+  {
+    const st = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 0.009 : 0.021, a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+      i ? st.lineTo(Math.cos(a) * r, Math.sin(a) * r) : st.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    st.closePath();
+    const star = group(g, { p: [0.024, 0.016, -0.006], r: [-Math.PI / 2 + 0.25, 0, -0.3] });
+    mesh(flat(st, 0.004), mat("#e9c27c", { roughness: 0.7 }), { parent: star });
+    const top = mesh(flat(st, 0.0012), mat("#5fbf73", { roughness: 0.5 }), { p: [0, 0, 0.0045], s: [0.78, 0.78, 1], parent: star, shadow: false });
+    top.castShadow = false;
+  }
+  // the round one, red and white sprinkles
+  {
+    const c = group(g, { p: [0.006, 0.012, 0.03], r: [0, 0.4, 0] });
+    mesh(G.cyl(28), dough, { s: [0.019, 0.005, 0.019], parent: c });
+    mesh(G.cyl(28), icing, { p: [0, 0.003, 0], s: [0.016, 0.0015, 0.016], parent: c, shadow: false });
+    for (let i = 0; i < 12; i++) {
+      const a = i * 2.4, r = 0.004 + (i % 4) * 0.003;
+      mesh(G.box(), mat(i % 2 ? "#e5343a" : "#2fa35a"), { p: [Math.cos(a) * r, 0.0042, Math.sin(a) * r], s: [0.004, 0.0012, 0.0012], r: [0, a, 0], parent: c, shadow: false });
+    }
+  }
+  // the glass of milk, beside the plate
+  const gl = group(scene, { p: [num("milkX", 0.05), 0, num("milkZ", 0.15)] });
+  const H = 0.1;
+  const glass = new THREE.MeshPhysicalMaterial({ color: "#eef4ff", roughness: 0.05, transmission: 0, transparent: true, opacity: 0.28, clearcoat: 1, clearcoatRoughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
+  addRim(glass, 1.5);
+  mesh(lathe([[0.001, 0], [0.026, 0], [0.03, H], [0.0285, H], [0.0245, 0.006], [0.001, 0.006]].map(([x, y]) => new THREE.Vector2(x, y)), 36), glass, { parent: gl, shadow: false });
+  mesh(lathe([[0.001, 0.006], [0.0242, 0.006], [0.0274, H * 0.78], [0.001, H * 0.78]].map(([x, y]) => new THREE.Vector2(x, y)), 36), mat("#fbf8f2", { roughness: 0.4 }), { parent: gl });
 }
 
 // a small wrapped present, the game's own paper and bow
@@ -894,7 +934,7 @@ lamp();
 fairyLights();
 tree();
 logbook();
-mug();
+snack();
 present();
 holly();
 watch();
