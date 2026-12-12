@@ -89,7 +89,9 @@ function buildGear(r, color, metal = false) {
   const k = r >= 0.5 ? (r >= 0.7 ? 6 : 4) : 3;
   for (let i = 0; i < k; i++) {
     const a = (i / k) * Math.PI * 2;
-    mesh(G.cyl(14), mat("#fff6e4", { roughness: 0.6 }), { p: [Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58, 0.085], s: [r * 0.13, 0.02, r * 0.13], r: [Math.PI / 2, 0, 0], parent: g, shadow: false });
+    // the gear's face is at z 0.095 (0.07 deep + the bevel): the window stands a little proud of it,
+    // never in the same plane (the two would flicker)
+    mesh(G.cyl(14), mat("#fff6e4", { roughness: 0.6 }), { p: [Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58, 0.1], s: [r * 0.13, 0.02, r * 0.13], r: [Math.PI / 2, 0, 0], parent: g, shadow: false });
   }
   g.userData.r = r;
   return g;

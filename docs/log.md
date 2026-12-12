@@ -55,3 +55,4 @@
 - 2026-12-12: the choir's soloist sings a short step ahead of the front row, no longer close to the camera (#99).
 - 2026-12-12: the woolly duck's big hat is oval like his box head and sits on top of it, its band on the head's top edge (#110).
 - 2026-12-12: the Christmas hats' cone faces outward: seen from behind they are no longer hollow (#113).
+- 2026-12-12: the gears' little windows stand a little proud of the gear's face, no longer in its plane: no more flickering white spots (#116).
