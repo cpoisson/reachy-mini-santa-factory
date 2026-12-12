@@ -835,12 +835,8 @@ export function buildReindeer(o = {}) {
   return { group: g, head, neck, legs, body, eyes: face.eyes };
 }
 
-// A cottage in the style of the factory house: plaster walls with dark timber framing on a stone
-// base, a pitched roof with eaves, a thick rounded layer of snow on each slope and on the ridge, warm
-// windows with snowy sills, a red door and a wreath.
-const COTTAGE_WALLS = ["#efd6ad", "#e4c194", "#f2e2c8", "#d7b48c"];
-const COTTAGE_ROOFS = ["#8c3a32", "#5a4038", "#3f5a4a"];
-let cottageSeed = 1;
+// The cottages, the flight's and the village's, are in houses.js (#130).
+export { buildHouse, buildDecoHouse } from "./houses.js";
 let smokeMat = null;
 function smokeMaterial() {
   if (!smokeMat) {
@@ -876,106 +872,4 @@ export function smokeStep(puffs, dt) {
     p.s.scale.setScalar((0.6 + t * 2.4) * p.size);
     p.s.material.opacity = 0.55 * (1 - t) * Math.min(1, t * 6);
   }
-}
-function cottage(g, w, h, d, { windows = [], shadow = true, chimney = false } = {}) {
-  const k = cottageSeed++;
-  const wall = mat(COTTAGE_WALLS[k % COTTAGE_WALLS.length], { roughness: 0.85 });
-  const timber = mat("#3a2418", { roughness: 0.8 });
-  const B = batch();
-  B.add(roundedBox(w, h, d, 0.12), wall, { p: [0, h / 2, 0] });
-  B.add(roundedBox(w + 0.2, 0.7, d + 0.2, 0.08), mat("#8d8a92", { roughness: 0.9 }), { p: [0, 0.35, 0] });
-  // gable ends
-  const rise = w * 0.42;
-  const shape = new THREE.Shape();
-  shape.moveTo(-w / 2, 0);
-  shape.lineTo(0, rise);
-  shape.lineTo(w / 2, 0);
-  shape.closePath();
-  const gable = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
-  gable.translate(0, 0, -d / 2);
-  B.add(gable, wall, { p: [0, h, 0] });
-  // timber framing on the front and back: sill, mid beam, corner posts, braces, gable post
-  for (const zs of [1, -1]) {
-    const z = zs * (d / 2 + 0.04);
-    const T = (px, py, sx, sy, rz = 0) => B.add(G.box(), timber, { p: [px, py, z], s: [sx, sy, 0.1], r: [0, 0, rz] });
-    T(0, h * 0.5, w, 0.16);
-    T(0, h - 0.08, w + 0.1, 0.18);
-    for (const sx of [-1, 1]) {
-      T(sx * (w / 2 - 0.08), h * 0.5 + 0.35, 0.16, h - 0.7);
-      T(sx * w * 0.3, h * 0.75, 0.13, h * 0.5);
-      const bl = Math.hypot(w * 0.2, h * 0.5) * 0.92;
-      T(sx * (w / 2 - w * 0.1 - 0.08), h * 0.75, 0.12, bl, sx * Math.atan2(w * 0.2, h * 0.5));
-    }
-    T(0, h + rise * 0.42, 0.14, rise * 0.84);
-  }
-  // roof slopes and their snow
-  const a = Math.atan2(rise, w / 2);
-  const L = Math.hypot(w / 2, rise) + 0.7;
-  const roofM = mat(COTTAGE_ROOFS[k % COTTAGE_ROOFS.length], { roughness: 0.7 });
-  const snowM = mat("#f4f8ff", { roughness: 0.9 });
-  for (const s of [-1, 1]) {
-    const cx = s * (w / 4 + 0.3 * Math.cos(a) * 0.5), cy = h + rise / 2 - 0.05;
-    B.add(roundedBox(L, 0.22, d + 0.9, 0.06), roofM, { p: [cx, cy, 0], r: [0, 0, -s * a] });
-    B.add(roundedBox(L - 0.15, 0.32, d + 0.7, 0.15), snowM, { p: [cx - s * Math.sin(a) * 0.22, cy + Math.cos(a) * 0.24, 0], r: [0, 0, -s * a] });
-    B.add(G.cyl(10), snowM, { p: [s * (w / 2 + 0.55), h - 0.18, 0], s: [0.2, d + 0.7, 0.2], r: [Math.PI / 2, 0, 0] });
-  }
-  B.add(G.cyl(12), snowM, { p: [0, h + rise + 0.15, 0], s: [0.3, d + 0.85, 0.3], r: [Math.PI / 2, 0, 0] });
-  // door
-  const doorW = Math.min(1.1, w * 0.24);
-  B.add(roundedBox(doorW, 1.9, 0.14, 0.05), mat("#9a2a2a", { roughness: 0.6 }), { p: [0, 0.95 + 0.6, d / 2 + 0.06] });
-  B.add(roundedBox(doorW + 0.3, 0.12, 0.3, 0.04), mat("#5a3826"), { p: [0, 2.6, d / 2 + 0.1] });
-  // a brick chimney on the slope, with a snow cap
-  let smoke = null;
-  if (chimney) {
-    const cx = w * 0.26, top = h + rise * 0.5 + 1.6;
-    B.add(roundedBox(0.7, 2.0, 0.7, 0.05), mat("#8a4a3a", { roughness: 0.85 }), { p: [cx, top - 1.0, -d * 0.15] });
-    B.add(roundedBox(0.9, 0.25, 0.9, 0.1), snowM, { p: [cx, top + 0.1, -d * 0.15] });
-    smoke = { x: cx, top: top + 0.4, z: -d * 0.15 };
-  }
-  B.flush(g, { shadow, receive: true });
-  mesh(G.torus(0.3, Math.PI * 2, 18), mat("#2a6a42", { roughness: 0.8 }), { p: [0, 2.05, d / 2 + 0.16], s: 0.32, parent: g, shadow: false });
-  const lit = [];
-  const frame = mat("#3a2418", { roughness: 0.8 });
-  for (const [x, y] of windows) {
-    const win = mesh(G.box(), mat("#ffd890", { emissive: "#ffa840", emissiveIntensity: 1.6 }), { p: [x, y, d / 2 + 0.07], s: [0.9, 1.0, 0.05], parent: g, shadow: false });
-    mesh(G.box(), frame, { p: [x, y, d / 2 + 0.11], s: [0.08, 1.0, 0.04], parent: g, shadow: false });
-    mesh(G.box(), frame, { p: [x, y, d / 2 + 0.11], s: [0.9, 0.08, 0.04], parent: g, shadow: false });
-    mesh(roundedBox(1.15, 0.14, 0.35, 0.05), snowM, { p: [x, y - 0.58, d / 2 + 0.16], parent: g, shadow: false });
-    lit.push(win);
-  }
-  return { lit, roofTop: h + rise, smoke };
-}
-
-// A house for the flight, with a big chimney in the pick colour.
-export function buildHouse(pick) {
-  const g = new THREE.Group();
-  const { lit } = cottage(g, 5, 4, 4, { windows: [[-1.6, 2.4], [1.6, 2.4]] });
-  for (const w of lit) w.material.emissiveIntensity = 0;
-  const windows = lit;
-  // the chimney: bricks in the pick colour, a snowy cap, the seal
-  const chimney = group(g, { p: [1.3, 5.6, 0], name: "chimney" });
-  mesh(roundedBox(1.7, 3.0, 1.7, 0.1), mat(pick.color, { roughness: 0.55 }), { p: [0, 0.6, 0], parent: chimney });
-  mesh(roundedBox(2.0, 0.3, 2.0, 0.08), mat("#5a3826"), { p: [0, 2.0, 0], parent: chimney, shadow: false });
-  mesh(roundedBox(2.1, 0.3, 2.1, 0.14), mat("#f4f8ff", { roughness: 0.9 }), { p: [0, 2.24, 0], parent: chimney, shadow: false });
-  mesh(G.box(), mat("#2a1a14", { roughness: 1 }), { p: [0, 2.4, 0], s: [1.2, 0.05, 1.2], parent: chimney, shadow: false });
-  badge(pick, 1.35, chimney, [0, 0.6, 0.87]);
-  const smoke = chimneySmoke(chimney, 0, 2.7, 0, 6, 1.2);
-  // the same seal, big, floating over the chimney and tilted up to the sleigh: easy to read from the sky
-  const sky = badge(pick, 2.4, chimney, [0, 4.3, 0.4], [-0.75, 0, 0]);
-  sky.name = "sky-seal";
-  const top = badge(pick, 1.1, chimney, [0, 2.42, 0], [-Math.PI / 2, 0, 0]);
-  void top;
-  chimney.userData.pick = pick.id;
-  g.traverse((m) => {
-    if (m.isMesh && m.castShadow !== false) m.castShadow = true;
-  });
-  return { group: g, chimney, windows, smoke };
-}
-
-export function buildDecoHouse(o = {}) {
-  const g = new THREE.Group();
-  const w = o.w ?? 3.4;
-  const c = cottage(g, w, 3, 3, { windows: [[-w * 0.28, 1.8], [w * 0.28, 1.8]], shadow: false, chimney: true });
-  g.userData.smoke = chimneySmoke(g, c.smoke.x, c.smoke.top, c.smoke.z, 4, 0.7);
-  return g;
 }
