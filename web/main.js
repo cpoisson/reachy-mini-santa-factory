@@ -4,7 +4,7 @@ import { createFactory } from './factory/factory.js';
 import { createMusic } from './factory/music.js';
 import { createSfx } from './factory/sfx.js';
 import { runGame } from './engine/story.js';
-import { numberWords, toyName, partName } from './engine/words.js';
+import { numberWords, toyName } from './engine/words.js';
 import { loadContent, loadLanguageNames } from './content.js';
 import { loadSettings, saveSettings, forgetNames, sessionSettings, pickLanguage, playMode } from './settings.js';
 import { openSettings, settingsOpen, gearIcon, SETTINGS_KEY_NAME } from './settings-screen.js';
@@ -38,14 +38,12 @@ export function knownTexts(content) {
   const fill = (category, key, values) =>
     (content.lines[category]?.variants ?? []).flatMap((variant) => values.map((v) => variant.replaceAll(`{${key}}`, v)));
   texts.push(...fill('turn', 'numero', words(1, content.settings.players)));
-  // The 27 toys of the machine and their wished parts, composed in this language.
+  // The 27 toys of the machine, composed in this language.
   const { slots = [] } = content.toys ?? {};
   const pickIds = content.picks.map((p) => p.id);
   const toys = slots.reduce((all, slot) => all.flatMap((toy) => pickIds.map((id) => ({ ...toy, [slot]: id }))), [{}]);
   const toyNames = slots.length ? toys.map((toy) => toyName(toy, content.toyNames)) : [];
-  const pieces = slots.flatMap((slot) => pickIds.map((id) => partName(slot, id, content.toyNames)));
-  for (const category of ['machine_toy', 'machine_wish_yes', 'machine_wish_surprise', 'machine_funny']) texts.push(...fill(category, 'jouet', toyNames));
-  texts.push(...fill('machine_order', 'piece', pieces));
+  texts.push(...fill('machine_toy', 'jouet', toyNames));
   texts.push(...fill('flight_done', 'nombre', words(0, 12)));
   texts.push(...fill('flight_stars', 'nombre', words(1, 40)));
   return texts.filter((t) => typeof t === 'string' && t && !t.includes('{'));
@@ -399,17 +397,18 @@ async function main() {
     if (!ids) flightLane = null;
     return factory.setPicks(ids);
   };
-  // What the machine shows on each pick now (`{ red: "bear", … }`, content/toys.json), so that a
-  // child may name it by voice (« le nounours »); also told to the app (robot.setShown).
+  // What the machine shows on each pick now (`{ red: "big", … }`: the gear sizes), so that a child
+  // may name it by voice (« le grand »); also told to the app (robot.setShown).
+  const shownWords = { ...content.toyWords, ...content.gearWords };
   let shown = null;
   const setShown = (next) => {
     if (next === shown) return;
     shown = next;
-    if (voicePlay) robot.setShown?.(shownNames(shown, content.toyWords))?.catch?.(() => {});
+    if (voicePlay) robot.setShown?.(shownNames(shown, shownWords))?.catch?.(() => {});
   };
-  factoryForEngine.machineStage = (slot) => {
-    setShown(slot ? content.toys?.parts?.[slot] ?? null : null);
-    return factory.machineStage(slot);
+  factoryForEngine.machineOffer = (peg, offer) => {
+    setShown(offer && typeof offer === 'object' ? offer : null);
+    return factory.machineOffer(peg, offer);
   };
   factoryForEngine.reset = () => {
     setShown(null);
@@ -430,7 +429,7 @@ async function main() {
   const queue = createInputQueue({ onWaiting: (on) => mic.setWaiting(on) });
   if (voicePlay) {
     robot.onAction?.((action) => {
-      if (queue.waiting) return queue.offer(actionToInput(action, { picks, scenes: content.scenes, shown: shownNames(shown, content.toyWords) }));
+      if (queue.waiting) return queue.offer(actionToInput(action, { picks, scenes: content.scenes, shown: shownNames(shown, shownWords) }));
       queue.stir();
       return null;
     });
@@ -494,7 +493,7 @@ async function main() {
         meta = { category: 'turn', detail: fillText(page.turnOf, { prenom: name }) };
       }
       // By voice, a line that asks the children something tells the guide what to have them say.
-      const ask = voicePlay ? voiceDetail(meta.category, { page, go: content.go, shown, toyWords: content.toyWords }) : null;
+      const ask = voicePlay ? voiceDetail(meta.category, { page, go: content.go, shown, toyWords: shownWords }) : null;
       if (ask) meta = { ...meta, detail: [meta.detail, ask].filter(Boolean).join('. ') };
       if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
       pendingGesture = null;

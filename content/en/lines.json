@@ -128,50 +128,38 @@
     "Madame Stamp nearly stamped Micro Duck. He climbs out, all happy."
   ],
   "machine_intro": [
-    "This is Bolt, my favourite engineer. A head, a body, some feet, then Go.",
-    "Bolt's machine invents toys. A head, a body, some feet.",
-    "At Bolt's, you invent the toy. Three parts, then Go for the lever.",
-    "Bolt has twenty-seven toys in his machine. Pick the parts, then Go."
+    "Bolt's machine lost three gears. Let's put them back.",
+    "Bolt sneezed. Three gears popped out of the machine.",
+    "To make a toy, the machine must turn. Three gears are missing.",
+    "Three holes in the machine. Find the right gear for each one."
   ],
-  "machine_order": [
-    "This letter asks for {piece}. You invent the rest.",
-    "A child wants {piece}. They trust you with the rest.",
-    "Today's order: {piece}. The rest is a surprise.",
-    "The letter says {piece}. Invent all the rest.",
-    "Bolt reads the letter: {piece}. The rest is yours."
+  "machine_gear": [
+    "The shining hole needs its gear. The small, the medium or the big one.",
+    "Look at the shining hole. Pick the gear of the right size.",
+    "Find the gear that fits the shining hole."
   ],
-  "machine_free": [
-    "No order this time. Invent any toy you like.",
-    "A blank letter. Santa forgot to write. Invent whatever you like.",
-    "No order. The machine is waiting for your ideas."
+  "machine_gear_big": [
+    "Too big. That one is for the sleigh's wheel.",
+    "Bonk. Too big for this hole. It rolls and rolls and rolls.",
+    "Too big. I will keep it for Santa's clock."
   ],
-  "machine_head": [
-    "First, a head.",
-    "Pick a head.",
-    "A head to start with. Very important, a head."
-  ],
-  "machine_body": [
-    "Now, the body.",
-    "Pick a body.",
-    "And here are the bodies."
-  ],
-  "machine_feet": [
-    "And last, the feet.",
-    "Pick some feet. I do not have any myself.",
-    "Now for the feet."
+  "machine_gear_small": [
+    "Too small. It wobbles in there like a little pea.",
+    "Ding, too small. It will go in an elf's watch.",
+    "Too small. That one is for Micro Duck's own machine."
   ],
   "machine_good": [
-    "Click, the part is in place.",
-    "It hums, it purrs. Great choice, I could not have done better.",
-    "Perfect. Bolt raises his screwdriver.",
-    "The machine says yum. It loves that part.",
+    "Click, it is in. It turns.",
+    "Perfect. The machine is already purring.",
+    "Just the right size. Bolt raises his screwdriver.",
+    "Ding. It turns. I could not have done better.",
     "Nice one. Another little bit of magic.",
-    "Ding. Bolt is so proud. So am I, but I hide it better."
+    "It slots in. Bolt is proud. So am I, but I hide it better."
   ],
   "machine_go": [
-    "Everything is ready. Go, to pull the big lever.",
-    "All three parts are in. Press Go.",
-    "Bolt crosses his fingers. I cross my antennas. Go for the lever."
+    "Every gear is in place. Go, to start the machine.",
+    "Everything turns nicely. Press Go.",
+    "Bolt crosses his fingers. I cross my antennas. Go to start."
   ],
   "machine_toy": [
     "And here is {jouet}. Bolt is crying happy tears.",
@@ -180,35 +168,15 @@
     "Poof, here is {jouet}. Nobody ever thought of that.",
     "Here is {jouet}. Bolt draws it in his notebook."
   ],
-  "machine_wish_yes": [
-    "Here is {jouet}, just like the letter.",
-    "Ta-da, {jouet}. Perfect order. Signed with my antenna.",
-    "There, {jouet}. A child will jump for joy.",
-    "Order done: {jouet}. Bolt is so proud."
-  ],
-  "machine_wish_surprise": [
-    "Oh, {jouet}. Not planned, but even better.",
-    "Surprise, {jouet}. The letter will love it.",
-    "Here is {jouet}. Better than ordered, I think.",
-    "Look, {jouet}. Bolt cannot believe it. How wonderful."
-  ],
-  "duck_lever": [
-    "Oh no, Micro Duck pulled the lever all by himself.",
-    "Micro Duck, wait. Too late, he pulled the lever.",
-    "Micro Duck wanted to help. I am filing that under lever incidents.",
-    "Quack quack, crack. Micro Duck pressed the lever."
-  ],
-  "machine_funny": [
-    "Well, {jouet}. Not planned, but wonderful.",
-    "Oh, {jouet}. A child will love this surprise present.",
-    "Look, {jouet}. Micro Duck says it was planned.",
-    "Ha, {jouet}. The funniest present of the year.",
-    "Here is {jouet}. Bolt writes it in his notebook."
+  "duck_gear": [
+    "Micro Duck waits for the hole to shine. Then he brings the gear.",
+    "Micro Duck waited for the right moment. Perfect delivery, zero incidents.",
+    "Look, Micro Duck carries the gear on his head. He waited his turn."
   ],
   "machine_done": [
-    "Hooray, every order is ready. The machine takes a little nap.",
-    "No more orders. Bolt puts away his screwdriver, whistling.",
-    "What a job. The shelves are overflowing. I will need a bigger factory.",
+    "Hooray, the machine runs like clockwork. Bolt puts away his screwdriver.",
+    "Fixed and happy. The machine takes a little nap.",
+    "What a job. I write it in my logbook: perfect repair.",
     "The machine puffs a little heart shaped cloud. It is happy."
   ],
   "wrap_intro": [

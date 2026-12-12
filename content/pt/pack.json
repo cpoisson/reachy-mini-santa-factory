@@ -91,6 +91,11 @@
     "rocket": ["o foguete", "foguete", "foguetes"],
     "flippers": ["as barbatanas", "barbatanas", "barbatana"]
   },
+  "gearWords": {
+    "small": ["a pequena", "pequena", "pequeno", "pequenina"],
+    "medium": ["a média", "média", "médio", "mediana"],
+    "big": ["a grande", "grande", "grandona", "enorme", "gigante"]
+  },
   "screen": {
     "episodes": "Ou escolhe um episódio",
     "title": "A Fábrica de Brinquedos do Pai Natal",

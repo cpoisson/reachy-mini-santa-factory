@@ -11,6 +11,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { toyName, partName } from '../web/engine/words.js';
 import { pickOf, shownNames, withShown } from '../web/voice-play.js';
+import { GEAR_SIZES } from '../web/engine/machine.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = join(root, 'content');
@@ -25,11 +26,7 @@ const MIN_FREQUENT = 5;
 // The placeholders every variant of a category must keep, and every placeholder the engine fills.
 export const PLACEHOLDERS = {
   turn: ['{numero}'],
-  machine_order: ['{piece}'],
   machine_toy: ['{jouet}'],
-  machine_wish_yes: ['{jouet}'],
-  machine_wish_surprise: ['{jouet}'],
-  machine_funny: ['{jouet}'],
   flight_done: ['{nombre}'],
   flight_stars: ['{nombre}'],
 };
@@ -297,6 +294,25 @@ export function checkLanguage(dir, data, reference = null) {
         for (const word of Array.isArray(toyWords[part]) ? toyWords[part].filter(isText) : []) {
           if (said.has(plain(word))) problem(`${file}: « toyWords.${part} »: « ${word} » est déjà un mot de la couleur « ${said.get(plain(word))} »`);
           else if (pickOf(word, offered) !== id) problem(`${file}: « toyWords.${part} »: « ${word} » ne trouve pas cette pièce parmi les trois de « ${slot} » (nom en double ?)`);
+        }
+      }
+    }
+    // gearWords: what a child may say for each gear size the machine shows (« le grand », « gros »…),
+    // the first is the name the guide uses. The three are shown together, in any order.
+    const gearWords = pack.gearWords ?? {};
+    for (const size of GEAR_SIZES) {
+      const words = gearWords[size];
+      if (!Array.isArray(words) || !words.length || !words.every(isText)) problem(`${file}: « gearWords.${size} » doit donner les noms qu'un enfant peut dire pour cette taille d'engrenage`);
+      else if (!longEnough(words[0], MIN_ASKED)) problem(`${file}: « gearWords.${size} »: le premier nom, « ${words[0]} », est trop court pour le micro du robot`);
+    }
+    for (const size of Object.keys(gearWords)) if (!GEAR_SIZES.includes(size)) problem(`${file}: « gearWords.${size} » inconnu (${GEAR_SIZES.join(', ')})`);
+    {
+      const shown = Object.fromEntries(pickIds.map((id, i) => [id, GEAR_SIZES[i]]));
+      const offered = withShown(packPicks, shownNames(shown, gearWords));
+      for (const [id, size] of Object.entries(shown)) {
+        for (const word of Array.isArray(gearWords[size]) ? gearWords[size].filter(isText) : []) {
+          if (said.has(plain(word))) problem(`${file}: « gearWords.${size} »: « ${word} » est déjà un mot de la couleur « ${said.get(plain(word))} »`);
+          else if (pickOf(word, offered) !== id) problem(`${file}: « gearWords.${size} »: « ${word} » ne trouve pas cette taille parmi les trois (nom en double ?)`);
         }
       }
     }

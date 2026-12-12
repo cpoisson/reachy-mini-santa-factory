@@ -91,6 +91,11 @@
     "rocket": ["los cohetes", "cohetes", "cohete"],
     "flippers": ["las aletas", "aletas", "aleta"]
   },
+  "gearWords": {
+    "small": ["el pequeño", "pequeño", "pequeñito", "chiquito", "chiquitito"],
+    "medium": ["el mediano", "mediano", "mediana"],
+    "big": ["el grande", "grande", "grandote", "enorme", "gigante"]
+  },
   "screen": {
     "episodes": "O elige un episodio",
     "title": "La Fábrica de Juguetes de Papá Noel",

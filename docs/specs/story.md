@@ -45,7 +45,7 @@ quotes (the hosts do not speak).
 | Badge | Given by | What Micro Duck learned | Seen in |
 |---|---|---|---|
 | stamp | Madame Stamp | keep your eyes open | he is the one who found the lost letter |
-| golden bolt | Boulon | wait for the right moment | he waits by the lever for Boulon's signal |
+| golden bolt | Boulon | wait for the right moment | he waits by the machine for Boulon's signal |
 | ribbon | the penguins | one thing at a time | he checks three parcels one by one, without rushing |
 | bell | Comète | do it gently | he catches the falling letter in his beak, softly |
 
@@ -77,8 +77,8 @@ French variant of each category. Durations are the longer of the line and what t
 | 4 | mail | The game (three letters), then the bag gag (incident one) | Micro Duck climbs out of a bag, the letter in his beak | `duck_bag`, `story_letter` | |
 | 5 | mail | **new** First badge | The envelope of the tray lights. Her bubble comes back ticked; a stamp pops over her, hops to Micro Duck, lands on the tray | `story_mail_badge` « C'était la lettre perdue, tchac. Un timbre pour Micro Duck : il a ouvert l'œil. » | 6 s |
 | 6 | machine | **new** Boulon's worry | Bubble: a cog that coughs, a question mark | `story_machine_worry` « Boulon doute de sa machine ce soir. Il répète : normalement, elle marche. » | 5 s |
-| 7 | machine | The game, with the lever gag (incident two) | | `duck_lever` | |
-| 8 | machine | **new** The machine reads the letter | The letter flies from his beak into the machine. Micro Duck walks to the lever and waits; Boulon waves; the machine puffs and sparkles; no toy: a heart of smoke rises from the hatch; the letter pops back into his beak | `story_machine_letter` « La machine lit la lettre mystère. Rien : ce vœu n'est pas un jouet. » | 9 s |
+| 7 | machine | The gear puzzle, Micro Duck brings one gear (incident two) | | `duck_gear` | |
+| 8 | machine | **new** The machine reads the letter | The letter flies from his beak into the machine. Micro Duck walks up to the machine and waits; Boulon waves; the machine puffs and sparkles; no toy: a heart of smoke rises from the hatch; the letter pops back into his beak | `story_machine_letter` « La machine lit la lettre mystère. Rien : ce vœu n'est pas un jouet. » | 9 s |
 | 9 | machine | **new** Second badge | Ticked bubble; the golden bolt goes to the tray | `story_machine_badge` « La machine marche, Boulon respire. Un boulon doré pour Micro Duck, qui a attendu. » | 6 s |
 | 10 | wrap | **new** The penguins' worry | Bubble: a wrapped parcel with a teapot's spout and handle sticking out, steam, a question mark | `story_wrap_worry` « Les pingouins emballent trop vite. Tout y passe, même la théière. » | 5 s |
 | 11 | wrap | The game, with one gag of the wheel (incident three): over the top, the paper mummy or the runaway wheel | | `duck_wheel_loop`, `duck_wheel_mummy` or `duck_wheel_away` | |

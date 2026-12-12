@@ -10,8 +10,7 @@ export const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "s
   "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
 export const MODE_KEYS = { story: "1", mail: "2", machine: "3", wrap: "4", sleigh: "5", flight: "6" };
 
-const PLACEHOLDER = { turn: " {numero}", machine_order: " {piece}", machine_toy: " {jouet}", machine_funny: " {jouet}",
-  machine_wish_yes: " {jouet}", machine_wish_surprise: " {jouet}", flight_done: " {nombre}", flight_stars: " {nombre}" };
+const PLACEHOLDER = { turn: " {numero}", machine_toy: " {jouet}", flight_done: " {nombre}", flight_stars: " {nombre}" };
 
 /** Toy names of the fixture: the part ids of toys.json, "bear spots wheels"; a wished body is "toy spots". */
 export function fixtureToyNames(toys = data("toys")) {
@@ -73,7 +72,7 @@ export function seeded(seed = 7) {
  */
 function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, clock = () => 0) {
   const s = {
-    menu: null, prompt: null, picks: null, letterAt: null, wish: null, stage: null, oddAt: null, hint: 0,
+    menu: null, prompt: null, picks: null, letterAt: null, pegs: null, peg: null, offer: null, oddAt: null, hint: 0,
     piece: null, aimed: null, count: null, turn: null, mode: null,
     flying: false, lane: null, objects: [], sling: null,
   };
@@ -98,9 +97,9 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
       }
     },
     mailOpen: (id, found) => { if (found) s.letterAt = null; },
-    machineOrder: (wish) => { s.wish = wish; },
-    machineStage: (slot) => { s.stage = slot; },
-    machineRun: () => { s.stage = null; },
+    machineGears: (pegs) => { s.pegs = pegs; },
+    machineOffer: (peg, offer) => { s.peg = peg; s.offer = offer; },
+    machineRun: () => { s.offer = null; },
     wrapRun: (odd, place) => { s.oddAt = place; s.hint = 0; s.round = (s.round ?? 0) + 1; },
     wrapHint: (level) => { s.hint = level; },
     wrapReveal: () => { s.oddAt = null; },
@@ -116,7 +115,7 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
     flightDrop: () => { resolve(["house"]); },
     celebrate: () => { s.flying = false; },
     reset: () => {
-      Object.assign(s, { letterAt: null, wish: null, stage: null, oddAt: null, hint: 0, piece: null, aimed: null,
+      Object.assign(s, { letterAt: null, pegs: null, peg: null, offer: null, oddAt: null, hint: 0, piece: null, aimed: null,
         flying: false, lane: null, objects: [], sling: null });
     },
   };
@@ -144,7 +143,7 @@ export function flightTarget(s, t) {
 
 /**
  * A child who plays by what the factory shows: the right answer to whatever is waited for (in the
- * machine, `choose(slot, wish)` or the wished part, else red; in the sleigh, `place(piece)` or the
+ * machine, `choose(state)` or the gear that fits the shining hole; in the sleigh, `place(piece)` or the
  * first place offered, then Go). `wrong(sim, right)` may return another
  * input instead (a mistake); `stopAfter` is a category: once it has been said, the bot ends the run
  * at the next wait (the signal aborts). `silent(sim, right)`: true lets the time pass instead.
@@ -167,7 +166,7 @@ export function bot({ menu = null, episode = false, stopAfter = null, wrong = nu
     } else if (s.prompt === "pull" || (s.sling && !s.flying)) right = PULL(1);
     else if (s.prompt === "go") right = GO;
     else if (s.letterAt && s.picks) right = PICK(s.letterAt);
-    else if (s.stage && s.picks) right = PICK(choose?.(s.stage, s.wish) ?? (s.wish?.slot === s.stage ? s.wish.pickId : "red"));
+    else if (s.offer && s.picks) right = PICK(choose?.(s) ?? Object.keys(s.offer).find((id) => s.offer[id] === s.pegs?.[s.peg]));
     else if (s.oddAt && s.picks) right = PICK(s.oddAt);
     else if (s.piece && s.picks) right = PICK(place?.(s.piece) ?? s.piece.offered[0].pick);
     if (silent?.(sim, right)) return WAIT(1e9);
