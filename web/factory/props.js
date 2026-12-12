@@ -342,9 +342,12 @@ export function buildSackPile(parent, label, p, r = 0) {
   const burlap = mat("#b8915e", { roughness: 0.95 });
   const rope = mat("#7a5532", { roughness: 0.9 });
   const spots = [[-1.3, 0, 0, 1], [1.2, 0, 0.2, 1.05], [0, 0, -0.9, 0.95], [0, 1.55, -0.2, 0.85]];
-  const sackGeo = lathe([[0.05, 0], [0.8, 0.12], [1.02, 0.7], [0.92, 1.35], [0.5, 1.8], [0.32, 1.95], [0.42, 2.2], [0.3, 2.3]], 18);
+  const SACK_PROFILE = [[0.05, 0], [0.8, 0.12], [1.02, 0.7], [0.92, 1.35], [0.5, 1.8], [0.32, 1.95], [0.42, 2.2], [0.3, 2.3]];
+  const sackGeo = lathe(SACK_PROFILE, 18);
+  let frontSack = null;
   for (const [x, y, z, s] of spots) {
     const sack = group(g, { p: [x, y, z], s, r: [0, x, (x % 2) * 0.1] });
+    frontSack ??= sack;
     mesh(sackGeo, burlap, { parent: sack, receive: true });
     mesh(G.torus(0.3, Math.PI * 2, 14), rope, { p: [0, 1.92, 0], s: [0.36, 0.36, 0.36], r: [Math.PI / 2, 0, 0], parent: sack });
     for (let i = 0; i < 3; i++) {
@@ -353,11 +356,24 @@ export function buildSackPile(parent, label, p, r = 0) {
     }
   }
   contactShadow(g, 5.5, 3.5, 0.45);
-  const lab = new THREE.Mesh(G.plane(), new THREE.MeshStandardMaterial({ map: labelTexture(label, { w: 512, h: 128, bg: "#f6ecd6", border: "#8a5a2b", fg: "#4a2a14" }), roughness: 0.8 }));
-  lab.scale.set(2.2, 0.55, 1);
-  lab.position.set(-1.25, 0.85, 1.05);
-  lab.rotation.set(-0.1, 0.1, 0.04);
-  g.add(lab);
+  // The label is moulded onto the front sack's cloth: a band of cone that follows the lathe profile
+  // (a hair outside it), parented to that sack so it leans and sits with it.
+  const front = frontSack;
+  // the sack is a smoothed lathe: take the radius from the same smoothed curve
+  const curve = new THREE.SplineCurve(SACK_PROFILE.map(([r, y]) => new THREE.Vector2(Math.max(0.0001, r), y))).getPoints(SACK_PROFILE.length * 6);
+  const radiusAt = (y) => {
+    for (let i = 1; i < curve.length; i++) {
+      const a = curve[i - 1], b = curve[i];
+      if (y >= Math.min(a.y, b.y) && y <= Math.max(a.y, b.y) && a.y !== b.y) return a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
+    }
+    return 1;
+  };
+  const y0 = 1.0, y1 = 1.5, arc = 1.4;
+  const band = new THREE.CylinderGeometry(radiusAt(y1) + 0.04, radiusAt(y0) + 0.04, y1 - y0, 24, 1, true, -arc / radiusAt((y0 + y1) / 2) / 2, arc / radiusAt((y0 + y1) / 2));
+  const lab = new THREE.Mesh(band, new THREE.MeshStandardMaterial({ map: labelTexture(label, { w: 512, h: 160, bg: "#f6ecd6", border: "#8a5a2b", fg: "#4a2a14" }), roughness: 0.8, side: THREE.DoubleSide }));
+  lab.position.y = (y0 + y1) / 2;
+  lab.rotation.y = -front.rotation.y;
+  front.add(lab);
   return g;
 }
 

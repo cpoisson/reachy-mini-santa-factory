@@ -35,7 +35,13 @@
     "rocket": ["die Rakete", "Rakete", "Raketen", "Raketenfüße", "Raketenfüßen"],
     "flippers": ["die Flossen", "Flossen", "Flosse", "Schwimmflossen"]
   },
+  "gearWords": {
+    "small": ["das kleine", "klein", "kleine", "kleinste", "winzig"],
+    "medium": ["das mittelgroße", "mittelgroß", "mittelgroße", "mittel"],
+    "big": ["das große", "groß", "große", "größte", "riesig", "riesengroß"]
+  },
   "screen": {
+    "episodes": "Oder such dir eine Folge aus",
     "title": "Die Spielzeugfabrik des Weihnachtsmanns",
     "go": "Go",
     "space": "Leertaste",
@@ -48,7 +54,7 @@
     "player": "Wichtel",
     "finale": "Frohe Weihnachten",
     "midnight": "Mitternacht",
-    "duckLetter": "Lieber Weihnachtsmann,\nkein Spielzeug für mich.\nIch wünsche mir Freunde.\nQuak",
+    "duckLetter": "Lieber Weihnachtsmann,\nkein Spielzeug für mich.\nIch wünsche mir Freunde.\nQuak quak",
     "decorHub": "Hub",
     "decorHubBoard": "Lieferungen der Nacht",
     "decorSacks": "Briefe",

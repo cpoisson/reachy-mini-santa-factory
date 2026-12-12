@@ -1,23 +1,25 @@
-// The present machine with Boulon: the toy inventor. The three hoppers show the three parts of a
-// slot (head, body, feet) on their pick colours; a chosen part drops in and the porthole shows the
-// toy growing on its blueprint; the lever, a drumroll, and the toy slides down the ramp and shows
-// off. The order letter on the easel wishes one part. Behind the glass, the machine room with its
+// The present machine with Boulon: the gear puzzle. A cream board on the front of the machine has
+// a golden driving gear and three gear-shaped holes, a small, a medium and a big one; the hole to
+// fill shines. The three hoppers show the three gears on their pick colours; the chosen one flies
+// to the hole: it fits with a clunk and turns with the others, or it bounces off and rolls to the
+// floor. Go: every gear turns, the machine shakes and puffs, and a toy slides down the ramp and
+// shows off. Micro Duck may carry a gear to its hole. Behind the glass, the machine room with its
 // gift-wrapped GPUs, a toy-shop window in its left bay, and the small golden machine.
 
 import * as THREE from "three";
 import { makeStage } from "./rail.js";
-import { mat, mesh, group, G, gold, addFace, roundedBox, contactShadow, batch } from "./mats.js";
+import { mat, mesh, group, G, gold, roundedBox, contactShadow, batch, addFace } from "./mats.js";
 import { badge, buildGpu, buildSpark, buildGarland, buildBaubles, glowSprite, hangingSign, bow, candyCane, firGeometry, buildToy } from "./props.js";
 import { canvasTexture, stripesTexture, paperTexture, dotsTexture } from "./textures.js";
 import { sealGeometry } from "./seals.js";
 import { createBoulon } from "./hosts.js";
 import { ease } from "./tasks.js";
 import { arc, walk, pulser, drop } from "./kit.js";
-import { buildPart, buildToy3, springTo, PART_IDS, FEET_TOP, BODY_H } from "./toyparts.js";
+import { buildPart, buildToy3, springTo, PART_IDS } from "./toyparts.js";
 
 const MX = -0.6; // machine centre x
 const HOP_Y = 3.75; // top of the machine, where the hoppers sit
-const SHOW_Y = 1.55; // the parts float this high above their hopper
+const SHOW_Y = 1.55; // the gears float this high above their hopper
 const SLOTS = ["head", "body", "feet"];
 const DEFAULT_PARTS = {
   head: { red: "bear", green: "rabbit", yellow: "dragon" },
@@ -26,6 +28,96 @@ const DEFAULT_PARTS = {
 };
 const OUT = new THREE.Vector3(-4.3, 0, 0.5); // where the toy lands and shows off
 const TOY_K = 1.45; // the size of the finished toy
+// The gears: three sizes the children tell apart at a glance, and the golden driving gear.
+const GEAR_R = { small: 0.36, medium: 0.54, big: 0.76 };
+const GEAR_SIZES = Object.keys(GEAR_R);
+const DRIVER_R = 0.42;
+const FACE_Z = 1.42; // the gears' plane, just in front of the board, in the machine's frame
+const BOARD_Y = 1.5; // the middle of the gear board
+
+// A gear: teeth all round, a hole in the middle; in the XY plane, facing +z, `depth` thick.
+const gearGeos = new Map();
+function gearShape(r, hole) {
+  const n = Math.max(6, Math.round(r * 15));
+  const ro = r, ri = r - 0.11;
+  const s = new THREE.Shape();
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, w = (Math.PI * 2) / n;
+    const pts = [[ri, a], [ro, a + w * 0.18], [ro, a + w * 0.48], [ri, a + w * 0.66]];
+    pts.forEach(([rr, aa], k) => (i === 0 && k === 0 ? s.moveTo : s.lineTo).call(s, Math.cos(aa) * rr, Math.sin(aa) * rr));
+  }
+  s.closePath();
+  if (hole) {
+    const h = new THREE.Path();
+    h.absarc(0, 0, r * 0.2, 0, Math.PI * 2, true);
+    s.holes.push(h);
+  }
+  return s;
+}
+function gearGeometry(r) {
+  const key = `g${r}`;
+  if (!gearGeos.has(key)) {
+    const geo = new THREE.ExtrudeGeometry(gearShape(r, true), { depth: 0.14, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 1, curveSegments: 8 });
+    geo.translate(0, 0, -0.07);
+    gearGeos.set(key, geo);
+  }
+  return gearGeos.get(key);
+}
+function holeGeometry(r) {
+  const key = `h${r}`;
+  if (!gearGeos.has(key)) gearGeos.set(key, new THREE.ShapeGeometry(gearShape(r - 0.05, false), 6));
+  return gearGeos.get(key);
+}
+// The outline of a hole: a dashed ring of little studs, so that neighbouring holes never merge.
+function holeRing(r, m) {
+  const g = new THREE.Group();
+  const n = Math.round(r * 22);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    mesh(G.box(), m, { p: [Math.cos(a) * (r - 0.03), Math.sin(a) * (r - 0.03), 0], s: [0.05, ((Math.PI * 2 * r) / n) * 0.55, 0.03], r: [0, 0, a], parent: g, shadow: false });
+  }
+  return g;
+}
+/** A gear of `size` in `color`: its body, a golden hub, little round windows on the big ones. */
+function buildGear(r, color, metal = false) {
+  const g = new THREE.Group();
+  const m = metal ? gold() : mat(color, { roughness: 0.4, metalness: 0.15, rim: 0.4 });
+  mesh(gearGeometry(r), m, { parent: g });
+  if (!metal) mesh(gearGeometry(r), mat("#4a2a20", { roughness: 0.7 }), { p: [0, 0, -0.04], s: [1.08, 1.08, 1], parent: g, shadow: false }); // a dark rim
+  mesh(G.cyl(20), gold(), { s: [r * 0.32, 0.22, r * 0.32], r: [Math.PI / 2, 0, 0], parent: g });
+  mesh(G.cyl(12), mat("#3a2a24"), { p: [0, 0, 0.12], s: [r * 0.1, 0.02, r * 0.1], r: [Math.PI / 2, 0, 0], parent: g, shadow: false });
+  const k = r >= 0.5 ? (r >= 0.7 ? 6 : 4) : 3;
+  for (let i = 0; i < k; i++) {
+    const a = (i / k) * Math.PI * 2;
+    mesh(G.cyl(14), mat("#fff6e4", { roughness: 0.6 }), { p: [Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58, 0.085], s: [r * 0.13, 0.02, r * 0.13], r: [Math.PI / 2, 0, 0], parent: g, shadow: false });
+  }
+  g.userData.r = r;
+  return g;
+}
+
+/**
+ * Where the gears of a train sit: the driver, then each peg touching the one before, up and down in
+ * turn, the whole centred on the board. `sizes`: the pegs' sizes. Returns `[{ r, x, y, ratio }]`, the
+ * driver first; `ratio`: its turning speed against the driver's (meshed gears turn the other way).
+ */
+export function gearLayout(sizes) {
+  const rs = [DRIVER_R, ...sizes.map((s) => GEAR_R[s] ?? GEAR_R.medium)];
+  const TILT = 0.5;
+  const out = [{ r: rs[0], x: 0, y: 0, ratio: 1 }];
+  for (let i = 1; i < rs.length; i++) {
+    const d = rs[i - 1] + rs[i] + 0.015;
+    const a = (i % 2 ? -1 : 1) * TILT;
+    const p = out[i - 1];
+    out.push({ r: rs[i], x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, ratio: -p.ratio * (rs[i - 1] / rs[i]) });
+  }
+  const x0 = Math.min(...out.map((p) => p.x - p.r)), x1 = Math.max(...out.map((p) => p.x + p.r));
+  const y0 = Math.min(...out.map((p) => p.y - p.r)), y1 = Math.max(...out.map((p) => p.y + p.r));
+  for (const p of out) {
+    p.x -= (x0 + x1) / 2;
+    p.y += BOARD_Y - (y0 + y1) / 2;
+  }
+  return out;
+}
 
 export function buildMachine(env) {
   const { world, picks, T } = env;
@@ -89,48 +181,100 @@ export function buildMachine(env) {
   mesh(roundedBox(4.8, 3.2, 2.6, 0.35), red, { p: [0, 1.6, 0], parent: shake, receive: true });
   mesh(roundedBox(5.0, 0.5, 2.8, 0.18), mat("#2c6248", { roughness: 0.5 }), { p: [0, 3.35, 0], parent: shake });
   for (const x of [-2.42, 2.42]) mesh(roundedBox(0.12, 2.6, 2.0, 0.05), mat("#e3b45a", { metalness: 0.6, roughness: 0.3 }), { p: [x, 1.65, 0], parent: shake });
-  // two little gauges on the front, their needles dance while it works
+  // two little gauges up on the front, their needles dance while it works
   const needles = [];
-  for (const x of [-1.85, 1.85]) {
-    mesh(G.cyl(20), mat("#fbf4e4", { roughness: 0.4 }), { p: [x, 2.6, 1.31], s: [0.3, 0.05, 0.3], r: [Math.PI / 2, 0, 0], parent: shake, shadow: false });
-    mesh(G.torus(0.16, Math.PI * 2, 20), gold(), { p: [x, 2.6, 1.34], s: 0.32, parent: shake, shadow: false });
-    const n = group(shake, { p: [x, 2.6, 1.36], r: [0, 0, -0.6] });
-    mesh(G.box(), mat("#c42a33"), { p: [0, 0.1, 0], s: [0.03, 0.2, 0.02], parent: n, shadow: false });
+  for (const x of [-1.95, 1.95]) {
+    mesh(G.cyl(20), mat("#fbf4e4", { roughness: 0.4 }), { p: [x, 2.92, 1.31], s: [0.22, 0.05, 0.22], r: [Math.PI / 2, 0, 0], parent: shake, shadow: false });
+    mesh(G.torus(0.16, Math.PI * 2, 20), gold(), { p: [x, 2.92, 1.34], s: 0.24, parent: shake, shadow: false });
+    const n = group(shake, { p: [x, 2.92, 1.36], r: [0, 0, -0.6] });
+    mesh(G.box(), mat("#c42a33"), { p: [0, 0.08, 0], s: [0.03, 0.16, 0.02], parent: n, shadow: false });
     needles.push(n);
   }
   for (const x of [-2.2, 2.2]) mesh(G.sphere(12), gold(), { p: [x, 3.35, 1.3], s: 0.22, parent: shake });
   for (const x of [-1.6, 1.6]) mesh(G.cyl(12), mat("#3a3f4a"), { p: [x, 0.2, 0.9], s: [0.35, 0.4, 0.35], parent: shake });
-  // the porthole: a blueprint where the toy grows, a smile when it is empty
-  const port = group(shake, { p: [0, 1.72, 1.32] });
-  const bpTex = canvasTexture(256, 256, (c, w, h) => {
-    const r = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
-    r.addColorStop(0, "#2f6fb8");
-    r.addColorStop(1, "#173a6e");
-    c.fillStyle = r;
-    c.fillRect(0, 0, w, h);
-    c.strokeStyle = "rgba(200,230,255,0.35)";
-    c.lineWidth = 2;
-    for (let i = 0; i <= w; i += 24) {
-      c.beginPath();
-      c.moveTo(i, 0);
-      c.lineTo(i, h);
-      c.moveTo(0, i);
-      c.lineTo(w, i);
-      c.stroke();
-    }
-  });
-  mesh(G.cyl(28), [mat("#173a6e"), new THREE.MeshStandardMaterial({ map: bpTex, roughness: 0.4, emissive: "#ffffff", emissiveMap: bpTex, emissiveIntensity: 0.35 }), mat("#173a6e")], { s: [1.05, 0.06, 1.05], r: [Math.PI / 2, 0, 0], parent: port, shadow: false });
-  mesh(G.torus(0.13, Math.PI * 2, 32), gold(), { s: 1.08, parent: port, shadow: false });
-  const portFace = group(port, { p: [0, 0, 0.04] });
-  addFace(portFace, 0.95, { eyeY: 0.38, smileY: 0.1, smile: 0.32, mouth: "#ffd21e", cheeks: false }).group.position.z = -0.92;
-  const blueprint = group(port, { p: [0, -0.78, 0.12], s: 0.6 }); // the toy growing
-  let mini = { head: null, body: null, feet: null };
+  // the gear board: cream, a golden frame, a little smile under the gauges
+  mesh(roundedBox(4.3, 2.36, 0.08, 0.06), mat("#fbf4e4", { roughness: 0.7 }), { p: [0, BOARD_Y, 1.31], parent: shake, receive: true });
+  for (const y of [BOARD_Y - 1.2, BOARD_Y + 1.2]) mesh(roundedBox(4.4, 0.08, 0.12, 0.03), gold(), { p: [0, y, 1.33], parent: shake });
+  for (const x of [-2.2, 2.2]) mesh(roundedBox(0.08, 2.44, 0.12, 0.03), gold(), { p: [x, BOARD_Y, 1.33], parent: shake });
+  const face = group(shake, { p: [0, 2.92, 1.32] });
+  addFace(face, 0.55, { eyeY: 0.3, smileY: -0.25, smile: 0.32, mouth: "#c42a33", cheeks: true }).group.position.z = -0.5;
   // chimneys
   const chimneys = [-1.5, 1.6].map((x) => {
     mesh(G.cyl(12), mat("#c9953f", { metalness: 0.5, roughness: 0.35 }), { p: [x, 4.4, -0.9], s: [0.28, 1.6, 0.28], parent: shake });
     mesh(G.cyl(12), mat("#c9953f", { metalness: 0.5, roughness: 0.35 }), { p: [x, 5.25, -0.9], s: [0.4, 0.2, 0.4], parent: shake });
     return new THREE.Vector3(MX + x, 5.5, -2.3);
   });
+
+  // ---- the gear train on the board ----------------------------------------------------------------
+  const board = group(shake);
+  const holeM = new THREE.MeshBasicMaterial({ color: "#8a5a44", transparent: true, opacity: 0.28, depthWrite: false });
+  const holeLine = mat("#6b3a2a", { roughness: 0.8 });
+  const ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd21e").multiplyScalar(1.6), transparent: true, opacity: 0.9 });
+  const ring = mesh(G.torus(0.1, Math.PI * 2, 48), ringM, { parent: board, shadow: false });
+  ring.visible = false;
+  const ringGlow = glowSprite("#fff2a8", 2.2, 0);
+  board.add(ringGlow);
+  let train = null; // { pegs: [{ size, r, x, y, ratio, hole, axle, gear }], driver: { gear, ratio } }
+  let current = null; // the peg to fill
+  let offer = null; // { [pickId]: size } on the hoppers now
+  let spin = 0; // the driver's angle
+  let speed = 0; // how fast the train turns now
+  let running = false;
+  const fallen = new Set(); // gears that bounced off, on the floor until the next peg
+  const connected = () => {
+    if (!train) return 0;
+    let n = 0;
+    while (n < train.pegs.length && train.pegs[n].gear) n++;
+    return n;
+  };
+
+  function clearTrain() {
+    if (!train) return;
+    drop(train.driver.gear);
+    for (const p of train.pegs) {
+      drop(p.hole);
+      drop(p.axle);
+      if (p.gear) drop(p.gear);
+    }
+    train = null;
+    current = null;
+    ring.visible = false;
+    ringGlow.material.opacity = 0;
+  }
+  function makeTrain(sizes) {
+    clearTrain();
+    const lay = gearLayout(sizes);
+    const d = buildGear(lay[0].r, null, true);
+    d.position.set(lay[0].x, lay[0].y, FACE_Z);
+    board.add(d);
+    const pegs = sizes.map((size, i) => {
+      const p = lay[i + 1];
+      const hole = mesh(holeGeometry(p.r), holeM, { p: [p.x, p.y, 1.36], parent: board, shadow: false });
+      const ring = holeRing(p.r, holeLine);
+      ring.position.z = 0.01;
+      hole.add(ring);
+      const axle = mesh(G.cyl(14), gold(), { p: [p.x, p.y, 1.4], s: [0.07, 0.16, 0.07], r: [Math.PI / 2, 0, 0], parent: board });
+      return { size, r: p.r, x: p.x, y: p.y, ratio: p.ratio, hole, axle, gear: null };
+    });
+    train = { driver: { gear: d, ratio: 1 }, pegs };
+    spin = 0;
+    return train;
+  }
+  // a gear goes onto its peg: it stays there and turns with the train
+  function seat(peg, gear) {
+    board.attach(gear);
+    gear.position.set(peg.x, peg.y, FACE_Z);
+    gear.rotation.set(0, 0, spin * peg.ratio);
+    gear.scale.setScalar(1);
+    peg.gear = gear;
+    peg.hole.visible = false;
+    peg.axle.visible = false;
+    if (current != null && train?.pegs[current] === peg) {
+      ring.visible = false;
+      ringGlow.material.opacity = 0;
+    }
+  }
+  const pegWorld = (peg, z = FACE_Z) => board.localToWorld(new THREE.Vector3(peg.x, peg.y, z));
 
   // ---- the hoppers: one per pick, each with its display above ----------------------------------------
   const hoppers = new Map();
@@ -142,7 +286,7 @@ export function buildMachine(env) {
     mesh(G.cyl(24, 1.5), mat(p.color, { roughness: 0.45 }), { p: [0, 0.32, 0], s: [0.52, 0.64, 0.52], parent: inner });
     mesh(G.torus(0.12, Math.PI * 2, 24), mat("#fff6d8"), { p: [0, 0.65, 0], s: 0.78, r: [Math.PI / 2, 0, 0], parent: inner });
     mesh(G.cyl(20), mat("#2a1a14", { roughness: 1 }), { p: [0, 0.64, 0], s: [0.7, 0.02, 0.7], parent: inner, shadow: false });
-    // the display: a round plate in the pick colour behind the part, a golden ring, the seal
+    // the display: a round plate in the pick colour behind the gear, a golden ring, the seal
     const disp = group(h, { p: [0, SHOW_Y, -0.35] });
     const plate = group(disp);
     mesh(G.cyl(40), mat(p.color, { roughness: 0.5, emissive: p.color, emissiveIntensity: 0.18 }), { s: [0.82, 0.08, 0.82], r: [Math.PI / 2, 0, 0], parent: plate });
@@ -151,23 +295,13 @@ export function buildMachine(env) {
     badge(p, 0.42, plate, [0.6, -0.6, 0.08]);
     mesh(G.cyl(8), gold(), { p: [0, -0.75, -0.05], s: [0.05, 0.3, 0.05], parent: plate, shadow: false });
     plate.scale.setScalar(0.001);
-    const slot = group(disp, { p: [0, 0, 0.5] }); // the part, turning in front of the plate
+    const slot = group(disp, { p: [0, 0, 0.3] }); // the gear, turning in front of the plate
     inner.userData.pick = p.id;
     h.userData.pick = p.id;
     disp.userData.pick = p.id;
     hoppers.set(p.id, { group: h, inner, disp, plate, slot, part: null, x: MX + x, pick: p, pulse: pulser(inner, "#fff2a8", 2.6, 0.5) });
     pickables.push(h);
   });
-  let staged = null; // the slot on show
-
-  // ---- the lever ---------------------------------------------------------------------------------
-  const lever = group(shake, { p: [2.65, 2.2, 0.4] });
-  mesh(G.cyl(14), mat("#3a3f4a"), { s: [0.35, 0.3, 0.35], r: [0, 0, Math.PI / 2], parent: lever });
-  const arm = group(lever);
-  mesh(G.cyl(8), mat("#c9953f", { metalness: 0.5 }), { p: [0.3, 0.7, 0], s: [0.07, 1.4, 0.07], parent: arm });
-  mesh(G.sphere(16), red, { p: [0.3, 1.45, 0], s: 0.28, parent: arm });
-  let leverDown = false;
-  const setLever = (k) => (arm.rotation.x = k * 1.25);
 
   // ---- the ramp: a candy-striped slide from a hatch on the left side down to the floor -------------
   const hatch = group(shake, { p: [-2.45, 1.2, 0.4] });
@@ -200,33 +334,42 @@ export function buildMachine(env) {
   showLight.target.position.set(OUT.x, 1.6, OUT.z);
   g.add(showLight, showLight.target);
 
-  // ---- the order easel ---------------------------------------------------------------------------------
-  const board = group(g, { p: [-8.3, 0, -0.4], r: [0, 0.5, 0] }); // left of the rug, never behind the toy
-  contactShadow(board, 2.6, 1.4, 0.45);
-  for (const x of [-0.9, 0.9]) mesh(G.cyl(8), mat("#6b4129"), { p: [x, 1.6, -0.1], s: [0.08, 3.4, 0.08], r: [-0.1, 0, 0], parent: board });
-  mesh(G.cyl(8), mat("#6b4129"), { p: [0, 1.5, -0.5], s: [0.07, 3.0, 0.07], r: [0.3, 0, 0], parent: board });
-  mesh(roundedBox(2.5, 2.9, 0.1, 0.04), mat("#5a3826", { roughness: 0.8 }), { p: [0, 3.0, -0.06], parent: board });
-  const letterTex = canvasTexture(256, 300, (c, w, h) => {
-    c.fillStyle = "#fff6e4";
+  // ---- the order easel, a blueprint of gears pinned on it ------------------------------------------
+  const easel = group(g, { p: [-8.3, 0, -0.4], r: [0, 0.5, 0] }); // left of the rug, never behind the toy
+  contactShadow(easel, 2.6, 1.4, 0.45);
+  for (const x of [-0.9, 0.9]) mesh(G.cyl(8), mat("#6b4129"), { p: [x, 1.6, -0.1], s: [0.08, 3.4, 0.08], r: [-0.1, 0, 0], parent: easel });
+  mesh(G.cyl(8), mat("#6b4129"), { p: [0, 1.5, -0.5], s: [0.07, 3.0, 0.07], r: [0.3, 0, 0], parent: easel });
+  mesh(roundedBox(2.5, 2.9, 0.1, 0.04), mat("#5a3826", { roughness: 0.8 }), { p: [0, 3.0, -0.06], parent: easel });
+  const planTex = canvasTexture(256, 300, (c, w, h) => {
+    c.fillStyle = "#2f6fb8";
     c.fillRect(0, 0, w, h);
-    c.strokeStyle = "#c42a33";
-    c.lineWidth = 10;
-    c.setLineDash([18, 10]);
-    c.strokeRect(12, 12, w - 24, h - 24);
-    c.setLineDash([]);
-    c.strokeStyle = "#c9a878";
-    c.lineWidth = 5;
-    c.lineCap = "round";
-    for (let i = 0; i < 2; i++) {
+    c.strokeStyle = "rgba(200,230,255,0.35)";
+    c.lineWidth = 2;
+    for (let i = 0; i <= w; i += 24) {
       c.beginPath();
-      for (let x = 40; x <= w - 40; x += 4) c.lineTo(x, 46 + i * 22 + Math.sin(x * 0.12 + i) * 3);
+      c.moveTo(i, 0);
+      c.lineTo(i, h);
+      c.stroke();
+    }
+    for (let i = 0; i <= h; i += 24) {
+      c.beginPath();
+      c.moveTo(0, i);
+      c.lineTo(w, i);
+      c.stroke();
+    }
+    c.strokeStyle = "#eaf6ff";
+    c.lineWidth = 5;
+    for (const [x, y, r] of [[70, 110, 34], [128, 165, 48], [190, 105, 30], [150, 245, 26]]) {
+      c.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        const rr = r * (1 + (Math.cos(a * Math.round(r / 4)) > 0 ? 0.14 : 0));
+        c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
       c.stroke();
     }
   });
-  const letter = mesh(G.plane(), new THREE.MeshStandardMaterial({ map: letterTex, roughness: 0.8 }), { p: [0, 3.0, 0.02], s: [2.2, 2.57, 1], parent: board, shadow: false });
-  void letter;
-  const wishSpot = group(board, { p: [0, 2.72, 0.45] });
-  let wish = null; // { holder, part }
+  mesh(G.plane(), new THREE.MeshStandardMaterial({ map: planTex, roughness: 0.8 }), { p: [0, 3.0, 0.02], s: [2.2, 2.57, 1], parent: easel, shadow: false });
 
   // ---- Boulon --------------------------------------------------------------------------------------
   const host = createBoulon();
@@ -237,41 +380,32 @@ export function buildMachine(env) {
   let output = null; // the toy on show
   const extra = new Set();
 
-  // ---- the order letter: one wished part, drawn as the part itself ---------------------------------
-  async function machineOrder(task, w) {
-    if (wish) {
-      const old = wish.holder;
-      wish = null;
-      env.tasks.run("machine:order-out", async (t) => {
-        t.finally(() => drop(old));
-        await t.tween(260, (k) => old.scale.setScalar(Math.max(0.001, 1 - k)), ease.in);
-      });
+  // ---- the empty pegs of the puzzle ------------------------------------------------------------------
+  async function machineGears(task, sizes) {
+    for (const f of fallen) drop(f);
+    fallen.clear();
+    if (output) {
+      drop(output);
+      output = null;
     }
-    if (!w || !SLOTS.includes(w.slot)) return;
-    const id = partId(w.slot, w.pickId);
-    if (!id) return;
-    const holder = group(wishSpot);
-    const pt = buildPart(w.slot, id);
-    const box = new THREE.Box3().setFromObject(pt.group);
-    const size = box.getSize(new THREE.Vector3());
-    const sc = 1.25 / Math.max(size.x, size.y, 0.3);
-    pt.group.scale.setScalar(sc);
-    pt.group.position.y = -((box.min.y + box.max.y) / 2) * sc;
-    holder.add(pt.group);
-    const p = env.pickById(w.pickId);
-    if (p) badge(p, 0.62, holder, [0.72, -0.9, -0.3]);
-    holder.scale.setScalar(0.001);
-    wish = { holder, part: pt.group };
-    task.finally(() => holder.scale.setScalar(1));
-    env.sfx("paper");
-    await task.tween(550, (k) => {
-      holder.scale.setScalar(Math.max(0.001, k));
-      holder.rotation.z = (1 - k) * 0.6;
-    }, ease.outBack);
-    env.fx.sparkle(stage.world(-6.5, 3.0, 0.2), { count: 24, colors: ["#ffd21e", "#fff6c8"], speed: 2, life: 0.8 });
+    const list = Array.isArray(sizes) ? sizes.filter((s) => GEAR_R[s]) : null;
+    if (!list?.length) {
+      clearTrain();
+      return;
+    }
+    const t = makeTrain(list);
+    const parts = [t.driver.gear, ...t.pegs.map((p) => p.hole), ...t.pegs.map((p) => p.axle)];
+    const base = parts.map((o) => o.scale.clone());
+    const grow = (o, i, k) => o.scale.copy(base[i]).multiplyScalar(Math.max(0.001, k));
+    task.finally(() => parts.forEach((o, i) => grow(o, i, 1)));
+    parts.forEach((o, i) => grow(o, i, 0));
+    env.sfx("pop");
+    await task.tween(600, (k, raw) => {
+      parts.forEach((o, i) => grow(o, i, ease.outBack(Math.min(1, Math.max(0, (raw - (i % 4) * 0.12) / 0.6)))));
+    }, ease.linear);
   }
 
-  // ---- the three parts of a slot on show -------------------------------------------------------------
+  // ---- the three gears of a peg on show, the hole to fill shining -----------------------------------
   function clearDisplay(h, poof = false) {
     if (h.part) {
       if (poof) env.fx.puff(h.slot.getWorldPosition(new THREE.Vector3()), { count: 4, size: 0.3, rise: 0.6, life: 0.6 });
@@ -279,140 +413,148 @@ export function buildMachine(env) {
       h.part = null;
     }
   }
-  function framePart(slot, id) {
-    const pt = buildPart(slot, id);
-    const box = new THREE.Box3().setFromObject(pt.group);
-    const size = box.getSize(new THREE.Vector3());
-    const sc = (slot === "feet" ? 1.25 : 1.15) / Math.max(size.x, size.y, 0.3);
-    const holder = new THREE.Group();
-    const tilt = new THREE.Group(); // feet are seen a little from above: their wheels and flippers show
-    tilt.rotation.x = slot === "feet" ? 0.5 : 0.12;
-    pt.group.scale.setScalar(sc);
-    pt.group.position.y = -((box.min.y + box.max.y) / 2) * sc;
-    tilt.add(pt.group);
-    holder.add(tilt);
-    holder.userData.rig = pt.rig;
-    return holder;
+  function displayGear(h, size) {
+    const gear = buildGear(GEAR_R[size], h.pick.color);
+    gear.userData.size = size;
+    return gear;
   }
-  async function machineStage(task, slot) {
-    const s = SLOTS.includes(slot) ? slot : null;
+  async function machineOffer(task, i, next) {
     const list = [...hoppers.values()];
+    const peg = Number.isInteger(i) ? train?.pegs[i] : null;
+    const shown = peg && next && typeof next === "object" ? next : null;
     task.finally(() => {
       for (const h of list) {
-        h.plate.scale.setScalar(s ? 1 : 0.001);
+        h.plate.scale.setScalar(shown && h.part ? 1 : 0.001);
         if (h.part) h.part.scale.setScalar(1);
       }
     });
-    if (staged || list.some((h) => h.part)) {
+    if (list.some((h) => h.part)) {
       await task.tween(200, (k) => list.forEach((h) => h.part?.scale.setScalar(Math.max(0.001, 1 - k))), ease.in);
       for (const h of list) clearDisplay(h);
     }
-    staged = s;
-    if (!s) {
-      await task.tween(200, (k) => list.forEach((h) => h.plate.scale.setScalar(Math.max(0.001, 1 - k))), ease.in);
+    for (const f of fallen) drop(f);
+    fallen.clear();
+    offer = shown;
+    current = shown ? i : null;
+    if (!shown || peg.gear) {
+      ring.visible = false;
+      ringGlow.material.opacity = 0;
+      await task.tween(200, (k) => list.forEach((h) => h.plate.scale.setScalar(Math.max(0.001, Math.min(h.plate.scale.x, 1 - k)))), ease.in);
       return;
     }
+    ring.position.set(peg.x, peg.y, 1.38);
+    ring.scale.setScalar(peg.r + 0.06);
+    ring.visible = true;
+    ringGlow.position.set(peg.x, peg.y, 1.45);
     for (const h of list) {
-      h.part = framePart(s, partId(s, h.pick.id));
+      const size = shown[h.pick.id];
+      if (!GEAR_R[size]) continue;
+      h.part = displayGear(h, size);
       h.part.scale.setScalar(0.001);
       h.slot.add(h.part);
     }
     env.sfx("pop");
     await task.tween(620, (k, raw) => {
-      list.forEach((h, i) => {
-        const kk = Math.min(1, Math.max(0, (raw - i * 0.12) / 0.64));
-        const e = ease.outBack(kk);
+      list.forEach((h, j) => {
+        const e = ease.outBack(Math.min(1, Math.max(0, (raw - j * 0.12) / 0.64)));
+        if (!h.part) return;
         h.plate.scale.setScalar(Math.max(0.001, Math.max(h.plate.scale.x, e)));
-        h.part?.scale.setScalar(Math.max(0.001, e));
+        h.part.scale.setScalar(Math.max(0.001, e));
       });
     }, ease.linear);
-    for (const h of list) env.fx.sparkle(h.slot.getWorldPosition(new THREE.Vector3()), { count: 14, color: h.pick.color, speed: 2, life: 0.7 });
+    for (const h of list) if (h.part) env.fx.sparkle(h.slot.getWorldPosition(new THREE.Vector3()), { count: 14, color: h.pick.color, speed: 2, life: 0.7 });
   }
 
-  // ---- a part drops in, and the toy grows on the blueprint ----------------------------------------------
-  function setMini(slot, id) {
-    if (mini[slot]) drop(mini[slot]);
-    mini[slot] = null;
-    const all = { head: mini.head?.userData.id, body: mini.body?.userData.id, feet: mini.feet?.userData.id, [slot]: id };
-    // rebuild the little toy from its parts (cheap: a handful of meshes)
-    blueprint.clear();
-    mini = { head: null, body: null, feet: null };
-    const toy = buildToy3(all);
-    toy.traverse((m) => (m.castShadow = false));
-    blueprint.add(toy);
-    for (const k of SLOTS) if (all[k]) mini[k] = { userData: { id: all[k] } };
-    portFace.visible = false;
-    return toy;
-  }
-  function clearMini() {
-    blueprint.clear();
-    mini = { head: null, body: null, feet: null };
-    portFace.visible = true;
-  }
-  const miniIds = () => ({ head: mini.head?.userData.id, body: mini.body?.userData.id, feet: mini.feet?.userData.id });
-
-  async function machineFeed(task, slot, pickId) {
-    const s = SLOTS.includes(slot) ? slot : null;
+  // ---- a gear goes to its hole: it fits, or it bounces off --------------------------------------------
+  async function machineFit(task, i, pickId) {
+    const peg = Number.isInteger(i) ? train?.pegs[i] : null;
     const h = hoppers.get(String(pickId));
-    if (!s || !h) return;
-    const id = partId(s, h.pick.id);
-    // the chosen part falls into its hopper; the two others go away
-    let part = staged === s ? h.part : null;
-    if (part) h.part = null;
-    else {
-      part = framePart(s, id);
-      h.slot.add(part);
-    }
-    for (const o of hoppers.values()) if (o !== h) clearDisplay(o, true);
-    staged = null;
-    const from = part.getWorldPosition(new THREE.Vector3());
-    g.attach(part);
-    extra.add(part);
-    task.finally(() => {
-      extra.delete(part);
-      drop(part);
+    if (!peg || !h) return;
+    const others = () => {
+      for (const o of hoppers.values()) if (o !== h) clearDisplay(o, true);
       for (const o of hoppers.values()) o.plate.scale.setScalar(0.001);
-      if (!miniIds()[s] || miniIds()[s] !== id) setMini(s, id);
+    };
+    if (peg.gear) {
+      // already in place (Micro Duck brought it): a little clunk, the rest go away
+      clearDisplay(h);
+      others();
+      env.sfx("clunk");
+      return;
+    }
+    const size = offer?.[h.pick.id] ?? h.part?.userData.size ?? peg.size;
+    const gear = h.part ?? displayGear(h, size);
+    if (!h.part) h.slot.add(gear);
+    h.part = null;
+    board.attach(gear);
+    extra.add(gear);
+    const fits = size === peg.size;
+    const p0 = gear.position.clone();
+    const front = new THREE.Vector3(peg.x, peg.y, FACE_Z + (fits ? 0.6 : 0.9));
+    if (fits) {
+      task.finally(() => {
+        extra.delete(gear);
+        if (peg.gear !== gear) seat(peg, gear);
+        others();
+      });
+      env.sfx("whoosh");
+      await task.tween(480, (k, raw) => {
+        gear.position.lerpVectors(p0, front, k);
+        gear.position.y += Math.sin(raw * Math.PI) * 0.5;
+        gear.rotation.z = raw * Math.PI * 2;
+        gear.rotation.y = 0;
+        for (const o of hoppers.values()) if (o !== h && o.part) o.part.scale.setScalar(Math.max(0.001, 1 - k));
+      }, ease.inOut);
+      others();
+      await task.tween(160, (k) => gear.position.lerpVectors(front, new THREE.Vector3(peg.x, peg.y, FACE_Z), k), ease.in);
+      extra.delete(gear);
+      seat(peg, gear);
+      env.sfx("clunk");
+      env.fx.sparkle(pegWorld(peg, FACE_Z + 0.3), { count: 26, colors: ["#ffd21e", "#fff6c8", h.pick.color], speed: 2.4, life: 0.8 });
+      await task.tween(260, (k, raw) => gear.scale.setScalar(1 + Math.sin(raw * Math.PI) * 0.12), ease.linear);
+      gear.scale.setScalar(1);
+      return;
+    }
+    // too big: it bumps the edge and bounces off; too small: it wobbles loose and drops
+    const big = GEAR_SIZES.indexOf(size) > GEAR_SIZES.indexOf(peg.size);
+    const floor = new THREE.Vector3(THREE.MathUtils.clamp(peg.x + (peg.x < 0 ? -1.3 : 1.3), -2.6, 2.6), 0.1, FACE_Z + 1.4 + Math.random() * 0.4);
+    task.finally(() => {
+      extra.delete(gear);
+      gear.position.copy(floor);
+      gear.rotation.set(-Math.PI / 2, 0, gear.rotation.z);
+      fallen.add(gear);
+      h.plate.scale.setScalar(0.001);
     });
-    void from;
-    const p0 = part.position.clone();
-    const into = new THREE.Vector3(h.x, HOP_Y + 0.5, -1.05);
     env.sfx("whoosh");
-    await task.tween(420, (k, raw) => {
-      part.position.lerpVectors(p0, into, k);
-      part.position.y += Math.sin(raw * Math.PI) * 0.6;
-      part.scale.setScalar(Math.max(0.001, 1 - k * 0.7));
-      part.rotation.y = raw * Math.PI * 2;
-      for (const o of hoppers.values()) o.plate.scale.setScalar(Math.max(0.001, 1 - k));
-    }, ease.in);
-    extra.delete(part);
-    drop(part);
+    await task.tween(440, (k, raw) => {
+      gear.position.lerpVectors(p0, front, k);
+      gear.position.y += Math.sin(raw * Math.PI) * 0.5;
+      gear.rotation.z = raw * Math.PI * 1.5;
+    }, ease.inOut);
+    env.sfx("boing");
+    if (big) {
+      await task.tween(500, (k, raw) => {
+        const s = Math.sin(raw * Math.PI * 3) * (1 - raw);
+        gear.position.set(front.x + s * 0.18, front.y, front.z - Math.abs(s) * 0.25);
+        gear.rotation.z += 0.02;
+      }, ease.linear);
+    } else {
+      await task.tween(520, (k, raw) => {
+        gear.position.set(front.x + Math.sin(raw * Math.PI * 6) * 0.25, front.y - raw * 0.2, front.z - 0.3);
+        gear.rotation.z = Math.sin(raw * Math.PI * 6) * 0.6;
+      }, ease.linear);
+    }
+    h.plate.scale.setScalar(0.001);
+    await arc(task, gear, floor, 0.6, 480, ease.in, [-Math.PI / 2, 0, 3]);
     env.sfx("clunk");
-    h.pulse.trigger("ok");
-    await task.tween(260, (k, raw) => (shake.scale.set(1 + Math.sin(raw * Math.PI) * 0.03, 1 - Math.sin(raw * Math.PI) * 0.04, 1)), ease.linear);
-    shake.scale.set(1, 1, 1);
-    // the toy grows behind the porthole
-    const toy = setMini(s, id);
-    env.sfx("pop");
-    env.fx.sparkle(stage.world(MX, 1.8, 0.4), { count: 26, colors: ["#bfe4ff", "#ffffff", "#ffd21e"], speed: 2.2, life: 0.8 });
-    toy.scale.setScalar(0.001);
-    await task.tween(380, (k) => toy.scale.setScalar(Math.max(0.001, k)), ease.outBack);
+    env.fx.puff(board.localToWorld(floor.clone()), { count: 5, size: 0.3, rise: 0.4, life: 0.6 });
   }
 
-  // ---- the lever, the drumroll, the toy -------------------------------------------------------------------
-  async function pullLever(task) {
-    if (leverDown) return;
-    env.sfx("clunk");
-    await task.tween(350, (k) => setLever(k), ease.outBack);
-    leverDown = true;
-  }
-
+  // ---- Go: the gears turn, the drumroll, the toy -------------------------------------------------------
   function resolveToy(toy) {
-    const ids = miniIds();
     const out = {};
     for (const s of SLOTS) {
       const pid = toy && typeof toy === "object" ? toy[s] : null;
-      out[s] = pid != null ? partId(s, String(pid)) : ids[s] ?? partId(s, picks[(Math.random() * picks.length) | 0]?.id);
+      out[s] = partId(s, String(pid ?? picks[(Math.random() * picks.length) | 0]?.id));
     }
     return out;
   }
@@ -423,17 +565,24 @@ export function buildMachine(env) {
       drop(output);
       output = null;
     }
-    for (const h of hoppers.values()) clearDisplay(h);
-    staged = null;
+    for (const h of hoppers.values()) {
+      clearDisplay(h);
+      h.plate.scale.setScalar(0.001);
+    }
+    for (const f of fallen) drop(f);
+    fallen.clear();
+    offer = null;
+    // a run with holes still empty (the demo, a skipped puzzle): the right gears pop in first
+    if (!train) makeTrain(GEAR_SIZES);
+    train.pegs.forEach((peg, i) => {
+      if (!peg.gear) seat(peg, buildGear(peg.r, picks[i % picks.length]?.color ?? "#e5343a"));
+    });
     task.finally(() => {
+      running = false;
       shake.position.set(0, 0, 0);
       shake.scale.set(1, 1, 1);
-      setLever(0);
-      leverDown = false;
       hatchDoor.rotation.z = 0;
-      clearMini();
       for (const n of needles) n.rotation.z = -0.6;
-      for (const h of hoppers.values()) h.plate.scale.setScalar(0.001);
       if (!output) placeToy(ids);
       if (output) {
         output.position.copy(OUT);
@@ -441,19 +590,16 @@ export function buildMachine(env) {
         output.scale.setScalar(TOY_K);
       }
     });
-    for (const h of hoppers.values()) h.plate.scale.setScalar(0.001);
-    if (!mini.head && !mini.body && !mini.feet) setMini("body", ids.body);
-    await pullLever(task);
+    running = true;
     env.sfx("drumroll");
     env.sfx("machine");
     let nextPuff = 0;
-    const spin = blueprint.children[0];
-    await task.tween(1900, (k, raw, dt) => {
-      const a = Math.sin(raw * Math.PI) * 0.08 + raw * 0.03;
+    await task.tween(2000, (k, raw, dt) => {
+      speed = 1 + raw * 9;
+      const a = Math.sin(raw * Math.PI) * 0.06 + raw * 0.02;
       shake.position.x = Math.sin(raw * 70) * a;
       shake.scale.set(1 + Math.sin(raw * 40) * a * 0.5, 1 - Math.sin(raw * 40) * a * 0.5, 1);
       for (const [i, n] of needles.entries()) n.rotation.z = -0.6 + Math.sin(raw * 30 + i * 2) * 1.2;
-      if (spin) spin.rotation.y = raw * raw * Math.PI * 12;
       nextPuff -= dt;
       if (nextPuff <= 0) {
         nextPuff = 0.18;
@@ -461,7 +607,6 @@ export function buildMachine(env) {
         env.fx.puff(stage.world(c.x, c.y, c.z + 1.4), { count: 3, size: 0.45, rise: 2.4, life: 1.2 });
       }
     }, ease.linear);
-    clearMini();
     shake.position.set(0, 0, 0);
     shake.scale.set(1, 1, 1);
     // pop! the hatch opens and the toy slides down the ramp
@@ -486,13 +631,13 @@ export function buildMachine(env) {
     }, ease.in);
     await arc(task, toy, OUT, 0.5, 300, ease.out);
     hatchDoor.rotation.z = 0;
+    running = false;
     env.sfx("boing");
     await task.tween(260, (k, raw) => springTo(rig, 1 - Math.sin(raw * Math.PI) * 0.25), ease.linear);
     springTo(rig, 1);
     env.sfx("tada");
     env.fx.sparkle(stage.world(OUT.x, 2.2, OUT.z), { count: 70, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 4, life: 1.2 });
     env.fx.confetti(stage.world(OUT.x, 1.6, OUT.z), { count: 60, speed: 5 });
-    env.tasks.run("machine:lever-up", (t) => t.tween(400, (k) => setLever(1 - k)).then(() => (leverDown = false)));
     await showOff(task, toy);
   }
 
@@ -505,7 +650,6 @@ export function buildMachine(env) {
     output = toy;
     return toy;
   }
-
   // the show-off: the feet decide how it moves, the spring adds its boing, the head its little gag
   async function showOff(task, toy) {
     const rig = toy.userData.rig;
@@ -585,34 +729,66 @@ export function buildMachine(env) {
     if (rig.head) rig.neck.rotation.z = 0;
   }
 
-  // ---- the duck pulls the lever ------------------------------------------------------------------
+
+  // ---- Micro Duck carries the gear that fits to its hole ----------------------------------------------
   const duckSpot = { x: 5.3, z: 2.7, yaw: -0.45 };
-  async function duckLever(task, duck) {
+  async function duckGear(task, duck) {
     const d = duck.group;
-    const lx = MX + 2.95, lz = -1.0;
-    await walk(task, duck, lx, 1.4, Math.PI);
-    duck.play("jump");
-    const hy = Math.max(0.5, 3.6 - duck.height * 0.98); // his top just under the handle
-    await arc(task, d, new THREE.Vector3(lx, hy, lz + 0.6), 0.9, 450, ease.out);
-    duck.play("hang");
-    env.sfx("quack");
-    await task.wait(300);
+    const peg = current != null ? train?.pegs[current] : null;
+    const h = peg && offer ? [...hoppers.values()].find((o) => o.part && offer[o.pick.id] === peg.size) : null;
+    if (!peg || peg.gear || !h) {
+      duck.play("cheer");
+      await task.wait(1300);
+      return;
+    }
+    const gear = h.part;
+    h.part = null;
+    g.attach(gear);
+    gear.scale.setScalar(1); // even if it was still popping up on its hopper
+    extra.add(gear);
+    const at = g.worldToLocal(pegWorld(peg));
+    const lx = at.x, lz = 1.2;
+    const onHead = () => d.position.clone().add(new THREE.Vector3(0, duck.height + 0.35 + gear.userData.r, 0));
     task.finally(() => {
-      if (!leverDown) setLever(0);
+      extra.delete(gear);
+      if (!peg.gear && gear.parent) seat(peg, gear);
+      for (const o of hoppers.values()) o.plate.scale.setScalar(0.001);
     });
-    await task.tween(500, (k) => {
-      setLever(k);
-      d.position.y = hy - k * Math.min(0.9, hy - 0.1);
-    }, ease.outBounce);
-    leverDown = true;
-    env.sfx("clunk");
-    await task.wait(500);
-    duck.play("fall");
-    await arc(task, d, new THREE.Vector3(lx, 0, 1.4), 0.3, 400, ease.in);
-    await task.wait(400);
+    // he waddles under the hoppers, the gear drops into his wings
+    await walk(task, duck, MX + h.group.position.x, lz, Math.PI, 4.5);
+    env.sfx("whoosh");
+    await arc(task, gear, onHead(), 0.4, 520, ease.in, [0, 0, 2]);
+    duck.play("cheer");
+    env.sfx("quack");
+    // he carries it, held high, to below its hole
+    const from = d.position.clone();
+    const to = new THREE.Vector3(lx, 0, lz);
+    duck.play("walk");
+    d.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+    await task.tween(Math.max(300, from.distanceTo(to) * 300), (k) => {
+      d.position.lerpVectors(from, to, k);
+      gear.position.copy(onHead());
+      gear.rotation.z += 0.05;
+    }, ease.inOut);
+    d.rotation.y = Math.PI;
     duck.play("jump");
-    await task.wait(500);
-    await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw);
+    // a hop, and the gear goes onto its peg
+    const top = d.position.clone().setY(Math.max(0.3, at.y - duck.height - 0.2));
+    await task.tween(420, (k, raw) => {
+      d.position.lerpVectors(to, top, k);
+      gear.position.copy(onHead());
+    }, ease.out);
+    const g0 = gear.position.clone();
+    await task.tween(260, (k) => gear.position.lerpVectors(g0, at, k), ease.in);
+    extra.delete(gear);
+    seat(peg, gear);
+    env.sfx("clunk");
+    env.fx.sparkle(pegWorld(peg, FACE_Z + 0.3), { count: 26, colors: ["#ffd21e", "#fff6c8", h.pick.color], speed: 2.4, life: 0.8 });
+    duck.play("fall");
+    await arc(task, d, to, 0.2, 380, ease.in);
+    duck.play("cheer");
+    await task.wait(900);
+    await walk(task, duck, duckSpot.x, duckSpot.z, duckSpot.yaw, 4.5);
   }
 
   return {
@@ -625,21 +801,21 @@ export function buildMachine(env) {
       hoppers.get(id)?.pulse.trigger(kind);
     },
     clear() {
-      if (wish) drop(wish.holder);
-      wish = null;
       if (output) drop(output);
       output = null;
-      clearMini();
       for (const p of extra) drop(p);
       extra.clear();
+      for (const f of fallen) drop(f);
+      fallen.clear();
       for (const h of hoppers.values()) {
         clearDisplay(h);
         h.plate.scale.setScalar(0.001);
         h.pulse.stop();
       }
-      staged = null;
-      setLever(0);
-      leverDown = false;
+      clearTrain();
+      offer = null;
+      running = false;
+      speed = 0;
       hatchDoor.rotation.z = 0;
       shake.position.set(0, 0, 0);
       shake.scale.set(1, 1, 1);
@@ -648,27 +824,38 @@ export function buildMachine(env) {
       for (const h of hoppers.values()) {
         h.pulse.update(dt);
         if (h.part) {
-          h.part.rotation.y = 0.35 + Math.sin(t * 1.4 + h.x) * 0.5;
+          h.part.rotation.z = t * 0.6;
+          h.part.rotation.y = Math.sin(t * 1.4 + h.x) * 0.25;
           h.part.position.y = Math.sin(t * 2.2 + h.x) * 0.06;
         }
+      }
+      // the gear train: what is meshed to the driver turns slowly, all of it fast while it works;
+      // with nothing meshed the driver only twitches, stuck
+      if (train) {
+        if (!running) speed += ((connected() ? 0.6 + connected() * 0.25 : 0) - speed) * Math.min(1, dt * 3);
+        const n = running ? train.pegs.length : connected();
+        spin += dt * speed;
+        train.driver.gear.rotation.z = n || running ? spin : Math.sin(t * 7) * 0.04 * (Math.sin(t * 0.9) > 0.3 ? 1 : 0);
+        train.pegs.forEach((p, i) => {
+          if (p.gear && i < n) p.gear.rotation.z = spin * p.ratio + (i % 2 ? Math.PI / Math.max(6, Math.round(p.r * 15)) : 0);
+        });
+      }
+      if (current != null && ring.visible) {
+        const k = 0.5 + 0.5 * Math.sin(t * 4);
+        ringM.opacity = 0.55 + 0.45 * k;
+        ringGlow.material.opacity = 0.25 + 0.25 * k;
       }
       for (const gpu of gpus) for (const b of gpu.blades) b.rotation.z += dt * 9;
       spark.led.material.emissiveIntensity = 1.2 + Math.sin(t * 3) * 0.8;
       workshop.update(t);
       sparkGlow.material.opacity = 0.35 + Math.sin(t * 1.5) * 0.12;
-      const mt = blueprint.children[0];
-      if (mt && !leverDown) mt.rotation.y = Math.sin(t * 1.1) * 0.5;
-      if (wish) {
-        wish.holder.rotation.z = Math.sin(t * 1.3) * 0.03;
-        wish.part.rotation.y = Math.sin(t * 1.2) * 0.5;
-      }
       if (output && !output.userData.busy) {
         const rig = output.userData.rig;
         if (rig.feet?.flame) rig.feet.flame.scale.setScalar(0.3 + Math.sin(t * 30) * 0.05);
       }
     },
-    methods: { machineOrder, machineStage, machineFeed, machineRun },
-    gags: { pull_lever: duckLever },
+    methods: { machineGears, machineOffer, machineFit, machineRun },
+    gags: { hand_gear: duckGear },
   };
 }
 
@@ -1104,6 +1291,61 @@ function buildWorkshop(g, picks) {
     mesh(G.sphere(8), mat("#ffd21e"), { p: [-0.05, 0.35, 0], s: 0.045, parent: h });
     mesh(G.torus(0.35, Math.PI * 2, 14), mat("#fbf7f0", { roughness: 0.8 }), { p: [0, -0.15, 0], s: [0.15, 0.15, 0.15], r: [Math.PI / 2, 0, 0], parent: h });
   });
+
+  // ---- more Christmas around the GPUs and on the left of the room (#71) --------------------------------
+  // a small decorated tree: the fir of the game, baubles, a golden star
+  const smallTree = (x, z, sc, y = 0) => {
+    const t = new THREE.Mesh(firGeo, tree.material);
+    t.position.set(x, y, z);
+    t.scale.setScalar(sc);
+    g.add(t);
+    TIERS.forEach(([r, , y0], ti) => {
+      for (let j = 0; j < 4 - ti; j++) {
+        const a = (j / Math.max(1, 3 - ti) - 0.5) * 2.2 + ti * 0.5;
+        const rr = r * 0.82 * sc;
+        mesh(G.sphere(10), mat(BAUB[(ti + j) % BAUB.length], { metalness: 0.3, roughness: 0.25 }), { p: [x + Math.sin(a) * rr, y + (y0 + 0.4) * sc, z + Math.cos(a) * rr], s: 0.2 * sc + 0.03, parent: src });
+      }
+    });
+    mesh(star.geometry, star.material, { p: [x, y + 7.55 * sc + 0.35 * sc, z], s: 0.9 * sc, parent: src });
+  };
+  // The GPU bay, behind the glass on the right (the room's frame: the rack from x 3.1 to 6.9, z -7.2):
+  // candy-striped posts, fairy lights along the shelves, presents on top and at its feet, a tree.
+  const GZ = -7.2;
+  for (const x of [3.1, 6.9]) {
+    for (let i = 0; i < 12; i++) mesh(G.cyl(12), mat(i % 2 ? "#fbf7f0" : "#e5343a", { roughness: 0.5 }), { p: [x, 0.2 + i * 0.4, GZ + 0.62], s: [0.12, 0.2, 0.03], parent: src });
+  }
+  for (const y of [1.2, 3.0, 4.8]) {
+    for (let i = 0; i <= 14; i++) {
+      const f = i / 14;
+      bulb(3.2 + f * 3.6, y - 0.12 - 0.12 * Math.abs(Math.sin(f * Math.PI * 3)), GZ + 0.66, 0.075);
+    }
+  }
+  pile(src, 4.3, GZ, 2, 0.7, 4, 0.1, 4.82);
+  toy(src, { head: "bear", body: "stripes", feet: "rocket" }, 5.9, 4.82, GZ, 0.4, -0.3);
+  present(src, 6.5, 4.82, GZ + 0.1, 0.5, 0.45, 0.5, 13, 0.4);
+  pile(src, 3.9, GZ + 1.5, 3, 0.55, 9, 0.2);
+  pile(src, 6.2, GZ + 1.5, 2, 0.6, 2, -0.2);
+  shopToy("drum", 5.05, 0.1, GZ + 1.6, 0.7, 0.2);
+  smallTree(7.55, -8.15, 0.42);
+  pile(src, 7.4, GZ + 1.7, 2, 0.45, 11, 0.5);
+  // the left of the room: a small tree against the glass, a train on the floor, a teddy and a drum by
+  // the easel, presents against the glass and behind the easel; the rug stays clear for the new toy
+  smallTree(-6.4, -3.3, 0.36);
+  pile(src, -9.4, -1.4, 3, 0.75, 5, 0.3);
+  pile(src, -8.1, -3.5, 2, 0.7, 14, -0.1);
+  present(src, -5.1, 0, -3.6, 0.7, 1.0, 0.7, 6, 0.2);
+  present(src, -5.1, 1.0, -3.6, 0.5, 0.45, 0.5, 15, -0.3);
+  shopToy("train", -7.4, 0, 1.6, 1.1, 0.9);
+  shopToy("teddy", -9.9, 0, 0.9, 1.15, 0.6);
+  shopToy("drum", -9.2, 0, 2.2, 0.9, 0.3);
+  shopToy("robot", -6.6, 0, -2.4, 0.95, 0.3);
+  spinTop(src, -8.4, 0, 2.0, 1.2, "#5b7fc4", "#fff3dc");
+  {
+    const cane = candyCane(1.9);
+    cane.position.set(-7.0, 0, -2.5);
+    cane.rotation.y = 0.6;
+    src.add(cane);
+  }
 
   // ---- bake: one mesh per material ---------------------------------------------------------------------
   src.updateMatrixWorld(true);

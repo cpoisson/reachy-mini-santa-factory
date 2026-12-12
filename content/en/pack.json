@@ -35,7 +35,13 @@
     "rocket": ["the rocket", "rocket", "rockets", "rocket feet"],
     "flippers": ["the flippers", "flippers", "flipper", "fins"]
   },
+  "gearWords": {
+    "small": ["the small one", "small", "little", "tiny", "smallest"],
+    "medium": ["the medium one", "medium", "medium sized"],
+    "big": ["the big one", "big", "large", "biggest", "huge", "giant"]
+  },
   "screen": {
+    "episodes": "Or pick an episode",
     "title": "Santa's Toy Factory",
     "go": "Go",
     "space": "Space",
@@ -48,7 +54,7 @@
     "player": "Elf",
     "finale": "Merry Christmas",
     "midnight": "Midnight",
-    "duckLetter": "Dear Santa,\nno toy for me.\nI would like some friends.\nQuack",
+    "duckLetter": "Dear Santa,\nno toy for me.\nI would like some friends.\nQuack quack",
     "decorHub": "Hub",
     "decorHubBoard": "Tonight's deliveries",
     "decorSacks": "Letters",

@@ -62,11 +62,11 @@
     const ids = picks.map((p) => p.id);
     const SCENES = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
     const MOODS = ["hello", "happy", "giggle", "think", "cheer"];
-    const GAGS = { outside: "slide_in", mail: "fall_in_bag", machine: "pull_lever", wrap: "wheel_loop", sleigh: "parcel", flight: "ride", finale: "wave" };
+    const GAGS = { outside: "slide_in", mail: "fall_in_bag", machine: "hand_gear", wrap: "wheel_loop", sleigh: "parcel", flight: "ride", finale: "wave" };
     const MODES = [
       { key: "1", id: "story", label: "Histoire", hint: "Toute l'usine, dans l'ordre" },
       { key: "2", id: "mail", label: "Courrier", hint: "Suivre la lettre dorée" },
-      { key: "3", id: "machine", label: "Machine", hint: "Inventer un jouet" },
+      { key: "3", id: "machine", label: "Machine", hint: "Réparer la machine" },
       { key: "4", id: "wrap", label: "Emballage", hint: "Trouve le paquet bizarre" },
       { key: "5", id: "sleigh", label: "Traîneau", hint: "Range les cadeaux" },
       { key: "6", id: "flight", label: "Envol", hint: "Trois couloirs dans le ciel" },
@@ -77,18 +77,17 @@
     const log = [];
     let scene = "outside", mood = 0, gauge = 0, objDone = 0;
     let clock = 18, hat = true, wish = false, flock = 0;
-    const FLOCK = ["alone", "sack", "arrive", "meet", "dance", "photo"];
+    const FLOCK = ["alone", "sack", "arrive", "meet", "dance", "photo", "shot"];
     let sub = -1, prompt = 0, mode = -1, turn = 0, count = 0, listen = 0, robot = 0, title = false, menu = false, speaking = false;
     // the little game loops, one per workshop
     const SPEEDS = [900, 600, 380, 240];
     const G = {
       mail: { letter: null, busy: false, speed: 0 },
-      machine: { slot: 0, chosen: {}, wish: null },
+      machine: { pegs: null, peg: 0, offer: null, busy: false },
       wrap: { odd: -1, at: null, hint: 0, gag: -1 },
       sleigh: { rows: 4, heights: [0, 0, 0], queue: [], cur: null, aimed: null, strapped: 0, holes: 0, busy: false },
       flight: { lane: "green", stream: null, comes: [], up: false, sling: null },
     };
-    const SLOTS = ["head", "body", "feet"];
 
     function track(name, p) {
       const t0 = performance.now();
@@ -126,32 +125,47 @@
       await track(`mailShuffle ${swaps.length}×${SPEEDS[m.speed]}`, factory.mailShuffle(swaps, SPEEDS[m.speed]));
       m.busy = false;
     }
-    // ---- machine: the toy inventor ----
-    function machineOrder() {
+    // ---- machine: the gear puzzle ----
+    const SIZES = ["small", "medium", "big"];
+    const shuffle = (list) => list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+    function machinePuzzle() {
       const m = G.machine;
-      m.wish = { slot: random(SLOTS), pickId: random(ids) };
-      m.slot = 0;
-      m.chosen = {};
-      track(`machineOrder ${m.wish.slot} ${m.wish.pickId}`, factory.machineOrder(m.wish));
-      track("machineStage head", factory.machineStage("head"));
+      m.pegs = shuffle(SIZES);
+      m.peg = 0;
+      track(`machineGears ${m.pegs.join(" ")}`, factory.machineGears(m.pegs)).then(machineOffer);
     }
-    async function machineFeed(id) {
+    function machineOffer() {
       const m = G.machine;
-      const slot = SLOTS[m.slot];
-      if (!slot) return;
-      m.chosen[slot] = id;
-      m.slot++;
-      factory.flashPick(id, "ok");
-      await track(`machineFeed ${slot} ${id}`, factory.machineFeed(slot, id));
-      const next = SLOTS[m.slot] ?? null;
-      track(`machineStage ${next}`, factory.machineStage(next));
+      if (!m.pegs || m.peg >= m.pegs.length) return track("machineOffer null", factory.machineOffer(null, null));
+      const sizes = shuffle(SIZES);
+      m.offer = Object.fromEntries(ids.map((id, i) => [id, sizes[i]]));
+      track(`machineOffer ${m.peg} ${JSON.stringify(m.offer)}`, factory.machineOffer(m.peg, m.offer));
+    }
+    async function machineFit(id) {
+      const m = G.machine;
+      if (!m.pegs || m.peg >= m.pegs.length || m.busy) return;
+      const fits = m.offer[id] === m.pegs[m.peg];
+      factory.flashPick(id, fits ? "ok" : "bad");
+      m.busy = true;
+      await track(`machineFit ${m.peg} ${id} ${fits}`, factory.machineFit(m.peg, id));
+      m.busy = false;
+      if (!fits) return;
+      m.peg++;
+      machineOffer();
+    }
+    // Micro Duck carries the gear that fits, then it is fitted like a pick
+    async function machineDuck() {
+      const m = G.machine;
+      if (!m.pegs || m.peg >= m.pegs.length || m.busy) return track("duck hand_gear", factory.duck("hand_gear"));
+      const id = ids.find((x) => m.offer[x] === m.pegs[m.peg]);
+      m.busy = true;
+      await track("duck hand_gear", factory.duck("hand_gear"));
+      m.busy = false;
+      machineFit(id);
     }
     function machineRun() {
-      const m = G.machine;
-      const toy = { head: m.chosen.head ?? random(ids), body: m.chosen.body ?? random(ids), feet: m.chosen.feet ?? random(ids) };
-      m.slot = 0;
-      m.chosen = {};
-      track(`machineRun ${toy.head}/${toy.body}/${toy.feet}`, factory.machineRun(toy)).then(() => factory.machineStage("head"));
+      const toy = { head: random(ids), body: random(ids), feet: random(ids) };
+      track(`machineRun ${toy.head}/${toy.body}/${toy.feet}`, factory.machineRun(toy)).then(() => (G.machine.pegs = null));
     }
     // ---- wrap: spot the odd parcel ----
     const ODDITIES = ["penguin", "reindeer", "snowman", "teapot", "teddy", "spring", "cat", "elf", "flippers"];
@@ -294,7 +308,7 @@
         track(`mailOpen ${id} ${found}`, factory.mailOpen(id, found));
       } else if (scene === "machine") {
         if (shift) return factory.flashPick(id, "hint");
-        machineFeed(id);
+        machineFit(id);
       } else if (scene === "wrap") {
         if (id === G.wrap.at) {
           factory.flashPick(id, "ok");
@@ -325,7 +339,7 @@
       if (scene === "mail") {
         G.mail.speed = (G.mail.speed + 1) % SPEEDS.length;
         log.unshift(`mail: ${SPEEDS[G.mail.speed]} ms per swap`);
-      } else if (scene === "machine") machineOrder();
+      } else if (scene === "machine") machinePuzzle();
       else if (scene === "wrap") wrapRound(false);
       else if (scene === "sleigh") track("sleighReady", factory.sleighReady());
       else if (scene === "flight" && !G.flight.up) track("pullSling 1", factory.pullSling(1)).then((p) => slingPulled(p));
@@ -337,7 +351,7 @@
       else if (scene === "sleigh") sleighStart(G.sleigh.rows === 4 ? 5 : 4);
       else if (scene === "flight" && !G.flight.up) slingArm(true);
       else if (scene === "flight") flightSpawn("house", G.flight.lane, 3200);
-      else if (scene === "machine") track("machineOrder null", factory.machineOrder(null));
+      else if (scene === "machine") track("machineGears null", factory.machineGears(null));
       else if (scene === "mail") track("mailLetter", factory.mailLetter((G.mail.letter = random(ids))));
     }
 
@@ -345,8 +359,8 @@
       const calls = [
         () => factory.goTo(random(SCENES)), () => factory.reset(), () => factory.mailLetter(random(ids)),
         () => factory.mailShuffle([[random(ids), random(ids)], [random(ids), random(ids)]], 200), () => factory.mailOpen(random(ids), Math.random() < 0.5),
-        () => factory.mailReveal(random(ids)), () => factory.machineOrder({ slot: random(SLOTS), pickId: random(ids) }), () => factory.machineStage(random([...SLOTS, null])),
-        () => factory.machineFeed(random(SLOTS), random(ids)), () => factory.machineRun({ head: random(ids), body: random(ids), feet: random(ids) }),
+        () => factory.mailReveal(random(ids)), () => factory.machineGears(shuffle(SIZES)), () => factory.machineOffer(random([0, 1, 2]), Object.fromEntries(ids.map((id, i) => [id, SIZES[i]]))),
+        () => factory.machineFit(random([0, 1, 2]), random(ids)), () => factory.machineRun({ head: random(ids), body: random(ids), feet: random(ids) }),
         () => factory.wrapRun(random(ODDITIES), random(ids)), () => factory.wrapHint(random([0, 1, 2, 3])), () => factory.wrapPerfect(random(ids)), () => factory.wrapReveal(),
         () => factory.duck(random(WHEEL_GAGS)),
         () => factory.sleighBay(random([4, 5])), () => factory.sleighPiece(random(Object.keys(SHAPES)), ids.map((pick, col) => ({ pick, col, row: (Math.random() * 3) | 0 })), random([null, "cube", "big"])),
@@ -364,7 +378,7 @@
         () => factory.flock(random(FLOCK)),
         () => factory.showLetter(Math.random() < 0.5 ? WISH : null), () => factory.setClock(19 + ((Math.random() * 6) | 0)),
         () => factory.flashPick("nope", "ok"), () => factory.goTo("nope"), () => factory.duck("nope"), () => factory.setObjective({}),
-        () => factory.machineFeed("nope", "nope"), () => factory.flightSpawn("nope", "nope", 100), () => factory.mailOpen("nope", true),
+        () => factory.machineFit("nope", "nope"), () => factory.flightSpawn("nope", "nope", 100), () => factory.mailOpen("nope", true),
       ];
       const all = [];
       for (let i = 0; i < 60; i++) {
@@ -390,7 +404,7 @@
         // the answer to Micro Duck's wish, beat after beat
         const step = FLOCK[flock++ % FLOCK.length];
         track(`flock ${step}`, factory.flock(step));
-      } else if (k === "." && scene === "finale") track("flock photo", factory.flock("photo"));
+      } else if (k === "." && scene === "finale") track("flock photo + shot", factory.flock("photo").then(() => factory.flock("shot")));
       else if (k === " ") action();
       else if (k === "n") second();
       else if (k === ".") third();
@@ -401,7 +415,8 @@
       else if (k === "d" && scene === "wrap") {
         const gag = WHEEL_GAGS[(G.wrap.gag = (G.wrap.gag + 1) % WHEEL_GAGS.length)];
         track(`duck ${gag}`, factory.duck(gag));
-      } else if (k === "d") track(`duck ${GAGS[scene]}`, factory.duck(GAGS[scene]));
+      } else if (k === "d" && scene === "machine") machineDuck();
+      else if (k === "d") track(`duck ${GAGS[scene]}`, factory.duck(GAGS[scene]));
       else if (k === "f") { clock = clock >= 24 ? 18 : clock + 1; factory.setClock(clock < 19 ? null : clock); }
       else if (k === "i") track(`duckHat ${(hat = !hat)}`, factory.duckHat(hat));
       else if (k === ",") track(`showLetter ${(wish = !wish)}`, factory.showLetter(wish ? WISH : null));
@@ -451,8 +466,7 @@
       G.flight.lane = "green";
       G.mail.letter = null;
       G.mail.busy = false;
-      G.machine.slot = 0;
-      G.machine.chosen = {};
+      Object.assign(G.machine, { pegs: null, peg: 0, offer: null, busy: false });
       Object.assign(G.sleigh, { cur: null, aimed: null, busy: false });
       G.wrap.at = null;
     }
@@ -474,11 +488,11 @@
     const HELP = {
       outside: "<b>Espace</b> ouvrir la porte",
       mail: "<b>Espace</b> une manche : lettre + mélange\n<b>r v j</b> ouvrir le sac (cœur sapin étoile)\n<b>Maj+choix</b> indice : le bon sac gigote\n<b>n</b> vitesse du mélange  <b>.</b> lettre seule",
-      machine: "<b>n</b> nouvelle commande (lettre + trémies)\n<b>r v j</b> choisir la pièce (tête, corps, pieds)\n<b>Espace</b> levier : le jouet sort\n<b>.</b> effacer la commande",
+      machine: "<b>n</b> nouveau casse-tête : trois trous, trois engrenages sur les trémies\n<b>r v j</b> choisir l'engrenage : il va dans le trou ou il rebondit\n<b>d</b> Micro Duck apporte l'engrenage qui va\n<b>Espace</b> Go : les engrenages tournent, le jouet sort\n<b>.</b> effacer les trous",
       wrap: "<b>n</b> une manche : la roue, trois paquets, un intrus au hasard\n<b>.</b> une manche avec l'intrus suivant de la liste\n<b>r v j</b> choisir une place : l'intrus se déballe, un autre est parfait\n<b>Espace</b> indice plus gros (un à trois)\n<b>d</b> les trois gags de la roue, tour à tour",
       sleigh: "<b>s</b> nouvelle hotte (ou <b>Espace</b>)\n<b>r v j</b> viser une place, <b>Espace</b> lâcher\n<b>.</b> hotte de 4 ou 5 rangées\n<b>/</b> un trou bouché  <b>\\\\</b> hotte parfaite\n<b>n</b> prêt : corde, rennes, grelots",
       flight: "<b>souris</b> tirer le traîneau en arrière, lâcher\n<b>Espace</b> tenu : tirer ; relâché : lâcher\n<b>n</b> tirer tout seul  <b>.</b> l'élastique bloqué (histoire)\nen vol : <b>Espace</b> lâcher le cadeau\n<b>r v j</b> couloir  <b>n</b> flot  <b>.</b> une maison",
-      finale: "<b>n</b> le vœu : seul, sac, arrivée, câlin,\n  danse, photo  <b>.</b> photo\n<b>Espace</b> finale",
+      finale: "<b>n</b> le vœu : seul, sac, arrivée, câlin,\n  danse, photo, déclic  <b>.</b> photo\n<b>Espace</b> finale",
     };
     function render() {
       legend.innerHTML =
