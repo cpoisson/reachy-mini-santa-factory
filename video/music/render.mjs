@@ -3,26 +3,29 @@
 // The notes are the game's own (web/factory/tunes.js, public-domain carols, the game's voicing),
 // the instruments are those of web/factory/music.js (music box, harp, bass, pad, soft sleigh
 // bells) redone sample by sample, with a small room reverb. The cut of src/lib.rs sits on it:
-// - 0 to SN_END: "Silent Night", its first two bars at 66 BPM (a gentle music-box start);
-// - SN_END to JB_END: "Jingle Bells", the whole tune at 132 BPM (one Silent Night beat is two
-//   of Jingle Bells): the verse light, the chorus with the whole band, and its last two bars
-//   once more as a tag (22 bars);
-// - then the last chord rings, a glockenspiel run goes up and the sleigh bells shake, to END.
+// - 0 to JB_START (INTRO_BARS bars, cut.mjs): the room lights up and Reachy opens: a music-box run over a soft chord, the
+//   sleigh bells coming;
+// - JB_START to JB_END: "Jingle Bells" at 132 BPM: the verse light, the chorus with the whole
+//   band, and its last two bars once more as a tag (22 bars); the last chord rings and fades;
+// - then nothing: the duck choir sings alone (its voices are the game's, recorded by the capture);
+// - from TAG_AT: the end card's tag: a glockenspiel run goes up, the last chord, the bells, to END.
+// TAG_AT and END come from the cut (env TAG_AT, END), their defaults are the cut's.
 // Output: media/music.wav, 48 kHz stereo 16-bit, integrated loudness -16 LUFS (BS.1770, gated),
-// peaks checked. Prints the numbers.
+// peaks checked; music/music.json, the cues. Prints the numbers.
 import { writeFileSync } from "node:fs";
 import { TUNES, buildEvents } from "../../web/factory/tunes.js";
 
 const SR = 48000;
-const SN = TUNES.silent_night;
 const JB = TUNES.jingle_bells;
-const SN_BEAT = 60 / SN.tempo; // 0.909 s
 const JB_BEAT = 60 / JB.tempo; // 0.4545 s
-const SN_END = 6 * SN_BEAT; // two bars of 3 beats: 5.4545 s
+const BAR = 4 * JB_BEAT; // 1.818 s
+const INTRO = Number(process.env.INTRO_BARS ?? 5); // the intro's bars (cut.mjs: INTRO_BARS)
+const JB_START = INTRO * BAR;
 const TAG = 2; // the last two bars are played twice
 const JB_BARS = JB.melody.length + TAG; // 22
-const JB_END = SN_END + JB_BARS * 4 * JB_BEAT; // 45.455 s
-const END = 48.8;
+const JB_END = JB_START + JB_BARS * BAR;
+const TAG_AT = Number(process.env.TAG_AT ?? 55.5);
+const END = Number(process.env.END ?? 61);
 const TARGET_LUFS = -16;
 
 const N = Math.ceil(END * SR);
@@ -125,13 +128,14 @@ function play(e, t, spb, mix) {
   else if (e.voice === "sleigh") sleigh(t, vel);
 }
 
-// ---- 1. Silent Night, two bars: music box and pad, the harp very soft ----
-for (const e of buildEvents(SN)) {
-  if (e.t >= 6) break;
-  play(e, e.t * SN_BEAT, SN_BEAT, { lead: 1, pad: 1.4, harp: 0.55, bass: 0.5 });
-}
-// the sleigh bells come in over the last beat, softly then louder: the sleigh is coming
-for (let k = 0; k < 8; k++) sleigh(SN_END - SN_BEAT + k * (SN_BEAT / 8), 0.25 + 0.6 * (k / 7));
+// ---- 1. The room lights up: a soft chord, a music-box run going up, the sleigh bells coming ----
+// (a soft chord held under his opening lines, the run once more halfway, softer)
+pad(60, 0.3, 0.9, INTRO * BAR - 0.3);
+pad(67, 0.3, 0.7, INTRO * BAR - 0.3);
+const intro = [72, 76, 79, 84, 79, 76, 79, 84, 88];
+intro.forEach((m, k) => bell(m, 0.5 + k * JB_BEAT, 0.4 + 0.04 * k, 0.8, -0.3 + k * 0.07));
+if (INTRO >= 5) intro.forEach((m, k) => bell(m - 5, 2 * BAR + 0.5 + k * JB_BEAT, 0.25 + 0.03 * k, 0.8, 0.3 - k * 0.07));
+for (let k = 0; k < 12; k++) sleigh((INTRO - 1) * BAR + k * (BAR / 12), 0.15 + 0.6 * (k / 11));
 
 // ---- 2. Jingle Bells: the verse (bars 1-4) light, the chorus (bars 5-20) full, the tag ----
 const jb = buildEvents(JB);
@@ -139,20 +143,26 @@ const tag = jb.filter((e) => Math.floor(e.t / 4) >= JB.melody.length - TAG).map(
 for (const e of [...jb, ...tag]) {
   const bar = Math.floor(e.t / 4);
   const verse = bar < 4;
-  play(e, SN_END + e.t * JB_BEAT, JB_BEAT, verse ? { lead: 1, harp: 0.8, bass: 0.6, sleigh: 0.8 } : { lead: 1.1, harp: 1, bass: 1, sleigh: 1.2 });
+  play(e, JB_START + e.t * JB_BEAT, JB_BEAT, verse ? { lead: 1, harp: 0.8, bass: 0.6, sleigh: 0.8 } : { lead: 1.1, harp: 1, bass: 1, sleigh: 1.2 });
   // in the chorus the sleigh bells also shake on the off-beats
-  if (!verse && e.voice === "sleigh") sleigh(SN_END + (e.t + 0.5) * JB_BEAT, 0.35);
+  if (!verse && e.voice === "sleigh") sleigh(JB_START + (e.t + 0.5) * JB_BEAT, 0.35);
 }
+// the last chord rings under the choir's first steps, then fades out (below)
+pad(60, JB_END, 1.0, 1.6);
+pad(64, JB_END, 0.8, 1.6);
+bell(84, JB_END + 0.05, 0.6, 2, 0);
+bass(36, JB_END, 0.9);
 
-// ---- 3. The end: the last chord rings, a glockenspiel run goes up, the bells shake ----
+// ---- 3. The end card: a glockenspiel run goes up, the last chord, the bells shake ----
 const run = [60, 64, 67, 72, 76, 79, 84, 88];
-run.forEach((m, k) => bell(m, JB_END + 0.08 + k * 0.07, 0.55, 0.6, -0.4 + k * 0.1));
-bell(84, JB_END + 0.75, 0.8, 3, 0);
-pad(60, JB_END, 1.2, 2.2);
-pad(64, JB_END, 1.0, 2.2);
-pad(67, JB_END, 1.0, 2.2);
-bass(36, JB_END, 1);
-for (let k = 0; k < 10; k++) sleigh(JB_END + 0.05 + k * 0.06, 0.9 - k * 0.07);
+run.forEach((m, k) => bell(m, TAG_AT + 0.08 + k * 0.07, 0.55, 0.6, -0.4 + k * 0.1));
+bell(84, TAG_AT + 0.75, 0.8, 3, 0);
+pad(60, TAG_AT, 1.2, 3.2);
+pad(64, TAG_AT, 1.0, 3.2);
+pad(67, TAG_AT, 1.0, 3.2);
+bass(36, TAG_AT, 1);
+for (let k = 0; k < 10; k++) sleigh(TAG_AT + 0.05 + k * 0.06, 0.9 - k * 0.07);
+for (let k = 0; k < 6; k++) sleigh(TAG_AT + 1.6 + k * 0.45, 0.35 - k * 0.04);
 
 // ---- reverb: a small Schroeder room on the send, mixed in ----
 function reverb(input, delaysMs, seedOff) {
@@ -188,6 +198,16 @@ const rr = reverb(RV, [29.7, 37.1, 41.1, 43.7], 1.3);
 for (let n = 0; n < N; n++) {
   L[n] += rl[n] * 0.35;
   R[n] += rr[n] * 0.35;
+}
+
+// ---- the music stops for the choir: a fade from the last chord to silence before it ----
+{
+  const f0 = Math.round((JB_END + 1.0) * SR), f1 = Math.round((JB_END + 2.6) * SR), t0 = Math.round(TAG_AT * SR) - 1;
+  for (let n = f0; n < Math.min(N, t0); n++) {
+    const g = n >= f1 ? 0 : Math.cos(((n - f0) / (f1 - f0)) * Math.PI / 2) ** 2;
+    L[n] *= g;
+    R[n] *= g;
+  }
 }
 
 // ---- fade the tail to silence at END ----
@@ -305,4 +325,5 @@ const file = new URL("../media/music.wav", import.meta.url);
 writeFileSync(file, out);
 console.log(`media/music.wav: ${END} s, ${loud.toFixed(1)} LUFS integrated, sample peak ${pk.toFixed(1)} dBFS, true peak ~${tp.toFixed(1)} dBTP`);
 console.log(`limiter (last pass): at most ${(-20 * Math.log10(minGain)).toFixed(1)} dB, more than 1 dB during ${((100 * reduced) / N).toFixed(1)} % of the time`);
-console.log(`cues: Jingle Bells at ${SN_END.toFixed(4)} s, bar ${(4 * JB_BEAT).toFixed(4)} s, last chord at ${JB_END.toFixed(4)} s`);
+console.log(`cues: Jingle Bells at ${JB_START.toFixed(4)} s, bar ${BAR.toFixed(4)} s, last chord at ${JB_END.toFixed(4)} s, tag at ${TAG_AT} s, end ${END} s`);
+writeFileSync(new URL("./music.json", import.meta.url), JSON.stringify({ jbStart: JB_START, bar: BAR, jbEnd: JB_END, tagAt: TAG_AT, end: END, lufs: +loud.toFixed(2), truePeak: +tp.toFixed(2) }) + "\n");
