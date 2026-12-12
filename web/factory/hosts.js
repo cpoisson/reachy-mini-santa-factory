@@ -224,11 +224,14 @@ export function createBoulon(o = {}) {
   }
   // a soft Christmas hat flopping over to the side, a fur band, a pompom, goggles on the front
   const { group: hat } = christmasHat(head, { color: hatC, fur: "#f6efe2", r: 0.56, h: 1.3, bend: 0.62, material: toon, p: [0, 0.34, -0.02], rot: [-0.15, 0, 0.1] });
+  // the goggles rest on the cloth just above the fur band (its top is at y ≈ 0.21, its front at
+  // z ≈ 0.76), leaning back with the cone
+  const GOGGLES = [0.4, 0.47]; // y, z in the hat's frame
   for (const s of o.plain ? [] : [-1, 1]) {
-    mesh(G.torus(0.28, Math.PI * 2, 18), toon("#b98a3e", { metalness: 0.6, roughness: 0.3 }), { p: [s * 0.2, 0.2, 0.5], s: 0.14, r: [0.35, 0, 0], parent: hat });
-    mesh(G.cyl(16), mat("#8fd8ff", { roughness: 0.05, metalness: 0.2, emissive: "#2a6a90", emissiveIntensity: 0.5 }), { p: [s * 0.2, 0.2, 0.5], s: [0.12, 0.03, 0.12], r: [Math.PI / 2 + 0.35, 0, 0], parent: hat });
+    mesh(G.torus(0.28, Math.PI * 2, 18), toon("#b98a3e", { metalness: 0.6, roughness: 0.3 }), { p: [s * 0.2, ...GOGGLES], s: 0.14, r: [-0.25, 0, 0], parent: hat });
+    mesh(G.cyl(16), mat("#8fd8ff", { roughness: 0.05, metalness: 0.2, emissive: "#2a6a90", emissiveIntensity: 0.5 }), { p: [s * 0.2, ...GOGGLES], s: [0.12, 0.03, 0.12], r: [Math.PI / 2 - 0.25, 0, 0], parent: hat });
   }
-  if (!o.plain) mesh(G.torus(0.2, Math.PI, 12), toon("#5c3a20"), { p: [0, 0.2, 0.5], s: [0.08, 0.06, 0.06], r: [0.35, 0, 0], parent: hat });
+  if (!o.plain) mesh(G.torus(0.2, Math.PI, 12), toon("#5c3a20"), { p: [0, GOGGLES[0], GOGGLES[1]], s: [0.08, 0.06, 0.06], r: [-0.25, 0, 0], parent: hat });
   const arms = [arm(body, 1, [0.36, 1.32, 0], 0.62, green, 0.35, skin), arm(body, -1, [-0.36, 1.32, 0], 0.62, green, 0.35, skin)];
   if (o.plain) return makeRig({ root, hop, body, head, arms, eyes: face.eyes });
   // a wrench in the left hand

@@ -12,6 +12,7 @@ const T = { timeout: 5000 };
 const count = (arr, x) => arr.filter((y) => y === x).length;
 const shown = (calls) => calls.filter(([x]) => x !== null && x !== false);
 const IDLE = IDLE_REMINDERS_BEFORE_TITLE;
+const IDLE_MS = makeContent().settings.idleMs; // the real setting: one reminder after this much silence
 
 // ---- menu ---------------------------------------------------------------------------------
 
@@ -120,18 +121,18 @@ test("Escape on the menu with no title screen does nothing", T, async () => {
 
 // ---- nobody plays -------------------------------------------------------------------------------
 
-test("nobody plays on the menu: three reminders, then the title screen", T, async () => {
-  const f = await play({ title: true, script: [WAIT(20000), WAIT(20000), WAIT(20000), MODE("2"), ABORT] });
+test("nobody plays on the menu: the reminders, then the title screen", T, async () => {
+  const f = await play({ title: true, script: [...Array(IDLE).fill(0).map(() => WAIT(IDLE_MS)), MODE("2"), ABORT] });
   assert.deepEqual(f.cats().slice(0, 2 + IDLE + 1), ["welcome", "menu", ...Array(IDLE).fill("idle"), "back_to_title"]);
   assert.equal(f.ios("title").length, 1);
   assert.deepEqual(f.cats().slice(2 + IDLE + 1, 2 + IDLE + 3), ["menu", "mail_intro"]);
-  assert.equal(f.now >= 3 * 20000, true);
+  assert.equal(f.now >= IDLE * IDLE_MS, true);
 });
 
-test("nobody plays in a game: three reminders, the scene is cleared, the title screen, then the menu", T, async () => {
+test("nobody plays in a game: the reminders, the scene is cleared, the title screen, then the menu", T, async () => {
   for (const [id, key] of Object.entries(MODE_KEYS)) {
     if (id === "story" || id === "choir") continue; // the choir asks nothing of anyone
-    const f = await play({ title: true, script: [MODE(key), limited(bot(), 0), WAIT(id === "flight" ? 63000 : 60000), MODE("2"), ABORT] });
+    const f = await play({ title: true, script: [MODE(key), limited(bot(), 0), WAIT(IDLE * IDLE_MS + (id === "flight" ? 3000 : 0)), MODE("2"), ABORT] });
     const cats = f.cats();
     const at = cats.indexOf("back_to_title");
     assert.ok(at > 0, id);
@@ -147,15 +148,15 @@ test("nobody plays in a game: three reminders, the scene is cleared, the title s
 });
 
 test("any input resets the reminders", T, async () => {
-  const f = await play({ title: true, script: [MODE("2"), WAIT(20000), WAIT(20000), GO, WAIT(20000), WAIT(20000)] });
+  const f = await play({ title: true, script: [MODE("2"), WAIT(IDLE_MS), WAIT(IDLE_MS), GO, WAIT(IDLE_MS), WAIT(IDLE_MS)] });
   assert.equal(count(f.cats(), "idle"), 4);
   assert.ok(!f.cats().includes("back_to_title"));
-  const g = await play({ title: true, script: [MODE("2"), WAIT(20000), WAIT(20000), { type: "stir" }, WAIT(20000), WAIT(20000)] });
+  const g = await play({ title: true, script: [MODE("2"), WAIT(IDLE_MS), WAIT(IDLE_MS), { type: "stir" }, WAIT(IDLE_MS), WAIT(IDLE_MS)] });
   assert.ok(!g.cats().includes("back_to_title"));
 });
 
 test("with no title screen the reminders go on", T, async () => {
-  const f = await play({ script: [MODE("2"), WAIT(20000), WAIT(20000), WAIT(20000), WAIT(20000), WAIT(20000)] });
+  const f = await play({ script: [MODE("2"), WAIT(IDLE_MS), WAIT(IDLE_MS), WAIT(IDLE_MS), WAIT(IDLE_MS), WAIT(IDLE_MS)] });
   assert.equal(count(f.cats(), "idle"), 5);
   assert.ok(!f.cats().includes("back_to_title"));
 });
