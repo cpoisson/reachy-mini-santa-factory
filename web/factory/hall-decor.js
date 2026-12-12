@@ -9,6 +9,7 @@ import { mat, mesh, group, G, roundedBox } from "./mats.js";
 import { bow } from "./props.js";
 import { sealGeometry } from "./seals.js";
 import { bannerTexture, duckPortraitTexture, plaqueTexture } from "./textures.js";
+import { paintDuckPortrait } from "./duck-portrait.js";
 
 const BULBS = ["#ff5050", "#ffd21e", "#5ae08a", "#7ab8ff"];
 const FLAGS = ["#e5343a", "#2fa35a", "#ffc21e", "#fbf7f0"];
@@ -133,6 +134,7 @@ export function buildElfOfTheMonth(parent, caption, p, ry, { w = 2.4, h = 3.0 } 
   const goldM = mat("#e2ae44", { metalness: 0.65, roughness: 0.3 });
   const darkGold = mat("#a8761e", { metalness: 0.6, roughness: 0.4 });
   const portrait = duckPortraitTexture();
+  paintDuckPortrait(portrait); // the real duck, from his model, when it is loaded
   mesh(G.plane(), new THREE.MeshStandardMaterial({ map: portrait, roughness: 0.6, emissive: "#ffffff", emissiveMap: portrait, emissiveIntensity: 0.18 }), { p: [0, 0, 0.08], s: [w, h, 1], parent: g, shadow: false });
   // the frame: four rounded bars, an inner moulding, little gold knobs at the corners
   const f = 0.28;
