@@ -1,1 +1,1 @@
-{ "players": 1, "idleMs": 45000, "music": true, "musicVolume": 0.35 }
+{ "players": 1, "idleMs": 45000, "music": true, "musicVolume": 0.35, "choirPiece": "jingle_bells" }

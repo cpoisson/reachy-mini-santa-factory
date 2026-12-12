@@ -25,7 +25,7 @@ export class ToTitle extends Error {} // nobody plays: back to the title screen
 export function createContext(io, content) {
   const signal = io.signal ?? new AbortController().signal;
   const factory = io.factory ?? {};
-  const settings = { players: 1, idleMs: 45000, ...(content.settings ?? {}) };
+  const settings = { players: 1, idleMs: 45000, choirPiece: "jingle_bells", ...(content.settings ?? {}) };
   const players = Math.max(1, Math.floor(settings.players));
   const idleMs = settings.idleMs;
   const lines = content.lines ?? {};
