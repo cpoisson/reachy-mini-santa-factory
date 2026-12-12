@@ -100,12 +100,15 @@ function track(name, channel, bars) {
   return chunk('MTrk', ev);
 }
 
-export function buildMidi() {
-  const parts = arrangement();
-  const tempo = Math.round(60_000_000 / BPM);
+/**
+ * A Standard MIDI File of a four-part piece: one track per part, named Soprano, Alto, Tenor, Bass;
+ * one tempo. `parts`: { soprano: [[bar, velocity]], alto, tenor, bass }, bars as `pitch:beats`.
+ */
+export function smf({ title, bpm, beatsPerBar = 4, parts }) {
+  const tempo = Math.round(60_000_000 / bpm);
   const conductor = chunk('MTrk', [
-    ...meta(0x03, [...Buffer.from('Les anges dans nos campagnes', 'ascii')]),
-    ...meta(0x58, [4, 2, 24, 8]),
+    ...meta(0x03, [...Buffer.from(title, 'ascii')]),
+    ...meta(0x58, [beatsPerBar, 2, 24, 8]),
     ...meta(0x51, [(tempo >> 16) & 255, (tempo >> 8) & 255, tempo & 255]),
     0x00, 0xff, 0x2f, 0x00,
   ]);
@@ -113,6 +116,10 @@ export function buildMidi() {
   const tracks = Object.entries(parts).map(([part, bars], i) => track(names[part], i, bars));
   const header = chunk('MThd', [0, 1, 0, tracks.length + 1, (TPB >> 8) & 255, TPB & 255]);
   return Buffer.from([...header, ...conductor, ...tracks.flat()]);
+}
+
+export function buildMidi() {
+  return smf({ title: 'Les anges dans nos campagnes', bpm: BPM, parts: arrangement() });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -134,10 +134,10 @@ server/, web/robot-*.js, web/guide-core.js, web/persona.js   route R (robot laye
 `web/factory/factory.js`:
 
 ```js
-export function createFactory(rootEl, { picks, scenes, toys, texts, sound }) // → factory
+export function createFactory(rootEl, { picks, scenes, toys, texts, sound, choirPiece }) // → factory
 ```
 
-`texts` is `screen` of the language pack. `sound` is optional: `{ music, sfx, choir }` from route S; without
+`texts` is `screen` of the language pack. `choirPiece` is `settings.choirPiece`, the finale's carol. `sound` is optional: `{ music, sfx, choir }` from route S; without
 it the factory is silent. The factory fills `rootEl` with one WebGL canvas and a DOM layer above it
 (HUD). It builds every scene once, along one camera path, so that travelling is a real ride through
 the factory in depth: outside in the falling snow, through the door, past the workshops, up to the
@@ -271,7 +271,7 @@ Sound effects (`sfx.play`): `stamp`, `whoosh`, `pop`, `ding`, `bells`, `clunk`, 
 The duck choir (`web/factory/chorale/`): a port of Pollen Robotics' duck chorale
 ([pollen-robotics/microduck](https://github.com/pollen-robotics/microduck), Apache-2.0, notice in
 `web/factory/chorale/LICENSE-APACHE`): each duck's own voice (harmonics, formant, breath), seated by
-register (the lowest voice sings bass), sings its part of `web/assets/choir-les-anges.mid` (the soprano line alone before the other parts come in is the solo: only the soloist sings it); the voices
+register (the lowest voice sings bass), sings its part of the carol `settings.choirPiece` names (`web/factory/choir-pieces.js`: `we_wish_you` by default, `jingle_bells`, `deck_the_halls`, `o_tannenbaum`, `up_on_the_housetop`, `jolly_old_saint_nicholas`, `les_anges`; MIDI files in `web/assets/`, written by `scripts/choir-carols.mjs`; an unknown name sings the default) (the soprano line alone before the other parts come in is the solo: only the soloist sings it); the voices
 are rendered offline in the page (about two seconds, at the photo) and played by
 `createChoirPlayer()` → `{ enabled, start(samples, sampleRate, leadS) → { time(), stop() }, setVolume, setEnabled, unlock }`,
 peaking about 12 dB under full scale. Muted, the ducks still sing in silence on the page's clock.

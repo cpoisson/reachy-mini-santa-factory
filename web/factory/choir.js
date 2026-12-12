@@ -1,7 +1,7 @@
 // The duck choir of the finale (#81, #99): after the group picture, every Micro Duck gathers and
-// sings a four-part carol. Seated by voice (the lowest voices sing bass, chorale/voice.js), in four
-// sections from left to right: soprano, alto, tenor, bass; the small ones in front. One duck (Micro
-// Duck when he is there) steps out to the middle, a short step ahead of the front row, into a beam of light; after
+// sings a four-part carol (`settings.choirPiece`, web/factory/choir-pieces.js). Seated by voice
+// (the lowest voices sing bass, chorale/voice.js), in four sections from left to right: soprano,
+// alto, tenor, bass; the small ones in front. One duck (Micro Duck when he is there) steps out to the middle, a short step ahead of the front row, into a beam of light; after
 // a silent count-in, every head nodding on the beat, he sings the first phrase alone. Then the light
 // fades, the whole choir answers with the same phrase, and each beak and head follows its own
 // part's notes. The voices (Pollen's duck chorale, ported) come from the screen's speakers.
@@ -9,25 +9,16 @@
 import * as THREE from "three";
 import { parseMidi, PARTS } from "./chorale/midi.js";
 import { seat, singer, hash, lineCursor, renderAsync, duration, slew, TAU } from "./chorale/voice.js";
+import { CHOIR_PIECES, choirPiece, soloOf } from "./choir-pieces.js";
 
-const PIECE_URL = new URL("../assets/choir-les-anges.mid", import.meta.url);
+export { soloOf };
+
 export const COUNT_IN = 4; // silent beats before everyone comes in together
 const SAMPLE_RATE = 24000;
 // where the sections stand (the stage's frame), left to right as the children see them
 const SECTION_X = { soprano: -4.7, alto: -1.6, tenor: 1.6, bass: 4.8 };
 const FRONT_Z = 7.6, BACK_Z = 5.9, SPACING = 1.5;
 const SOLO_SPOT = [0, FRONT_Z + 0.6]; // where the soloist sings: in the middle, a short step ahead of the front row
-
-/**
- * The solo of a score: the soprano's notes before the first note of any other part (in beats),
- * or null when everybody starts together. `tutti`: where the whole choir comes in.
- */
-export function soloOf(score) {
-  const others = score.notes.filter((n) => n.part !== "soprano");
-  const tutti = others.length ? Math.min(...others.map((n) => n.start)) : 0;
-  const notes = score.notes.filter((n) => n.part === "soprano" && n.start < tutti);
-  return tutti > 0 && notes.length ? { tutti, notes } : null;
-}
 
 /** Who sings the solo: Micro Duck when he stands in the choir, else the smallest soprano. */
 export function soloistOf(ducks, parts) {
@@ -89,17 +80,23 @@ const silentClock = (lead) => {
   return { time: () => performance.now() / 1000 - t0, stop() {} };
 };
 
-let piece = null;
-/** The score of the carol (fetched and parsed once). */
-export function loadPiece() {
-  piece ??= fetch(PIECE_URL)
-    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${PIECE_URL}: ${r.status}`))))
-    .then(parseMidi)
-    .catch((e) => {
-      piece = null;
-      throw e;
-    });
-  return piece;
+const pieces = new Map();
+/** The score of a carol, by its name (`settings.choirPiece`; fetched and parsed once). */
+export function loadPiece(name) {
+  const id = choirPiece(name);
+  if (name && id !== name) console.warn(`[factory] choir: no piece "${name}", singing "${id}"`);
+  if (!pieces.has(id)) {
+    const url = new URL(`../assets/${CHOIR_PIECES[id]}`, import.meta.url);
+    const p = fetch(url)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${url}: ${r.status}`))))
+      .then(parseMidi)
+      .catch((e) => {
+        pieces.delete(id);
+        throw e;
+      });
+    pieces.set(id, p);
+  }
+  return pieces.get(id);
 }
 
 /** Where each duck stands, from its part and its size: { id: [x, z] }. */
@@ -116,6 +113,7 @@ export function choirSpots(ducks, parts) {
 }
 
 /**
+ * env.choirPiece: the carol to sing (`settings.choirPiece`, web/factory/choir-pieces.js).
  * deps (from finale.js): { ducks() → the ducks on stage [{ id, spec, duck, g, size }], go(task, f, x,
  * z, opts), camTo(view, ms), view (the camera on the choir), music(fn) }.
  */
@@ -132,9 +130,9 @@ export function createChoir(env, deps) {
   function prepare() {
     const { ducks, parts, soloist } = seating();
     const player = env.choir;
-    const key = ducks.map((f, i) => `${f.id}:${parts[i]}`).join(",") + `/${soloist}` + (player?.enabled ? "+voice" : "");
+    const key = ducks.map((f, i) => `${f.id}:${parts[i]}`).join(",") + `/${soloist}` + (player?.enabled ? "+voice" : "") + `@${env.choirPiece ?? ""}`;
     if (prepared?.key === key) return prepared.promise;
-    const promise = loadPiece().then(async (score) => {
+    const promise = loadPiece(env.choirPiece).then(async (score) => {
       if (!player?.enabled) return { score, samples: null };
       const lines = linesOf(score, parts, soloist);
       const singers = ducks.map((f, i) => ({ ...singer(hash(f.id), parts[i], i), notes: lines[i] }));

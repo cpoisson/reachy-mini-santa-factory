@@ -1,4 +1,4 @@
-// Santa's toy factory on screen: createFactory(rootEl, { picks, scenes, toys, texts, sound }).
+// Santa's toy factory on screen: createFactory(rootEl, { picks, scenes, toys, texts, sound, choirPiece }).
 // API: docs/specs/contract.md, "Route F: the factory on screen", plus onInput(cb).
 //
 // Every method is safe in any order and at any time. Animated methods return a Promise that
@@ -45,7 +45,7 @@ function ensureStyles() {
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInput } = {}) {
+export function createFactory(rootEl, { picks, scenes, toys, texts, sound, choirPiece, onInput } = {}) {
   if (!rootEl) throw new Error("createFactory: root element missing");
   ensureStyles();
   rootEl.classList.add("factory");
@@ -116,7 +116,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const duckLight = new THREE.SpotLight("#ffe2b8", 0, 24, 0.36, 0.9, 1.2);
   world.scene.add(duckLight, duckLight.target);
   const dw = new THREE.Vector3(), toCam = new THREE.Vector3();
-  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, music, sceneMusic: (id) => sceneDefs.find((d) => d.id === id)?.music ?? null, choir: sound?.choir ?? null, duck, box, hud, emit, shared: {}, get current() { return current; } };
+  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, music, sceneMusic: (id) => sceneDefs.find((d) => d.id === id)?.music ?? null, choir: sound?.choir ?? null, choirPiece, duck, box, hud, emit, shared: {}, get current() { return current; } };
 
   const S = {};
   S.outside = buildOutside(env);

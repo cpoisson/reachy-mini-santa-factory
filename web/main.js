@@ -367,6 +367,7 @@ async function main() {
     toys: content.toys,
     texts: screen,
     sound: { music: musicPlayer, sfx, choir },
+    choirPiece: content.settings.choirPiece,
   });
   factory.setRobotStatus(config.robot);
   robot.onStatus?.((state) => factory.setRobotStatus(state));
