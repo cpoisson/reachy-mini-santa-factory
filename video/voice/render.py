@@ -1,6 +1,7 @@
 # Reachy's lines for the promo, in his conversation voice (Qwen3-TTS CustomVoice, speaker Aiden,
 # #94), rendered offline to WAV files: nothing is played.
 #   uv run --with mlx-audio==0.6.10 --with soundfile --with librosa python voice/render.py   (from video/)
+#   ONLY=arrival SEEDS=7,11,23,31,42,57 uv run ... python voice/render.py   (one line again, the others kept)
 # Writes voice/out/<id>.wav (24 kHz mono, not in git) and voice/out/lines.json (text, seconds, median
 # pitch). Each line is rendered with a few seeds; the take whose median pitch is closest to the
 # others' is kept, so the voice stays the same from line to line. The texts are the English pack's
@@ -15,7 +16,7 @@ OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
 LINES = [  # (id, key, index) in the order of the cut
-    ("arrival", "arrival", 0),        # Here is my factory on Christmas Eve. I polished the windows. With my eyes.
+    ("arrival", "arrival", 0),        # Here is my factory on Christmas Eve. Everything shines. I supervised.
     ("welcome", "welcome", 1),        # Ah, brand new elves. Finally, someone with hands.
     ("mail", "mail_good", 2),         # Found it!
     ("wrap", "wrap_odd_reindeer", 0), # A little reindeer. With that red nose, hide-and-seek is hopeless.
@@ -25,7 +26,12 @@ LINES = [  # (id, key, index) in the order of the cut
 ]
 STYLE = ("A cheerful, playful toy-factory foreman talking warmly to young children: "
          "bright and lively, a little theatrical, smiling as he speaks, not too fast.")
-SEEDS = [7, 11, 23]
+SEEDS = [int(x) for x in os.environ.get("SEEDS", "7,11,23").split(",")]
+# ONLY: render these lines again and keep the others' takes, aiming at the pitch they were picked by
+ONLY = [x for x in os.environ.get("ONLY", "").split(",") if x]
+PREV = json.load(open(os.path.join(OUT, "lines.json"))) if ONLY else None
+if ONLY:
+    LINES = [l for l in LINES if l[0] in ONLY]
 
 model = load_model("mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16")
 sr = model.sample_rate
@@ -43,8 +49,8 @@ for lid, key, i in LINES:
         print(lid, seed, f"{len(audio) / sr:.2f} s", f"{pitch:.0f} Hz", flush=True)
 
 # the voice's pitch: the median of every take; each line keeps its take nearest to it
-target = float(np.median([p for t in takes.values() for (_, _, p) in t if p > 0]))
-rows = []
+target = PREV["target_hz"] if ONLY else float(np.median([p for t in takes.values() for (_, _, p) in t if p > 0]))
+rows = [r for r in PREV["lines"] if r["id"] not in ONLY] if ONLY else []
 for lid, key, i in LINES:
     seed, audio, pitch = min(takes[lid], key=lambda t: abs(t[2] - target))
     # trim the silence around the words, and a short fade at both ends
@@ -55,5 +61,7 @@ for lid, key, i in LINES:
     a[-n:] *= np.linspace(1, 0, n)
     sf.write(os.path.join(OUT, f"{lid}.wav"), a, sr, subtype="PCM_16")
     rows.append(dict(id=lid, text=EN[key][i], seconds=round(len(a) / sr, 3), seed=seed, pitch_hz=round(pitch)))
+order = [l for l in (r["id"] for r in PREV["lines"])] if ONLY else []
+rows.sort(key=lambda r: order.index(r["id"]) if r["id"] in order else len(order))
 json.dump(dict(target_hz=round(target), lines=rows), open(os.path.join(OUT, "lines.json"), "w"), indent=1)
 print("target", round(target), "Hz")

@@ -61,6 +61,9 @@ const vo = new Float32Array(N);
 for (const v of VOICE) {
   const w = readWav(`${root}voice/out/${v.id}.wav`);
   const x = resample(w.chans[0], w.sr);
+  // each line levelled to the same loudness first, so no take sits quieter than the others
+  const g = db(-16 - lufs(x, x, SR));
+  for (let i = 0; i < x.length; i++) x[i] *= g;
   const i0 = Math.round(v.at * SR);
   for (let i = 0; i < x.length && i0 + i < N; i++) vo[i0 + i] += x[i];
 }
