@@ -74,11 +74,27 @@ let TVCAM = null; // the camera at the end of a push: the screen fills the frame
 const cam = (c) => [...c.pos, ...c.look, c.fov];
 const camMix = (a, b, k) => [...lerp3(a.pos, b.pos, k), ...lerp3(a.look, b.look, k), lerp(a.fov, b.fov, k)];
 
+// his resting bearing: head up, antennas raised a little from the model's splay, the head risen
+// a few millimetres out of the body; a proud, cheerful foreman, never sagging
+const REST = { nod: -0.16, tilt: 0.06, ant: -0.1, lift: 0.004 };
+// always alive: the antennas sway on their own, the head bobs and rocks a little
+function idle(g, p) {
+  const s = (f, ph = 0) => Math.sin(2 * Math.PI * f * g + ph);
+  return {
+    ...p,
+    antL: (p.antL ?? REST.ant) + 0.06 * s(0.9) + 0.025 * s(2.3, 0.4),
+    antR: (p.antR ?? REST.ant) + 0.06 * s(0.9, 1.7) + 0.025 * s(2.1, 2.9),
+    tilt: (p.tilt ?? REST.tilt) + 0.025 * s(0.5, 0.8),
+    nod: (p.nod ?? REST.nod) + 0.012 * s(0.7, 2.1),
+    lift: p.lift ?? REST.lift,
+  };
+}
 // his antennas and head while he speaks: the antennas wiggle with the voice, the head bobs a little
 function talk(g, p) {
   const e = speaking(g);
   const w = 2 * Math.PI * 3.1 * g;
-  return { ...p, antL: (p.antL ?? 0) + 0.24 * e * Math.sin(w), antR: (p.antR ?? 0) + 0.24 * e * Math.sin(w + 2.2), nod: (p.nod ?? -0.05) + 0.035 * e * Math.sin(2 * Math.PI * 1.9 * g) };
+  p = idle(g, p);
+  return { ...p, antL: p.antL + 0.16 * e * Math.sin(w), antR: p.antR + 0.16 * e * Math.sin(w + 2.2), nod: p.nod + 0.035 * e * Math.sin(2 * Math.PI * 1.9 * g) };
 }
 const LOOK_CAM = -0.2, LOOK_TV = 0.42; // the body's yaw: towards the camera, towards the TV
 
@@ -99,9 +115,10 @@ function tvAt(name, g, scene) {
 const STATES = {
   wake(g, s) {
     const room = 0.07 + 0.93 * smooth(g, 0.35, 1.7);
-    const up = smooth(g, 1.0, 1.7);
-    const ant = lerp(0.95, -0.05, clamp(spring(g, 1.25, 1.8, 3.8), -0.2, 1.3));
-    let p = { yaw: lerp(LOOK_CAM + 0.15, LOOK_CAM, up), nod: lerp(0.42, -0.06, up), tilt: lerp(0.18, 0.08, up), antL: ant, antR: ant, lift: 0.004 * smooth(g, 1.2, 1.6) };
+    // he wakes with a start: the head pops up on a spring, the antennas spring up after it
+    const up = clamp(spring(g, 0.95, 2.2, 5), 0, 1.25);
+    const ant = lerp(0.95, REST.ant, clamp(spring(g, 1.1, 2.6, 5), -0.3, 1.35));
+    let p = { yaw: lerp(LOOK_CAM + 0.15, LOOK_CAM, clamp(up)), nod: lerp(0.42, REST.nod, up), tilt: lerp(0.18, REST.tilt, clamp(up)), antL: ant, antR: ant, lift: REST.lift * clamp(up) };
     p = talk(g, p);
     p.yaw = lerp(p.yaw, LOOK_TV, smooth(g, s.end - 0.55, s.end));
     const c = camMix({ ...WIDE, pos: [WIDE.pos[0] - 0.02, WIDE.pos[1] + 0.02, WIDE.pos[2] + 0.12] }, WIDE, smooth(g, 0, s.end));
@@ -109,14 +126,16 @@ const STATES = {
   },
   push1(g, s) {
     const k = smooth(g, s.at, s.end);
-    return { cam: camMix(WIDE, TVCAM, k * k), room: 1, tv: tvAt("push1", g, s), reachy: talk(g, { yaw: LOOK_TV, antL: -0.05, antR: -0.05 }) };
+    return { cam: camMix(WIDE, TVCAM, k * k), room: 1, tv: tvAt("push1", g, s), reachy: talk(g, { yaw: LOOK_TV }) };
   },
   react(g, s) {
     const t = g - s.at;
     // the crash on the TV: the antennas droop, the head tilts; then an aside to the camera
-    const droop = smooth(t, 0.0, 0.35) * (1 - smooth(t, 1.2, 2.2));
-    const turn = smooth(t, 0.45, 0.95);
-    const p = { yaw: lerp(LOOK_TV, LOOK_CAM, turn), nod: lerp(0.1, -0.04, turn), tilt: 0.08 + 0.16 * droop, antL: 0.85 * droop, antR: 0.85 * droop };
+    // a quick wince, then they spring back up, a little past their rest
+    const droop = t < 0.8 ? smooth(t, 0.0, 0.2) : 1 - spring(t, 0.8, 2.4, 5);
+    const turn = smooth(t, 0.4, 0.75);
+    const ant = REST.ant + 0.8 * droop;
+    const p = { yaw: lerp(LOOK_TV, LOOK_CAM, turn), nod: lerp(0.08, REST.nod, turn), tilt: REST.tilt + 0.14 * clamp(droop), antL: ant, antR: ant };
     const c = camMix(CLOSE, { ...CLOSE, pos: [CLOSE.pos[0] + 0.01, CLOSE.pos[1] - 0.01, CLOSE.pos[2] - 0.08] }, smooth(g, s.at, s.end));
     return { cam: c, room: 1, tv: tvAt("react", g, s), reachy: talk(g, p) };
   },
@@ -124,15 +143,15 @@ const STATES = {
     const t = g - s.at;
     // proud: the antennas spring up straight, the head rises, a nod of approval
     const sp = spring(t, 0.1, 2.2, 4);
-    const nod = Math.sin(clamp((t - 0.45) / 0.55) * Math.PI) * 0.16;
-    const p = { yaw: lerp(LOOK_TV, LOOK_CAM, smooth(t, 0, 0.35)), nod: -0.1 + nod, tilt: 0.02, antL: -0.3 * sp, antR: -0.3 * sp, lift: 0.007 * smooth(t, 0.05, 0.35) };
+    const nod = Math.sin(clamp((t - 0.4) / 0.4) * Math.PI) * 0.14;
+    const p = { yaw: lerp(LOOK_TV, LOOK_CAM, smooth(t, 0, 0.3)), nod: REST.nod - 0.04 + nod, tilt: 0.02, antL: REST.ant - 0.14 * sp, antR: REST.ant - 0.14 * sp, lift: REST.lift + 0.005 * smooth(t, 0.05, 0.3) };
     const c = camMix({ ...CLOSE, pos: [CLOSE.pos[0], CLOSE.pos[1] + 0.01, CLOSE.pos[2] - 0.04] }, { ...CLOSE, pos: [CLOSE.pos[0] - 0.02, CLOSE.pos[1] + 0.01, CLOSE.pos[2] - 0.12] }, smooth(g, s.at, s.end));
     return { cam: c, room: 1, tv: tvAt("proud", g, s), reachy: talk(g, p) };
   },
   watch(g, s) {
     const t = g - s.at, len = s.end - s.at, pushAt = len - 1.05;
     // over his shoulder: he turns to the TV, leans in, the antennas forward; then into the screen
-    const p = { yaw: lerp(LOOK_CAM, LOOK_TV + 0.12, smooth(t, 0.1, 0.7)), nod: 0.06, tilt: 0.02, antL: -0.18 * spring(t, 0.5, 2, 4), antR: -0.18 * spring(t, 0.5, 2, 4) };
+    const p = { yaw: lerp(LOOK_CAM, LOOK_TV + 0.12, smooth(t, 0.1, 0.5)), nod: REST.nod + 0.06, tilt: 0.02, antL: REST.ant - 0.12 * spring(t, 0.5, 2.4, 5), antR: REST.ant - 0.12 * spring(t, 0.5, 2.4, 5) };
     const drift = { ...SHOULDER, pos: [SHOULDER.pos[0] + 0.05, SHOULDER.pos[1] - 0.01, SHOULDER.pos[2] - 0.06] };
     const c0 = camMix(SHOULDER, drift, smooth(t, 0, pushAt));
     const k = smooth(t, pushAt, len);
@@ -143,7 +162,7 @@ const STATES = {
     // beside the TV, the choir still singing on it; he turns to us and his antennas dance
     const dance = smooth(t, 0.6, 1.0) * (1 - smooth(t, 3.8, 4.6));
     const w = 2 * Math.PI * 1.8 * t;
-    const p = { yaw: lerp(LOOK_TV, LOOK_CAM, smooth(t, 0.1, 0.6)), nod: -0.06, tilt: 0.08 + 0.06 * Math.sin(w / 2) * dance, antL: -0.1 + 0.3 * dance * Math.sin(w), antR: -0.1 + 0.3 * dance * Math.sin(w + Math.PI) };
+    const p = { yaw: lerp(LOOK_TV, LOOK_CAM, smooth(t, 0.1, 0.45)), nod: REST.nod, tilt: REST.tilt + 0.06 * Math.sin(w / 2) * dance, antL: REST.ant + 0.2 * dance * Math.sin(w), antR: REST.ant + 0.2 * dance * Math.sin(w + Math.PI) };
     const c = camMix({ ...WIDE, pos: [WIDE.pos[0] + 0.02, WIDE.pos[1], WIDE.pos[2] - 0.08] }, { ...WIDE, pos: [WIDE.pos[0] + 0.02, WIDE.pos[1] + 0.02, WIDE.pos[2] + 0.06] }, smooth(t, 0, s.end - s.at));
     return { cam: c, room: 1, tv: tvAt("card", g, s), reachy: talk(g, p) };
   },

@@ -14,7 +14,6 @@ import { loadReachy, setJoint } from "../../web/factory/models.js";
 import { mat, mesh, group, G, roundedBox, addRim, gold, lathe, contactShadow } from "../../web/factory/mats.js";
 import { glowSprite, bow, firGeometry, buildBaubles } from "../../web/factory/props.js";
 import { canvasTexture, planksTexture, clockFaceTexture, glowTexture, FONT_FUN, paperTexture } from "../../web/factory/textures.js";
-import { christmasHat } from "../../web/factory/hats.js";
 import { createPost } from "../../web/factory/post.js";
 import { mergeVertices, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -721,6 +720,12 @@ async function reachy() {
   const top = crown.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(crown.length);
   info.top = top.toArray();
   info.antennaBases = [J.left_antenna, J.right_antenna].map((a) => a.getWorldPosition(new THREE.Vector3()).toArray());
+  if (params.has("probe")) {
+    const inv = head.matrixWorld.clone().invert();
+    const loc = pts.map((p) => p.clone().applyMatrix4(inv));
+    const bb = new THREE.Box3().setFromPoints(loc);
+    info.probe = { bbMin: bb.min.toArray(), bbMax: bb.max.toArray(), upInHead: new THREE.Vector3(0, 1, 0).transformDirection(inv).toArray(), topLocal: top.clone().applyMatrix4(inv).toArray(), antLocal: [J.left_antenna, J.right_antenna].map((a) => a.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv).toArray()), n: loc.length };
+  }
 
   // the scarf: round the top of his body, just wider than the shell at that height
   const body = J.yaw_body;
@@ -869,12 +874,12 @@ async function reachy() {
   info.scarf.knot = [front, ky, kr];
   body.attach(scarf);
 
-  // the Santa hat: seated on the crown of his head, between the antennas, tipped a little
-  const hat = christmasHat(scene, { r: HAT.r, h: HAT.h, bend: 0.75, material: (col, x = {}) => mat(col, { roughness: 0.8, rim: true, ...x }) });
-  hat.group.position.set(top.x + HAT.dx, top.y - HAT.sink, top.z + HAT.dz);
-  hat.group.rotation.set(HAT.rx, HAT.ry, HAT.rz);
-  head.attach(hat.group);
-  hat.group.visible = !params.has("noHat");
+  // the Santa hat, fitted to his head: its brim is a loop laid on the head shell itself (an
+  // ellipse in plan, centred between the antennas' mounts, each point set on the shell's height
+  // there), the cloth rises from it and never dips under the shell; it hangs on the head node,
+  // so it moves with every turn and nod
+  const hat = fittedHat(head, ownMeshes(head).filter((m) => m.geometry.attributes.position.count > 20), info.antennaBases, ink);
+  hat.visible = !params.has("noHat");
 
   // the pose: the body turned towards the TV, the head back towards us, a small proud tilt,
   // the antennas up and a little apart
@@ -889,6 +894,86 @@ async function reachy() {
   RIG = { model, root, head, hc: hc.clone(), rest: { p: head.position.clone(), q: head.quaternion.clone() } };
   pose({});
   info.side = side.toArray();
+}
+// A Santa hat made for one head: `shell` are the head's meshes (world space, at rest), `ants` the
+// antennas' mounts. The brim's plan is an ellipse between the mounts; the brim follows the shell's
+// height all round; every ring of the cone is kept above the shell, so nothing clips.
+function fittedHat(head, shell, ants, ink) {
+  // the shell's height at a point of the plan: a ray straight down onto it
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0);
+  for (const m of shell) m.updateMatrixWorld(true);
+  const hAt = (x, z) => {
+    ray.set(new THREE.Vector3(x, 2, z), down);
+    const hit = ray.intersectObjects(shell, false)[0];
+    return hit ? hit.point.y : -Infinity;
+  };
+  const [aL, aR] = ants.map((a) => new THREE.Vector3(...a));
+  const lat = aR.clone().sub(aL).setY(0); // across the head, from one mount to the other
+  const half = lat.length() / 2;
+  lat.normalize();
+  const fwd = new THREE.Vector3(-lat.z, 0, lat.x); // the head's front, in plan
+  if (fwd.z < 0) fwd.negate(); // towards the room
+  const c0 = aL.clone().add(aR).multiplyScalar(0.5).addScaledVector(fwd, num("hatFwd", 0.03));
+  const A = half * num("hatW", 0.62), B = num("hatD", 0.032); // half-width (across), half-depth
+  const N = 56, rings = 22, H = num("hatH", 0.07);
+  const brim = [];
+  for (let i = 0; i < N; i++) {
+    const th = (i / N) * Math.PI * 2;
+    const q = c0.clone().addScaledVector(lat, Math.cos(th) * A).addScaledVector(fwd, Math.sin(th) * B);
+    q.y = hAt(q.x, q.z);
+    brim.push(q);
+  }
+  info.hatMiss = brim.filter((p) => !isFinite(p.y)).length;
+  if (info.hatMiss) return new THREE.Group();
+  const yb = brim.reduce((s, p) => s + p.y, 0) / N;
+  const base = new THREE.Vector3(c0.x, yb, c0.z);
+  // the middle line: up, leaning a little to his left and back, the tip flopping over
+  const side = lat.clone().multiplyScalar(-1), back = fwd.clone().multiplyScalar(-1);
+  const flop = side.clone().multiplyScalar(num("hatSide", 0.9)).addScaledVector(back, num("hatBack", -0.35)).normalize();
+  const spine = new THREE.CubicBezierCurve3(
+    base.clone(),
+    base.clone().add(new THREE.Vector3(0, H * 0.6, 0)),
+    base.clone().add(new THREE.Vector3(0, H * 1.05, 0)).addScaledVector(flop, H * 0.25),
+    base.clone().add(new THREE.Vector3(0, H * 0.62, 0)).addScaledVector(flop, H * 0.78),
+  );
+  const rad = (t) => Math.pow(1 - t, 0.9) * (1 + 0.12 * Math.sin(Math.PI * t));
+  const pos = [], idx = [];
+  for (let r = 0; r <= rings; r++) {
+    const t = r / rings, sp = spine.getPointAt(t), k = rad(t);
+    for (let i = 0; i <= N; i++) {
+      const b = brim[i % N];
+      const v = sp.clone().add(new THREE.Vector3(b.x - base.x, (b.y - base.y) * k * k, b.z - base.z).multiplyScalar(k));
+      if (t < 0.6) v.y = Math.max(v.y, hAt(v.x, v.z) + 0.0025 * Math.min(1, t * 12));
+      pos.push(v.x, v.y, v.z);
+    }
+  }
+  for (let r = 0; r < rings; r++)
+    for (let i = 0; i < N; i++) {
+      const a = r * (N + 1) + i, b2 = a + N + 1;
+      idx.push(a, b2, a + 1, a + 1, b2, b2 + 1);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const hat = new THREE.Group();
+  scene.add(hat);
+  const cloth = mat("#d22f38", { roughness: 0.8, rim: true });
+  cloth.side = THREE.DoubleSide;
+  const cone = mesh(g, cloth, { parent: hat });
+  outline(cone, ink);
+  // the fur band: a soft tube laid along the brim, just outside it
+  const loop = brim.map((p) => {
+    const out = p.clone().sub(base).setY(0).normalize();
+    return p.clone().addScaledVector(out, 0.0025).add(new THREE.Vector3(0, 0.004, 0));
+  });
+  const fur = mat("#fbf7f0", { roughness: 0.95, rim: true });
+  const band = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loop, true), 96, num("furR", 0.0058), 12, true), fur, { parent: hat });
+  outline(band, ink);
+  const pom = mesh(G.sphere(16), fur, { p: spine.getPointAt(1).toArray(), s: 0.0095, parent: hat });
+  outline(pom, ink);
+  head.attach(hat);
+  return hat;
 }
 // Reachy's pose for one frame: the body's yaw (the model's yaw_body, + towards the TV), the head
 // turned (yaw, about the vertical), nodded (+ down) and tilted, the antennas (radians, + = up and
@@ -911,7 +996,6 @@ function pose({ yaw = POSE.yaw, head = 0, nod = POSE.nod, tilt = POSE.tilt, antL
   rotateAbout(h, hc, fwd, tilt);
 }
 const REACHY_AT = [num("rx", -0.3), 0, num("rz", 0.1)];
-const HAT = { r: num("hatR", 0.03), h: num("hatH", 0.075), sink: num("hatSink", 0.005), dx: num("hatDx", 0), dz: num("hatDz", 0.012), rx: num("hatRx", -0.12), ry: 0, rz: num("hatRz", 0.12) };
 const POSE = { body: num("body", 1.1), yaw: num("yaw", -0.2), antL: num("antL", -0.2), antR: num("antR", 0.2), nod: num("nod", -0.05), tilt: num("tilt", 0.08) };
 
 

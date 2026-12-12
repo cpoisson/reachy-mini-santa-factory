@@ -85,3 +85,4 @@
 - 2026-12-12: promo desk (#13): Reachy in satin plastic with his dark glasses, charcoal base and panel lines; a thin knitted scarf with a knot and hanging tails.
 - 2026-12-12: video (#13): the hero promo rebuilt around Reachy's desk (63.6 s, English): the room lights up and Reachy wakes, dives into his TV for the rink, the five workshops with cutbacks to him reacting, the launch, the ten ducks, the hug and the photo, the duck choir (solo then everyone), the end card beside his TV; Reachy's lines in his Aiden voice and the choir's own voices, rendered and mixed offline (-16 LUFS); only the title, "A game for Reachy Mini" and the model's credit on screen.
 - 2026-12-12: video (#13): Santa's snack on Reachy's desk, a plate of Christmas cookies and a glass of milk, in place of the cocoa.
+- 2026-12-12: video (#13): Reachy upbeat in the promo (head up, antennas raised and always swaying, springier moves) and a Santa hat fitted to his head shell, between the antennas.
