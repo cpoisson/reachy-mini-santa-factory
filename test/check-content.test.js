@@ -63,14 +63,13 @@ test("an incomplete language pack gets the list of what is missing or wrong", ()
   found(/catégorie « welcome » variante 3: question interdite/);
   found(/catégorie « welcome » variante 4: chiffre dans le texte/);
   found(/catégorie « welcome » variante 5: un seul point d'exclamation/);
-  found(/catégorie « machine_order » variante 1: placeholder « \{piece\} » manquant/);
-  found(/catégorie « machine_order » variante 1: placeholder « \{toy\} » inconnu/);
-  found(/catégorie « machine_order » variante 2: placeholder « \{piece\} » manquant/);
+  found(/catégorie « machine_toy » variante 1: placeholder « \{jouet\} » manquant/);
+  found(/catégorie « machine_toy » variante 1: placeholder « \{toy\} » inconnu/);
+  found(/catégorie « machine_toy » variante 2: placeholder « \{jouet\} » manquant/);
 });
 
 test("lines: words are counted with the longest toy name, and only wish_ask asks", () => {
-  // the longest French toy is six words ("un dragon à rayures à roulettes"), the longest wish four
-  has(broken((f) => { f.lines.machine_order[0] = "Cette lettre demande {piece}, avec beaucoup de petites paillettes dorées tout partout."; }), /machine_order » variante 1: 15 mots/);
+  // the longest French toy is six words ("un dragon à rayures à roulettes")
   has(broken((f) => { f.pack.toyNames.parts.head.red = "un ours (brun)"; }), /pièce « toyNames\.parts\.head\.red »: parenthèse/);
   has(broken((f) => { f.pack.toyNames.toy = { red: "{head} {body} {feet}", green: "{head} {body} {feet}" }; }), /« toyNames\.toy\.yellow » manquant/);
   has(broken((f) => { f.lines.machine_toy[0] = "Et voilà {jouet}, tout beau, tout neuf, tout brillant, tout doux."; }), /machine_toy » variante 1: 16 mots/);
@@ -129,6 +128,12 @@ test("by voice, what the guide asks the children to say is long enough for the r
   has(broken((f) => { f.pack.toyWords.unicorn = ["la licorne"]; }), /« toyWords\.unicorn » inconnu/);
   // A name may come back in another slot: the parts of one slot only are shown together.
   assert.deepEqual(broken((f) => { f.pack.toyWords.wheels.push("le lapin à roulettes"); }), []);
+  // gearWords: every gear size has its names, the first long enough; a name never points to two sizes nor to a colour.
+  has(broken((f) => { delete f.pack.gearWords.medium; }), /« gearWords\.medium » doit donner les noms/);
+  has(broken((f) => { f.pack.gearWords.big[0] = "gros"; }), /« gearWords\.big »: le premier nom, « gros », est trop court/);
+  has(broken((f) => { f.pack.gearWords.small.push("grand"); }), /« gearWords\.small »: « grand » ne trouve pas cette taille/);
+  has(broken((f) => { f.pack.gearWords.big.push("droite"); }), /« gearWords\.big »: « droite » est déjà un mot de la couleur « yellow »/);
+  has(broken((f) => { f.pack.gearWords.huge = ["le géant"]; }), /« gearWords\.huge » inconnu/);
 });
 
 test("instructions.txt keeps the marker and the rule of numbered players", () => {

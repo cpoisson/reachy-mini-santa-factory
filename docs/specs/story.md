@@ -9,7 +9,7 @@ generated: { by: claude/fable-5.2, at: 2026-12-11T12:00:00Z }
 
 # The Story
 
-The Story (number one of the menu) is one evening: it is Christmas Eve, the sleigh leaves at
+The Story (the first card of the menu) is one evening: it is Christmas Eve, the sleigh leaves at
 midnight, and Micro Duck is an apprentice with no elf hat. This page is the beat sheet. The
 interfaces are in [the contract](contract.md) ("The story"), the voice in
 [the personality](personnalite.md) ("Le fil de l'histoire").
@@ -45,7 +45,7 @@ quotes (the hosts do not speak).
 | Badge | Given by | What Micro Duck learned | Seen in |
 |---|---|---|---|
 | stamp | Madame Stamp | keep your eyes open | he is the one who found the lost letter |
-| golden bolt | Boulon | wait for the right moment | he waits by the lever for Boulon's signal |
+| golden bolt | Boulon | wait for the right moment | he waits by the machine for Boulon's signal |
 | ribbon | the penguins | one thing at a time | he checks three parcels one by one, without rushing |
 | bell | Comète | do it gently | he catches the falling letter in his beak, softly |
 
@@ -77,8 +77,8 @@ French variant of each category. Durations are the longer of the line and what t
 | 4 | mail | The game (three letters), then the bag gag (incident one) | Micro Duck climbs out of a bag, the letter in his beak | `duck_bag`, `story_letter` | |
 | 5 | mail | **new** First badge | The envelope of the tray lights. Her bubble comes back ticked; a stamp pops over her, hops to Micro Duck, lands on the tray | `story_mail_badge` « C'était la lettre perdue, tchac. Un timbre pour Micro Duck : il a ouvert l'œil. » | 6 s |
 | 6 | machine | **new** Boulon's worry | Bubble: a cog that coughs, a question mark | `story_machine_worry` « Boulon doute de sa machine ce soir. Il répète : normalement, elle marche. » | 5 s |
-| 7 | machine | The game, with the lever gag (incident two) | | `duck_lever` | |
-| 8 | machine | **new** The machine reads the letter | The letter flies from his beak into the machine. Micro Duck walks to the lever and waits; Boulon waves; the machine puffs and sparkles; no toy: a heart of smoke rises from the hatch; the letter pops back into his beak | `story_machine_letter` « La machine lit la lettre mystère. Rien : ce vœu n'est pas un jouet. » | 9 s |
+| 7 | machine | The gear puzzle, Micro Duck brings one gear (incident two) | | `duck_gear` | |
+| 8 | machine | **new** The machine reads the letter | The letter flies from his beak into the machine. Micro Duck walks up to the machine and waits; Boulon waves; the machine puffs and sparkles; no toy: a heart of smoke rises from the hatch; the letter pops back into his beak | `story_machine_letter` « La machine lit la lettre mystère. Rien : ce vœu n'est pas un jouet. » | 9 s |
 | 9 | machine | **new** Second badge | Ticked bubble; the golden bolt goes to the tray | `story_machine_badge` « La machine marche, Boulon respire. Un boulon doré pour Micro Duck, qui a attendu. » | 6 s |
 | 10 | wrap | **new** The penguins' worry | Bubble: a wrapped parcel with a teapot's spout and handle sticking out, steam, a question mark | `story_wrap_worry` « Les pingouins emballent trop vite. Tout y passe, même la théière. » | 5 s |
 | 11 | wrap | The game, with one gag of the wheel (incident three): over the top, the paper mummy or the runaway wheel | | `duck_wheel_loop`, `duck_wheel_mummy` or `duck_wheel_away` | |
@@ -99,7 +99,7 @@ French variant of each category. Durations are the longer of the line and what t
 | 23c | finale | **new** The friends arrive | Ten ducks of ten colours, one after the other: out of the sack, sliding on the rink, the wrong way, too fast, on skates, flat on the belly | `story_friends` « Des canards. Plein de canards, de toutes les couleurs. Je n'ai rien commandé. » | 11 s |
 | 23d | finale | **new** The quack answered | He quacks; ten quacks answer, each at its own pitch, then all at once; a clumsy group hug, hearts | `story_quack` « Micro Duck fait coin. Dix copains répondent coin. Il n'en revient pas. » | 9 s |
 | 24 | finale | The foreman's report | The ducks dance in a line, Micro Duck in the middle; one is always a beat late | `story_report` « Rapport : quatre incidents, un lutin, dix canards de plus. Je vais manquer de pages. » | 7 s |
-| 24b | finale | **new** The group picture | Everyone squeezes in front of the door, the camera pulls back, a flash, the picture freezes in a frame | `photo` « Photo de famille. Serrez-vous bien. Même les canards, oui. » | 7 s |
+| 24b | finale | **new** The group picture | Everyone squeezes in front of the door, the camera pulls back, a flash, the picture freezes in a frame | `photo` « Photo de famille. Serrez-vous bien. Même les canards, oui. », then `photo_smile` « Un, deux, trois, souriez. » and the flash right after | 7 s |
 | 25 | finale | Merry Christmas | Fireworks; everyone dances, the ducks too | `merry_christmas` | 12 s |
 
 The new beats add about ninety-five seconds to a Story of about fifteen minutes.
