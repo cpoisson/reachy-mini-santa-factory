@@ -47,9 +47,11 @@ for (const id of GAMES) {
 
   test(`${id}: played to the end in Story, the numbers of the Story`, T, async () => {
     const f = await story();
-    // wrap: in the Story its badge is the party, no line after it
-    const end = id === "wrap" ? "story_wrap_badge" : `${id}_done`;
+    // mail, machine, wrap: in the Story the badge is the party, no line after it
+    const party = ["mail", "machine", "wrap"].includes(id);
+    const end = party ? `story_${id}_badge` : `${id}_done`;
     assert.ok(f.cats().includes(end));
+    if (party) assert.ok(!f.cats().includes(`${id}_done`), "the party is said once");
     assert.ok(f.cats().indexOf(`${id}_intro`) < f.cats().indexOf(end));
   });
 }
@@ -115,7 +117,8 @@ test("mail: the letter drops in a sack, the sacks are swapped, the child finds i
       assert.equal(ok, true);
       assert.equal(place, followSack(dropped[i], shuffles[i][0]));
     });
-    assert.deepEqual(before(f, "setCount", "mail_done").at(-1), [{ n: letters, total: letters }]);
+    const end = f.cats().includes("mail_done") ? "mail_done" : "story_mail_badge"; // the Story: the badge is the party
+    assert.deepEqual(before(f, "setCount", end).at(-1), [{ n: letters, total: letters }]);
   }
   const t = (await story()).trace();
   const from = t.findIndex((x) => x.startsWith("factory.mailLetter"));
@@ -186,7 +189,7 @@ test("mail: in the Story, Micro Duck climbs out of a bag once, with the letter, 
   assert.equal(count(t, "say:duck_bag"), 1);
   assert.equal(count(t, "say:story_letter"), 1);
   const i = idx(t, "factory.duck:letter");
-  const done = idx(t, "say:mail_done");
+  const done = idx(t, "say:story_mail_badge"); // in the Story, the badge is the party
   assert.equal(t.slice(0, i).filter((x) => x.startsWith("factory.mailLetter")).length, scene(makeContent(), "mail").story.letters);
   assert.ok(t.slice(0, i).some((x) => x.startsWith("factory.mailOpen")));
   assert.ok(idx(t, "say:story_letter") > i && idx(t, "say:story_letter") < done, "before the party of the mail");

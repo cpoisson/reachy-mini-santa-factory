@@ -59,9 +59,9 @@ test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
     "hat:false", "clock:19", "say:arrival", "say:story_eve", "say:story_goal",
     // each workshop: the host's worry, the game, what happens to the letter, the badge
     "say:story_mail_worry", "beat:worry", "say:mail_intro",
-    "say:duck_bag", "duck:letter", "say:story_letter", "say:story_mail_badge", "beat:badge:stamp", "say:mail_done",
+    "say:duck_bag", "duck:letter", "say:story_letter", "say:story_mail_badge", "beat:badge:stamp",
     "clock:21", "say:story_machine_worry", "beat:worry", "say:machine_intro",
-    "say:story_machine_letter", "beat:letter_machine", "say:story_machine_badge", "beat:badge:bolt", "say:machine_done",
+    "say:story_machine_letter", "beat:letter_machine", "say:story_machine_badge", "beat:badge:bolt",
     "clock:22", "say:story_wrap_worry", "beat:worry", "say:wrap_intro",
     "say:story_wrap_letter", "beat:letter_wrap", "say:story_wrap_badge", "beat:badge:ribbon",
     "clock:23", "say:story_sleigh_worry", "beat:worry", "say:sleigh_intro",
@@ -169,7 +169,7 @@ test("each badge is given once the workshop's game is played, after its duck gag
     const blunder = b.findIndex((x) => x.startsWith(`duck:${gag}`)); // wrap: one of the wheel's gags
     assert.ok(blunder >= 0 && blunder < at, `${scene}: he blunders first`);
     assert.ok(b.indexOf(`goTo:${scene}`) < blunder, scene);
-    if (scene !== "wrap") assert.ok(at < b.indexOf(`say:${scene}_done`), scene); // wrap: the badge is the party
+    if (scene === "sleigh") assert.ok(at < b.indexOf(`say:${scene}_done`), scene); // the others: the badge is the party
     // the tray shows the badge right after the beat, also when the factory has no animation
     assert.ok(b[at + 1].startsWith("tray:") && b[at + 1].endsWith(badge), scene);
   }

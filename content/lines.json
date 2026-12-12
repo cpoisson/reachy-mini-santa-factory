@@ -7,7 +7,6 @@
   "turn": { "emotion": null, "info": true },
   "bye": { "emotion": "grateful1", "gesture": true },
   "arrival": { "emotion": "welcoming2", "gesture": true },
-  "duck_slide": { "emotion": "laughing1" },
   "door_ask": { "emotion": null, "info": true },
   "door_open": { "emotion": "amazed1", "gesture": true },
   "mail_intro": { "emotion": "cheerful1", "info": true },
