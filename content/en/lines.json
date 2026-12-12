@@ -73,15 +73,14 @@
     "There we go. A door that opens right on time. Just like its foreman."
   ],
   "mail_intro": [
-    "Madame Stamp hides the golden letter in a bag. Follow it with your eyes.",
-    "The golden letter drops into a bag. The bags dance. Find it again.",
-    "Follow the bag with the golden letter. Six arms to shuffle is nearly cheating.",
-    "Madame Stamp plays hide and seek with the golden letter. Follow the right bag."
+    "Follow the bag with the golden letter.",
+    "The golden letter hides. Follow its bag.",
+    "Keep your eyes on the letter's bag."
   ],
   "mail_watch": [
-    "Watch closely. The golden letter drops into a bag. Plop.",
-    "Eyes wide open. Follow the bag with the letter.",
-    "Careful, the letter dives into a bag. Keep your eyes on it."
+    "Plop. The letter is in a bag.",
+    "Look. Plop, into a bag.",
+    "Hop, into a bag."
   ],
   "mail_faster": [
     "Madame Stamp speeds up. Her six arms are having fun.",
@@ -90,17 +89,17 @@
     "One more swap. Madame Stamp is showing off now."
   ],
   "mail_find": [
-    "The bags stop. Show the bag with the letter.",
-    "Stop. Pick the bag with the golden letter.",
-    "Everything is still. Even me. Find the bag with the letter."
+    "Show the bag with the letter.",
+    "Stop. Show the right bag.",
+    "Point at the right bag."
   ],
   "mail_good": [
-    "Found it. The golden letter flies off to the belt.",
-    "Hooray, it was that bag. Madame Stamp can hardly believe it.",
-    "Well spotted. Madame Stamp claps with six hands. I clap with zero.",
-    "There it is. Real elf eyes. Much better than mine.",
-    "The right bag exactly. The letter gives a little wave.",
-    "Found it. Madame Stamp is stamping for joy. She even stamped the wall."
+    "Bravo!",
+    "Well spotted!",
+    "Found it!",
+    "That very bag!",
+    "What eyes!",
+    "Hooray!"
   ],
   "mail_bad": [
     "Oh, a sock. No business being there. The letter is in another bag.",

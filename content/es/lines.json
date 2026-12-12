@@ -73,15 +73,14 @@
     "Ahí la tienen. Una puerta que se abre puntual. Como su jefe."
   ],
   "mail_intro": [
-    "La Señora Sello esconde la carta dorada en un saco. Síganla con los ojos.",
-    "La carta dorada cae en un saco. Los sacos bailan. Encuéntrenla.",
-    "Sigan el saco de la carta dorada. Seis brazos para mezclar, casi es trampa.",
-    "La Señora Sello juega al escondite con la carta dorada. Sigan el saco bueno."
+    "Sigan el saco de la carta dorada.",
+    "La carta dorada se esconde. Sigan su saco.",
+    "Ojo al saco de la carta."
   ],
   "mail_watch": [
-    "Miren bien. La carta dorada cae en un saco. Plof.",
-    "Ojos bien abiertos. Sigan el saco de la carta.",
-    "Atención, la carta se zambulle en un saco. No le quiten el ojo."
+    "Plof. La carta está en un saco.",
+    "Miren. Plof, en un saco.",
+    "Hop, en un saco."
   ],
   "mail_faster": [
     "La Señora Sello acelera. Sus seis brazos se divierten.",
@@ -90,17 +89,17 @@
     "Un cambio más. La Señora Sello se está luciendo."
   ],
   "mail_find": [
-    "Los sacos se paran. Señalen el saco de la carta.",
-    "Alto. Elijan el saco de la carta dorada.",
-    "Todo está quieto. Hasta yo. Encuentren el saco de la carta."
+    "Señalen el saco de la carta.",
+    "Alto. Señalen el saco bueno.",
+    "Señalen el saco bueno."
   ],
   "mail_good": [
-    "Encontrada. La carta dorada vuela hacia la cinta.",
-    "Bravo, era ese saco. La Señora Sello no se lo cree.",
-    "Bien visto. La Señora Sello aplaude con seis manos. Yo, con cero.",
-    "Ahí está. Ojos de duende, de verdad. Mucho mejores que los míos.",
-    "Justo el saco bueno. La carta hace un saludito.",
-    "Encontrada. La Señora Sello sella de alegría. Hasta selló la pared."
+    "¡Bravo!",
+    "¡Bien visto!",
+    "¡Encontrada!",
+    "¡Justo ese saco!",
+    "¡Qué ojos!",
+    "¡Hurra!"
   ],
   "mail_bad": [
     "Oh, un calcetín. No pinta nada ahí dentro. La carta está en otro saco.",

@@ -73,15 +73,14 @@
     "Und tadaa. Eine Tür, die pünktlich aufgeht. Wie ihr Chef."
   ],
   "mail_intro": [
-    "Frau Stempel versteckt den goldenen Brief in einem Sack. Folgt ihm mit den Augen.",
-    "Der goldene Brief fällt in einen Sack. Die Säcke tanzen. Findet ihn wieder.",
-    "Folgt dem Sack mit dem goldenen Brief. Sechs Arme, das ist fast geschummelt.",
-    "Frau Stempel spielt Verstecken mit dem goldenen Brief. Folgt dem richtigen Sack."
+    "Folgt dem Sack mit dem goldenen Brief.",
+    "Der goldene Brief versteckt sich. Folgt seinem Sack.",
+    "Behaltet den Sack des Briefs im Auge."
   ],
   "mail_watch": [
-    "Schaut genau hin. Der goldene Brief fällt in einen Sack. Plumps.",
-    "Augen weit auf. Folgt dem Sack mit dem Brief.",
-    "Achtung, der Brief taucht in einen Sack. Lasst ihn nicht aus den Augen."
+    "Plumps. Der Brief ist in einem Sack.",
+    "Schaut. Plumps, in einen Sack.",
+    "Hopp, in einen Sack."
   ],
   "mail_faster": [
     "Frau Stempel wird schneller. Ihre sechs Arme haben Spaß.",
@@ -90,17 +89,17 @@
     "Noch ein Tausch. Frau Stempel gibt jetzt richtig an."
   ],
   "mail_find": [
-    "Die Säcke halten an. Zeigt den Sack mit dem Brief.",
-    "Stopp. Wählt den Sack mit dem goldenen Brief.",
-    "Alles steht still. Sogar ich. Findet den Sack mit dem Brief."
+    "Zeigt den Sack mit dem Brief.",
+    "Stopp. Zeigt den richtigen Sack.",
+    "Zeigt auf den richtigen Sack."
   ],
   "mail_good": [
-    "Gefunden. Der goldene Brief fliegt zum Band.",
-    "Bravo, es war dieser Sack. Frau Stempel staunt nicht schlecht.",
-    "Gut gesehen. Frau Stempel klatscht mit sechs Händen. Ich mit null.",
-    "Da ist er. Echte Wichtelaugen. Viel besser als meine.",
-    "Genau der richtige Sack. Der Brief winkt ein bisschen.",
-    "Gefunden. Frau Stempel stempelt vor Freude. Sogar die Wand."
+    "Bravo!",
+    "Gut gesehen!",
+    "Gefunden!",
+    "Genau dieser Sack!",
+    "Was für Augen!",
+    "Hurra!"
   ],
   "mail_bad": [
     "Oh, eine Socke. Hat hier nichts verloren. Der Brief steckt woanders.",
