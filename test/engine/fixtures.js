@@ -161,7 +161,8 @@ export function bot({ menu = null, episode = false, stopAfter = null, wrong = nu
     let right;
     if (s.flying && s.picks) {
       const { house, next } = flightTarget(s, sim.now());
-      if (house) right = s.lane === house.lane ? GO : PICK(house.lane);
+      // Go only while the window is open: a house the clock says is due may not be open yet
+      if (house) right = s.lane !== house.lane ? PICK(house.lane) : s.prompt === "go" ? GO : null;
       else if (next && next.lane !== s.lane) right = PICK(next.lane);
     } else if (s.prompt === "pull" || (s.sling && !s.flying)) right = PULL(1);
     else if (s.prompt === "go") right = GO;
@@ -185,7 +186,7 @@ export function bot({ menu = null, episode = false, stopAfter = null, wrong = nu
  */
 export function createFakeIo({
   script = [], noise = [], random = seeded(), store: initial = {}, speechMs = 2000, listens = null,
-  title = false, sayFails = false, factoryOptions = {},
+  title = false, sayFails = false, factoryOptions = {}, realTime = false,
 } = {}) {
   const controller = new AbortController();
   const queue = [...script];
@@ -194,6 +195,11 @@ export function createFakeIo({
   const data = new Map(Object.entries(initial).map(([k, v]) => [k, JSON.stringify(v)]));
   const pendingNoise = noise.map((n) => ({ ...n }));
   let now = 0;
+  // realTime: no io clock, the engine uses the computer's; the factory and the bot read it too,
+  // and a short silence really passes (a frozen clock would make the bot press Go forever)
+  const t0 = performance.now();
+  const clock = realTime ? () => performance.now() - t0 : () => now;
+  const silence = (ms) => (realTime && ms < 1000 ? new Promise((res) => setTimeout(() => res(null), ms)) : Promise.resolve(null));
   const hang = () => new Promise(() => {});
   const record = (name, ...args) => log.push({ t: now, name, args });
   const fireNoise = (on, arg) => {
@@ -208,13 +214,13 @@ export function createFakeIo({
   const { factory, state } = createFakeFactory((name, ...args) => {
     record(name, ...args);
     fireNoise(name, args[0]);
-  }, factoryOptions, () => now);
+  }, factoryOptions, clock);
 
   const calls = (name) => log.filter((e) => e.name === name);
   const sim = {
     state,
     cats: () => calls("say").map((e) => e.args[1]?.category),
-    now: () => now,
+    now: clock,
     log,
   };
 
@@ -257,7 +263,7 @@ export function createFakeIo({
           if (left <= item.wait) {
             if (!isBot) item.wait -= left;
             now += left;
-            return Promise.resolve(null);
+            return silence(left);
           }
           left -= item.wait; now += item.wait; queue.shift();
           continue;
@@ -269,6 +275,7 @@ export function createFakeIo({
       }
     },
   };
+  if (realTime) delete io.now;
   if (title) {
     io.title = async () => { record("title"); fireNoise("title"); };
   }

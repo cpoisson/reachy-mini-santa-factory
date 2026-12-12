@@ -116,16 +116,8 @@ test("the flight with no clock in the io uses the computer's", { timeout: 15000 
   const f = content.scenes.find((s) => s.id === "flight");
   Object.assign(f, { need: 0.5, rowMs: [30, 20], etaMs: 40, houseEtaMs: 60, windowMs: 30 });
   f.solo.houses = 2;
-  const fake = createFakeIo({ script: [bot({ menu: "6", stopAfter: "flight_done" })] });
-  delete fake.io.now;
-  // with no io clock, the waits really pass: nextInput waits in real time when nobody presses
-  const next = fake.io.nextInput;
-  fake.io.nextInput = (options) => {
-    const r = next(options);
-    return options.timeoutMs > 0 && options.timeoutMs < 1000
-      ? r.then((x) => x ?? new Promise((res) => setTimeout(() => res(null), options.timeoutMs)))
-      : r;
-  };
+  // with no io clock the engine, the factory and the bot all read the computer's clock
+  const fake = createFakeIo({ script: [bot({ menu: "6", stopAfter: "flight_done" })], realTime: true });
   await runGame(fake.io, content);
   assert.ok(fake.cats().includes("flight_done"));
   assert.equal(fake.calls("flightDrop").filter(([ok]) => ok).length, 2);
