@@ -681,10 +681,11 @@ export function buildFlight(env) {
       camK = want;
       return;
     }
-    if (Math.abs(want - camK) < 0.001 && camK === 0) return;
+    if (Math.abs(want - camK) < 0.001 && camK === 0 && sling.tense < 0.001) return;
     camK += (want - camK) * Math.min(1, dt * 3);
     camGoal.pos.copy(camBase.pos).add(S.stage.world(0, 1.4 * camK, PULL_Z * 0.55 * camK).sub(S.stage.world(0, 0, 0)));
     camGoal.look.copy(camBase.look).add(S.stage.world(0, 0.2 * camK, PULL_Z * 0.6 * camK).sub(S.stage.world(0, 0, 0)));
+    camGoal.pos.lerp(camGoal.look, 0.1 * sling.tense); // the tension: it pushes in a little
     world.camera.position.lerp(camGoal.pos, Math.min(1, dt * 4));
     world.look.lerp(camGoal.look, Math.min(1, dt * 4));
   }
