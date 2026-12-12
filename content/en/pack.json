@@ -35,6 +35,11 @@
     "rocket": ["the rocket", "rocket", "rockets", "rocket feet"],
     "flippers": ["the flippers", "flippers", "flipper", "fins"]
   },
+  "gearWords": {
+    "small": ["the small one", "small", "little", "tiny", "smallest"],
+    "medium": ["the medium one", "medium", "medium sized"],
+    "big": ["the big one", "big", "large", "biggest", "huge", "giant"]
+  },
   "screen": {
     "episodes": "Or pick an episode",
     "title": "Santa's Toy Factory",
