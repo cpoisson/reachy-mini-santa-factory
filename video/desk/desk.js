@@ -11,7 +11,7 @@
 
 import * as THREE from "three";
 import { loadReachy, setJoint } from "../../web/factory/models.js";
-import { mat, mesh, group, G, roundedBox, addRim, gold, lathe } from "../../web/factory/mats.js";
+import { mat, mesh, group, G, roundedBox, addRim, gold, lathe, contactShadow } from "../../web/factory/mats.js";
 import { glowSprite, bow, firGeometry, buildBaubles } from "../../web/factory/props.js";
 import { canvasTexture, planksTexture, clockFaceTexture, glowTexture, FONT_FUN, paperTexture } from "../../web/factory/textures.js";
 import { christmasHat } from "../../web/factory/hats.js";
@@ -181,13 +181,49 @@ function tree() {
 // ---- the desk ---------------------------------------------------------------------------------
 const DESK = { x0: -1.3, x1: 1.2, z0: -0.62, z1: 0.42 };
 function desk() {
-  const top = new THREE.MeshStandardMaterial({ map: wood("#9a6440", [3, 2], "h"), roughness: 0.55 });
-  mesh(roundedBox(DESK.x1 - DESK.x0, 0.05, DESK.z1 - DESK.z0, 0.012), top, {
+  const top = new THREE.MeshStandardMaterial({ map: deskGrain(), roughness: 0.5 });
+  mesh(G.box(), top, { s: [DESK.x1 - DESK.x0, 0.05, DESK.z1 - DESK.z0],
     p: [(DESK.x0 + DESK.x1) / 2, -0.025, (DESK.z0 + DESK.z1) / 2], parent: scene, receive: true,
   });
   const body = mat("#6e4428", { roughness: 0.7 });
   mesh(G.box(), body, { p: [(DESK.x0 + DESK.x1) / 2, -0.38, DESK.z0 + 0.06], s: [DESK.x1 - DESK.x0 - 0.06, 0.66, 0.04], parent: scene, receive: true });
   for (const x of [DESK.x0 + 0.05, DESK.x1 - 0.05]) mesh(G.box(), body, { p: [x, -0.4, (DESK.z0 + DESK.z1) / 2], s: [0.06, 0.72, DESK.z1 - DESK.z0 - 0.04], parent: scene, receive: true });
+}
+
+// a solid wooden desktop: one warm board, a soft long grain, a few knots, no planks
+function deskGrain() {
+  return canvasTexture(2048, 1024, (g, w, h) => {
+    const base = g.createLinearGradient(0, 0, 0, h);
+    base.addColorStop(0, "#b0703f");
+    base.addColorStop(0.5, "#bb7b47");
+    base.addColorStop(1, "#a8683b");
+    g.fillStyle = base;
+    g.fillRect(0, 0, w, h);
+    let seed = 17;
+    const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    // long, gently waving grain lines along the board
+    for (let i = 0; i < 180; i++) {
+      const y0 = r() * h, amp = 4 + r() * 14, f = 0.6 + r() * 1.6, ph = r() * 6;
+      g.strokeStyle = r() < 0.6 ? `rgba(90, 45, 18, ${0.1 + r() * 0.16})` : `rgba(215, 155, 100, ${0.06 + r() * 0.1})`;
+      g.lineWidth = 1 + r() * 3;
+      g.beginPath();
+      for (let x = 0; x <= w; x += 16) {
+        const y = y0 + Math.sin((x / w) * Math.PI * 2 * f + ph) * amp;
+        x ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+    // two soft knots
+    for (const [x, y] of [[w * 0.27, h * 0.62], [w * 0.78, h * 0.3]]) {
+      const k = g.createRadialGradient(x, y, 2, x, y, 40);
+      k.addColorStop(0, "rgba(80, 40, 18, 0.45)");
+      k.addColorStop(1, "rgba(80, 40, 18, 0)");
+      g.fillStyle = k;
+      g.beginPath();
+      g.ellipse(x, y, 60, 22, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
 }
 
 // the desk lamp: a heavy brass foot, a jointed arm, a green shade, a warm bulb
@@ -223,8 +259,27 @@ function lamp() {
   scene.add(halo);
 }
 
+// A box with rounded corners in its front view (radius r) and slightly softened edges.
+function slab(w, h, d, r) {
+  const b = Math.min(0.006, d / 4), iw = w / 2 - b, ih = h / 2 - b, rr = Math.max(0.001, Math.min(r, iw, ih) - b);
+  const sh = new THREE.Shape();
+  sh.moveTo(-iw + rr, -ih);
+  sh.lineTo(iw - rr, -ih);
+  sh.absarc(iw - rr, -ih + rr, rr, -Math.PI / 2, 0);
+  sh.lineTo(iw, ih - rr);
+  sh.absarc(iw - rr, ih - rr, rr, 0, Math.PI / 2);
+  sh.lineTo(-iw + rr, ih);
+  sh.absarc(-iw + rr, ih - rr, rr, Math.PI / 2, Math.PI);
+  sh.lineTo(-iw, -ih + rr);
+  sh.absarc(-iw + rr, -ih + rr, rr, Math.PI, Math.PI * 1.5);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: d - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 10 });
+  geo.translate(0, 0, -(d - 2 * b) / 2);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 // the TV: a big chunky wooden cabinet with rounded corners, the game on its screen (cropped of
-// the game's clock), a knob panel on the right, short legs
+// the game's clock), a knob panel on the right, standing on a plinth
 async function tv() {
   const tex = await loadTex(`./frames/${TV_FRAME}.png`);
   const crop = 0.88; // the game's width kept: its clock, in the right corner, is cut
@@ -233,11 +288,14 @@ async function tv() {
   const sw = num("tvw", 0.72), sh = sw / ((crop * 1920) / 1080);
   const pw = 0.15, Wt = sw + 0.16 + pw, Ht = sh + 0.17, Dt = 0.36;
   const case_ = mat("#8a532f", { roughness: 0.42 });
-  mesh(roundedBox(Wt, Ht, Dt, 0.06, 4), case_, { p: [0, 0.06 + Ht / 2, 0], parent: g, receive: true });
-  for (const [x, z] of [[-Wt / 2 + 0.08, 0.12], [Wt / 2 - 0.08, 0.12], [-Wt / 2 + 0.08, -0.12], [Wt / 2 - 0.08, -0.12]])
-    mesh(G.cyl(10, 0.7), mat("#3a2414"), { p: [x, 0.03, z], s: [0.022, 0.06, 0.022], parent: g });
-  const sx = -Wt / 2 + 0.08 + sw / 2, sy = 0.06 + Ht / 2, px = Wt / 2 - pw / 2 - 0.03;
-  mesh(roundedBox(sw + 0.05, sh + 0.05, 0.02, 0.016, 3), mat("#2a1d16", { roughness: 0.4 }), { p: [sx, sy, Dt / 2], parent: g });
+  // it stands on a low wooden plinth resting on the desk, its shadow under it
+  const BASE = 0.035;
+  mesh(slab(Wt * 0.9, BASE, Dt * 0.92, 0.02), mat("#5e3820", { roughness: 0.5 }), { p: [0, BASE / 2, 0], parent: g, receive: true });
+  contactShadow(g, Wt * 1.05, Dt * 1.3, 0.6, 0.002);
+  mesh(slab(Wt, Ht, Dt, 0.07), case_, { p: [0, BASE + Ht / 2, 0], parent: g, receive: true });
+  const sx = -Wt / 2 + 0.08 + sw / 2, sy = BASE + Ht / 2, px = Wt / 2 - pw / 2 - 0.03;
+  // the bezel, set into the front; the screen flush with it
+  mesh(slab(sw + 0.05, sh + 0.05, 0.01, 0.045), mat("#2a1d16", { roughness: 0.4 }), { p: [sx, sy, Dt / 2], parent: g });
   // the screen: a rounded rectangle, as an old tube's
   const rs = new THREE.Shape(), rc = 0.035;
   const hw = sw / 2, hh = sh / 2;
@@ -252,7 +310,7 @@ async function tv() {
   rs.quadraticCurveTo(-hw, -hh, -hw + rc, -hh);
   const sg = new THREE.ShapeGeometry(rs, 8), suv = sg.attributes.uv, spos = sg.attributes.position;
   for (let i = 0; i < suv.count; i++) suv.setXY(i, spos.getX(i) / sw + 0.5, spos.getY(i) / sh + 0.5);
-  mesh(sg, new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.3, 1.3, 1.3) }), { p: [sx, sy, Dt / 2 + 0.0105], parent: g, shadow: false });
+  mesh(sg, new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.3, 1.3, 1.3) }), { p: [sx, sy, Dt / 2 + 0.0052], parent: g, shadow: false });
   const panel = mat("#d9c39a", { roughness: 0.5 });
   mesh(roundedBox(pw - 0.03, sh + 0.04, 0.012, 0.006, 2), panel, { p: [px, sy, Dt / 2 + 0.002], parent: g });
   for (const y of [sy + sh * 0.25, sy]) {
