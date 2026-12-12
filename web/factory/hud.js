@@ -155,7 +155,7 @@ export function createHud(root, { picks, T, onInput }) {
     }, 380);
   }
 
-  // The menu: the Story is a big open storybook on the left; the five episodes hang as baubles
+  // The menu: the Story is a big open storybook on the left; the episodes hang as baubles
   // from a garland on the right, each with its icon and its name. No number: a click, or a word.
   const BAUBLE = ["#d8343a", "#2e9a55", "#e0a12a", "#3a6fc4", "#9b3fb0"];
   // a long name goes on two lines, cut at the space nearest its middle, so that the tags of a
@@ -197,6 +197,7 @@ export function createHud(root, { picks, T, onInput }) {
       b.type = "button";
       b.style.setProperty("--b", BAUBLE[j % BAUBLE.length]);
       b.style.setProperty("--j", String(j));
+      b.style.setProperty("--n", String(rest.length)); // six with the choir: spread them all
       b.classList.add(j % 2 ? "is-low" : "is-high");
       // hang it from the garland: its curve (viewBox 100x20 over (W + 6)u x 8u, from -3u) at this x
       const W = 80, t = (((j + 0.5) * W) / rest.length / ((W + 6) / 100) + 3 / ((W + 6) / 100) + 4) / 108;
