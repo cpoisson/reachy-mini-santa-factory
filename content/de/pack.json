@@ -10,7 +10,7 @@
   "modes": {
     "story": { "label": "Geschichten-Modus" },
     "mail": { "label": "Die Post", "hint": "Finde den Brief in den Säcken" },
-    "machine": { "label": "Die Maschine", "hint": "Erfinde dein Spielzeug" },
+    "machine": { "label": "Die Maschine", "hint": "Setze die Zahnräder ein" },
     "wrap": { "label": "Das Einpacken", "hint": "Finde das komische Paket" },
     "sleigh": { "label": "Der Schlitten", "hint": "Packe die Geschenke in den Schlitten" },
     "flight": { "label": "Die Tour", "hint": "Fliege und bringe die Geschenke" }

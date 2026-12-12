@@ -131,12 +131,12 @@
     "La máquina de Tuerca ha perdido tres engranajes. Vamos a ponerlos.",
     "Tuerca estornudó. Tres engranajes salieron volando de la máquina.",
     "Para hacer un juguete, la máquina debe girar. Faltan tres engranajes.",
-    "Tres huecos en la máquina. Encontrad el engranaje justo para cada uno."
+    "Tres huecos en la máquina. Encuentren el engranaje justo para cada uno."
   ],
   "machine_gear": [
     "El hueco que brilla espera su engranaje. El pequeño, el mediano o el grande.",
-    "Mirad el hueco que brilla. Elegid el engranaje del tamaño justo.",
-    "Encontrad el engranaje que cabe en el hueco que brilla."
+    "Miren el hueco que brilla. Elijan el engranaje del tamaño justo.",
+    "Encuentren el engranaje que cabe en el hueco que brilla."
   ],
   "machine_gear_big": [
     "Demasiado grande. Ese es para la rueda del trineo.",
@@ -158,7 +158,7 @@
   ],
   "machine_go": [
     "Todos los engranajes están en su sitio. Go, para arrancar la máquina.",
-    "Todo gira redondo. Pulsad Go.",
+    "Todo gira redondo. Pulsen Go.",
     "Tuerca cruza los dedos. Yo, las antenas. Go para arrancar."
   ],
   "machine_toy": [
@@ -171,13 +171,13 @@
   "duck_gear": [
     "Micro Duck espera a que brille el hueco. Luego trae el engranaje.",
     "Micro Duck esperó el momento justo. Entrega perfecta, cero incidentes.",
-    "Mirad, Micro Duck lleva el engranaje en la cabeza. Esperó su turno."
+    "Miren, Micro Duck lleva el engranaje en la cabeza. Esperó su turno."
   ],
   "machine_done": [
     "Bravo, la máquina va como un reloj. Tuerca guarda su destornillador.",
     "Arreglada y contenta. La máquina se echa una siesta.",
-    "Qué trabajo. Lo apunto en mi cuaderno: reparación perfecta.",
-    "La máquina suelta una nubecita con forma de corazón. Está contenta."
+    "Qué trabajo. Lo apunto en mi registro: reparación perfecta.",
+    "La máquina tararea una cancioncita. Está contenta."
   ],
   "wrap_intro": [
     "Un paquete está mal envuelto. Búsquenlo: izquierda, medio o derecha.",
@@ -455,9 +455,9 @@
   ],
   "story_eve": [
     "El trineo sale a medianoche. Micro Duck aún no tiene gorro.",
-    "A medianoche, el trineo vuela. Mi aprendiz Micro Duck aún no tiene gorro.",
+    "A medianoche vuela el trineo. Mi aprendiz Micro Duck aún no tiene gorro.",
     "Salimos a medianoche. Micro Duck es aprendiz: aún sin gorro.",
-    "Miren el reloj: medianoche. Micro Duck aún no tiene su gorro."
+    "Miren el reloj. A medianoche, salimos. Micro Duck aún no tiene gorro."
   ],
   "story_letter": [
     "Una carta en su pico, con sello de pata de pato. Misterio, la guardo.",
@@ -478,14 +478,14 @@
     "Bravo, Micro Duck. Tu chispa despertó la magia."
   ],
   "story_reveal": [
-    "Papá Noel abre la carta misteriosa. Está firmada Cuac. Es de Micro Duck.",
+    "Papá Noel abre la carta misteriosa. Firmada: cuac cuac. Es de Micro Duck.",
     "Qué garabatos, más bien patitas de pato. Es la carta de Micro Duck.",
     "La carta misteriosa es de Micro Duck. Papá Noel la lee muy despacito.",
     "Papá Noel abre la carta misteriosa. Es la letra de Micro Duck."
   ],
   "story_wish": [
     "Escribió: Querido Papá Noel, quisiera tener amigos.",
-    "Dice: Querido Papá Noel, quisiera tener amigos. Firmado, Cuac.",
+    "Dice: Querido Papá Noel, quisiera tener amigos. Cuac cuac.",
     "Ningún juguete. Escribió: quisiera tener amigos."
   ],
   "story_alone": [
@@ -541,11 +541,11 @@
   ],
   "story_machine_badge": [
     "La máquina funciona, Tuerca respira. Una tuerca dorada para Micro Duck, que supo esperar.",
-    "Esta vez, Micro Duck esperó la señal. Tuerca le regala una tuerca dorada.",
+    "Micro Duck esperó la señal. Tuerca le regala una tuerca dorada.",
     "Tuerca está tranquilo, en teoría. Una tuerca dorada para el aprendiz que sabe esperar."
   ],
   "story_wrap_worry": [
-    "Los pingüinos envuelven muy rápido. Hasta la tetera cae.",
+    "Los pingüinos envuelven muy rápido. Hasta la tetera acaba envuelta.",
     "Los pingüinos envuelven sin mirar. Necesitan sus buenos ojos.",
     "Problema: los pingüinos lo envuelven todo, muy rápido. Hacen falta buenos ojos."
   ],
@@ -570,7 +570,7 @@
     "Tan ligera, y qué deseo tan grande."
   ],
   "story_sleigh_badge": [
-    "A tiempo, a tiempo. Un cascabel para el suave Micro Duck.",
+    "A tiempo, a tiempo. Un cascabel para Micro Duck, tan delicado.",
     "Cometa respira, dos veces. Un cascabel para Micro Duck.",
     "El trineo saldrá a tiempo. Un cascabel para Micro Duck."
   ],
