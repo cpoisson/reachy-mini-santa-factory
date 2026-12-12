@@ -205,7 +205,7 @@ its Promise resolves. None rejects.
 | flight | `flightHop(power)` → | a weak pull: the sleigh hops forward a little, Santa's hat askew, and springs back onto the elastic |
 | flight | `flightStretch(ratio)` → | the elastic stretches by itself to `ratio` (Story: stuck at 0.8, then full, faster and faster to the end, where the take-off follows at once) |
 | flight | `pullSling(power)` → | autoplay only: the factory pulls the elastic itself and resolves with the power it reached |
-| flight | `takeoff()` → | the elastic snaps, the sleigh shoots out through the big arch and rises into the night |
+| flight | `takeoff()` → | the elastic snaps, the two launch doors of the arch slide apart in the same instant (never waited for), the sleigh shoots out through the big arch and rises into the night; the doors are shut again when the flight starts over |
 | flight | `flightLane(pickId)` → | the sleigh glides to that lane (left, middle, right; 0.25 s) |
 | flight | `flightSpawn(kind, pickId, etaMs)` → | something comes towards the sleigh in that lane and reaches it after `etaMs` (resolves then): `"cloud"` (a fat snow cloud), `"star"`, `"house"` (a cottage whose chimney passes under that lane) |
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |

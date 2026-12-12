@@ -240,6 +240,7 @@ export function buildFlight(env) {
     sl.group.position.copy(SLEIGH_HOME);
     sl.group.rotation.set(0, 0, 0);
     sl.tilt.rotation.set(0, 0, 0);
+    S.doors?.shut(); // the launch doors are shut again for the next take-off
     laneIdx = laneFrom = 1;
     laneT = 1;
     sleighX = 0;
@@ -286,6 +287,7 @@ export function buildFlight(env) {
     });
     pace = 0;
     board();
+    S.doors?.slideOpen(); // the doors fly apart with the snap: they never hold the sleigh
     sling.snap(-20 - 30 * pulled);
     env.sfx("whoosh");
     env.sfx("bells");
@@ -723,6 +725,7 @@ export function buildFlight(env) {
     aboard,
     update(dt, t) {
       clock = t;
+      S.doors?.update();
       for (let i = bursts.length - 1; i >= 0; i--) {
         const b = bursts[i];
         if (t < b.at) continue;
