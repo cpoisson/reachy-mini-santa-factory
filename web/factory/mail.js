@@ -447,12 +447,9 @@ export function buildMail(env) {
   }
   function removeLetter(L) {
     letters.delete(L);
-    trailing.delete(L);
     drop(L);
   }
   let letterSack = null; // the sack the letter is in
-  const trailing = new Set(); // letters leaving a trail of sparkles
-  let trailAcc = 0;
 
   function gulp(task, sack, ms = 420) {
     return task.tween(ms, (k, raw) => {
@@ -469,7 +466,6 @@ export function buildMail(env) {
     const L = makeLetter();
     L.position.set(LETTER_FROM, BELT_Y + 0.62, BELT_Z);
     L.rotation.set(-0.3, 0, 0);
-    trailing.add(L);
     task.finally(() => {
       removeLetter(L);
       letterSack = sack;
@@ -482,7 +478,6 @@ export function buildMail(env) {
       beltTex.offset.x -= 0.012;
     }, ease.inOut);
     env.sfx("ding");
-    env.fx.sparkle(stage.world(WAIT_X, BELT_Y + 1, BELT_Z), { count: 30, colors: ["#ffd21e", "#fff6c8"], speed: 2.5, life: 0.9 });
     await task.wait(220);
     // up, over, and into the sack
     const x = placeX(sack.place);
@@ -495,7 +490,6 @@ export function buildMail(env) {
     removeLetter(L);
     letterSack = sack;
     env.sfx("pop");
-    env.fx.sparkle(stage.world(x, PED_H + SACK_TOP + 0.4, PLACE_Z), { count: 40, colors: ["#ffd21e", "#fff6c8"], speed: 3, up: 1.5, life: 1 });
     await gulp(task, sack);
     sack.squash.scale.set(1, 1, 1);
   }
@@ -642,7 +636,6 @@ export function buildMail(env) {
       const L = makeLetter();
       L.position.copy(top);
       L.scale.setScalar(0.3);
-      trailing.add(L);
       task.finally(() => removeLetter(L));
       env.sfx("pop");
       env.sfx("tada");
@@ -653,8 +646,6 @@ export function buildMail(env) {
         const b = Math.sin(raw * Math.PI);
         sack.squash.scale.set(1 - b * 0.1, 1 + b * 0.16, 1 - b * 0.1);
       }, ease.out);
-      env.fx.sparkle(stage.world(x, top.y + 3.2, PLACE_Z), { count: 90, colors: ["#ffd21e", "#fff6c8", "#ff8fc8"], speed: 5, life: 1.3 });
-      env.fx.confetti(stage.world(x, top.y + 2.6, PLACE_Z), { count: 60, speed: 5, colors: ["#ffd21e", "#fff6c8", "#e5343a"] });
       await task.tween(560, (k, raw) => {
         L.rotation.y = Math.sin(raw * Math.PI * 3) * 0.3 * (1 - raw);
         L.position.y = top.y + 3.2 + Math.sin(raw * Math.PI) * 0.25;
@@ -719,16 +710,10 @@ export function buildMail(env) {
       sack.glow.material.opacity = 0;
     });
     env.sfx("ding");
-    let acc = 0;
-    await task.tween(1300, (k, raw, dt) => {
+    await task.tween(1300, (k, raw) => {
       const up = Math.sin(raw * Math.PI);
       sack.squash.rotation.z = Math.sin(raw * Math.PI * 9) * 0.09 * up;
       sack.glow.material.opacity = up * (0.7 + Math.sin(raw * 30) * 0.15);
-      acc += dt;
-      if (acc > 0.12) {
-        acc = 0;
-        env.fx.sparkle(stage.world(placeX(sack.place), PED_H + SACK_TOP + 0.3, PLACE_Z), { count: 6, colors: ["#ffd21e", "#fff6c8"], speed: 1.5, up: 2.2, life: 0.9 });
-      }
     }, ease.linear);
   }
 
@@ -817,7 +802,6 @@ export function buildMail(env) {
       d.position.y = low + (PED_H + 2.55 - low) * k;
       mid.squash.rotation.z = Math.sin(k * Math.PI * 6) * 0.05;
     }, ease.outBack);
-    env.fx.sparkle(stage.world(mx, 4.6, PLACE_Z + 0.2), { count: 24, colors: ["#fff6c8", "#ffd21e", "#e5343a"], speed: 2.5, life: 1 });
     duck.play("quack");
     env.sfx("quack");
     await task.wait(900);
@@ -860,11 +844,6 @@ export function buildMail(env) {
       driveArms(dt);
       for (const L of letters) L.userData.glow.material.opacity = (0.6 + Math.sin(t * 6) * 0.15) * inRoom(L);
       driveHatches(dt);
-      trailAcc += dt;
-      if (trailing.size && trailAcc > 0.05) {
-        trailAcc = 0;
-        for (const L of trailing) if (inRoom(L) > 0.5) env.fx.sparkle(L.getWorldPosition(vA), { count: 2, colors: ["#ffd21e", "#fff6c8"], speed: 0.6, life: 0.8, size: 0.3 });
-      }
     },
     // where the letter is now (for the demo)
     get letterPlace() {

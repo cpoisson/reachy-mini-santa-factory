@@ -208,7 +208,6 @@ export function buildOutside(env) {
     }
     env.sfx("bells");
     await task.tween(quick ? 600 * (1 - k0) + 100 : 1700, (k) => setDoor(k0 + (1 - k0) * k), quick ? ease.inOut : ease.outBack);
-    if (!quick) env.fx.sparkle(new THREE.Vector3(0, 4.5, BOX.front + 1.5), { count: 70, colors: ["#ffd27a", "#fff3c4"], speed: 5, radius: 2.5, life: 1.6 });
   }
   // with a task, the door swings shut; without, it is shut at once
   async function closeDoor(task) {

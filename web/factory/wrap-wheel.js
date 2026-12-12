@@ -236,11 +236,9 @@ export function buildWheel(env, stage, { x: WX, z: WZ, bench }) {
     await duck.play("wiggle");
     env.sfx("pop");
     env.sfx("quack");
-    env.fx.confetti(stage.world(d.position.x, tall * 0.6, d.position.z), { count: 150, colors: picks.map((p) => p.color).concat("#ffffff"), speed: 6 });
     for (const b of bands) drop(b);
     bands.length = 0;
     for (const m of wound) m.visible = false;
-    env.fx.confetti(stage.world(WX, CY, WZ + 1), { count: 90, colors: picks.map((p) => p.color), speed: 5 });
     await duck.play("jump");
     await duck.play("cheer");
     await walk(task, duck, spot.x, spot.z, spot.yaw);
@@ -284,7 +282,6 @@ export function buildWheel(env, stage, { x: WX, z: WZ, bench }) {
     env.sfx("clunk");
     await task.wait(250);
     env.sfx("pop");
-    env.fx.confetti(stage.world(WX + 17.5, 2.5, WZ), { count: 120, speed: 8 });
     env.sfx("quack");
     await task.wait(650);
     // back the other way, slower, a present on his head
@@ -307,7 +304,6 @@ export function buildWheel(env, stage, { x: WX, z: WZ, bench }) {
     // the present slides off
     env.sfx("pop");
     const top = duck.head.getWorldPosition(V(0, 0, 0));
-    env.fx.sparkle(top, { count: 30, colors: ["#ffd21e", "#fff6c8"], speed: 2.5, life: 0.8 });
     drop(hat);
     hat = null;
     env.sfx("quack");

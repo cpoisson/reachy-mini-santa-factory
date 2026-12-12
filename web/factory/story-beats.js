@@ -435,7 +435,6 @@ export function createStoryBeats(env, S) {
     sfx("machine");
     for (let i = 0; i < 3; i++) {
       fx.puff(stage.world(MACHINE_X - 1.2 + i * 1.2, 4.0, -1.3), { count: 7, size: 0.55, rise: 1.8, life: 1.1 });
-      fx.sparkle(stage.world(MACHINE_X, 1.6, 0.4), { count: 10, colors: ["#ffd21e", "#fff6c8"], speed: 2.2, life: 0.6 });
       await task.wait(340);
     }
     // no toy: a heart of smoke rises from the hatch
@@ -497,7 +496,6 @@ export function createStoryBeats(env, S) {
     ]);
     // wrapped by mistake, with two other parcels
     sfx("paper");
-    fx.sparkle(stage.world(hands.x, hands.y, hands.z), { count: 30, colors: ["#ffd21e", "#fff6c8", "#2fa35a"], speed: 3, life: 0.7 });
     L.visible = false;
     for (let i = 0; i < SPOTS.length; i++) {
       const p = buildWrappedBox(picks[i % picks.length] ?? picks[0], 1);
@@ -542,7 +540,6 @@ export function createStoryBeats(env, S) {
     const p = parcels[flat], at = SPOTS[flat];
     sfx("pop");
     sfx("quack");
-    fx.confetti(stage.world(at.x, at.y + 0.6, at.z), { count: 110, colors: [picks[flat % picks.length]?.color ?? "#2fa35a", "#ffffff", "#ffd21e"], speed: 6 });
     drop(p);
     task.tween(160, (k) => (d.position.y = at.y + p.userData.size.y * (1 - k)), ease.in).catch(() => {});
     L.position.copy(at).setY(at.y + 0.3);
@@ -647,7 +644,6 @@ export function createStoryBeats(env, S) {
     sfx("clunk");
     sfx("bells");
     fx.puff(stage.world(...pan().toArray()), { count: 8, size: 0.4, rise: 0.8, spread: 1.6 });
-    fx.sparkle(stage.world(...pan().toArray()), { count: 40, colors: ["#ffd21e", "#fff6c8", "#e5343a"], speed: 4, life: 1 });
     hostPlay("sleigh", "giggle");
     // the feather is thrown up and floats down
     g.attach(feather);
@@ -671,7 +667,6 @@ export function createStoryBeats(env, S) {
     await giveBack(task, stage, { h: 3.4, ms: 1750, easing: ease.out });
     await running;
     sfx("ding");
-    fx.sparkle(inBeak(stage).applyMatrix4(stage.group.matrixWorld), { count: 20, colors: ["#fff6c8", "#ffd21e"], speed: 1.6, life: 0.9 });
     env.tasks.run("story:balance", async (t) => {
       t.finally(() => drop(bal.group));
       await t.wait(250);
@@ -709,7 +704,6 @@ export function createStoryBeats(env, S) {
     }
     await task.wait(200);
     if (duck.group.visible) {
-      fx.sparkle(duckHead().add(V(0, 0.4, 0)), { count: 60, colors: ["#ffd21e", "#fff6c8", "#2fa35a", "#e5343a"], speed: 3, up: 1, life: 1.2 });
       duck.play("cheer");
     }
     sfx("tada");
@@ -734,7 +728,6 @@ export function createStoryBeats(env, S) {
       const was = st.carried;
       st.carried = Boolean(state?.letter);
       if (was && !st.carried && carried.visible) {
-        fx.sparkle(duckHead().add(V(0, 0.4, 0)), { count: 26, colors: ["#fff6c8", "#ffd21e"], speed: 2, life: 0.8 });
         sfx("paper");
       }
       hud.setStory(state ?? null);
