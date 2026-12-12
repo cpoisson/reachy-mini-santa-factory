@@ -51,7 +51,7 @@ function coneGeometry(r, h, bend, t0, t1) {
   for (let i = 0; i < rings; i++)
     for (let j = 0; j < around; j++) {
       const a = i * (around + 1) + j, b = a + around + 1;
-      idx.push(a, b, a + 1, b, b + 1, a + 1);
+      idx.push(a, a + 1, b, b, a + 1, b + 1); // counter-clockwise from outside: the cloth faces out
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));

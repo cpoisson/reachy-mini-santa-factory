@@ -54,3 +54,8 @@
 - 2026-12-12: the real-time flight test reads the computer's clock in the fake io and the bot too, and the bot presses Go only while the window is open: it no longer fails under load (#107).
 - 2026-12-12: the choir's soloist sings a short step ahead of the front row, no longer close to the camera (#99).
 - 2026-12-12: render: the glow texture of every halo, lamp, window pool and the tree star is written byte by byte (white, only the alpha fades) instead of drawn on a translucent canvas, the common factor of the coloured speckles seen in play-test 5; same shape and warmth (#111).
+- 2026-12-12: the woolly duck's big hat is oval like his box head and sits on top of it, its band on the head's top edge (#110).
+- 2026-12-12: the Christmas hats' cone faces outward: seen from behind they are no longer hollow (#113).
+- 2026-12-12: the gears' little windows stand a little proud of the gear's face, no longer in its plane: no more flickering white spots (#116).
+- 2026-12-12: the elves' goggles rest on the hat's cloth above the fur band, no longer half buried in it (#118).
+- 2026-12-12: nobody plays: four reminders 45 s apart (about three minutes) before the title screen, instead of three 20 s apart; the voice tests wait on real time with a time limit (#120).

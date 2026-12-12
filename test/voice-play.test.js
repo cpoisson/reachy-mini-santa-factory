@@ -8,14 +8,16 @@ import { runGame, IDLE_REMINDERS_BEFORE_TITLE } from "../web/engine/story.js";
 import { makeContent, createFakeIo, play, bot, MODE_KEYS, ABORT } from "./engine/fixtures.js";
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-const T = { timeout: 5000 };
+const T = { timeout: 10000 };
 
-async function until(check, what = "condition") {
-  for (let i = 0; i < 400; i++) {
+// waits on real time, so its limit is in milliseconds (a count of 2 ms pauses ran short under load)
+async function until(check, what = "condition", limitMs = 4000) {
+  const end = performance.now() + limitMs;
+  while (performance.now() < end) {
     if (check()) return;
     await pause(2);
   }
-  assert.fail(`timed out waiting for ${what}`);
+  if (!check()) assert.fail(`timed out waiting for ${what}`);
 }
 
 // ---- the queue: one path for keys and voice actions ------------------------------------------

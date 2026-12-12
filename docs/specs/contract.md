@@ -323,7 +323,7 @@ the page keeps the microphone closed and the listening sign off during such a wa
 voice action (`not_now`); Reachy never tells the children to say something there, and the voice
 mode does not slow the scene down (only `settings.pace: "slow"` does). Reachy still comments.
 
-**Nobody plays.** After `settings.idleMs` (20 s) with no input, a reminder (`idle`); at the third in
+**Nobody plays.** After `settings.idleMs` (45 s) with no input, a reminder (`idle`); at the fourth in
 a row, `back_to_title`, the scene is cleared and `io.title()` is called. Any input resets the count.
 
 **Pace.** `settings.pace` is `"normal"` or `"slow"`; when it is not set, the game is slow when
