@@ -20,16 +20,18 @@ export function shuffled(list, randInt) {
 }
 
 /**
- * The three gears on the picks for one peg: `{ [pickId]: size }`, never the same layout twice in a
- * row (`last`), so that the right answer is not always on the same place.
+ * The three gears on the picks for one peg: `{ [pickId]: size }`. The gear that fits (`size`) is
+ * never on `avoid`, the pick where the last right gear was, so the children cannot keep taking the
+ * same place; the two others are shuffled.
  */
-export function gearOffer(pickIds, randInt, last = null) {
-  for (let tries = 0; ; tries++) {
-    const sizes = shuffled(GEAR_SIZES, randInt);
-    const offer = Object.fromEntries(pickIds.map((id, i) => [id, sizes[i]]));
-    if (!last || tries > 8 || pickIds.some((id) => offer[id] !== last[id])) return offer;
-  }
+export function gearOffer(pickIds, randInt, size, avoid = null) {
+  const places = pickIds.filter((id) => id !== avoid);
+  const right = (places.length ? places : pickIds)[randInt(places.length || pickIds.length)];
+  const others = shuffled(GEAR_SIZES.filter((s) => s !== size), randInt);
+  return Object.fromEntries(pickIds.map((id) => [id, id === right ? size : others.shift()]));
 }
+
+let lastRight = null; // the pick of the last right gear, from one game to the next
 
 export async function playMachine(ctx, cfg) {
   await ctx.act("goTo", "machine");
@@ -45,7 +47,8 @@ export async function playMachine(ctx, cfg) {
   let offer = null;
   for (const [i, size] of pegs.entries()) {
     await ctx.turn.begin();
-    offer = gearOffer(picks, ctx.randInt, offer);
+    offer = gearOffer(picks, ctx.randInt, size, lastRight);
+    lastRight = picks.find((id) => offer[id] === size) ?? null;
     await ctx.act("machineOffer", i, offer);
     // The how-to is said once, at the first hole; a silence brings it back.
     if (i === 0) await ctx.say("machine_gear");
