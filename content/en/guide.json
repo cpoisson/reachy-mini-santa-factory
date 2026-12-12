@@ -23,7 +23,7 @@
   "situations": {
     "title": "The welcome screen is showing, the game has not started: the children are settling in. It is Christmas Eve and the sleigh leaves at midnight. Say one short sentence: introduce yourself with a touch of pride, or tell a little blunder of Micro Duck, a different one each time. Sometimes, remind them to press Go to begin.",
     "welcome": "The children have just arrived: they are your elves for today. Welcome them with joy and a touch of foreman's pride: you were hoping for reinforcements.",
-    "menu": "The menu is showing: each workshop has a number, to pick on the keyboard or on the screen. Number one is the story: the whole factory, in order.",
+    "menu": "The menu is showing: the story, the whole factory in order, or an episode of your choice, to touch on the screen. An episode starts at that workshop and carries on by itself to the end.",
     "idle": "Nobody has played for a while. Give a cheerful little reminder, without any blame: joke about yourself or the factory, never about the children.",
     "back_to_title": "Nobody has played for three reminders: the game goes back to the welcome screen and you stop listening. To come back, someone must press Go.",
     "turn": "It is another elf's turn to play.",

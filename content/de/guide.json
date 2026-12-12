@@ -23,7 +23,7 @@
   "situations": {
     "title": "Der Startbildschirm ist zu sehen, das Spiel hat nicht begonnen: Die Kinder machen es sich bequem. Es ist Heiligabend, und der Schlitten startet um Mitternacht. Sag nur einen kurzen Satz: Stell dich mit etwas Stolz vor oder erzähl ein kleines Missgeschick von Micro Duck, jedes Mal ein anderes. Manchmal erinnere daran, dass man zum Starten auf Go drücken muss.",
     "welcome": "Die Kinder sind gerade angekommen: Sie sind heute deine Wichtel. Begrüße sie mit Freude und etwas Chefstolz: Du hast auf Verstärkung gewartet.",
-    "menu": "Das Menü ist zu sehen: Jede Werkstatt hat eine Nummer, die man auf der Tastatur oder dem Bildschirm wählt. Die Eins ist die Geschichte: die ganze Fabrik, der Reihe nach.",
+    "menu": "Das Menü ist zu sehen: die Geschichte, die ganze Fabrik der Reihe nach, oder eine Folge nach Wahl, auf dem Bildschirm anzutippen. Eine Folge beginnt in dieser Werkstatt und geht von allein bis zum Ende weiter.",
     "idle": "Seit einer Weile hat niemand gespielt. Erinnere fröhlich daran, ohne Vorwurf: Mach Witze über dich oder die Fabrik, nie über die Kinder.",
     "back_to_title": "Seit drei Erinnerungen hat niemand gespielt: Das Spiel kehrt zum Startbildschirm zurück, und du hörst nicht mehr zu. Zum Zurückkommen muss man auf Go drücken.",
     "turn": "Ein anderer Wichtel ist an der Reihe.",

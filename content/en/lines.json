@@ -16,10 +16,10 @@
     "Hello, everyone. I am the foreman. Yes, the famous one."
   ],
   "menu": [
-    "Pick a workshop. Press its number, and I will handle the rest.",
-    "Here are the workshops. One number, and off we go.",
-    "Pick a workshop on the screen. Number one is the whole story.",
-    "Every workshop has a number. Number one is the grand tour, guided by me."
+    "Pick the story, or an episode. I will handle the rest.",
+    "Here are the story and the episodes. One pick, and off we go.",
+    "The story starts at the beginning. An episode starts wherever you like.",
+    "Every episode carries on by itself to the end, guided by me."
   ],
   "idle": [
     "The chimneys puff softly. The factory is waiting for your presents.",

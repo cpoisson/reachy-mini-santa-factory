@@ -17,6 +17,13 @@ export function startThread(ctx) {
   ctx.story = { letter: false, badges: [] };
   show(ctx);
 }
+/** An episode starts mid-Story: Micro Duck already carries what the earlier workshops gave him. */
+export function seedThread(ctx, before) {
+  const s = state(ctx);
+  s.letter = before.includes("mail");
+  s.badges = before.map((id) => BADGES[id]).filter(Boolean);
+  show(ctx);
+}
 /** The Story is over or left: the tray goes. */
 export function endThread(ctx) {
   ctx.story = null;

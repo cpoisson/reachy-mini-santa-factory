@@ -92,6 +92,7 @@
     "flippers": ["as barbatanas", "barbatanas", "barbatana"]
   },
   "screen": {
+    "episodes": "Ou escolhe um episódio",
     "title": "A Fábrica de Brinquedos do Pai Natal",
     "go": "Go",
     "space": "Espaço",

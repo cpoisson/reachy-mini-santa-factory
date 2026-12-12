@@ -23,7 +23,7 @@
   "situations": {
     "title": "Se ve la pantalla de inicio, el juego no ha empezado: los niños se están sentando. Es Nochebuena y el trineo sale a medianoche. Di una sola frase corta: preséntate con un poco de orgullo, o cuenta una pequeña travesura de Micro Duck, distinta cada vez. A veces, recuerda que hay que pulsar Go para empezar.",
     "welcome": "Los niños acaban de llegar: son tus duendes de hoy. Recíbelos con alegría y un poco de orgullo de jefe: esperabas refuerzos.",
-    "menu": "Se ve el menú: cada taller tiene un número, para elegir con el teclado o en la pantalla. El uno es la historia: toda la fábrica, en orden.",
+    "menu": "Se ve el menú: la historia, toda la fábrica en orden, o un episodio a elegir, para tocar en la pantalla. Un episodio empieza en ese taller y sigue solo hasta el final.",
     "idle": "Hace un rato que nadie juega. Haz un pequeño recordatorio alegre, sin reproches: bromea sobre ti mismo o sobre la fábrica, nunca sobre los niños.",
     "back_to_title": "Nadie ha jugado en tres recordatorios: el juego vuelve a la pantalla de inicio y ya no escuchas. Para volver, hay que pulsar Go.",
     "turn": "Le toca jugar a otro duende.",

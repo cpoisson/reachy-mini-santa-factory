@@ -9,7 +9,7 @@ generated: { by: claude/fable-5.2, at: 2026-12-11T12:00:00Z }
 
 # The Story
 
-The Story (number one of the menu) is one evening: it is Christmas Eve, the sleigh leaves at
+The Story (the first card of the menu) is one evening: it is Christmas Eve, the sleigh leaves at
 midnight, and Micro Duck is an apprentice with no elf hat. This page is the beat sheet. The
 interfaces are in [the contract](contract.md) ("The story"), the voice in
 [the personality](personnalite.md) ("Le fil de l'histoire").
