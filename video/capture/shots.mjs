@@ -9,10 +9,12 @@ const BEAT = BAR / 4; // 454.5 ms
 const ms = (t) => Math.round(t);
 const go = (scene) => [[0, `${F}.goTo("${scene}")`], [0, `${F}.duckHat(false)`]];
 const MODES = `[
-  { key: "1", id: "story", label: "L'histoire", hint: "Toute la fabrique, du début à la fin" },
-  { key: "2", id: "mail", label: "Le courrier" }, { key: "3", id: "machine", label: "La machine" },
-  { key: "4", id: "wrap", label: "L'emballage" }, { key: "5", id: "sleigh", label: "Le traîneau" },
-  { key: "6", id: "flight", label: "La tournée" }]`;
+  { key: "1", id: "story", label: "Mode Histoire" },
+  { key: "2", id: "mail", label: "Le courrier", hint: "Retrouve la lettre dans les sacs" },
+  { key: "3", id: "machine", label: "La machine", hint: "Invente ton jouet" },
+  { key: "4", id: "wrap", label: "L'emballage", hint: "Trouve le paquet bizarre" },
+  { key: "5", id: "sleigh", label: "Le traîneau", hint: "Range les cadeaux dans la hotte" },
+  { key: "6", id: "flight", label: "La tournée", hint: "Vole et livre les cadeaux" }]`;
 
 export const SHOTS = [
   // the house at night, from high over the firs down to the rink
@@ -112,25 +114,24 @@ export const SHOTS = [
       [3200, `${F}.sleighRow([0, 1])`],
     ],
   },
-  // everyone taps Go: the magic gauge fills, the sleigh leaves through the big arch
+  // the slingshot: the sleigh is pulled all the way back on the elastic, let go, and shoots out
+  // through the big arch
   {
     name: "takeoff",
     setupMs: 7000,
-    setup: [...go("flight"), [6500, `${F}.flightCharge(0.3)`]],
-    ms: 5500,
+    setup: [...go("flight"), [6500, `${F}.flightSling({ max: 1, need: 0.7 })`]],
+    ms: 5000,
     actions: [
-      [700, `${F}.flightCharge(0.5)`],
-      [900, `${F}.flightCharge(0.7)`],
-      [1100, `${F}.flightCharge(0.9)`],
-      [1300, `${F}.flightCharge(1)`],
-      [1400, `${F}.takeoff()`],
+      [0, `${F}.pullSling(1)`],
+      [1500, `${F}.flightSling(null)`],
+      [1500, `${F}.takeoff()`],
     ],
   },
   // three lanes over the village: a star caught, a cloud dodged, a present into a chimney
   {
     name: "lanes",
     setupMs: 14000,
-    setup: [...go("flight"), [6500, `${F}.flightCharge(1)`], [6600, `${F}.takeoff()`]],
+    setup: [...go("flight"), [6600, `${F}.takeoff()`]],
     ms: 5000,
     actions: [
       [0, `${F}.flightSpawn("star", "green", 1000)`],
@@ -155,27 +156,33 @@ export const SHOTS = [
       [0, `${F}.duckHat(true)`],
     ],
   },
-  // everyone says Merry Christmas, the camera rises to the fireworks (the game's own words are
+  // his wish come true: his quack is answered and the ten ducks of every colour hug him (the
+  // game's own close camera)
+  {
+    name: "friends",
+    setupMs: 8000,
+    setup: [...go("finale"), [500, `${F}.duckHat(true)`]],
+    ms: 11000,
+    actions: [[0, `${F}.flock("meet")`]],
+  },
+  // everyone dances, the friends too, the camera rises to the fireworks (the game's own words are
   // left out: the edit writes them, bigger)
   {
     name: "noel",
-    setupMs: 8000,
-    setup: [...go("finale"), [500, `${F}.duckHat(true)`]],
+    setupMs: 18000,
+    setup: [...go("finale"), [500, `${F}.duckHat(true)`], [6000, `${F}.flock("meet")`]],
     ms: 5000,
     actions: [
       [0, `SHOT.cam([0, 3.4, 31], [0, 4.6, 8], [0, 6.4, 42], [0, 9.6, 8], 5000, "out")`],
       [0, `${F}.finale(" ")`],
     ],
   },
-  // Reachy Mini in the crowd, with his Santa hat, under the end card
+  // the group picture: everyone squeezes in, the flash, the framed picture (under the end card)
   {
-    name: "reachy",
-    setupMs: 8000,
-    setup: [...go("finale"), [500, `${F}.duckHat(true)`]],
-    ms: 4000,
-    actions: [
-      [0, `SHOT.cam([4.5, 1.75, 23.8], [5.5, 1.3, 20.1], [4.8, 1.6, 23.1], [5.75, 1.25, 20.1], 4000, "linear")`],
-      [0, `${F}.finale(" ")`],
-    ],
+    name: "photo",
+    setupMs: 18000,
+    setup: [...go("finale"), [500, `${F}.duckHat(true)`], [6000, `${F}.flock("meet")`]],
+    ms: 7000,
+    actions: [[0, `${F}.flock("photo")`]],
   },
 ];

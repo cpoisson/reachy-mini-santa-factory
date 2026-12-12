@@ -6,9 +6,10 @@
 //! - `SN` to `JB_END` (41.8 s), "Jingle Bells", one bar = `BAR` (1.82 s): his pirouette goes on
 //!   into the belly slide and the snowman's hat; the storybook menu; the door opens and the camera
 //!   rides in for the chorus; one shot per game, each on its own mechanic (the sacks, the toy
-//!   machine, the wrapping in rhythm, the crane, the take-off and the three lanes); Micro Duck gets
-//!   his elf hat; "Joyeux Noël".
-//! - `JB_END` to `END`: the last chord rings over the end card.
+//!   machine, the odd parcel, the load bay, the slingshot and the three lanes); Micro Duck gets
+//!   his elf hat and his wish, ten friends; "Joyeux Noël".
+//! - `JB_END` to `END`: the flash of the group picture; the last chord rings over the end card,
+//!   the picture beside the title.
 //!
 //! Every picture of the game is real footage (footage/*.mp4, filmed from the running game by
 //! capture/shoot.mjs); the type, tags, sparkles, snow and confetti are drawn here.
@@ -60,9 +61,20 @@ const WRAP_AT: f32 = jb(9.5);
 const SLEIGH_AT: f32 = jb(11.5);
 const TAKEOFF_AT: f32 = jb(13.5);
 const LANES_AT: f32 = jb(15.);
-const HAT_AT: f32 = jb(17.);
+const HAT_AT: f32 = jb(16.5);
+const FRIENDS_AT: f32 = jb(17.5);
 const NOEL_AT: f32 = jb(18.5);
 const CARD_AT: f32 = JB_END;
+
+/// The group picture (photo.mp4): the flash at 2.57 s of the file (brightness), the framed
+/// picture still from 3.3 s on. The card freezes the file at `PHOTO_STILL` and takes the picture
+/// out of it along `PHOTO`, its four corners in that frame (top left, top right, bottom right,
+/// bottom left; measured on a full-size frame).
+const PHOTO_SRC: f32 = 2.47;
+const PHOTO_STILL: f32 = 3.35;
+const PHOTO: [(f32, f32); 4] = [(272., 152.), (1612., 96.), (1648., 928.), (306., 985.)];
+/// Where the picture goes on the card, and its scale there.
+const PHOTO_TO: (f32, f32, f32) = (1430., 540., 0.6);
 
 /// How a shot comes in over the one before.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -83,6 +95,7 @@ enum Kind {
     /// The three lanes: a slow push in on the sleigh, drawn here.
     Lanes,
     Hat,
+    Friends,
     Noel,
     Card,
 }
@@ -171,19 +184,26 @@ impl PromoVideo {
             // head, body and feet drop in (0 to 1.5 s of the file), the lever, the toy pops out
             // at about 3.4 s and takes off on its rocket feet
             Shot::new("Machine", Plain, "machine.mp4", MACHINE_AT, WRAP_AT, 0.55, FromRight, 0.35).tag("Invente ton jouet", GREEN, CREAM).tag_during(0.1, 1.6),
-            // the penguins show the three papers from 0.4 s of the file, one per beat of the
-            // music (the shot starts on a beat), the three strips follow, then the bow
-            Shot::new("Wrap", Plain, "wrap.mp4", WRAP_AT, SLEIGH_AT, 0.4, FromRight, 0.35).tag("Emballe en rythme", YELLOW, INK).tag_at(W / 2., 125.),
-            // the present swings, drops at 1.5 s of the file and lands off-centre: the pile wobbles
-            Shot::new("Sleigh", Plain, "sleigh.mp4", SLEIGH_AT, TAKEOFF_AT, 0.35, FromRight, 0.35).tag("Empile les cadeaux", RED, CREAM).tag_at(W / 2., 975.),
-            // the gauge fills (0.7 to 1.3 s of the file), Micro Duck hops in, the sleigh goes
-            Shot::new("Takeoff", Plain, "takeoff.mp4", TAKEOFF_AT, LANES_AT, 1.2, FromRight, 0.35).tag("Tous ensemble !", YELLOW, INK).tag_during(0.1, 1.3),
-            // a star caught, a lane change past a cloud, a present into a chimney (3.45 s of the file)
-            Shot::new("Lanes", Lanes, "lanes.mp4", LANES_AT, HAT_AT, 0.7, FromTop, 0.4).tag("Livre les cadeaux", GREEN, CREAM).tag_during(0.1, 1.9),
-            // the elf hat comes down from the sky and lands on his head at about 2.0 s of the file
-            Shot::new("Hat", Hat, "hat.mp4", HAT_AT, NOEL_AT, 0.9, Dissolve, 0.4),
+            // Micro Duck's wheel has run, three parcels stand; the hint glows on the odd one from 0.4 s
+            // of the file, it bursts open at 1.8 s and the reindeer pops out of the confetti
+            Shot::new("Wrap", Plain, "wrap.mp4", WRAP_AT, SLEIGH_AT, 0.4, FromRight, 0.35).tag("Trouve le paquet bizarre", YELLOW, INK).tag_at(W / 2., 125.),
+            // the load bay: a present is aimed (1.1 s of the file), dropped into its gap (1.9 s), the
+            // full row is strapped (3.2 s)
+            Shot::new("Sleigh", Plain, "sleigh.mp4", SLEIGH_AT, TAKEOFF_AT, 0.35, FromRight, 0.35).tag("Range les cadeaux", RED, CREAM).tag_at(W / 2., 975.),
+            // the elastic stretches all the way (0 to 1.4 s of the file) and is let go at 1.5 s, on
+            // the third beat; the sleigh shoots out through the arch into the night
+            Shot::new("Takeoff", Plain, "takeoff.mp4", TAKEOFF_AT, LANES_AT, 1.5 - 2. * BEAT, FromRight, 0.35).tag("Tire, et lâche !", YELLOW, INK).tag_during(0.05, 1.5),
+            // a star caught, a cloud dodged (2.2 s of the file), a present into a chimney (3.45 s)
+            Shot::new("Lanes", Lanes, "lanes.mp4", LANES_AT, HAT_AT, 1.3, FromTop, 0.4).tag("Livre les cadeaux", GREEN, CREAM).tag_during(0.1, 1.6),
+            // the elf hat comes down from the sky and lands on his head at 2.25 s of the file, on
+            // the third beat
+            Shot::new("Hat", Hat, "hat.mp4", HAT_AT, FRIENDS_AT, 2.25 - 2. * BEAT, Dissolve, 0.4),
+            // his wish: the ten ducks run into the hug (the game's camera comes close at 6.0 s of the
+            // file), confetti at about 7.9 s
+            Shot::new("Friends", Friends, "friends.mp4", FRIENDS_AT, NOEL_AT, 6.35, Dissolve, 0.3),
             Shot::new("Noel", Noel, "noel.mp4", NOEL_AT, CARD_AT, 0.3, Cut, 0.),
-            Shot::new("Card", Card, "reachy.mp4", CARD_AT, END, 0.6, Dissolve, 0.5),
+            // the group picture: the flash on the last chord, then the picture beside the title
+            Shot::new("Card", Card, "photo.mp4", CARD_AT, END, PHOTO_SRC, Cut, 0.),
         ];
         for i in 0..shots.len() - 1 {
             shots[i].next = (shots[i + 1].enter, shots[i + 1].ov);
@@ -208,8 +228,9 @@ impl Scene for Shot {
         let u = frame.seconds() - self.ov;
         let g = self.cue + u;
         // the lanes: a slow push in towards the sleigh and the chimneys under it
-        let zoom = if self.kind == Kind::Lanes { lerp(1.0, 1.14, in_out(u, 0., self.len)) } else { 1. };
-        let (zx, zy) = (W * 0.42, H * 0.42);
+        let zoom = if self.kind == Kind::Lanes { lerp(1.04, 1.22, in_out(u, -self.ov, self.len + self.ov)) } else { 1. };
+        // the sleigh flies a little left of the middle, high in the frame
+        let (zx, zy) = (W * 0.47, H * 0.36);
         let lens = format!("translate({:.1} {:.1}) scale({zoom:.4}) translate({:.1} {:.1})", zx, zy, -zx, -zy);
         let picture = self.clip.image(&frame, ctx).map(|img| fframes::svgr!(<image href={img.href()} x="0" y="0" width="1920" height="1080" transform={lens} />));
 
@@ -304,8 +325,8 @@ impl Shot {
                 _ => Svgr::empty(),
             },
             Kind::Hat => {
-                // the hat lands on his head about 2.0 s into the file (src 0.9): 1.1 s here
-                let at = 1.1;
+                // the hat lands on his head on the third beat of the shot
+                let at = 2. * BEAT;
                 fframes::svgr!(
                     <g>
                         {snow(g, 0.6)}
@@ -313,6 +334,21 @@ impl Shot {
                         {line(frame, ctx, u, at, BEAT / 2., &["Un", "vrai"], W / 2. - 250., 985., 140., CREAM)}
                         {word(u, at + BEAT, "lutin !", W / 2. + 258., 985., 140., GOLD)}
                         {sparkles(u, at + BEAT, W / 2., 940., 600., 110., 16, 21)}
+                    </g>
+                )
+            }
+            Kind::Friends => {
+                // "Dix copains !" under the hug, the word on the downbeat after the camera settles
+                let at = BEAT;
+                let leave = inn(u, self.len - 0.1, 0.3);
+                fframes::svgr!(
+                    <g>
+                        {snow(g, 0.6)}
+                        <g opacity={1. - leave}>
+                            {word(u, at, "Dix", W / 2. - 350., 990., 130., CREAM)}
+                            {word(u, at + BEAT, "copains !", W / 2. + 125., 990., 130., GOLD)}
+                        </g>
+                        {sparkles(u, at + BEAT, W / 2., 940., 620., 110., 16, 27)}
                     </g>
                 )
             }
@@ -333,31 +369,70 @@ impl Shot {
                 )
             }
             Kind::Card => {
-                // the end card over Reachy Mini in the crowd: the title, "avec Reachy Mini", and
-                // what he is in the game: a real robot next to the screen, the foreman
-                let t0 = 0.05;
+                // the flash of the group picture; once it is still, the picture slides to the right
+                // and the title comes in on its left: "avec Reachy Mini", and what he is in the game,
+                // a real robot beside the screen, the foreman
+                let flash = 0.9 * (1. - ramp(u, 0., 0.35));
+                let still_at = PHOTO_STILL - PHOTO_SRC;
+                let k = out(u, still_at, 0.75);
+                let photo = if u >= still_at { self.photo(frame, ctx, k) } else { Svgr::empty() };
+                let t0 = still_at + 0.2;
                 let sub = soft(u, t0 + 0.75);
                 let sw = text_w(frame, ctx, "avec Reachy Mini", 74., 800) + 100.;
+                let tx = 490.;
                 fframes::svgr!(
                     <g>
-                        <rect x="0" y="0" width="1920" height="1080" fill="url(#card)" />
+                        {photo}
                         {snow(g, 0.9)}
-                        {line(frame, ctx, u, t0, 0.08, &["La", "Fabrique"], 560., 330., 118., CREAM)}
-                        {line(frame, ctx, u, t0 + 0.16, 0.08, &["à", "jouets"], 560., 470., 118., CREAM)}
-                        {line(frame, ctx, u, t0 + 0.32, 0.08, &["du", "Père", "Noël"], 560., 630., 136., GOLD)}
-                        <g transform={trs(560., 790. + (1. - sub) * 60., 1., 0.)} opacity={ramp(u, t0 + 0.75, t0 + 0.95)}>
+                        {line(frame, ctx, u, t0, 0.08, &["La", "Fabrique"], tx, 330., 118., CREAM)}
+                        {line(frame, ctx, u, t0 + 0.16, 0.08, &["à", "jouets"], tx, 470., 118., CREAM)}
+                        {line(frame, ctx, u, t0 + 0.32, 0.08, &["du", "Père", "Noël"], tx, 630., 124., GOLD)}
+                        <g transform={trs(tx, 790. + (1. - sub) * 60., 1., 0.)} opacity={ramp(u, t0 + 0.75, t0 + 0.95)}>
                             <rect x={-sw / 2.} y="-62" width={sw} height="112" rx="56" fill={RED} stroke={CREAM} stroke-width="6" />
                             <text x="0" y="20" font-family={FONT} font-weight="800" font-size="74" text-anchor="middle" fill={CREAM}>"avec Reachy Mini"</text>
                         </g>
-                        <g opacity={ramp(u, t0 + 1.1, t0 + 1.4)} transform={tr(0., (1. - out(u, t0 + 1.1, 0.4)) * 20.)}>
-                            <text x="560" y="930" font-family={FONT} font-weight="800" font-size="50" text-anchor="middle" fill={CREAM}>"un vrai petit robot, chef d'atelier"</text>
+                        <g opacity={ramp(u, t0 + 1.0, t0 + 1.3)} transform={tr(0., (1. - out(u, t0 + 1.0, 0.4)) * 20.)}>
+                            <text x={tx} y="930" font-family={FONT} font-weight="800" font-size="50" text-anchor="middle" fill={CREAM}>"un vrai petit robot, chef d'atelier"</text>
                         </g>
-                        {sparkles(u, t0 + 0.3, 560., 480., 520., 260., 18, 41)}
+                        {sparkles(u, t0 + 0.3, tx, 480., 520., 260., 18, 41)}
+                        <rect x="0" y="0" width="1920" height="1080" fill="#fff8e8" opacity={flash} />
                         <rect x="0" y="0" width="1920" height="1080" fill="#000" opacity={ramp(u, self.len - 0.5, self.len)} />
                     </g>
                 )
             }
         }
+    }
+}
+
+impl Shot {
+    /// The end card once the picture is still: the frozen frame fades to the night while its
+    /// framed picture, cut out along `PHOTO`, moves to `PHOTO_TO` (`k`: 0 where the game left it,
+    /// 1 there).
+    fn photo<'a>(&'a self, frame: &mut Frame, ctx: &FFramesContext<'a, '_>, k: f32) -> Svgr<'a> {
+        use fframes::FFramesSyncedVideoFrame;
+        let Some(still) = frame.video_frame_at(ctx, "photo.mp4", PHOTO_STILL as f64, None).map(|f| f.into_image()) else {
+            return Svgr::empty();
+        };
+        let href = still.href();
+        let (cx, cy) = (PHOTO.iter().map(|p| p.0).sum::<f32>() / 4., PHOTO.iter().map(|p| p.1).sum::<f32>() / 4.);
+        let (tx, ty, ts) = PHOTO_TO;
+        let (x, y, s) = (lerp(cx, tx, k), lerp(cy, ty, k), lerp(1., ts, k));
+        let place = format!("translate({x:.1} {y:.1}) scale({s:.4}) translate({:.1} {:.1})", -cx, -cy);
+        let shadow = format!("translate({:.1} {:.1}) {place}", 0., 18. * k);
+        let corners = PHOTO.iter().map(|(px, py)| format!("{px},{py}")).collect::<Vec<_>>().join(" ");
+        let night = ramp(k, 0., 0.45);
+        fframes::svgr!(
+            <g>
+                <defs><clipPath id="photo" clipPathUnits="userSpaceOnUse"><polygon points={corners.clone()} /></clipPath></defs>
+                <image href={href.clone()} x="0" y="0" width="1920" height="1080" />
+                <rect x="0" y="0" width="1920" height="1080" fill={NIGHT} opacity={night} />
+                <rect x="0" y="0" width="1920" height="1080" fill="url(#card)" opacity={night} />
+                <g transform={shadow} opacity={0.55 * k}><polygon points={corners} fill="#000" filter="url(#soft)" /></g>
+                <g transform={place}>
+                    <image href={href} x="0" y="0" width="1920" height="1080" clip-path="url(#photo)" />
+                </g>
+            </g>
+        )
     }
 }
 

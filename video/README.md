@@ -33,13 +33,14 @@ the rink (5.45 s), and every cut after it falls on a bar or a half bar.
 | Door | 10.9-14.5 | the door opens, the camera rides through its warm glow into the hall | |
 | Mail | 14.5-18.2 | a letter goes into a sack, the sacks shuffle, the right one opens | "Retrouve la lettre" |
 | Machine | 18.2-22.7 | a head, a body and feet go into the machine, the silly toy pops out | "Invente ton jouet" |
-| Wrap | 22.7-26.4 | three papers lit in rhythm, played back, the present wrapped with a bow | "Emballe en rythme" |
-| Sleigh | 26.4-30.0 | the crane swings and drops a present on a wobbly stack | "Empile les cadeaux" |
-| Takeoff | 30.0-32.7 | the charge gauge fills, the sleigh takes off | "Tous ensemble !" |
-| Lanes | 32.7-36.4 | the flight over the village: a star, a cloud dodged, a present into a chimney | "Livre les cadeaux" |
-| Hat | 36.4-39.1 | Santa's hat comes down on Micro Duck in front of the cast | "Un vrai lutin !" |
-| Noel | 39.1-41.8 | the whole cast in front of the house | "Joyeux Noël" |
-| Card | 41.8-45 | Reachy Mini in the crowd | the title, "avec Reachy Mini", "un vrai petit robot, chef d'atelier" |
+| Wrap | 22.7-26.4 | Micro Duck's wheel has run, three parcels; the odd one bursts open on a reindeer | "Trouve le paquet bizarre" |
+| Sleigh | 26.4-30.0 | the load bay: a present aimed and dropped into its gap, the full row strapped | "Range les cadeaux" |
+| Takeoff | 30.0-32.7 | the slingshot pulled all the way back and let go, the sleigh shoots out through the arch | "Tire, et lâche !" |
+| Lanes | 32.7-35.5 | the flight over the village: a cloud dodged, a star, a present into a chimney | "Livre les cadeaux" |
+| Hat | 35.5-37.3 | Santa's hat comes down on Micro Duck in front of the cast | "Un vrai lutin !" |
+| Friends | 37.3-39.1 | his wish: the ten ducks run into the hug | "Dix copains !" |
+| Noel | 39.1-41.8 | everyone dances in front of the house, the camera rises to the fireworks | "Joyeux Noël" |
+| Card | 41.8-45 | the flash of the group picture; the picture slides beside the title | the title, "avec Reachy Mini", "un vrai petit robot, chef d'atelier" |
 
 ## Make it
 
