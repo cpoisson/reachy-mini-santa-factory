@@ -1,13 +1,15 @@
 // Evaluated in the game's demo page (web/demo.html, served by the game's own server): replaces the
-// demo's factory with one that has the French texts of the game, and gives the shots helpers to
+// demo's factory with one that has the texts of the game in the capture's language
+// (window.__PROMO_LANG, set by shoot.mjs; French by default), and gives the shots helpers to
 // move the camera. Nothing of this file is part of the game.
 (async () => {
   window.factory?.destroy?.();
   const legend = document.getElementById("legend");
   if (legend) legend.style.display = "none"; // the demo keeps writing to it
   const { createFactory } = await import("./factory/factory.js");
+  const lang = window.__PROMO_LANG ?? "fr";
   const load = (f) => fetch(`/content/${f}`).then((r) => r.json());
-  const [rawPicks, scenes, toys, pack] = await Promise.all([load("picks.json"), load("scenes.json"), load("toys.json"), load("fr/pack.json")]);
+  const [rawPicks, scenes, toys, pack] = await Promise.all([load("picks.json"), load("scenes.json"), load("toys.json"), load(`${lang}/pack.json`)]);
   const picks = rawPicks.map((p) => ({ ...p, ...(pack.picks?.[p.id] ?? {}) }));
   const F = createFactory(document.getElementById("factory"), { picks, scenes, toys, texts: pack.screen });
   const { world } = F._debug;
@@ -30,6 +32,8 @@
   window.SHOT = {
     F,
     screen: pack.screen,
+    // the menu as the game shows it, in the pack's language
+    modes: ["story", "mail", "machine", "wrap", "sleigh", "flight"].map((id, i) => ({ key: String(i + 1), id, ...pack.modes[id] })),
     cam(p0, l0, p1 = p0, l1 = l0, ms = 1, ease = "smooth") {
       move = { p0: v(p0), l0: v(l0), p1: v(p1), l1: v(l1), ms, ease, t0: performance.now() };
     },

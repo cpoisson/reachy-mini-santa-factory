@@ -6,17 +6,20 @@
 use fframes_dylib as _;
 use fframes::{AudioMixOptions, CombinedMediaProvider, EncoderOptions, LimiterOptions, MediaDirectory, MediaProvider, RenderOptions, StaticMediaProvider, cli};
 use fframes_skia_renderer::{SkiaFFramesRenderer, SkiaPipelineConcurrencyPolicy, SkiaPipelineConfig, metal::SkiaMetalCtx};
-use santa_factory_promo::{HEIGHT, PromoMedia, PromoVideo, WIDTH};
+use santa_factory_promo::{HEIGHT, Lang, PromoMedia, PromoVideo, WIDTH};
 
 fn main() -> std::process::ExitCode {
-    // Fonts and music are compiled in (media/). The footage of the game (footage/*.mp4, filmed
-    // by capture/shoot.mjs, not in git) is read at start-up and decoded frame by frame.
+    // The language of the render: PROMO_LANG=en (the default) or fr.
+    let code = std::env::var("PROMO_LANG").unwrap_or_else(|_| "en".into());
+    let lang = Lang::parse(&code).expect("PROMO_LANG is en or fr");
+    // Fonts and music are compiled in (media/). The footage of the game (footage/<lang>/*.mp4,
+    // filmed by capture/shoot.mjs, not in git) is read at start-up and decoded frame by frame.
     let media = PromoMedia::prepare().expect("media");
-    let footage_dir = MediaDirectory::read_folder(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("footage"))
-        .expect("footage/ folder: run `node capture/shoot.mjs` first (see README)");
+    let footage_dir = MediaDirectory::read_folder(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("footage").join(lang.code()))
+        .expect("footage/<lang>/ folder: run `node capture/shoot.mjs --lang <lang>` first (see README)");
     let footage = footage_dir.process_media_source().expect("footage");
     let all = CombinedMediaProvider::from([&media as &dyn MediaProvider, &footage]);
-    let video = PromoVideo::new();
+    let video = PromoVideo::new(lang);
     let gpu = SkiaMetalCtx::new(WIDTH, HEIGHT).expect("GPU context");
 
     cli::new(
@@ -46,6 +49,9 @@ fn main() -> std::process::ExitCode {
         .expect("skia renderer"),
     )
     .preview(fframes_native_player::cli_preview)
-    .default_output("out.mp4")
+    .default_output(match lang {
+        Lang::En => "out-en.mp4",
+        Lang::Fr => "out-fr.mp4",
+    })
     .run()
 }
