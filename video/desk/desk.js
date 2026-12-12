@@ -16,19 +16,21 @@ import { glowSprite, bow, firGeometry, buildBaubles } from "../../web/factory/pr
 import { canvasTexture, planksTexture, clockFaceTexture, glowTexture, FONT_FUN, paperTexture } from "../../web/factory/textures.js";
 import { christmasHat } from "../../web/factory/hats.js";
 import { createPost } from "../../web/factory/post.js";
+import { mergeVertices, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
 const W = 1920, H = 1080;
 const params = new URLSearchParams(location.search);
+const num = (k, d) => (params.has(k) ? Number(params.get(k)) : d);
 const SHOTS = {
   // Reachy and the TV share the frame, the window and its lights behind them
-  wide: { pos: [0.02, 0.33, 1.4], look: [0.02, 0.19, -0.2], fov: 32 },
+  wide: { pos: [-0.05, 0.34, 1.58], look: [0.0, 0.25, -0.25], fov: 34 },
   // Reachy, his hat and his logbook; the TV's edge glowing on the right
-  close: { pos: [-0.1, 0.33, 0.84], look: [-0.3, 0.13, 0.08], fov: 33 },
+  close: { pos: [-0.06, 0.32, 0.9], look: [-0.3, 0.14, 0.15], fov: 33 },
 };
 const shot = params.has("cam")
   ? (([x, y, z, lx, ly, lz, fov]) => ({ pos: [x, y, z], look: [lx, ly, lz], fov: fov ?? 34 }))(params.get("cam").split(",").map(Number))
   : SHOTS[params.get("shot") ?? "wide"];
-const TV_FRAME = params.get("tv") ?? "pack-aim";
+const TV_FRAME = params.get("tv") ?? "sling-full";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
@@ -50,7 +52,7 @@ const loadTex = (file) =>
 
 // ---- the room -------------------------------------------------------------------------------
 const WALL_Z = -0.95, FLOOR_Y = -0.76;
-const WIN = { x0: -0.76, x1: 0.2, y0: 0.1, y1: 0.86 }; // the window's opening in the back wall
+const WIN = { x0: -1.02, x1: -0.08, y0: 0.1, y1: 0.86 }; // the window's opening in the back wall
 const wood = (base, repeat, dir = "v") => {
   const t = planksTexture(base, repeat, dir, 6).clone();
   t.needsUpdate = true;
@@ -144,7 +146,7 @@ function tree() {
   const geo = firGeometry();
   const col = geo.attributes.color;
   for (let i = 0; i < col.count; i++) if (col.getX(i) > 0.8) col.setXYZ(i, 0.16, 0.42, 0.27);
-  const g = group(scene, { p: [-0.86, 0.075, -0.32], s: 0.047 });
+  const g = group(scene, { p: [-0.98, 0.075, -0.36], s: 0.047 });
   mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), { parent: g, receive: true });
   mesh(G.cyl(16, 1.15), mat("#b8242e", { roughness: 0.5 }), { p: [0, -0.6, 0], s: [0.9, 2.2, 0.9], parent: g });
   const spots = [];
@@ -172,12 +174,12 @@ function tree() {
     mesh(G.sphere(6), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 5 }), { p: [Math.cos(a) * rad, y, Math.sin(a) * rad], s: 0.08, parent: g, shadow: false });
   }
   const L = new THREE.PointLight("#ffbe73", 0.35, 1.2, 2);
-  L.position.set(-0.7, 0.2, -0.2);
+  L.position.set(-1.0, 0.2, -0.2);
   scene.add(L);
 }
 
 // ---- the desk ---------------------------------------------------------------------------------
-const DESK = { x0: -1.05, x1: 1.0, z0: -0.5, z1: 0.42 };
+const DESK = { x0: -1.3, x1: 1.2, z0: -0.62, z1: 0.42 };
 function desk() {
   const top = new THREE.MeshStandardMaterial({ map: wood("#9a6440", [3, 2], "h"), roughness: 0.55 });
   mesh(roundedBox(DESK.x1 - DESK.x0, 0.05, DESK.z1 - DESK.z0, 0.012), top, {
@@ -190,7 +192,7 @@ function desk() {
 
 // the desk lamp: a heavy brass foot, a jointed arm, a green shade, a warm bulb
 function lamp() {
-  const g = group(scene, { p: [-0.68, 0, -0.44], r: [0, 2.1, 0] });
+  const g = group(scene, { p: [-0.8, 0, -0.46], r: [0, 2.1, 0] });
   const brass = mat("#c99a3e", { metalness: 0.6, roughness: 0.35 });
   mesh(G.cyl(24), brass, { p: [0, 0.012, 0], s: [0.075, 0.024, 0.075], parent: g });
   const a1 = group(g, { p: [0, 0.024, 0], r: [0, 0, -0.25] });
@@ -207,7 +209,7 @@ function lamp() {
   const bulb = new THREE.Vector3(0, -0.07, 0).applyMatrix4(head.matrixWorld);
   const spot = new THREE.SpotLight("#ffc27a", 3.2, 3, 0.95, 0.65, 2);
   spot.position.copy(bulb);
-  spot.target.position.set(-0.36, 0.05, 0.16);
+  spot.target.position.set(-0.4, 0.05, 0.18);
   spot.castShadow = true;
   spot.shadow.mapSize.set(2048, 2048);
   spot.shadow.bias = -0.0004;
@@ -221,35 +223,47 @@ function lamp() {
   scene.add(halo);
 }
 
-// the TV: a chunky wooden cabinet with rounded corners, a curved-looking screen, two knobs, short legs
-let tvScreen;
+// the TV: a big chunky wooden cabinet with rounded corners, the game on its screen (cropped of
+// the game's clock), a knob panel on the right, short legs
 async function tv() {
   const tex = await loadTex(`./frames/${TV_FRAME}.png`);
-  const g = group(scene, { p: [0.5, 0, -0.22], r: [0, -0.32, 0], s: 0.9 });
-  const Wt = 0.66, Ht = 0.44, Dt = 0.28;
-  // plain varnished wood: the plank texture shows its tile seams on the rounded box's UVs
+  const crop = 0.88; // the game's width kept: its clock, in the right corner, is cut
+  tex.repeat.set(crop, 1);
+  const g = group(scene, { p: [num("tvx", 0.42), 0, num("tvz", -0.44)], r: [0, num("tvr", -0.2), 0] });
+  const sw = num("tvw", 0.72), sh = sw / ((crop * 1920) / 1080);
+  const pw = 0.15, Wt = sw + 0.16 + pw, Ht = sh + 0.17, Dt = 0.36;
   const case_ = mat("#8a532f", { roughness: 0.42 });
-  mesh(roundedBox(Wt, Ht, Dt, 0.05, 4), case_, { p: [0, 0.045 + Ht / 2, 0], parent: g, receive: true });
-  for (const [x, z] of [[-0.26, 0.09], [0.26, 0.09], [-0.26, -0.09], [0.26, -0.09]])
-    mesh(G.cyl(10, 0.7), mat("#3a2414"), { p: [x, 0.0225, z], s: [0.018, 0.045, 0.018], parent: g });
-  // the screen's bezel, inset in the left part of the front; the knob panel on the right
-  const sw = 0.46, sh = sw * 9 / 16, sx = -0.07, sy = 0.045 + Ht / 2 + 0.01;
-  mesh(roundedBox(sw + 0.05, sh + 0.05, 0.02, 0.012, 3), mat("#2a1d16", { roughness: 0.4 }), { p: [sx, sy, Dt / 2], parent: g });
-  tvScreen = mesh(G.plane(), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.35, 1.35, 1.35) }), { p: [sx, sy, Dt / 2 + 0.0105], s: [sw, sh, 1], parent: g, shadow: false });
-  // a little glass sheen over it
-  mesh(G.plane(), new THREE.MeshStandardMaterial({ color: "#ffffff", transparent: true, opacity: 0.05, roughness: 0.05, metalness: 0.2 }), { p: [sx, sy, Dt / 2 + 0.012], s: [sw, sh, 1], parent: g, shadow: false });
+  mesh(roundedBox(Wt, Ht, Dt, 0.06, 4), case_, { p: [0, 0.06 + Ht / 2, 0], parent: g, receive: true });
+  for (const [x, z] of [[-Wt / 2 + 0.08, 0.12], [Wt / 2 - 0.08, 0.12], [-Wt / 2 + 0.08, -0.12], [Wt / 2 - 0.08, -0.12]])
+    mesh(G.cyl(10, 0.7), mat("#3a2414"), { p: [x, 0.03, z], s: [0.022, 0.06, 0.022], parent: g });
+  const sx = -Wt / 2 + 0.08 + sw / 2, sy = 0.06 + Ht / 2, px = Wt / 2 - pw / 2 - 0.03;
+  mesh(roundedBox(sw + 0.05, sh + 0.05, 0.02, 0.016, 3), mat("#2a1d16", { roughness: 0.4 }), { p: [sx, sy, Dt / 2], parent: g });
+  // the screen: a rounded rectangle, as an old tube's
+  const rs = new THREE.Shape(), rc = 0.035;
+  const hw = sw / 2, hh = sh / 2;
+  rs.moveTo(-hw + rc, -hh);
+  rs.lineTo(hw - rc, -hh);
+  rs.quadraticCurveTo(hw, -hh, hw, -hh + rc);
+  rs.lineTo(hw, hh - rc);
+  rs.quadraticCurveTo(hw, hh, hw - rc, hh);
+  rs.lineTo(-hw + rc, hh);
+  rs.quadraticCurveTo(-hw, hh, -hw, hh - rc);
+  rs.lineTo(-hw, -hh + rc);
+  rs.quadraticCurveTo(-hw, -hh, -hw + rc, -hh);
+  const sg = new THREE.ShapeGeometry(rs, 8), suv = sg.attributes.uv, spos = sg.attributes.position;
+  for (let i = 0; i < suv.count; i++) suv.setXY(i, spos.getX(i) / sw + 0.5, spos.getY(i) / sh + 0.5);
+  mesh(sg, new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.3, 1.3, 1.3) }), { p: [sx, sy, Dt / 2 + 0.0105], parent: g, shadow: false });
   const panel = mat("#d9c39a", { roughness: 0.5 });
-  mesh(roundedBox(0.09, sh + 0.04, 0.012, 0.005, 2), panel, { p: [0.255, sy, Dt / 2 + 0.002], parent: g });
-  for (const y of [sy + 0.06, sy - 0.03]) {
-    mesh(G.cyl(18), mat("#3a2414", { roughness: 0.35 }), { p: [0.255, y, Dt / 2 + 0.018], s: [0.024, 0.024, 0.024], r: [Math.PI / 2, 0, 0], parent: g });
-    mesh(G.box(), gold(), { p: [0.255, y + 0.01, Dt / 2 + 0.031], s: [0.004, 0.018, 0.003], parent: g });
+  mesh(roundedBox(pw - 0.03, sh + 0.04, 0.012, 0.006, 2), panel, { p: [px, sy, Dt / 2 + 0.002], parent: g });
+  for (const y of [sy + sh * 0.25, sy]) {
+    mesh(G.cyl(18), mat("#3a2414", { roughness: 0.35 }), { p: [px, y, Dt / 2 + 0.02], s: [0.036, 0.03, 0.036], r: [Math.PI / 2, 0, 0], parent: g });
+    mesh(G.box(), gold(), { p: [px, y + 0.016, Dt / 2 + 0.036], s: [0.005, 0.026, 0.003], parent: g });
   }
-  // speaker slots under the knobs
-  for (let i = 0; i < 4; i++) mesh(G.box(), mat("#3a2414"), { p: [0.255, sy - 0.08 - i * 0.012, Dt / 2 + 0.009], s: [0.06, 0.004, 0.002], parent: g, shadow: false });
-  // the screen's blue-ish glow on whatever is in front of it
+  for (let i = 0; i < 5; i++) mesh(G.box(), mat("#3a2414"), { p: [px, sy - sh * 0.22 - i * 0.016, Dt / 2 + 0.009], s: [0.08, 0.005, 0.002], parent: g, shadow: false });
+  // the screen's blue-ish glow on whatever is in front of it, Reachy first
   scene.updateMatrixWorld(true);
-  const front = new THREE.Vector3(sx, sy, Dt / 2 + 0.25).applyMatrix4(g.matrixWorld);
-  const L = new THREE.PointLight("#8fb2ff", 0.55, 2.2, 2);
+  const front = new THREE.Vector3(sx, sy, Dt / 2 + 0.35).applyMatrix4(g.matrixWorld);
+  const L = new THREE.PointLight("#8fb2ff", num("tvLight", 0.9), 2.5, 2);
   L.position.copy(front);
   scene.add(L);
 }
@@ -286,7 +300,7 @@ function pageTexture(side) {
     if (!side) {
       g.textAlign = "center";
       g.font = `bold 150px ${FONT_FUN}`;
-      g.fillText("Incidents :", w / 2, 160);
+      g.fillText("Incidents:", w / 2, 160);
       g.font = `bold 140px ${FONT_FUN}`;
       g.fillStyle = "#b0141e";
       g.fillText("Micro Duck", w / 2, 290);
@@ -295,16 +309,14 @@ function pageTexture(side) {
       g.font = `bold 64px ${FONT_FUN}`;
       for (let i = 0; i < 9; i++) {
         const y = 400 + i * 92;
-        g.fillText(`${i + 1}.`, 80, y);
-        scribble(170, y, 560 + ((i * 137) % 220), i);
+        scribble(90, y, 640 + ((i * 137) % 220), i);
       }
     } else {
       g.textAlign = "left";
       g.font = `bold 64px ${FONT_FUN}`;
       for (let i = 0; i < 10; i++) {
         const y = 200 + i * 92;
-        g.fillText(`${i + 10}.`, 70, y);
-        scribble(190, y, 480 + ((i * 89) % 260), i + 3);
+        scribble(70, y, 600 + ((i * 89) % 260), i + 3);
       }
       // a small star in the margin, for the good days
       g.fillStyle = "#e0a21a";
@@ -318,7 +330,7 @@ function pageTexture(side) {
   });
 }
 function logbook() {
-  const g = group(scene, { p: [-0.38, 0, 0.25], r: [0, 0.2, 0] });
+  const g = group(scene, { p: [-0.56, 0, 0.3], r: [0, 0.2, 0] });
   const pw = 0.15, ph = 0.205;
   mesh(roundedBox(pw * 2 + 0.024, 0.008, ph + 0.016, 0.003, 2), mat("#7d1f26", { roughness: 0.6 }), { p: [0, 0.004, 0], parent: g, receive: true });
   // the pages: a thin stack each side, tipped up a little at the spine
@@ -340,7 +352,7 @@ function logbook() {
 
 // a mug of hot cocoa, marshmallows on top, a curl of steam
 function mug() {
-  const g = group(scene, { p: [0.0, 0, 0.16], r: [0, -0.6, 0] });
+  const g = group(scene, { p: [-0.07, 0, 0.2], r: [0, -0.6, 0] });
   const body = lathe([[0.001, 0], [0.036, 0], [0.04, 0.01], [0.04, 0.09], [0.036, 0.09], [0.034, 0.012], [0.001, 0.012]].map(([x, y]) => new THREE.Vector2(x, y)), 32);
   mesh(body, mat("#c92f38", { roughness: 0.35 }), { parent: g, receive: true });
   mesh(G.cyl(32), mat("#fbf7f0", { roughness: 0.35 }), { p: [0, 0.05, 0], s: [0.0405, 0.018, 0.0405], parent: g });
@@ -351,14 +363,14 @@ function mug() {
   for (let i = 0; i < 3; i++) {
     const s = glowSprite("#fff6ea", 0.05 + i * 0.02, 0.06);
     s.material.blending = THREE.NormalBlending;
-    s.position.set(0.0 + i * 0.006, 0.12 + i * 0.035, 0.16);
+    s.position.set(-0.07 + i * 0.006, 0.12 + i * 0.035, 0.2);
     scene.add(s);
   }
 }
 
 // a small wrapped present, the game's own paper and bow
 function present() {
-  const g = group(scene, { p: [0.16, 0, 0.29], r: [0, 0.5, 0], s: 0.075 });
+  const g = group(scene, { p: [0.14, 0, 0.27], r: [0, 0.5, 0], s: 0.075 });
   const m = new THREE.MeshStandardMaterial({ map: paperTexture({ id: "desk", color: "#2f6fd6", seal: "star" }), roughness: 0.55 });
   mesh(G.rbox(0.05), m, { p: [0, 0.4, 0], s: [1, 0.8, 1], parent: g, receive: true });
   const rib = group(g, { p: [0, 0.4, 0] });
@@ -370,7 +382,7 @@ function present() {
 
 // a holly sprig: three glossy leaves and their berries
 function holly() {
-  const g = group(scene, { p: [-0.13, 0.004, 0.31], r: [0, 0.9, 0], s: 1.05 });
+  const g = group(scene, { p: [-0.22, 0.004, 0.33], r: [0, 0.9, 0], s: 1.05 });
   const leaf = new THREE.Shape();
   leaf.moveTo(0, 0);
   const pts = [[0.012, 0.01], [0.009, 0.02], [0.016, 0.03], [0.01, 0.042], [0.014, 0.052], [0, 0.068], [-0.014, 0.052], [-0.01, 0.042], [-0.016, 0.03], [-0.009, 0.02], [-0.012, 0.01]];
@@ -388,7 +400,7 @@ function holly() {
 
 // his pocket watch, open, its chain coiled beside it: always on time
 function watch() {
-  const g = group(scene, { p: [0.3, 0, 0.27], r: [0, -0.3, 0], s: 1.2 });
+  const g = group(scene, { p: [0.36, 0, 0.24], r: [0, -0.3, 0], s: 1.2 });
   mesh(G.cyl(32), gold(), { p: [0, 0.006, 0], s: [0.036, 0.012, 0.036], parent: g });
   mesh(G.circle(32), new THREE.MeshStandardMaterial({ map: clockFaceTexture(), roughness: 0.3 }), { p: [0, 0.0125, 0], s: 0.062, r: [-Math.PI / 2, 0, 0], parent: g, shadow: false });
   const hand = mat("#2a1a10");
@@ -435,64 +447,160 @@ function ownBox(node) {
 }
 
 const info = {};
+
+// The world positions of a mesh's vertices.
+function worldPoints(m) {
+  m.updateMatrixWorld(true);
+  const p = m.geometry.attributes.position, v = new THREE.Vector3(), out = [];
+  for (let i = 0; i < p.count; i++) out.push(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).clone());
+  return out;
+}
+// A node's own meshes (not those of its child joints).
+function ownMeshes(node) {
+  const out = [];
+  const walk = (o) => {
+    for (const c of o.children) {
+      if (c.userData && c.userData.joint) continue;
+      if (c.isMesh) out.push(c);
+      walk(c);
+    }
+  };
+  walk(node);
+  return out;
+}
+const isWhite = (m) => m.userData.white;
+
+// An ink outline, as the game's toon look: the back faces, pushed out along smooth normals.
+const inkM = (color, width) => {
+  const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n  transformed += normalize(normal) * ${width.toFixed(5)};`);
+  };
+  m.customProgramCacheKey = () => `ink${width}`;
+  return m;
+};
+function outline(m, material) {
+  const g = m.geometry.clone();
+  for (const k of Object.keys(g.attributes)) if (k !== "position") g.deleteAttribute(k);
+  const merged = mergeVertices(g, 1e-4);
+  merged.computeVertexNormals();
+  const o = new THREE.Mesh(merged, material);
+  o.castShadow = false;
+  o.raycast = () => {};
+  m.add(o);
+  return o;
+}
+
 async function reachy() {
   const model = await loadReachy();
   if (!model) throw new Error("no Reachy model");
   const { group: r, joints: J } = model;
-  r.traverse((o) => {
-    if (o.isMesh) {
-      o.castShadow = true;
-      o.receiveShadow = true;
-      const m = o.material.clone();
-      if (m.isMeshStandardMaterial) {
-        m.roughness = Math.min(m.roughness ?? 0.6, 0.55);
-        addRim(m, 0.35);
-      }
-      o.material = m;
-    }
-  });
-  const root = group(scene, { p: [-0.3, 0, -0.02] });
+  const antennaNodes = new Set([J.left_antenna, J.right_antenna]);
+  const inBody = (o) => { for (let p = o; p; p = p.parent) if (antennaNodes.has(p)) return "antenna"; return "body"; };
+  const meshes = [];
+  r.traverse((o) => o.isMesh && meshes.push(o));
+  const ink = inkM("#2b1a12", num("ink", 0.0013));
+  const antInk = inkM("#e8d2b4", num("antInk", 0.0011));
+  for (const o of meshes) {
+    o.castShadow = true;
+    o.receiveShadow = true;
+    const src = o.material;
+    const c = src.color.clone();
+    const part = inBody(o);
+    // crisp, slightly glossy plastic; the white shell a warm off-white so it never burns out
+    const white = (o.userData.white = c.r > 0.99 && c.g > 0.99);
+    const m = new THREE.MeshPhysicalMaterial({
+      color: white ? new THREE.Color("#ece7dd") : c,
+      roughness: white ? 0.42 : c.r < 0.15 ? 0.3 : 0.5,
+      clearcoat: white ? 0.35 : 0.2,
+      clearcoatRoughness: 0.35,
+      transparent: src.opacity < 1 || src.transparent,
+      opacity: src.opacity,
+      side: THREE.DoubleSide,
+    });
+    if (part === "antenna" && c.r < 0.05) m.color.set("#26262b");
+    addRim(m, white ? 0.22 : 0.5);
+    // the faceted CAD mesh, shaded smoothly with its edges kept
+    o.geometry = toCreasedNormals(o.geometry, Math.PI / 5);
+    o.material = m;
+    if (o.geometry.attributes.position.count > 20) outline(o, part === "antenna" ? antInk : ink);
+  }
+  const root = group(scene, { p: REACHY_AT });
   root.add(r);
   root.updateMatrixWorld(true);
   const head = J.passive_7_z;
-  // his antennas, a little thicker than the real springs, so they read on a phone
-  for (const n of ["left_antenna", "right_antenna"]) {
-    const a = J[n];
-    const lb = new THREE.Box3();
-    a.traverse((o) => o.isMesh && (o.geometry.computeBoundingBox(), lb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrix))));
-    const size = lb.getSize(new THREE.Vector3()).toArray();
-    const long = size.indexOf(Math.max(...size));
-    const k = num("antK", 2.2);
-    a.children.forEach((c) => c.isMesh && c.scale.set(...[0, 1, 2].map((i) => (i === long ? 1 : k))));
-    info[n] = size;
-  }
-  const hb = ownBox(head), bb = new THREE.Box3().setFromObject(r);
-  info.head = [hb.min.toArray(), hb.max.toArray()];
-  info.all = [bb.min.toArray(), bb.max.toArray()];
-  info.antennas = ["left_antenna", "right_antenna"].map((n) => new THREE.Box3().setFromObject(J[n]).getCenter(new THREE.Vector3()).toArray());
 
-  // the scarf: round the top of the body, just under the head, its tail hanging at the front
+  // his antennas: a rod along each of the model's own, a little thicker than the real one,
+  // so it reads on a phone, dark with a warm edge
+  const rodM = new THREE.MeshPhysicalMaterial({ color: "#1e1e24", roughness: 0.3, clearcoat: 0.6 });
+  addRim(rodM, 2);
+  for (const a of [J.left_antenna, J.right_antenna]) {
+    const rod = a.children.find((c) => c.isMesh && c.material.color.r < 0.2 && c.geometry.attributes.position.count > 100);
+    if (!rod) continue;
+    const p = rod.geometry.attributes.position, v = new THREE.Vector3();
+    let lo = null, hi = null;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(rod.matrix);
+      if (!lo || v.y > lo.y) lo = v.clone(); // the root, near the head (the rod runs along -y)
+      if (!hi || v.y < hi.y) hi = v.clone(); // the tip
+    }
+    const len = lo.distanceTo(hi), rr = num("antR", 0.0032);
+    const geo = new THREE.CylinderGeometry(rr * 0.8, rr, len, 10);
+    const stick = mesh(geo, rodM, { parent: a });
+    stick.position.copy(lo).add(hi).multiplyScalar(0.5);
+    stick.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hi.clone().sub(lo).normalize());
+    outline(stick, antInk);
+    info.rodLen = len;
+  }
+
+  // the top of his head: the highest points of the white shell, round its middle
+  const shell = ownMeshes(head).filter(isWhite);
+  const pts = shell.flatMap(worldPoints);
+  const topY = Math.max(...pts.map((p) => p.y));
+  const crown = pts.filter((p) => p.y > topY - 0.006);
+  const top = crown.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(crown.length);
+  info.top = top.toArray();
+  info.antennaBases = [J.left_antenna, J.right_antenna].map((a) => a.getWorldPosition(new THREE.Vector3()).toArray());
+
+  // the scarf: round the top of his body, just wider than the shell at that height
   const body = J.yaw_body;
-  const bodyBox = ownBox(body);
-  info.body = [bodyBox.min.toArray(), bodyBox.max.toArray()];
-  const scarfM = mat("#e5343a", { roughness: 0.75, rim: true });
-  const c = hb.getCenter(new THREE.Vector3());
-  const scarfY = SCARF_Y ?? 0.14;
-  const sr = SCARF_R;
-  const scarf = group(scene, { p: [c.x, scarfY, c.z] });
-  mesh(G.torus(0.17, Math.PI * 2, 20), scarfM, { s: [sr, sr, sr * 1.45], r: [Math.PI / 2, 0, 0], parent: scarf });
-  // the two tails hang on the side that will face the camera once he is turned
-  const tails = group(scarf, { r: [0, -0.95, 0] });
-  const tail = group(tails, { p: [sr * 0.3, -0.004, sr * 1.02], r: [0.12, 0, 0.18] });
-  mesh(G.rbox(0.2), scarfM, { p: [0, -0.03, 0], s: [0.026, 0.06, 0.008], parent: tail });
-  mesh(G.box(), mat("#fbf7f0"), { p: [0, -0.052, 0], s: [0.027, 0.009, 0.0085], parent: tail, shadow: false });
-  const tail2 = group(tails, { p: [-sr * 0.15, -0.004, sr * 1.04], r: [0.1, 0, -0.1] });
-  mesh(G.rbox(0.2), scarfM, { p: [0, -0.024, 0], s: [0.024, 0.048, 0.008], parent: tail2 });
+  const bodyPts = ownMeshes(body).filter(isWhite).flatMap(worldPoints);
+  const bodyTop = Math.max(...bodyPts.map((p) => p.y));
+  // the body's own axis: the middle of its shell (the joint's origin is elsewhere)
+  const axis = new THREE.Box3().setFromPoints(bodyPts).getCenter(new THREE.Vector3());
+  // just under the lowest edge of his head, where it overhangs the body
+  const tube = num("scarfTube", 0.011), TALL = 1.6;
+  const bodyR = Math.max(...bodyPts.map((p) => Math.hypot(p.x - axis.x, p.z - axis.z)));
+  const headLow = Math.min(...ownMeshes(head).flatMap(worldPoints).filter((p) => Math.hypot(p.x - axis.x, p.z - axis.z) < bodyR + 0.03).map((p) => p.y));
+  const scarfY = Math.min(bodyTop, headLow) - tube * TALL - num("scarfDrop", 0.002);
+  const ring = bodyPts.filter((p) => Math.abs(p.y - scarfY) < tube * 1.3);
+  const ringX = Math.max(...ring.map((p) => Math.abs(p.x - axis.x))), ringZ = Math.max(...ring.map((p) => Math.abs(p.z - axis.z)));
+  const ringR = Math.max(ringX, ringZ);
+  info.scarf = { bodyTop, headLow, scarfY, ringX, ringZ };
+  const scarfM = mat("#d8303a", { roughness: 0.85, rim: true });
+  const R = ringR + tube * 0.75;
+  const scarf = group(scene, { p: [axis.x, scarfY, axis.z] });
+  // a knitted band: a fat ring, a little lumpy, its ribs in a darker red
+  const band = new THREE.TorusGeometry(R, tube, 14, 48);
+  const bp = band.attributes.position;
+  for (let i = 0; i < bp.count; i++) {
+    const x = bp.getX(i), y = bp.getY(i), a = Math.atan2(y, x);
+    bp.setZ(i, bp.getZ(i) * TALL + Math.sin(a * 3) * 0.0015);
+  }
+  band.computeVertexNormals();
+  mesh(band, scarfM, { r: [Math.PI / 2, 0, 0], s: [(ringX + tube * 0.75) / R, (ringZ + tube * 0.75) / R, 1], parent: scarf });
+  // the two tails, hanging on the side that faces the camera once he is turned, a white stripe each
+  const tails = group(scarf, { r: [0, num("tailsAt", -0.9), 0] });
+  for (const [dx, len, rz] of [[0.012, 0.062, 0.12], [-0.01, 0.05, -0.08]]) {
+    const t = group(tails, { p: [dx, -0.004, R + tube * 0.9], r: [0.08, 0, rz] });
+    mesh(roundedBox(0.024, len, 0.007, 0.003, 2), scarfM, { p: [0, -len / 2, 0], parent: t });
+    mesh(G.box(), mat("#fbf7f0"), { p: [0, -len + 0.012, 0], s: [0.0245, 0.008, 0.0075], parent: t, shadow: false });
+  }
   body.attach(scarf);
 
-  // the Santa hat, tilted, between the antennas (on the head, so it follows it)
-  const hat = christmasHat(scene, { r: HAT.r, h: HAT.h, bend: 0.7, material: (col, x = {}) => mat(col, { roughness: 0.8, rim: true, ...x }) });
-  hat.group.position.set(c.x + HAT.dx, hb.max.y - HAT.sink, c.z + HAT.dz);
+  // the Santa hat: seated on the crown of his head, between the antennas, tipped a little
+  const hat = christmasHat(scene, { r: HAT.r, h: HAT.h, bend: 0.75, material: (col, x = {}) => mat(col, { roughness: 0.8, rim: true, ...x }) });
+  hat.group.position.set(top.x + HAT.dx, top.y - HAT.sink, top.z + HAT.dz);
   hat.group.rotation.set(HAT.rx, HAT.ry, HAT.rz);
   head.attach(hat.group);
   hat.group.visible = !params.has("noHat");
@@ -506,16 +614,15 @@ async function reachy() {
   setJoint(model, "right_antenna", POSE.antR);
   root.updateMatrixWorld(true);
   const hc = ownBox(head).getCenter(new THREE.Vector3());
-  const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
+  const side = new THREE.Vector3(1, 0, 0).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
   rotateAbout(head, hc, new THREE.Vector3(1, 0, 0).applyQuaternion(root.quaternion), POSE.nod);
-  rotateAbout(head, hc, fwd.set(0, 0, 1).applyQuaternion(root.quaternion), POSE.tilt);
-  info.headAfter = ownBox(head).getCenter(new THREE.Vector3()).toArray();
+  rotateAbout(head, hc, new THREE.Vector3(0, 0, 1).applyQuaternion(root.quaternion), POSE.tilt);
+  info.side = side.toArray();
 }
-const num = (k, d) => (params.has(k) ? Number(params.get(k)) : d);
-const SCARF_Y = params.has("scarfY") ? Number(params.get("scarfY")) : null;
-const SCARF_R = num("scarfR", 0.069);
-const HAT = { r: num("hatR", 0.031), h: num("hatH", 0.078), sink: num("hatSink", 0.046), dx: 0, dz: num("hatDz", -0.006), rx: num("hatRx", -0.28), ry: 0, rz: num("hatRz", 0.3) };
-const POSE = { body: num("body", 1.1), yaw: num("yaw", -0.2), antL: num("antL", -0.3), antR: num("antR", 0.3), nod: num("nod", -0.06), tilt: num("tilt", 0.12) };
+const REACHY_AT = [num("rx", -0.3), 0, num("rz", 0.1)];
+const HAT = { r: num("hatR", 0.03), h: num("hatH", 0.075), sink: num("hatSink", 0.005), dx: num("hatDx", 0), dz: num("hatDz", 0.012), rx: num("hatRx", -0.12), ry: 0, rz: num("hatRz", 0.12) };
+const POSE = { body: num("body", 1.1), yaw: num("yaw", -0.2), antL: num("antL", -0.2), antR: num("antR", 0.2), nod: num("nod", -0.05), tilt: num("tilt", 0.08) };
+
 
 // ---- light and render -------------------------------------------------------------------------
 scene.add(new THREE.HemisphereLight("#5a6a9a", "#3a2416", 0.35));

@@ -1,5 +1,5 @@
 // Stills of every scene of the factory, for the art direction (1920x1080 PNG, muted, virtual
-// clock): node capture/stills.mjs [name ...] [--out dir] [--seq ms]
+// clock): node capture/stills.mjs [name ...] [--out dir] [--seq ms] [--lang en|fr]
 //
 // Start the game first, from the repository root: ROBOT=mock PORT=4344 node server/index.js
 // Each still is a fresh page: the factory is put in a state on the virtual clock, then one frame
@@ -17,7 +17,10 @@ const outAt = args.indexOf("--out");
 const out = outAt >= 0 ? resolve(args[outAt + 1]) : `${root}probe/stills`;
 const seqAt = args.indexOf("--seq"); // --seq <ms>: frames every <ms> from the entry's { from } to its end
 const every = seqAt >= 0 ? Number(args[seqAt + 1]) : 0;
-const names = args.filter((a, i) => !a.startsWith("--") && (outAt < 0 || i !== outAt + 1) && (seqAt < 0 || i !== seqAt + 1));
+const langAt = args.indexOf("--lang"); // the game's texts, from content/<lang>/ (French by default)
+const lang = langAt >= 0 ? args[langAt + 1] : null;
+if (lang && !/^[a-z]{2}$/.test(lang)) throw new Error("--lang takes a language of content/, like en or fr");
+const names = args.filter((a, i) => !a.startsWith("--") && ![outAt, seqAt, langAt].some((at) => at >= 0 && i === at + 1));
 mkdirSync(out, { recursive: true });
 
 const F = "SHOT.F";
@@ -166,6 +169,7 @@ try {
   for (const [name, steps, ms, opt] of todo) {
     await page.goto(URL_);
     for (let i = 0; i < 100 && !(await page.eval("!!window.factory")); i++) await sleep(100);
+    if (lang) await page.eval(`window.__PROMO_LANG = "${lang}"`);
     await page.eval(BOOT);
     for (let i = 0; i < 100 && !(await page.eval("!!window.SHOT")); i++) await sleep(100);
     await sleep(800); // the models (GLB) load on the real clock
