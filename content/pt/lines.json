@@ -16,10 +16,10 @@
     "Olá a todos. Sou o chefe da oficina. Sim, o famoso."
   ],
   "menu": [
-    "Escolham uma oficina. Carreguem no número, eu trato do resto.",
-    "Aqui estão as oficinas. Um número, e lá vamos nós.",
-    "Escolham uma oficina no ecrã. O um é a história toda.",
-    "Cada oficina tem número. O um é a grande visita, guiada por mim."
+    "Escolham a história, ou um episódio. Eu trato do resto.",
+    "Aqui estão a história e os episódios. Uma escolha, e lá vamos nós.",
+    "A história começa no princípio. Um episódio começa onde quiserem.",
+    "Cada episódio segue sozinho até ao fim, guiado por mim."
   ],
   "idle": [
     "As chaminés fumegam devagarinho. A fábrica espera os presentes.",
@@ -37,10 +37,10 @@
   ],
   "turn": [
     "Duende número {numero}, é a tua vez.",
-    "É a vez do duende número {numero}.",
-    "Duende número {numero}, é o teu momento. Aplaudo-te, à minha maneira.",
+    "Agora, o duende número {numero}.",
+    "Duende número {numero}, agora és tu.",
     "Duende número {numero}, a fábrica conta contigo.",
-    "Agora és tu, duende número {numero}. O Micro Duck está a ver, para aprender.",
+    "É a tua vez, duende número {numero}.",
     "Duende número {numero}, é hora de jogar."
   ],
   "bye": [
@@ -50,10 +50,10 @@
     "Boa noite de Natal, queridos duendes. Eu ainda tenho papelada para tratar."
   ],
   "arrival": [
-    "Aqui estamos, diante da fábrica, na noite de Natal. Vejam as janelas a brilhar.",
-    "É noite de Natal. Esta é a minha fábrica. Bem, quase minha.",
-    "Bem-vindos, é noite de Natal. O pequenino que escorrega é o Micro Duck.",
-    "A fábrica brilha. Lá vai o Micro Duck a escorregar, como sempre."
+    "Eis a minha fábrica na noite de Natal. Vejam as janelas a brilhar.",
+    "Noite de Natal. Esta é a minha fábrica. Bem, quase minha.",
+    "Noite de Natal na fábrica. E lá vem o Micro Duck a escorregar.",
+    "A fábrica brilha. Lá vem o Micro Duck a escorregar, como sempre."
   ],
   "duck_slide": [
     "O Micro Duck trava com o bico. É a técnica dele.",
@@ -62,26 +62,25 @@
     "O Micro Duck, o meu aprendiz. Registo: incidente número um."
   ],
   "door_ask": [
-    "A porta está fechada. Carreguem em Go para a abrir.",
-    "Para entrar, carreguem em Go. A porta adora esse botão.",
-    "Um toque no Go, e a grande porta abre-se. Está à vossa espera."
+    "Carreguem em Go para abrir a porta.",
+    "Para entrar, carreguem em Go.",
+    "Um toque no Go, e a porta abre-se."
   ],
   "door_open": [
-    "Oh, vejam esta luz. Bem-vindos à minha fábrica.",
-    "A porta abriu. Cheira a chocolate quente e a purpurina.",
-    "Entrem, entrem. Que quentinho. Fui eu que liguei o aquecimento.",
-    "Pronto. Uma porta que abre a horas. Como o seu chefe."
+    "Oh, vejam esta luz. Bem-vindos.",
+    "Aberta. Cheira a chocolate quente e a purpurina.",
+    "Entrem, está quentinho.",
+    "Uma porta a horas. Como o seu chefe."
   ],
   "mail_intro": [
-    "A Dona Carimbo esconde a carta dourada num saco. Sigam-na com os olhos.",
-    "A carta dourada cai num saco. Os sacos dançam. Encontrem-na.",
-    "Sigam o saco da carta dourada. Seis braços a baralhar, é quase batota.",
-    "A Dona Carimbo brinca às escondidas com a carta dourada. Sigam o saco certo."
+    "Sigam o saco da carta dourada.",
+    "A carta dourada esconde-se. Sigam o saco.",
+    "Olhos no saco da carta."
   ],
   "mail_watch": [
-    "Olhem bem. A carta dourada cai num saco. Plof.",
-    "Olhos bem abertos. Sigam o saco da carta.",
-    "Atenção, a carta mergulha num saco. Não o percam de vista."
+    "Plof. A carta está num saco.",
+    "Olhem. Plof, num saco.",
+    "Hop, num saco."
   ],
   "mail_faster": [
     "A Dona Carimbo acelera. Os seis braços divertem-se.",
@@ -90,17 +89,17 @@
     "Mais uma troca. A Dona Carimbo está a exibir-se."
   ],
   "mail_find": [
-    "Os sacos param. Mostrem o saco da carta.",
-    "Alto. Escolham o saco da carta dourada.",
-    "Está tudo quieto. Até eu. Encontrem o saco da carta."
+    "Mostrem o saco da carta.",
+    "Alto. Mostrem o saco certo.",
+    "Apontem o saco certo."
   ],
   "mail_good": [
-    "Encontrada. A carta dourada voa para o tapete.",
-    "Bravo, era este saco. A Dona Carimbo nem quer acreditar.",
-    "Bem visto. A Dona Carimbo aplaude com seis mãos. Eu, com zero.",
-    "Aqui está ela. Olhos de duende, a sério. Muito melhores do que os meus.",
-    "Mesmo o saco certo. A carta faz uma vénia.",
-    "Encontrada. A Dona Carimbo carimba de alegria. Até carimbou a parede."
+    "Bravo!",
+    "Bem visto!",
+    "Encontrada!",
+    "Mesmo esse saco!",
+    "Que olhos!",
+    "Hurra!"
   ],
   "mail_bad": [
     "Oh, uma meia. Não tem nada que fazer ali. A carta está noutro saco.",
@@ -129,50 +128,38 @@
     "A Dona Carimbo quase carimbou o Micro Duck. Ele sai todo contente."
   ],
   "machine_intro": [
-    "Este é o Parafuso, o meu engenheiro preferido. Cabeça, corpo, pés, depois Go.",
-    "A máquina do Parafuso inventa brinquedos. Uma cabeça, um corpo, uns pés.",
-    "Com o Parafuso, vocês inventam o brinquedo. Três peças, depois Go na alavanca.",
-    "O Parafuso tem vinte e sete brinquedos na máquina. Escolham as peças, depois Go."
+    "A máquina do Parafuso perdeu três engrenagens. Vamos pô-las no lugar.",
+    "O Parafuso espirrou. Três engrenagens saltaram da máquina.",
+    "Para fazer um brinquedo, a máquina tem de rodar. Faltam três engrenagens.",
+    "Três buracos na máquina. Encontrem a engrenagem certa para cada um."
   ],
-  "machine_order": [
-    "Esta carta pede {piece}. O resto são vocês que inventam.",
-    "Uma criança pediu {piece}. Para o resto, confia em vocês.",
-    "Encomenda do dia: {piece}. O resto é surpresa.",
-    "A carta diz: {piece}. Inventem o resto todo.",
-    "O Parafuso lê a carta: {piece}. O resto é convosco."
+  "machine_gear": [
+    "O buraco que brilha espera. A pequena, a média ou a grande.",
+    "Olhem para o buraco que brilha. Escolham a engrenagem do tamanho certo.",
+    "Encontrem a engrenagem que cabe no buraco que brilha."
   ],
-  "machine_free": [
-    "Desta vez não há encomenda. Inventem o brinquedo que quiserem.",
-    "Carta em branco. O Pai Natal esqueceu-se de escrever. Inventem o que vos apetecer.",
-    "Nenhuma encomenda. A máquina espera pelas vossas ideias."
+  "machine_gear_big": [
+    "Grande demais. Essa é para a roda do trenó.",
+    "Bonk. Grande demais para este buraco. Rola, rola, rola.",
+    "Grande demais. Guardo-a para o relógio do Pai Natal."
   ],
-  "machine_head": [
-    "Primeiro, uma cabeça.",
-    "Escolham uma cabeça.",
-    "Uma cabeça para começar. Muito importante, uma cabeça."
-  ],
-  "machine_body": [
-    "Agora, o corpo.",
-    "Escolham um corpo.",
-    "E aqui estão os corpos."
-  ],
-  "machine_feet": [
-    "E para acabar, os pés.",
-    "Escolham uns pés. Eu não tenho.",
-    "Agora, os pés."
+  "machine_gear_small": [
+    "Pequena demais. Dança lá dentro como uma ervilha.",
+    "Ding, pequena demais. Vai para o relógio de um duende.",
+    "Pequena demais. Essa é para a máquina do Micro Duck."
   ],
   "machine_good": [
-    "Clac, a peça encaixou.",
-    "Roda e ronrona. Boa escolha, eu não faria melhor.",
-    "Perfeito. O Parafuso levanta a chave de fendas.",
-    "A máquina diz nham. Gostou desta peça.",
-    "Boa. Mais um bocadinho de magia.",
-    "Ding. O Parafuso está todo orgulhoso. Eu também, mas disfarço melhor."
+    "Clac, está no lugar. Roda.",
+    "Perfeito. A máquina já ronrona.",
+    "Mesmo do tamanho certo. O Parafuso levanta a chave de fendas.",
+    "Ding. Roda. Eu não teria feito melhor.",
+    "Bem visto. Mais um bocadinho de magia.",
+    "Encaixa. O Parafuso está todo orgulhoso. Eu também, mas disfarço melhor."
   ],
   "machine_go": [
-    "Está tudo pronto. Go, para puxar a grande alavanca.",
-    "As três peças estão lá dentro. Carreguem em Go.",
-    "O Parafuso cruza os dedos. Eu cruzo as antenas. Go para a alavanca."
+    "Todas as engrenagens estão no lugar. Go, para ligar a máquina.",
+    "Tudo roda certinho. Carreguem em Go.",
+    "O Parafuso cruza os dedos. Eu, as antenas. Go para ligar."
   ],
   "machine_toy": [
     "E aqui está {jouet}. O Parafuso chora de alegria.",
@@ -181,204 +168,183 @@
     "Puf, aqui está {jouet}. Ninguém se tinha lembrado.",
     "Aqui está {jouet}. O Parafuso desenha-o no caderno."
   ],
-  "machine_wish_yes": [
-    "Aqui está {jouet}, como na carta.",
-    "Tcharam, {jouet}. Encomenda perfeita. Assino com a antena.",
-    "Aqui vem {jouet}. Uma criança vai saltar de alegria.",
-    "Encomenda conseguida: {jouet}. O Parafuso está todo orgulhoso."
-  ],
-  "machine_wish_surprise": [
-    "Oh, {jouet}. Não estava previsto, mas é ainda melhor.",
-    "Surpresa, {jouet}. A carta vai adorar.",
-    "Aqui está {jouet}. Melhor que a encomenda, acho eu.",
-    "Olhem, {jouet}. O Parafuso nem acredita, é genial."
-  ],
-  "duck_lever": [
-    "Oh não, o Micro Duck puxou a alavanca sozinho.",
-    "Micro Duck, espera. Tarde demais, já puxou a alavanca.",
-    "O Micro Duck queria ajudar. Registo: incidente da alavanca.",
-    "Quá quá, crac. O Micro Duck carregou na alavanca."
-  ],
-  "machine_funny": [
-    "Olhem, {jouet}. Não estava previsto, mas é genial.",
-    "Oh, {jouet}. Uma criança vai adorar este presente surpresa.",
-    "Olha, {jouet}. Foi de propósito, diz o Micro Duck.",
-    "Ah, {jouet}. O presente mais engraçado do ano.",
-    "Aqui está {jouet}. O Parafuso anota isto no caderno."
+  "duck_gear": [
+    "O Micro Duck espera que o buraco brilhe. Depois traz a engrenagem.",
+    "O Micro Duck esperou o momento certo. Entrega perfeita, zero incidentes.",
+    "Olhem, o Micro Duck leva a engrenagem na cabeça. Esperou a sua vez."
   ],
   "machine_done": [
-    "Bravo, todas as encomendas estão prontas. A máquina faz uma sestinha.",
-    "Já não há encomendas. O Parafuso guarda a chave de fendas a assobiar.",
-    "Que trabalho. As prateleiras estão a abarrotar. Vou precisar de outra fábrica.",
+    "Viva, a máquina trabalha como um relógio. O Parafuso arruma a ferramenta.",
+    "Arranjada e contente. A máquina faz uma soneca.",
+    "Que trabalho. Escrevo no meu caderno: reparação perfeita.",
     "A máquina solta uma nuvenzinha em forma de coração. Está contente."
   ],
   "wrap_intro": [
-    "O Micro Duck corre na roda, saem três embrulhos. Encontrem o esquisito.",
-    "Aqui procuramos o intruso. Um embrulho em cada três está mal feito.",
-    "Os pinguins embrulham muito depressa. Depressa demais: um embrulho esconde sempre uma surpresa."
+    "Um embrulho está mal feito. Encontrem-no: esquerda, meio ou direita.",
+    "Três embrulhos. Um esconde uma surpresa. Mostrem-me qual.",
+    "Encontrem o embrulho esquisito. Esquerda, meio ou direita."
   ],
   "wrap_run": [
-    "Corre, Micro Duck. A roda desenrola o papel.",
-    "Para a pista, Micro Duck. Os pinguins esperam pelo papel.",
-    "O Micro Duck faz girar a roda. Os pinguins embrulham a toda a velocidade.",
-    "E gira, e gira. O Micro Duck corre, o papel voa."
+    "Corre, Micro Duck.",
+    "Outra vez, Micro Duck.",
+    "E gira, e gira.",
+    "Papel, por favor, Micro Duck."
   ],
   "wrap_which": [
-    "Um embrulho é esquisito. Digam: à esquerda, no meio, à direita.",
-    "Olhem bem para os três embrulhos. Digam-me o lugar do esquisito.",
-    "Procurem o intruso. Está à esquerda, no meio ou à direita.",
-    "Alguém se esconde ali. Digam: o embrulho da esquerda, do meio, da direita."
+    "Encontrem o intruso.",
+    "Procurem o embrulho esquisito.",
+    "Um é esquisito. Olhos abertos, duendes.",
+    "Esquerda, meio ou direita: o esquisito."
   ],
   "wrap_perfect": [
-    "Esse está perfeito. Os pinguins batem palmas. Olhem para os outros.",
-    "Um embrulho sem defeito. Bravo, pinguins. O intruso continua escondido.",
-    "Esse embrulho está impecável, vai para o carrinho. Procuremos outra vez.",
-    "Que embrulho bonito, nada a dizer. O esquisito mexe-se mais um bocadinho.",
-    "Perfeito, esse. Os pinguins estão muito orgulhosos. O malandro está noutro lado."
+    "Esse está perfeito. Olhem outra vez.",
+    "Um embrulho perfeito. O intruso está noutro lado.",
+    "Impecável, para o carrinho. Outro.",
+    "Perfeito, esse. Os pinguins batem palmas.",
+    "Que embrulho bonito. O malandro está noutro lado."
   ],
   "wrap_hint": [
-    "Olhem bem. Um embrulho mexe-se sozinho.",
-    "Uma pista: o embrulho esquisito mexe-se cada vez mais.",
-    "Não tenham pressa. Há qualquer coisa a sair de um embrulho.",
-    "Olhos abertos. Um embrulho já não consegue ficar quieto."
+    "Um embrulho mexe-se sozinho. Digam esquerda, meio ou direita.",
+    "Olhem bem: há qualquer coisa a sair de um embrulho.",
+    "Não tenham pressa. Um embrulho não consegue ficar quieto.",
+    "O embrulho esquisito mexe-se. Mostrem-me o lugar dele."
   ],
   "wrap_odd_penguin": [
-    "Um pinguim pequenino. Os pinguins embrulharam o primo.",
-    "Era um bebé pinguim. Batia as asas dentro do papel.",
-    "Um pinguim no embrulho. Queria viajar de trenó."
+    "Um bebé pinguim. Embrulharam o primo.",
+    "Bem visto. Um pinguim que queria andar de trenó.",
+    "Um pinguim pequenino, a bater as asas no papel."
   ],
   "wrap_odd_reindeer": [
     "Uma rena pequenina. O nariz vermelho brilhava através do papel.",
-    "Era uma rena. As hastes furaram o papel.",
+    "Bem visto. As hastes saíam do papel.",
     "Uma rena embrulhada. A Cometa vai procurá-la por todo o lado."
   ],
   "wrap_odd_snowman": [
     "Um boneco de neve. Depressa, lá para fora, antes que derreta.",
-    "Era um boneco de neve. A cenoura saía do papel.",
-    "Um boneco de neve de presente. Molhava o trenó todo."
+    "Bem visto. O nariz de cenoura saía.",
+    "Um boneco de neve de presente. Molhava o trenó."
   ],
   "wrap_odd_teapot": [
-    "O bule. Os pinguins embrulharam o meu bule.",
-    "Era o bule. Deitava fumo dentro do embrulho.",
-    "O bule da oficina. Apitava para o tirarem dali."
+    "O meu bule. Os pinguins embrulharam o meu bule.",
+    "Bem visto. O bule, a deitar fumo lá dentro.",
+    "O bule. Apitou até o tirarmos."
   ],
   "wrap_odd_teddy": [
-    "Um urso com rodas. As orelhas saíam do embrulho.",
-    "Era um urso. Abanava as orelhas para dizer olá.",
-    "Um urso redondinho. Ainda rolava quando o embrulharam."
+    "Um urso com rodas. As orelhas saíam.",
+    "Bem visto. Um urso a abanar as orelhas, olá.",
+    "Um ursinho, ainda a rolar."
   ],
   "wrap_odd_spring": [
-    "Um coelho de mola. Por isso é que o embrulho saltava.",
-    "Era um coelho de mola. Não há maneira de ficar quieto.",
-    "Boing. Um coelho de mola. O embrulho saltitava sozinho."
+    "Um coelho de mola. Por isso é que saltava.",
+    "Bem visto. Um coelho de mola, nunca quieto.",
+    "Boing. Um coelho de mola."
   ],
   "wrap_odd_cat": [
-    "O gato da fábrica. Dormia dentro da caixa.",
-    "Era o gato. A cauda saía, toda preta.",
-    "Um gato embrulhado. Faz sempre a sesta no sítio errado."
+    "O gato da fábrica, a dormir na caixa.",
+    "Bem visto. A cauda preta saía.",
+    "Um gato embrulhado. Dorme em qualquer lado."
   ],
   "wrap_odd_elf": [
-    "Um duende. Jogava às escondidas dentro da caixa.",
-    "Era um duende. Viam-se os olhos por um buraquinho.",
-    "Um duende embrulhado. Ganhou às escondidas, bravo."
+    "Um duende, a jogar às escondidas.",
+    "Bem visto. Os olhos espreitavam por um buraquinho.",
+    "Um duende embrulhado. Campeão das escondidas."
   ],
   "wrap_odd_flippers": [
-    "Um dragão com barbatanas. As barbatanas saíam por baixo do embrulho.",
-    "Era um dragão com barbatanas. Queria ir-se embora a pé.",
-    "Um dragão com barbatanas. O embrulho tinha pés, bem visto."
+    "Um dragão com barbatanas. As barbatanas saíam.",
+    "Bem visto. Um dragão que queria andar.",
+    "Um dragão com barbatanas. O embrulho tinha pés."
   ],
   "duck_wheel_loop": [
-    "O Micro Duck corre depressa demais. A roda leva-o por cima.",
-    "Ai, ai. O Micro Duck dá a volta inteira à roda.",
-    "O Micro Duck deu duas voltas completas. Registo: incidente da roda.",
-    "Depressa demais, Micro Duck. A roda atirou-o como uma panqueca."
+    "Depressa demais, Micro Duck. Por cima.",
+    "Ai, ai. O Micro Duck dá a volta à roda.",
+    "Duas voltas. Registo: incidente da roda.",
+    "A roda atirou-o como uma panqueca."
   ],
   "duck_wheel_mummy": [
-    "O papel enrola-se no Micro Duck. Uma múmia de Natal.",
-    "O Micro Duck está embrulhado da cabeça às patas. Muito elegante.",
-    "Ups, o papel rodou ao contrário. Bom dia, múmia.",
-    "O Micro Duck em papel de embrulho. Só falta o laço."
+    "O papel enrola o Micro Duck. Uma múmia de Natal.",
+    "O Micro Duck, embrulhado da cabeça às patas. Muito elegante.",
+    "Ups, ao contrário. Bom dia, múmia.",
+    "O Micro Duck em papel. Só falta o laço."
   ],
   "duck_wheel_away": [
-    "A roda vai-se embora. Micro Duck, volta, é por aqui.",
-    "Oh não, a roda fugiu com o Micro Duck lá dentro.",
-    "O Micro Duck foi passear com a roda. Volta com um presente.",
-    "A roda saiu do seu posto. O Micro Duck também, claro."
+    "A roda foge com o Micro Duck.",
+    "Micro Duck, volta. É por aqui.",
+    "Um passeio de roda. Volta com um presente.",
+    "A roda saiu do posto. O Micro Duck também."
   ],
   "wrap_done": [
-    "Todos os embrulhos estão verificados. Nem um passageiro escondido.",
-    "Bravo, duendes. Que olhos. Os pinguins fazem-vos a sua melhor vénia.",
-    "Embrulho terminado. O carrinho está cheio de embrulhos perfeitos."
+    "Todos os embrulhos verificados. Que bons olhos, duendes.",
+    "Viva. Os pinguins fazem-vos uma vénia.",
+    "Embrulho terminado. O carrinho está cheio."
   ],
   "sleigh_intro": [
-    "Esta é a Cometa, chefe de carga. Cada presente tem o seu lugar.",
-    "Vamos arrumar o trenó. Digam onde fica cada presente, bem apertadinho.",
-    "A Cometa tem diploma em trenós arrumados. Vocês escolhem os lugares.",
-    "Presentes de todas as formas, um só trenó. Cada um precisa do seu lugar."
+    "O trenó da Cometa. Cada presente precisa de um lugar.",
+    "Agora arrumamos o trenó, com a Cometa.",
+    "A Cometa carrega o trenó. Vocês escolhem os lugares."
   ],
   "sleigh_where": [
-    "Digam onde fica este presente: esquerda, meio ou direita.",
-    "Este presente espera pelo seu lugar. Esquerda, meio ou direita.",
-    "Coração à esquerda, pinheiro ao meio, estrela à direita. Vocês escolhem.",
-    "Sem vocês ele não cai. Esquerda, meio ou direita, vocês decidem.",
-    "Olhem para os lugares a brilhar. Digam o que querem."
+    "Esquerda, meio ou direita. Vocês escolhem.",
+    "Digam um lugar: esquerda, meio ou direita.",
+    "Coração, pinheiro ou estrela. Vocês escolhem.",
+    "Escolham o lugar: esquerda, meio ou direita.",
+    "Olhem para os lugares a brilhar. Escolham um."
   ],
   "sleigh_side": [
-    "Este é largo. Digam esquerda ou direita.",
-    "Um presente grande. Fica encostado ao lado: esquerda ou direita.",
-    "Largo demais para o meio. Coração à esquerda, ou estrela à direita.",
-    "Esse ocupa dois lugares. À esquerda, ou à direita.",
-    "Um largo. A Cometa prefere encostá-lo a um lado: esquerda ou direita."
+    "Este é largo. Esquerda ou direita.",
+    "Um grande. Esquerda ou direita.",
+    "Largo demais para o meio. Esquerda ou direita.",
+    "Ocupa dois lugares. Esquerda ou direita.",
+    "Um largo, encostado a um lado. Esquerda ou direita."
   ],
   "sleigh_go": [
-    "O presente está mesmo por cima. Carreguem em Go para o largar.",
-    "Mudem de lugar se quiserem. Depois Go, e ele cai.",
-    "A grua espera. Carreguem em Go quando gostarem do lugar."
+    "Carreguem em Go para o largar.",
+    "Mudem de lugar, ou carreguem em Go.",
+    "Go, e lá vai ele."
   ],
   "sleigh_fit": [
-    "Mesmo no seu lugar. A Cometa bate com o casco.",
-    "Bem encaixado. Estou impressionado, e sou difícil de impressionar.",
+    "Mesmo no seu lugar.",
+    "Bem encaixado.",
     "Cabe à justa. Que olho de duende.",
-    "Pronto. Nenhum presente fica de fora. A Cometa guarda a régua.",
+    "Pronto. A Cometa guarda a régua.",
     "Pumba, quentinho entre os vizinhos."
   ],
   "sleigh_row": [
-    "Uma fila cheia. A Cometa aperta a cinta e marca na lista, duas vezes.",
-    "Fila completa. O guizo toca, a cinta fecha.",
-    "Uma fila inteira, bem apertada. A Cometa respira um pouco melhor.",
-    "Clique, a cinta. Esta fila não se mexe até às chaminés.",
-    "Mais uma fila. A Cometa conta: uma, uma. Conta sempre duas vezes."
+    "Uma fila cheia. A Cometa aperta a cinta.",
+    "Fila completa. Clique, a cinta.",
+    "Uma fila inteira, bem apertada.",
+    "Clique. Esta fila não se mexe.",
+    "Mais uma fila. A Cometa conta-a duas vezes."
   ],
   "sleigh_hole_elf": [
-    "Um buraquinho debaixo do presente. Um duende entra com um embrulho minúsculo.",
-    "Sobra um lugar vazio. Um duende fica com ele, feliz por viajar.",
-    "Um buraco. Perfeito, diz um duende, e arruma lá um presente pequenino."
+    "Um buraquinho. Um duende enfia-se lá.",
+    "Um lugar vazio. Um duende fica com ele.",
+    "Um buraco. Perfeito, diz um duende, e salta lá para dentro."
   ],
   "sleigh_hole_penguin": [
-    "Um lugarzinho livre. Um pinguim instala-se. Adora viagens.",
-    "Um buraco. Um pinguim salta lá para dentro com o seu embrulhinho.",
-    "Lugar vazio encontrado. Um pinguim tapa-o, todo orgulhoso."
+    "Um buraquinho. Um pinguim instala-se.",
+    "Um buraco. Um pinguim salta lá para dentro.",
+    "Lugar vazio. Um pinguim preenche-o, todo orgulhoso."
   ],
   "sleigh_aside": [
-    "Este já não cabe. Vai na próxima viagem, em primeira classe.",
-    "Já não há lugar para ele. A Cometa guarda-o para a segunda volta.",
-    "Grande demais para o que sobra. Espera pelo próximo trenó."
+    "Este já não cabe. Vai na próxima viagem.",
+    "Já não há lugar. A Cometa guarda-o para depois.",
+    "Agora é grande demais. Espera pelo próximo trenó."
   ],
   "duck_parcel": [
-    "A grua levanta o Micro Duck. A Cometa procura pato na lista, duas vezes.",
-    "Este presente faz quá quá. O Micro Duck queria viajar com a carga.",
-    "O Micro Duck pendurado na grua. Fica registado: incidente grua.",
-    "O Micro Duck arrumou-se sozinho com os presentes. Quase discreto."
+    "A grua levanta o Micro Duck. A Cometa vê a lista, duas vezes.",
+    "Este presente faz quá. O Micro Duck quer viajar.",
+    "O Micro Duck na grua. Incidente grua, registado.",
+    "O Micro Duck embrulhou-se sozinho. Quase discreto."
   ],
   "sleigh_perfect": [
-    "Nem um buraco. A carga perfeita. A Cometa fica sem palavras, duas vezes.",
-    "Uma carga perfeita, ao milímetro. Nem eu fazia melhor.",
-    "Cabe tudo, sem um buraco. Uma estrela de ouro para os meus duendes."
+    "Nem um buraco. A carga perfeita.",
+    "Uma carga perfeita. Nem eu fazia melhor.",
+    "Cabe tudo. Uma estrela de ouro para os meus duendes."
   ],
   "sleigh_done": [
-    "O trenó está cheio e bem apertado. A Cometa pisca-vos o olho.",
-    "Está tudo carregado. As renas estão atreladas. Já fizeram os alongamentos.",
-    "Bravo, duendes. Um trenó tão bem arrumado é raro. Até para mim."
+    "O trenó está cheio. A Cometa pisca-vos o olho.",
+    "Tudo carregado. As renas estão atreladas.",
+    "Viva, duendes. Uma arrumação perfeita."
   ],
   "flight_intro": [
     "Aqui está o lança-trenós. Puxem o trenó para trás e larguem.",
@@ -470,6 +436,11 @@
     "Todos na fotografia. Bem juntinhos, e a sorrir.",
     "Vá, a fotografia de Natal. Ninguém se mexe. Sobretudo tu, Micro Duck."
   ],
+  "photo_smile": [
+    "Um, dois, três, sorriam.",
+    "Ninguém se mexe. Um, dois, três, sorriam.",
+    "Lá vai. Um, dois, três, sorriam."
+  ],
   "merry_christmas": [
     "Feliz Natal a todos os duendes, e ao mais pequenino, o Micro Duck!",
     "Feliz Natal. A fábrica está em festa. Até eu danço.",
@@ -477,16 +448,16 @@
     "Feliz Natal, duendes! Olhem para o céu."
   ],
   "story_done": [
-    "Graças a vocês, o trenó partiu a horas, e o Micro Duck é duende.",
-    "Cartas, brinquedos, pacotes, trenó, entregas. E um duende novo. Fizeram tudo.",
-    "Graças a vocês, o Natal está pronto, e a horas. O meu registo adora.",
-    "Que noite. O Micro Duck tem o gorro, e dez amigos para a vida."
+    "Graças a vocês, o trenó partiu a horas.",
+    "Cartas, brinquedos, embrulhos, trenó. Fizeram tudo.",
+    "O Natal está pronto, e a horas. Graças a vocês.",
+    "Que noite. O Micro Duck tem o gorro, e dez amigos."
   ],
   "story_eve": [
-    "O trenó parte à meia-noite. O aprendiz Micro Duck ainda não tem gorro.",
-    "O trenó voa à meia-noite. O Micro Duck tem cachecol, gorro ainda não.",
-    "Tudo pronto à meia-noite. O Micro Duck é aprendiz, ainda sem gorro.",
-    "Olhem o relógio: partida à meia-noite. O Micro Duck ainda não tem gorro."
+    "O trenó parte à meia-noite. O Micro Duck ainda não tem gorro.",
+    "Meia-noite, o trenó voa. O aprendiz Micro Duck ainda não tem gorro.",
+    "Partimos à meia-noite. O Micro Duck é aprendiz: ainda sem gorro.",
+    "Olhem o relógio: meia-noite. O Micro Duck ainda não tem gorro."
   ],
   "story_letter": [
     "Uma carta no bico dele, com carimbo de pata de pato. Mistério, fica comigo.",
@@ -495,16 +466,16 @@
     "O Micro Duck sai com uma carta no bico. Carimbo de pata de pato."
   ],
   "story_stuck": [
-    "Oh, o elástico não estica até ao fim. Falta uma faísca.",
-    "Olha, o elástico para mesmo antes do fim. Falta-lhe uma faisquinha.",
-    "Estão a puxar com tanta força, bravo. Não são vocês: falta uma faísca.",
+    "Oh, o elástico para antes do fim. Falta uma faísca.",
+    "O elástico para mesmo antes do fim. Falta uma faísca.",
+    "Puxam tão bem. Não são vocês: falta uma faísca.",
     "Falta um bocadinho de nada. O elástico faz-se de tímido."
   ],
   "story_spark": [
-    "Quá! O Micro Duck fez saltar a faísca.",
+    "Quá! O Micro Duck fez a faísca.",
     "Um quá mágico. Eu já previa. Não, nada disso.",
-    "O Micro Duck fez quá, e puf, uma faísca. O elástico estica todo.",
-    "Bravo, Micro Duck. A tua faisquinha acordou toda a magia."
+    "Quá, e puf, uma faísca.",
+    "Bravo, Micro Duck. A tua faísca acordou a magia."
   ],
   "story_reveal": [
     "O Pai Natal abre a carta mistério. Assinada Quá: é do Micro Duck.",
@@ -544,9 +515,9 @@
     "Um quá, e dez quás de volta. Um grande abraço de patos, todo desajeitado."
   ],
   "story_goal": [
-    "O meu objetivo desta noite: zero incidentes. Bem, a partir de agora.",
-    "Esta noite quero zero incidentes. O escorregão não conta.",
-    "Objetivo da noite: zero incidentes. Só aponto aquele escorregão."
+    "O meu objetivo esta noite: zero incidentes. A partir de agora.",
+    "Esta noite: zero incidentes. Aquele escorregão não conta.",
+    "Objetivo: zero incidentes. Só aponto aquele escorregão."
   ],
   "story_mail_worry": [
     "A Dona Carimbo perdeu uma carta. Diz ela: procurem nos sacos, zás.",
@@ -574,53 +545,53 @@
     "O Parafuso sossega, em princípio. Um parafuso dourado para o aprendiz que sabe esperar."
   ],
   "story_wrap_worry": [
-    "Os pinguins embrulham depressa demais. Vai tudo, até o bule.",
-    "Os pinguins já não olham para o que embrulham. Dizem sim, não, talvez.",
-    "Aflição nos pinguins: depressa demais, tudo embrulhado. Precisam de bons olhos."
+    "Os pinguins embrulham depressa demais. Até o bule vai.",
+    "Os pinguins embrulham sem olhar. Precisam dos vossos bons olhos.",
+    "Problema: os pinguins embrulham tudo, depressa demais. Precisam de bons olhos."
   ],
   "story_wrap_letter": [
-    "Ups, embrulharam a carta mistério. O Micro Duck verifica os embrulhos, um a um.",
-    "Embrulharam a carta mistério por engano. Um embrulho, depois outro: cá está.",
-    "Os pinguins embrulharam a carta. O Micro Duck procura, um embrulho de cada vez."
+    "Ups, embrulharam a carta. O Micro Duck verifica, um a um.",
+    "Embrulharam a carta mistério. Um embrulho, outro: cá está.",
+    "Os pinguins embrulharam a carta. O Micro Duck procura, um de cada vez."
   ],
   "story_wrap_badge": [
-    "Os pinguins respiram. Um laço para o Micro Duck, que não teve pressa.",
-    "Sim, sim e sim, dizem eles. Um laço para o Micro Duck, tão cuidadoso.",
-    "Acabaram-se os enganos. Um laço para o Micro Duck: uma coisa de cada vez."
+    "Um laço para o Micro Duck, que não teve pressa.",
+    "Sim, sim e sim, dizem os pinguins. Um laço para o Micro Duck.",
+    "Um laço para o Micro Duck: uma coisa de cada vez."
   ],
   "story_sleigh_worry": [
-    "A Cometa tem medo de chegar atrasada. Conta tudo duas vezes, duas vezes.",
-    "A Cometa olha para o relógio. Diz: atrasada, atrasada. Vamos ajudá-la depressa.",
-    "A Cometa preocupa-se com a meia-noite. Repete tudo: depressa, depressa, presentes, presentes."
+    "A Cometa tem medo de chegar atrasada. Conta tudo duas vezes.",
+    "A Cometa olha para o relógio: atrasada, atrasada. Depressa, vamos ajudar.",
+    "A Cometa preocupa-se com a meia-noite. Depressa, depressa, presentes, presentes."
   ],
   "story_sleigh_letter": [
-    "A Cometa pesa a carta. Leve como uma pena, pesada como um grande desejo.",
-    "Na balança, a carta não pesa nada. Depois, pum: um desejo enorme.",
-    "A Cometa pesa a carta mistério, duas vezes. Tão leve, e um desejo enorme."
+    "A Cometa pesa a carta. Leve como uma pena, pesada como um desejo.",
+    "A carta não pesa nada. Depois, pum: um desejo enorme.",
+    "Tão leve, e um desejo tão grande."
   ],
   "story_sleigh_badge": [
-    "A horas, a horas, diz a Cometa. Um guizo para o suave Micro Duck.",
-    "A Cometa respira. O Micro Duck apanhou a carta com jeitinho: um guizo.",
-    "O trenó sai a horas. A Cometa dá um guizo ao delicado Micro Duck."
+    "A horas, a horas. Um guizo para o suave Micro Duck.",
+    "A Cometa respira, duas vezes. Um guizo para o Micro Duck.",
+    "O trenó sai a horas. Um guizo para o Micro Duck."
   ],
   "story_recall_a": [
-    "O Micro Duck abre bem os olhos e vê onde encrava. Espera pelo momento.",
-    "Vejam as insígnias. Olhos abertos, como no correio. Espera, como com o Parafuso.",
-    "O selo brilha: olhos abertos. O parafuso brilha: espera pelo momento certo."
+    "Olhos abertos, como no correio. Esperar, como com o Parafuso.",
+    "O selo: olhos abertos. O parafuso: esperar pelo momento.",
+    "O Micro Duck lembra-se: olhos abertos, depois esperar pelo momento."
   ],
   "story_recall_b": [
-    "Uma coisa de cada vez, como os pinguins. E com jeitinho, como a Cometa.",
-    "O laço brilha: uma coisa de cada vez. O guizo brilha: com muito jeitinho.",
-    "Uma coisa, depois a outra, sem pressa. E muito devagarinho, sem empurrar nada."
+    "Uma coisa de cada vez. E com muito jeitinho.",
+    "O laço: uma coisa de cada vez. O guizo: com jeitinho.",
+    "Sem pressa. E com jeitinho, sem empurrar nada."
   ],
   "story_earned": [
-    "O Pai Natal conta quatro insígnias. O Micro Duck ajudou toda a gente.",
-    "Selo, parafuso, laço, guizo. Esta noite, o Micro Duck ajudou a fábrica inteira.",
-    "O Pai Natal vê as quatro insígnias. O Micro Duck ajudou cada um."
+    "Quatro insígnias. O Micro Duck ajudou toda a gente esta noite.",
+    "Selo, parafuso, laço, guizo. O Micro Duck ajudou a fábrica inteira.",
+    "O Pai Natal vê quatro insígnias. O Micro Duck ajudou cada um."
   ],
   "story_report": [
-    "Relatório: quatro incidentes, um duende, mais dez patos. Vou ficar sem páginas.",
-    "Zero incidentes: falhado. Um duende e mais dez patos: conseguido. Assino.",
+    "Relatório: quatro incidentes, um duende, mais dez patos.",
+    "Zero incidentes: falhado. Um duende, dez patos: conseguido. Assino.",
     "Aponto: mais dez patos. Preciso de um registo maior."
   ]
 }

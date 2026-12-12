@@ -26,7 +26,7 @@ import { createStoryBeats } from "./story-beats.js";
 const CSS_URL = new URL("../styles/factory.css", import.meta.url).href;
 const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
 const INDOOR = new Set(["mail", "machine", "wrap", "sleigh", "flight"]);
-const GAG_SCENE = { slide_in: "outside", fall_in_bag: "mail", letter: "mail", pull_lever: "machine", wheel_loop: "wrap", wheel_mummy: "wrap", wheel_away: "wrap", parcel: "sleigh", ride: "flight", spark: "flight" };
+const GAG_SCENE = { slide_in: "outside", fall_in_bag: "mail", letter: "mail", hand_gear: "machine", wheel_loop: "wrap", wheel_mummy: "wrap", wheel_away: "wrap", parcel: "sleigh", ride: "flight", spark: "flight" };
 const DEFAULT_PICKS = [
   { id: "red", color: "#e5343a", seal: "heart", arrow: "ArrowLeft" },
   { id: "green", color: "#2fa35a", seal: "tree", arrow: "ArrowDown" },
@@ -108,7 +108,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const veil = document.createElement("div");
   veil.className = "f-veil";
   rootEl.append(veil);
-  const box = buildFactoryHouse(world.scene);
+  const box = buildFactoryHouse(world.scene, { T });
   const duck = createDuck();
   // a soft warm spotlight follows Micro Duck: the star of the show
   const duckLight = new THREE.SpotLight("#ffe2b8", 0, 24, 0.36, 0.9, 1.2);
@@ -705,9 +705,9 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     mailShuffle: method("mail", "mailShuffle"),
     mailOpen: method("mail", "mailOpen"),
     mailReveal: method("mail", "mailReveal"),
-    machineOrder: method("machine", "machineOrder"),
-    machineStage: method("machine", "machineStage"),
-    machineFeed: method("machine", "machineFeed"),
+    machineGears: method("machine", "machineGears"),
+    machineOffer: method("machine", "machineOffer"),
+    machineFit: method("machine", "machineFit"),
     machineRun: method("machine", "machineRun"),
     // Micro Duck runs in the wheel: like a gag, the run waits for him to be in the workshop
     wrapRun: safeP((...args) => tasks.run("scene:wrap:wrapRun", async (task) => {

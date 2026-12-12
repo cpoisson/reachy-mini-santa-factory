@@ -1,6 +1,6 @@
 // Game engine of Santa's Toy Factory. No DOM, no network, no timers: everything goes through `io`
-// (see docs/specs/contract.md, route E). The menu, the Story (every scene in order) and the
-// workshops one by one, in a loop until Escape.
+// (see docs/specs/contract.md, route E). The menu: the Story (every scene in order), or an episode
+// (the Story started at one workshop, chaining on to the end).
 
 import { validateContent } from "./validate.js";
 import { createContext, ToMenu, ToTitle } from "./context.js";
@@ -11,7 +11,7 @@ import { playWrap } from "./wrap.js";
 import { playSleigh } from "./sleigh.js";
 import { playFlight } from "./flight.js";
 import { playFinale } from "./finale.js";
-import { startThread, endThread } from "./thread.js";
+import { startThread, endThread, seedThread } from "./thread.js";
 
 export { IDLE_REMINDERS_BEFORE_TITLE } from "./context.js";
 
@@ -50,9 +50,10 @@ export async function runGame(io, content) {
   const ctx = createContext(io, content);
   const { scenes } = content;
   const labels = content.modes ?? {};
-  // Story first, then every scene with a menu entry: keys 1 to 6.
-  const modes = [{ id: "story" }, ...scenes.filter((s) => s.menu).map((s) => ({ id: s.id }))]
-    .map((m, i) => ({ key: String(i + 1), id: m.id, label: labels[m.id]?.label ?? m.id, hint: labels[m.id]?.hint ?? "" }));
+  // Story first, then an episode for every scene with a menu entry. The keys 1 to 6 still answer
+  // (tests, autoplay) but the menu shows no number.
+  const modes = [{ id: "story" }, ...scenes.filter((s) => s.menu).map((s) => ({ id: s.id, episode: true }))]
+    .map((m, i) => ({ key: String(i + 1), id: m.id, episode: !!m.episode, label: labels[m.id]?.label ?? m.id, hint: labels[m.id]?.hint ?? "" }));
   const sceneById = new Map(scenes.map((s) => [s.id, s]));
 
   function showBanner(id) {
@@ -71,18 +72,24 @@ export async function runGame(io, content) {
     const slow = ctx.slow && (voice || ctx.settings.pace === "slow");
     await GAMES[id](ctx, sceneConfig(scene, mode, intro, slow));
   }
-  // The Story: Micro Duck's wish. He starts with no elf hat; the clock runs to midnight.
-  async function story() {
+  // The Story: Micro Duck's wish. He starts with no elf hat; the clock runs to midnight. An episode
+  // is the same Story started at one workshop: what the earlier workshops would have given Micro
+  // Duck (the letter in his beak, their badges) is already on him, and it chains on to the end.
+  async function story(from = null) {
+    const start = from ? Math.max(0, scenes.findIndex((s) => s.id === from)) : 0;
     ctx.fx("duckHat", false);
     startThread(ctx); // no letter and no badge yet
+    if (start > 0) seedThread(ctx, scenes.slice(0, start).map((s) => s.id));
     try {
-      for (const scene of scenes) await playScene(scene.id, "story", true);
+      for (const scene of scenes.slice(start)) await playScene(scene.id, "story", true);
     } finally {
       endThread(ctx);
       ctx.fx("setClock", null); // back to the menu or the title screen: no clock
     }
   }
+
   // One workshop alone, pass after pass, until Escape. Micro Duck wears his hat: no Story beat.
+  // The menu does not offer it any more (an episode chains on); a mode input with `alone` does.
   async function solo(id) {
     ctx.fx("duckHat", true);
     let first = true;
@@ -114,7 +121,7 @@ export async function runGame(io, content) {
         x = { type: "menu" }; // nobody chose a game: back to the title screen too
       }
       ctx.fx("showMenu", null);
-      if (x.type !== "menu") return modes.find((m) => m.key === String(x.key ?? "") || m.id === x.id);
+      if (x.type !== "menu") return { ...modes.find((m) => m.key === String(x.key ?? "") || m.id === x.id), alone: x.alone === true };
       await ctx.guard(io.title());
     }
   }
@@ -125,8 +132,8 @@ export async function runGame(io, content) {
       const mode = await chooseMode();
       ctx.turn.reset();
       try {
-        if (mode.id === "story") await story();
-        else await solo(mode.id);
+        if (mode.alone && mode.id !== "story") await solo(mode.id);
+        else await story(mode.id === "story" ? null : mode.id);
       } catch (e) {
         if (!(e instanceof ToMenu) && !(e instanceof ToTitle)) throw e;
         await ctx.cleanScene();

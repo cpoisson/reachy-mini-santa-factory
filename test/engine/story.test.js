@@ -20,9 +20,24 @@ test("start: welcome, then the menu: Story on 1, the five workshops on 2 to 6", 
   assert.deepEqual(f.cats().slice(0, 3), ["welcome", "menu", "mail_intro"]);
   const menu = f.calls("showMenu")[0][0];
   assert.deepEqual(menu.map((m) => [m.key, m.id]), [["1", "story"], ["2", "mail"], ["3", "machine"], ["4", "wrap"], ["5", "sleigh"], ["6", "flight"]]);
-  assert.deepEqual(menu[1], { key: "2", id: "mail", label: "Label mail", hint: "Hint mail" });
+  assert.deepEqual(menu[0], { key: "1", id: "story", episode: false, label: "Label story", hint: "Hint story" });
+  assert.deepEqual(menu[1], { key: "2", id: "mail", episode: true, label: "Label mail", hint: "Hint mail" });
   assert.deepEqual(f.calls("showMenu")[1], [null]);
   assert.deepEqual(MODE_KEYS, Object.fromEntries(menu.map((m) => [m.id, m.key])));
+});
+
+test("an episode starts the Story at that workshop and chains on to the end", T, async () => {
+  const f = await play({ script: [bot({ menu: "4", episode: true, stopAfter: "bye" })] });
+  const scenes = f.calls("goTo").map(([id]) => id);
+  assert.deepEqual(scenes, ["wrap", "sleigh", "flight", "finale"]);
+  const trays = f.log.filter((e) => e.name === "factory.setStory" && e.args[0]);
+  assert.deepEqual(trays[1].args[0], { letter: true, badges: ["stamp", "bolt"] }); // what the earlier workshops gave him
+  assert.ok(f.cats().includes("story_earned")); // the finale is the Story's
+});
+
+test("the first episode is the whole Story from its first workshop's scene on", T, async () => {
+  const f = await play({ script: [bot({ menu: "2", episode: true, stopAfter: "bye" })] });
+  assert.deepEqual(f.calls("goTo").map(([id]) => id), ["mail", "machine", "wrap", "sleigh", "flight", "finale"]);
 });
 
 test("start after a title screen: no welcome line", T, async () => {
@@ -78,8 +93,8 @@ test("Escape pressed during a speech is not lost", T, async () => {
 });
 
 test("Escape pressed during an animation is not lost either", T, async () => {
-  const f = await play({ script: [MODE("3"), bot(), ABORT], noise: [{ on: "factory.machineOrder", inputs: [MENU] }] });
-  assert.equal(f.calls("machineFeed").length, 0);
+  const f = await play({ script: [MODE("3"), bot(), ABORT], noise: [{ on: "factory.machineGears", inputs: [MENU] }] });
+  assert.equal(f.calls("machineFit").length, 0);
   assert.equal(count(f.cats(), "menu"), 2);
 });
 
@@ -182,22 +197,22 @@ test("several players: a wrong sack does not change the child, nor repeat the li
   assert.equal(t.slice(from, second).filter((x) => x.startsWith("factory.mailOpen")).length, 3);
 });
 
-test("several players: the sleigh, the machine (each slot) and the wrap pass the turn at each item too", T, async () => {
+test("several players: the sleigh, the machine (each gear) and the wrap pass the turn at each item too", T, async () => {
   for (const id of ["machine", "sleigh"]) {
     const f = await play({ script: [bot({ menu: MODE_KEYS[id], stopAfter: `${id}_done` })] }, makeContent({ players: 2 }));
-    // one child for each slot of each toy, and for each present of the sleigh
+    // one child for each gear of the machine, and for each present of the sleigh
     const end = f.log.findIndex((e) => e.name === "say" && e.args[1]?.category === `${id}_done`);
-    const per = id === "machine" ? 3 * 3 : f.log.slice(0, end).filter((e) => e.name === "factory.sleighDrop").length;
-    assert.ok(per >= 4, id);
+    const per = id === "machine" ? 3 : f.log.slice(0, end).filter((e) => e.name === "factory.sleighDrop").length;
+    assert.ok(per >= 3, id);
     // (the next pass has already called its first child when the bot stops)
     const lines = turnLines(f);
     assert.equal(lines.length, per + 1, id);
     assert.ok(lines.every((x, i) => x === (i % 2 === 0 ? "one" : "two")), id);
   }
   const f = await play({ script: [bot({ menu: "1", stopAfter: "wrap_done" })] }, makeContent({ players: 2 }));
-  // mail 3, machine 2 toys of three slots, wrap 3: twelve children in a row
-  assert.ok(turnLines(f).length >= 12);
-  assert.deepEqual(turnLines(f).slice(0, 12), Array.from({ length: 12 }, (_, i) => (i % 2 === 0 ? "one" : "two")));
+  // mail 3, machine 3 gears, wrap 3: nine children in a row
+  assert.ok(turnLines(f).length >= 9);
+  assert.deepEqual(turnLines(f).slice(0, 9), Array.from({ length: 9 }, (_, i) => (i % 2 === 0 ? "one" : "two")));
 });
 
 test("several players: the flight is for everyone, no turn", T, async () => {
@@ -208,7 +223,7 @@ test("several players: the flight is for everyone, no turn", T, async () => {
 test("several players in Story: the turn goes on from one scene to the next", T, async () => {
   const f = await play({ script: [bot({ menu: "1", stopAfter: "bye" })] }, makeContent({ players: 2 }));
   const lines = turnLines(f);
-  assert.ok(lines.length >= 4 + 2 + 3 + 6); // three letters at the mail
+  assert.ok(lines.length >= 3 + 3 + 3 + 3); // three letters, three gears, three rounds, the sleigh
   assert.ok(lines.every((x, i) => x === (i % 2 === 0 ? "one" : "two")));
 });
 

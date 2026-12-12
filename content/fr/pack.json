@@ -35,7 +35,13 @@
     "rocket": ["la fusée", "fusée", "fusées", "réacteur"],
     "flippers": ["les palmes", "palmes", "palme", "nageoires"]
   },
+  "gearWords": {
+    "small": ["le petit", "petit", "petite", "tout petit", "minuscule"],
+    "medium": ["le moyen", "moyen", "moyenne"],
+    "big": ["le grand", "grand", "grande", "gros", "énorme", "géant"]
+  },
   "screen": {
+    "episodes": "Ou choisis un épisode",
     "title": "La Fabrique à jouets du Père Noël",
     "go": "Go",
     "space": "Espace",
@@ -48,7 +54,7 @@
     "player": "Lutin",
     "finale": "Joyeux Noël",
     "midnight": "Minuit",
-    "duckLetter": "Cher Père Noël,\npas de jouet pour moi.\nJe voudrais des copains.\nCoin",
+    "duckLetter": "Cher Père Noël,\npas de jouet pour moi.\nJe voudrais des copains.\nCoin coin",
     "decorHub": "Hub",
     "decorHubBoard": "Livraisons de la nuit",
     "decorSacks": "Lettres",
@@ -58,6 +64,7 @@
     "decorWrap": "Emballage",
     "decorSleigh": "Traîneau",
     "decorFlight": "Piste de décollage",
+    "decorElfOfMonth": "Lutin du mois",
     "shelf1": "Modèle ourson",
     "shelf2": "Modèle fusée",
     "shelf3": "Modèle petit train",

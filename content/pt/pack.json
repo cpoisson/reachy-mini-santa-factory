@@ -91,7 +91,13 @@
     "rocket": ["o foguete", "foguete", "foguetes"],
     "flippers": ["as barbatanas", "barbatanas", "barbatana"]
   },
+  "gearWords": {
+    "small": ["a pequena", "pequena", "pequeno", "pequenina"],
+    "medium": ["a média", "média", "médio", "mediana"],
+    "big": ["a grande", "grande", "grandona", "enorme", "gigante"]
+  },
   "screen": {
+    "episodes": "Ou escolhe um episódio",
     "title": "A Fábrica de Brinquedos do Pai Natal",
     "go": "Go",
     "space": "Espaço",
@@ -104,7 +110,7 @@
     "player": "Duende",
     "finale": "Feliz Natal",
     "midnight": "Meia-noite",
-    "duckLetter": "Querido Pai Natal,\nnão quero nenhum brinquedo.\nEu queria ter amigos.\nQuá",
+    "duckLetter": "Querido Pai Natal,\nnão quero nenhum brinquedo.\nEu queria ter amigos.\nQuá quá",
     "decorHub": "Hub",
     "decorHubBoard": "Entregas da noite",
     "decorSacks": "Cartas",
@@ -114,6 +120,7 @@
     "decorWrap": "Embrulho",
     "decorSleigh": "Trenó",
     "decorFlight": "Pista de descolagem",
+    "decorElfOfMonth": "Duende do mês",
     "shelf1": "Modelo ursinho",
     "shelf2": "Modelo foguete",
     "shelf3": "Modelo comboio",

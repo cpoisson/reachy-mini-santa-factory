@@ -180,10 +180,10 @@ export function pickOf(said, picks = []) {
 }
 
 /**
- * The names a child may say for what is shown on each pick right now (the machine's three parts):
- * `{ [pickId]: [words] }`, or null when nothing nameable is shown. `shown`: `{ [pickId]: partId }`
- * (content/toys.json, e.g. `{ red: "bear", green: "rabbit", yellow: "dragon" }`); `toyWords`: the
- * pack's `{ [partId]: [words] }` (« nounours », « ours », « lapin »…).
+ * The names a child may say for what is shown on each pick right now (the machine's three gears):
+ * `{ [pickId]: [words] }`, or null when nothing nameable is shown. `shown`: `{ [pickId]: id }`
+ * (e.g. `{ red: "big", green: "small", yellow: "medium" }`); `toyWords`: the pack's words by id,
+ * `{ [id]: [words] }` (`gearWords`: « le grand », « grand », « gros »…).
  */
 export function shownNames(shown, toyWords = {}) {
   if (!shown || typeof shown !== 'object') return null;
@@ -231,7 +231,7 @@ export function actionToInput(action, { picks: offered = [], scenes = [], shown 
 // must ask for, in a phrase long enough to pass the robot's voice detector.
 const ASK_GO = ['door_ask', 'machine_go'];
 const ASK_PICK = ['mail_find', 'mail_bad', 'mail_hint'];
-const ASK_SHOWN = ['machine_head', 'machine_body', 'machine_feet'];
+const ASK_SHOWN = ['machine_gear', 'machine_gear_big', 'machine_gear_small'];
 
 const fillVars = (template, vars) => String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (vars[key] != null ? String(vars[key]) : m));
 

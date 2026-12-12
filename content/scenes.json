@@ -4,7 +4,7 @@
     "story": { "letters": 3 }, "solo": { "letters": 3 },
     "swaps": [2, 4], "stepMs": [1000, 700] },
   { "id": "machine", "host": "boulon", "music": "good_king", "menu": true,
-    "story": { "toys": 2 }, "solo": { "toys": 3 }, "wishChance": 0.7, "funnyChance": 0.25 },
+    "story": {}, "solo": {}, "funnyChance": 0.25 },
   { "id": "wrap", "host": "penguins", "music": "o_tannenbaum", "menu": true,
     "story": { "rounds": 3 }, "solo": { "rounds": 5 } },
   { "id": "sleigh", "host": "comete", "music": "we_wish_you", "menu": true,

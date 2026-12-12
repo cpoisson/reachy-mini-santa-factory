@@ -566,17 +566,28 @@ export function buildFinale(env) {
       () => task.tween(1100, (k) => squeeze(crowd ? Math.max(s0, k) : 0), ease.inOut),
       ...ducks.map((f) => () => go(task, f, ...(crowd ? PHOTO[f.id] : [SPOT.x, SPOT.z]), { speed: 8, motion: f.spec.skates ? "skate" : "walk" })),
     );
-    // the pose
+    // the pose: everybody holds it while Reachy counts down; `shot` takes the picture after "smile"
     hosts("hello");
     for (const f of ducks) f.duck.play(f.id === "tiny" || f.id === "dancer" ? "cheer" : "wave");
-    await task.wait(650);
+    posing = ducks;
+  }
+
+  // the picture itself, called right after Reachy's "smile": the fall, the flash, the frame
+  let posing = [];
+  async function shot(task) {
+    const crowd = phase >= 2;
+    dropFrame();
+    task.finally(dropFrame);
+    for (const f of posing) f.duck.play(f.id === "tiny" || f.id === "dancer" ? "cheer" : "wave");
+    posing = [];
     if (crowd) F.clumsy.duck.play("fall"); // just as the picture is taken
     await task.wait(300);
     env.sfx("pop");
     env.sfx("ding");
-    const url = await snapshot();
-    task.check();
+    const picture = snapshot(); // the canvas is read at once; encoding it takes a moment, so the flash does not wait
     flash();
+    const url = await picture;
+    task.check();
     if (url) showFrame(url);
     await task.wait(2300);
     if (frame) frame.style.opacity = "0";
@@ -651,7 +662,7 @@ export function buildFinale(env) {
   }
 
   // ---- the factory's `flock(step)`: one at a time; a new one cuts the one before ------------------------
-  const STEPS = { alone, sack: bringSack, arrive, meet, dance, photo };
+  const STEPS = { alone, sack: bringSack, arrive, meet, dance, photo, shot };
   function step(task, name) {
     const run = STEPS[name];
     if (!run) return null;

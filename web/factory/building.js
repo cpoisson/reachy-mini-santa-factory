@@ -15,6 +15,7 @@ import {
   plasterTexture, brickTexture, planksTexture, interiorWallTexture, warmWindowTexture, nightWindowTexture,
   rugTexture, clockFaceTexture, glowTexture, canvasTexture,
 } from "./textures.js";
+import { buildGarlands, buildBunting, buildBanner, buildElfOfTheMonth } from "./hall-decor.js";
 
 export const HOUSE = { wall: 15, ridge: 29, out: BOX.hw + 0.8, eave: BOX.hw + 1.8, split: -12, front: BOX.front, back: BOX.back };
 export const DOOR = { hw: 3.6, rise: 5.6 };
@@ -98,7 +99,7 @@ function smokeTexture() {
   });
 }
 
-export function buildFactoryHouse(scene) {
+export function buildFactoryHouse(scene, { T = (k, d) => d } = {}) {
   const root = group(scene, { name: "factory-house" });
   const outside = group(root, { name: "house-outside" });
   const inside = group(root, { name: "house-inside" });
@@ -637,6 +638,35 @@ export function buildFactoryHouse(scene) {
   B.flush(outside, { shadow: false, receive: true });
   I.flush(inside, { shadow: false, receive: true });
 
+  // ---- Christmas in the hall: garlands along the walls, bunting across, banners, the Elf of the month ----------
+  const decor = group(inside, { name: "hall-christmas" });
+  const POSTS = [];
+  for (let z = BOX.front - 0.6; z > BOX.back; z -= 8.65) POSTS.push(z);
+  const GY = 8.9, GX = BOX.hw - 0.62;
+  buildGarlands(decor, [
+    { points: [...POSTS, BOX.back + 0.8].map((z) => [-GX, GY, z]), out: [1, 0, 0] },
+    { points: [...POSTS, BOX.back + 0.8].map((z) => [GX, GY, z]), out: [-1, 0, 0] },
+    { points: [-GX, -11.5, -6.9, 6.9, 11.5, GX].map((x) => [x, 12.2, BOX.back + 0.5]), out: [0, 0, 1] },
+    // on the front wall, either side of the door: the mail room sees the left one
+    { points: [-GX, -11.5, -DOOR.hw - 1.2].map((x) => [x, 7.8, BOX.front - depth - 0.45]), out: [0, 0, -1] },
+    { points: [DOOR.hw + 1.2, 11.5, GX].map((x) => [x, 7.8, BOX.front - depth - 0.45]), out: [0, 0, -1] },
+  ], { sag: 0.85 });
+  // two garlands down the hall, hung from the rafters in front of the wrap room (left) and the
+  // machine room (right): they edge the top of the workshop's picture, a hang point over its sign
+  const RUN = (x, zs) => zs.map((z) => [x, 8.3, z]);
+  buildGarlands(decor, [
+    { points: RUN(-6.6, [-4, -11, -18, -25]), out: [1, 0, 0] },
+    { points: RUN(6.6, [9, 1, -7, -15]), out: [-1, 0, 0] },
+  ], { sag: 1.25, ceiling: HOUSE.wall - 0.7 });
+  buildBunting(decor, [0.5, -11.5, -21.5].map((z) => [[-BOX.hw + 0.4, 13.2, z], [BOX.hw - 0.4, 13.2, z], 1.8]));
+  const PX = BOX.hw - 0.56;
+  const BANNERS = [["#c8323c", "star"], ["#2a8a4e", "tree"], ["#2f5fb0", "heart"], ["#c8323c", "tree"], ["#2a8a4e", "star"]];
+  POSTS.slice(1, 5).forEach((z, i) => {
+    buildBanner(decor, [-PX, 13.6, z], Math.PI / 2, ...BANNERS[i % 5]);
+    buildBanner(decor, [PX, 13.6, z], -Math.PI / 2, ...BANNERS[(i + 2) % 5]);
+  });
+  const elfOfMonth = buildElfOfTheMonth(decor, T("decorElfOfMonth", "Lutin du mois"), [-8.15, 6.0, BOX.back + 0.3], 0, { w: 2.0, h: 2.5 });
+
   // ---- the door light and its glow on the snow (the outside scene drives them) ---------------------------------
   // the light pours out of the open door onto the snow (a spot: it does not light the hall)
   const doorLight = new THREE.SpotLight("#ffb860", 0, 34, 0.75, 0.9, 1.3);
@@ -689,5 +719,5 @@ export function buildFactoryHouse(scene) {
     lanterns.forEach((l, i) => (l.children.find((c) => c.isPointLight).intensity = 18 + Math.sin(t * 7 + i * 2) * 0.8 + Math.sin(t * 13 + i) * 0.5));
   }
 
-  return { group: root, outside, inside, leaves, doorLight, doorGlow, carpetGlow, hallLights, setRoof, setClock, update, clockAt: clock.position };
+  return { group: root, outside, inside, elfOfMonth, leaves, doorLight, doorGlow, carpetGlow, hallLights, setRoof, setClock, update, clockAt: clock.position };
 }
