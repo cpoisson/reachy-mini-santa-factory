@@ -165,11 +165,13 @@ export async function playSleigh(ctx, cfg) {
     }
     await ctx.turn.begin();
     await ctx.act("sleighPiece", shape, offered.map(({ pick, col, row }) => ({ pick, col, row })), queue[0] ?? null);
-    // which places: three for a present one column wide, the two sides for a wider one
-    if (placed === 0 || ctx.slow) await ctx.say(SHAPES[shape].length > 1 ? "sleigh_side" : "sleigh_where");
+    // which places: three for a present one column wide, the two sides for a wider one. Said for
+    // the first present only; a silence brings back the one of the present waiting.
+    const ask = SHAPES[shape].length > 1 ? "sleigh_side" : "sleigh_where";
+    if (placed === 0) await ctx.say(ask);
     const allowed = offered.map((o) => o.pick);
     let chosen = null;
-    if (direct) chosen = await ctx.pick(allowed);
+    if (direct) chosen = await ctx.pick(allowed, { stuck: ask });
     else {
       // a pick carries the present above that place; Go, or the same pick again, lets it fall
       let aimed = null;
@@ -177,6 +179,7 @@ export async function playSleigh(ctx, cfg) {
       while (chosen === null) {
         const x = await ctx.awaitInput((i) => (i.type === "pick" && allowed.includes(i.id)) || (i.type === "go" && aimed !== null), {
           prompt: aimed === null ? null : "go",
+          stuck: aimed === null ? ask : "sleigh_go",
           verdict: (i) => (i.type === "pick"
             ? (picks.includes(i.id) ? (allowed.includes(i.id) ? "ok" : "not_now") : "unknown")
             : i.type === "go" && aimed !== null ? "ok" : "not_now"),

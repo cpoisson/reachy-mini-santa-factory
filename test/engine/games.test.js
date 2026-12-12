@@ -13,6 +13,7 @@ test.after(() => assert.deepEqual(unhandled, []));
 const T = { timeout: 5000 };
 const idx = (arr, x, from = 0) => arr.indexOf(x, from);
 const count = (arr, x) => arr.filter((y) => y === x).length;
+const IDLE_MS = makeContent().settings.idleMs; // the real setting: one reminder after this much silence
 const shown = (calls) => calls.filter(([x]) => x !== null && x !== false); // what is put on screen, not the clearing
 const PICKS = ["red", "green", "yellow"];
 const others = (id) => ["red", "green", "yellow"].filter((x) => x !== id);
@@ -124,7 +125,12 @@ test("mail: the letter drops in a sack, the sacks are swapped, the child finds i
   const from = t.findIndex((x) => x.startsWith("factory.mailLetter"));
   assert.deepEqual(t.slice(from, from + 4).map((x) => x.split(":")[0]),
     ["factory.mailLetter", "factory.mailShuffle", "say", "factory.setPicks"]);
-  assert.equal(t[from + 2], "say:mail_find"); // the first letter only, or by voice
+  assert.equal(t[from + 2], "say:mail_find");
+  // the how-to at the first letter only; later letters, one cue at most (mail_faster when the swaps grow)
+  const cats = (await story()).cats();
+  assert.equal(count(cats, "mail_find"), 1);
+  assert.equal(count(cats, "mail_watch"), 1);
+  assert.equal(count(cats, "mail_faster"), 1);
 });
 
 test("mail: followSack follows the sack through every swap", () => {
@@ -210,12 +216,12 @@ test("mail: alone, the duck falls into a bag once, after the last letter of the 
   assert.ok(i < idx(t, "say:mail_done"), "before the party of the first pass");
 });
 
-test("mail: played by voice, the shell game is the same", T, async () => {
+test("mail: played by voice, the shell game is the same, the how-to said once", T, async () => {
   const keys = await solo("mail", { io: { random: seeded(3) } });
   const voiced = await solo("mail", { io: { random: seeded(3) } }, voice());
   const ramp = (f) => before(f, "mailShuffle", "mail_done").map(([swaps, ms]) => [swaps.length, ms]);
   assert.deepEqual(ramp(voiced), ramp(keys));
-  assert.equal(count(voiced.cats(), "mail_find"), 3 + 1); // said at every letter, by voice (and the next pass starts)
+  assert.equal(count(voiced.cats(), "mail_find"), 1 + 1); // the first letter only, by voice too (and the next pass starts)
 });
 
 // ---- machine: the gear puzzle -------------------------------------------------------------------
@@ -280,9 +286,13 @@ test("machine: a wrong gear bounces off with a joke, too big or too small, and l
   assert.equal(f.calls("machineRun").length, 1); // and the machine still makes its toy
 });
 
-test("machine: played by voice, the ask is said at every peg", T, async () => {
-  const f = await solo("machine", {}, voice());
-  assert.equal(count(f.cats().slice(0, f.cats().indexOf("machine_done")), "machine_gear"), 3);
+test("machine: the ask is said at the first peg only, by voice too; a silence brings it back once", T, async () => {
+  for (const content of [undefined, voice()]) {
+    const f = await solo("machine", {}, content);
+    assert.equal(count(f.cats().slice(0, f.cats().indexOf("machine_done")), "machine_gear"), 1);
+  }
+  const g = await play({ script: [MODE(MODE_KEYS.machine), limited(bot(), 1), WAIT(3 * IDLE_MS), ABORT] });
+  assert.deepEqual(g.cats().filter((c) => c === "machine_gear" || c === "idle"), ["machine_gear", "machine_gear", "idle", "idle"]);
 });
 
 test("machine: in Story Micro Duck carries one gear to its hole, never the first one", T, async () => {
@@ -598,7 +608,7 @@ test("sleigh: a present that fits nowhere waits for the next trip, and small one
   assert.ok(aside > 0);
 });
 
-test("sleigh: played by voice, the place said is where it falls, at once: no Go, and the question each time", T, async () => {
+test("sleigh: played by voice, the place said is where it falls, at once: no Go, and the question once", T, async () => {
   const f = await solo("sleigh", solver(4, 0.5), voice());
   const drops = before(f, "sleighDrop", "sleigh_done");
   assert.ok(drops.length >= 6);
@@ -606,8 +616,7 @@ test("sleigh: played by voice, the place said is where it falls, at once: no Go,
   assert.ok(!f.calls("setPrompt").some(([k]) => k === "go"));
   const cats = f.cats().slice(0, f.cats().indexOf("sleigh_done"));
   // three places for a narrow present, the two sides for a wide one
-  assert.equal(count(cats, "sleigh_where") + count(cats, "sleigh_side"), drops.length);
-  assert.ok(count(cats, "sleigh_where") > 0 && count(cats, "sleigh_side") > 0);
+  assert.equal(count(cats, "sleigh_where") + count(cats, "sleigh_side"), 1); // the first present only, by voice too
   assert.equal(count(cats, "sleigh_go"), 0);
   assert.equal(before(f, "sleighPerfect", "sleigh_done").length, 1);
 });
