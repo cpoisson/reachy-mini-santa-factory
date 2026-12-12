@@ -43,7 +43,7 @@ dans un sac, tire la manette trop tôt, s'emballe lui-même, se cache dans le tr
 
 ## Le fil de l'histoire
 
-Dans l'histoire (le un du menu), un fil court de la neige au feu d'artifice : **le vœu de Micro
+Dans l'histoire (la première carte du menu), un fil court de la neige au feu d'artifice : **le vœu de Micro
 Duck** (`contract.md`, « The story »). C'est le soir de Noël, le traîneau part à minuit et une
 horloge avance d'atelier en atelier. Micro Duck n'est qu'un apprenti : une écharpe, pas encore de
 bonnet. Au courrier, il ressort du sac une lettre au bec, au tampon patte de canard ; le chef la

@@ -16,10 +16,10 @@
     "Hello, everyone. I am the foreman. Yes, the famous one."
   ],
   "menu": [
-    "Pick a workshop. Press its number, and I will handle the rest.",
-    "Here are the workshops. One number, and off we go.",
-    "Pick a workshop on the screen. Number one is the whole story.",
-    "Every workshop has a number. Number one is the grand tour, guided by me."
+    "Pick the story, or an episode. I will handle the rest.",
+    "Here are the story and the episodes. One pick, and off we go.",
+    "The story starts at the beginning. An episode starts wherever you like.",
+    "Every episode carries on by itself to the end, guided by me."
   ],
   "idle": [
     "The chimneys puff softly. The factory is waiting for your presents.",
@@ -73,15 +73,14 @@
     "A door right on time. Just like its foreman."
   ],
   "mail_intro": [
-    "Madame Stamp hides the golden letter in a bag. Follow it with your eyes.",
-    "The golden letter drops into a bag. The bags dance. Find it again.",
-    "Follow the bag with the golden letter. Six arms to shuffle is nearly cheating.",
-    "Madame Stamp plays hide and seek with the golden letter. Follow the right bag."
+    "Follow the bag with the golden letter.",
+    "The golden letter hides. Follow its bag.",
+    "Keep your eyes on the letter's bag."
   ],
   "mail_watch": [
-    "Watch closely. The golden letter drops into a bag. Plop.",
-    "Eyes wide open. Follow the bag with the letter.",
-    "Careful, the letter dives into a bag. Keep your eyes on it."
+    "Plop. The letter is in a bag.",
+    "Look. Plop, into a bag.",
+    "Hop, into a bag."
   ],
   "mail_faster": [
     "Madame Stamp speeds up. Her six arms are having fun.",
@@ -90,17 +89,17 @@
     "One more swap. Madame Stamp is showing off now."
   ],
   "mail_find": [
-    "The bags stop. Show the bag with the letter.",
-    "Stop. Pick the bag with the golden letter.",
-    "Everything is still. Even me. Find the bag with the letter."
+    "Show the bag with the letter.",
+    "Stop. Show the right bag.",
+    "Point at the right bag."
   ],
   "mail_good": [
-    "Found it. The golden letter flies off to the belt.",
-    "Hooray, it was that bag. Madame Stamp can hardly believe it.",
-    "Well spotted. Madame Stamp claps with six hands. I clap with zero.",
-    "There it is. Real elf eyes. Much better than mine.",
-    "The right bag exactly. The letter gives a little wave.",
-    "Found it. Madame Stamp is stamping for joy. She even stamped the wall."
+    "Bravo!",
+    "Well spotted!",
+    "Found it!",
+    "That very bag!",
+    "What eyes!",
+    "Hooray!"
   ],
   "mail_bad": [
     "Oh, a sock. No business being there. The letter is in another bag.",
@@ -129,50 +128,38 @@
     "Madame Stamp nearly stamped Micro Duck. He climbs out, all happy."
   ],
   "machine_intro": [
-    "This is Bolt, my favourite engineer. A head, a body, some feet, then Go.",
-    "Bolt's machine invents toys. A head, a body, some feet.",
-    "At Bolt's, you invent the toy. Three parts, then Go for the lever.",
-    "Bolt has twenty-seven toys in his machine. Pick the parts, then Go."
+    "Bolt's machine lost three gears. Let's put them back.",
+    "Bolt sneezed. Three gears popped out of the machine.",
+    "To make a toy, the machine must turn. Three gears are missing.",
+    "Three holes in the machine. Find the right gear for each one."
   ],
-  "machine_order": [
-    "This letter asks for {piece}. You invent the rest.",
-    "A child wants {piece}. They trust you with the rest.",
-    "Today's order: {piece}. The rest is a surprise.",
-    "The letter says {piece}. Invent all the rest.",
-    "Bolt reads the letter: {piece}. The rest is yours."
+  "machine_gear": [
+    "The shining hole needs its gear. The small, the medium or the big one.",
+    "Look at the shining hole. Pick the gear of the right size.",
+    "Find the gear that fits the shining hole."
   ],
-  "machine_free": [
-    "No order this time. Invent any toy you like.",
-    "A blank letter. Santa forgot to write. Invent whatever you like.",
-    "No order. The machine is waiting for your ideas."
+  "machine_gear_big": [
+    "Too big. That one is for the sleigh's wheel.",
+    "Bonk. Too big for this hole. It rolls and rolls and rolls.",
+    "Too big. I will keep it for Santa's clock."
   ],
-  "machine_head": [
-    "First, a head.",
-    "Pick a head.",
-    "A head to start with. Very important, a head."
-  ],
-  "machine_body": [
-    "Now, the body.",
-    "Pick a body.",
-    "And here are the bodies."
-  ],
-  "machine_feet": [
-    "And last, the feet.",
-    "Pick some feet. I do not have any myself.",
-    "Now for the feet."
+  "machine_gear_small": [
+    "Too small. It wobbles in there like a little pea.",
+    "Ding, too small. It will go in an elf's watch.",
+    "Too small. That one is for Micro Duck's own machine."
   ],
   "machine_good": [
-    "Click, the part is in place.",
-    "It hums, it purrs. Great choice, I could not have done better.",
-    "Perfect. Bolt raises his screwdriver.",
-    "The machine says yum. It loves that part.",
+    "Click, it is in. It turns.",
+    "Perfect. The machine is already purring.",
+    "Just the right size. Bolt raises his screwdriver.",
+    "Ding. It turns. I could not have done better.",
     "Nice one. Another little bit of magic.",
-    "Ding. Bolt is so proud. So am I, but I hide it better."
+    "It slots in. Bolt is proud. So am I, but I hide it better."
   ],
   "machine_go": [
-    "Everything is ready. Go, to pull the big lever.",
-    "All three parts are in. Press Go.",
-    "Bolt crosses his fingers. I cross my antennas. Go for the lever."
+    "Every gear is in place. Go, to start the machine.",
+    "Everything turns nicely. Press Go.",
+    "Bolt crosses his fingers. I cross my antennas. Go to start."
   ],
   "machine_toy": [
     "And here is {jouet}. Bolt is crying happy tears.",
@@ -181,35 +168,15 @@
     "Poof, here is {jouet}. Nobody ever thought of that.",
     "Here is {jouet}. Bolt draws it in his notebook."
   ],
-  "machine_wish_yes": [
-    "Here is {jouet}, just like the letter.",
-    "Ta-da, {jouet}. Perfect order. Signed with my antenna.",
-    "There, {jouet}. A child will jump for joy.",
-    "Order done: {jouet}. Bolt is so proud."
-  ],
-  "machine_wish_surprise": [
-    "Oh, {jouet}. Not planned, but even better.",
-    "Surprise, {jouet}. The letter will love it.",
-    "Here is {jouet}. Better than ordered, I think.",
-    "Look, {jouet}. Bolt cannot believe it. How wonderful."
-  ],
-  "duck_lever": [
-    "Oh no, Micro Duck pulled the lever all by himself.",
-    "Micro Duck, wait. Too late, he pulled the lever.",
-    "Micro Duck wanted to help. I am filing that under lever incidents.",
-    "Quack quack, crack. Micro Duck pressed the lever."
-  ],
-  "machine_funny": [
-    "Well, {jouet}. Not planned, but wonderful.",
-    "Oh, {jouet}. A child will love this surprise present.",
-    "Look, {jouet}. Micro Duck says it was planned.",
-    "Ha, {jouet}. The funniest present of the year.",
-    "Here is {jouet}. Bolt writes it in his notebook."
+  "duck_gear": [
+    "Micro Duck waits for the hole to shine. Then he brings the gear.",
+    "Micro Duck waited for the right moment. Perfect delivery, zero incidents.",
+    "Look, Micro Duck carries the gear on his head. He waited his turn."
   ],
   "machine_done": [
-    "Hooray, every order is ready. The machine takes a little nap.",
-    "No more orders. Bolt puts away his screwdriver, whistling.",
-    "What a job. The shelves are overflowing. I will need a bigger factory.",
+    "Hooray, the machine runs like clockwork. Bolt puts away his screwdriver.",
+    "Fixed and happy. The machine takes a little nap.",
+    "What a job. I write it in my logbook: perfect repair.",
     "The machine puffs a little heart shaped cloud. It is happy."
   ],
   "wrap_intro": [
@@ -463,6 +430,11 @@
     "Family picture. Squeeze in close. Yes, the ducks too.",
     "Everybody in the picture. Squeeze in, and smile.",
     "Come on, the Christmas picture. Nobody move. Especially you, Micro Duck."
+  ],
+  "photo_smile": [
+    "One, two, three, smile.",
+    "Hold still. One, two, three, smile.",
+    "Here we go. One, two, three, smile."
   ],
   "merry_christmas": [
     "Merry Christmas to all the elves, and the smallest one, Micro Duck!",

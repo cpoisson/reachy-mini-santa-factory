@@ -16,10 +16,10 @@
     "Bonjour à tous. Je suis le chef d'atelier. Oui, le célèbre."
   ],
   "menu": [
-    "Choisissez un atelier. Appuyez sur son numéro, je m'occupe du reste.",
-    "Voici les ateliers. Un numéro, et on y va.",
-    "Choisissez un atelier sur l'écran. Le un, c'est toute l'histoire.",
-    "Chaque atelier a son numéro. Le un, c'est la grande visite. Guidée par moi."
+    "Choisissez l'histoire, ou un épisode. Je m'occupe du reste.",
+    "Voici l'histoire et les épisodes. Un seul choix, et on y va.",
+    "L'histoire commence au début. Un épisode commence où vous voulez.",
+    "Chaque épisode continue tout seul jusqu'à la fin. Guidé par moi."
   ],
   "idle": [
     "Les cheminées fument doucement. La fabrique attend vos cadeaux.",
@@ -73,15 +73,14 @@
     "Une porte pile à l'heure. Comme son chef."
   ],
   "mail_intro": [
-    "Madame Stamp cache la lettre dorée dans un sac. Suivez-la des yeux.",
-    "La lettre dorée tombe dans un sac. Les sacs dansent. Retrouvez-la.",
-    "Suivez le sac de la lettre dorée. Six bras pour mélanger, c'est presque tricher.",
-    "Madame Stamp joue à cache-cache avec la lettre dorée. Suivez le bon sac."
+    "Suivez le sac de la lettre dorée.",
+    "La lettre dorée se cache. Suivez son sac.",
+    "Gardez l'œil sur le sac de la lettre."
   ],
   "mail_watch": [
-    "Regardez bien. La lettre dorée tombe dans un sac. Plouf.",
-    "Les yeux grands ouverts. Suivez le sac de la lettre.",
-    "Attention, la lettre plonge dans un sac. Ne le quittez pas des yeux."
+    "Plouf. La lettre est dans un sac.",
+    "Regardez. Plouf, dans un sac.",
+    "Hop, dans un sac."
   ],
   "mail_faster": [
     "Madame Stamp accélère. Ses six bras s'amusent.",
@@ -90,17 +89,17 @@
     "Un échange de plus. Madame Stamp fait sa maligne."
   ],
   "mail_find": [
-    "Les sacs s'arrêtent. Montrez le sac de la lettre.",
-    "Stop. Choisissez le sac de la lettre dorée.",
-    "Tout est immobile. Même moi. Trouvez le sac de la lettre."
+    "Montrez le sac de la lettre.",
+    "Stop. Montrez le bon sac.",
+    "Le bon sac, montrez-le."
   ],
   "mail_good": [
-    "Trouvée. La lettre dorée s'envole vers le tapis.",
-    "Bravo, c'était ce sac-là. Madame Stamp n'en revient pas.",
-    "Bien vu. Madame Stamp applaudit avec ses six mains. Moi, avec zéro.",
-    "La voilà. Des yeux de lutin, vraiment. Bien meilleurs que les miens.",
-    "Pile le bon sac. La lettre fait un petit salut.",
-    "Trouvée. Madame Stamp tamponne de joie. Elle tamponne même le mur."
+    "Bravo !",
+    "Bien vu !",
+    "Trouvée !",
+    "Pile ce sac !",
+    "Quels yeux !",
+    "Hourra !"
   ],
   "mail_bad": [
     "Oh, une chaussette. Rien à faire là. La lettre est dans un autre sac.",
@@ -129,50 +128,38 @@
     "Madame Stamp a failli tamponner Micro Duck. Il ressort tout content."
   ],
   "machine_intro": [
-    "Voici Boulon, mon ingénieur préféré. Une tête, un corps, des pieds, puis Go.",
-    "La machine de Boulon invente des jouets. Une tête, un corps, des pieds.",
-    "Chez Boulon, vous inventez le jouet. Trois pièces, puis Go pour la manette.",
-    "Boulon a vingt-sept jouets dans sa machine. Choisissez les pièces, puis Go."
+    "La machine de Boulon a perdu trois engrenages. Remettons-les en place.",
+    "Boulon a éternué. Trois engrenages ont sauté de la machine.",
+    "Pour faire un jouet, la machine doit tourner. Il manque trois engrenages.",
+    "Trois trous sur la machine. Trouvez le bon engrenage pour chacun."
   ],
-  "machine_order": [
-    "Cette lettre demande {piece}. Le reste, c'est vous qui inventez.",
-    "Un enfant voudrait {piece}. Pour le reste, il vous fait confiance.",
-    "Commande du jour : {piece}. Le reste est une surprise.",
-    "La lettre dit : {piece}. Inventez tout le reste.",
-    "Boulon lit la lettre : {piece}. Le reste, c'est à vous."
+  "machine_gear": [
+    "Le trou qui brille attend son engrenage. Le petit, le moyen ou le grand.",
+    "Regardez le trou qui brille. Choisissez l'engrenage de la bonne taille.",
+    "Trouvez l'engrenage qui va dans le trou qui brille."
   ],
-  "machine_free": [
-    "Pas de commande cette fois. Inventez le jouet que vous voulez.",
-    "Lettre toute blanche. Le Père Noël a oublié d'écrire. Inventez ce qui vous plaît.",
-    "Aucune commande. La machine attend vos idées."
+  "machine_gear_big": [
+    "Trop grand. Celui-là, c'est pour la roue du traîneau.",
+    "Bonk. Trop grand pour ce trou. Il roule, il roule, il roule.",
+    "Trop grand. Je le garde pour l'horloge du Père Noël."
   ],
-  "machine_head": [
-    "D'abord, une tête.",
-    "Choisissez une tête.",
-    "Une tête pour commencer. C'est important, une tête."
-  ],
-  "machine_body": [
-    "Maintenant, le corps.",
-    "Choisissez un corps.",
-    "Et voici les corps."
-  ],
-  "machine_feet": [
-    "Et pour finir, les pieds.",
-    "Choisissez des pieds. Moi, je n'en ai pas.",
-    "Les pieds, maintenant."
+  "machine_gear_small": [
+    "Trop petit. Il danse dans le trou comme un petit pois.",
+    "Ding, trop petit. Il ira dans la montre d'un lutin.",
+    "Trop petit. Celui-là, c'est pour la machine de Micro Duck."
   ],
   "machine_good": [
-    "Clac, la pièce est en place.",
-    "Ça tourne, ça ronronne. Excellent choix, je n'aurais pas fait mieux.",
-    "Parfait. Boulon lève son tournevis.",
-    "La machine fait miam. Elle aime cette pièce.",
-    "Bien vu. Encore un petit morceau de magie.",
-    "Ding. Boulon est tout fier. Moi aussi, mais je le cache mieux."
+    "Clac, il est en place. Ça tourne.",
+    "Parfait. La machine ronronne déjà.",
+    "Pile la bonne taille. Boulon lève son tournevis.",
+    "Ding. Ça tourne. Je n'aurais pas fait mieux.",
+    "Bien vu. Encore un petit bout de magie.",
+    "Ça s'emboîte. Boulon est tout fier. Moi aussi, mais je le cache mieux."
   ],
   "machine_go": [
-    "Tout est prêt. Go, pour tirer la grande manette.",
-    "Les trois pièces sont dedans. Appuyez sur Go.",
-    "Boulon croise les doigts. Moi, les antennes. Go pour la manette."
+    "Tous les engrenages sont en place. Go, pour lancer la machine.",
+    "Tout tourne rond. Appuyez sur Go.",
+    "Boulon croise les doigts. Moi, les antennes. Go pour démarrer."
   ],
   "machine_toy": [
     "Et voilà {jouet}. Boulon en pleure de joie.",
@@ -181,35 +168,15 @@
     "Pouf, voici {jouet}. Personne n'y avait pensé.",
     "Voici {jouet}. Boulon le dessine dans son carnet."
   ],
-  "machine_wish_yes": [
-    "Voici {jouet}, comme dans la lettre.",
-    "Tadam, {jouet}. Commande parfaite. Je signe avec mon antenne.",
-    "Et voilà {jouet}. Un enfant va sauter de joie.",
-    "Commande réussie : {jouet}. Boulon est tout fier."
-  ],
-  "machine_wish_surprise": [
-    "Oh, {jouet}. Pas prévu, mais encore mieux.",
-    "Surprise, {jouet}. La lettre va adorer.",
-    "Voici {jouet}. Mieux que la commande, je trouve.",
-    "Tiens, {jouet}. Boulon n'en revient pas, c'est génial."
-  ],
-  "duck_lever": [
-    "Oh non, Micro Duck a tiré la manette tout seul.",
-    "Micro Duck, attends. Trop tard, il a tiré la manette.",
-    "Micro Duck voulait aider. Je classe ça : incident manette.",
-    "Coin coin, crac. Micro Duck a appuyé sur la manette."
-  ],
-  "machine_funny": [
-    "Tiens, {jouet}. Ce n'était pas prévu, mais c'est génial.",
-    "Oh, {jouet}. Un enfant va adorer ce cadeau surprise.",
-    "Voici {jouet}. Micro Duck dit que c'était exprès.",
-    "Ha, {jouet}. Le cadeau le plus drôle de l'année.",
-    "Voilà {jouet}. Boulon note cette invention dans son carnet."
+  "duck_gear": [
+    "Micro Duck attend que le trou brille. Puis il apporte l'engrenage.",
+    "Micro Duck a attendu le bon moment. Livraison parfaite, zéro incident.",
+    "Regardez, Micro Duck porte l'engrenage sur sa tête. Il a attendu son tour."
   ],
   "machine_done": [
-    "Bravo, toutes les commandes sont prêtes. La machine fait une petite sieste.",
-    "Plus aucune commande. Boulon range son tournevis en sifflant.",
-    "Quel travail. Les étagères débordent de modèles. Je vais devoir agrandir.",
+    "Bravo, la machine tourne comme une horloge. Boulon range son tournevis.",
+    "Réparée et contente. La machine fait une petite sieste.",
+    "Quel travail. Je note dans mon carnet : réparation parfaite.",
     "La machine souffle un petit nuage en forme de cœur. Elle est contente."
   ],
   "wrap_intro": [
@@ -463,6 +430,11 @@
     "Photo de famille. Serrez-vous bien. Même les canards, oui.",
     "Tout le monde sur la photo. On se serre, et on sourit.",
     "Allez, la photo de Noël. Personne ne bouge. Micro Duck, surtout toi."
+  ],
+  "photo_smile": [
+    "Un, deux, trois, souriez.",
+    "Attention, le petit oiseau. Un, deux, trois, souriez.",
+    "On ne bouge plus. Un, deux, trois, souriez."
   ],
   "merry_christmas": [
     "Joyeux Noël à tous les lutins, et au plus petit, Micro Duck !",

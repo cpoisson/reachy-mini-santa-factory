@@ -16,10 +16,10 @@
     "Hallo zusammen. Ich bin der Werkstattchef. Ja, genau der berühmte."
   ],
   "menu": [
-    "Sucht euch eine Werkstatt aus. Drückt auf ihre Nummer, den Rest mache ich.",
-    "Hier sind die Werkstätten. Eine Nummer, und los geht's.",
-    "Wählt eine Werkstatt auf dem Bildschirm. Die Eins ist die ganze Geschichte.",
-    "Jede Werkstatt hat eine Nummer. Die Eins ist die große Führung, mit mir."
+    "Sucht die Geschichte aus, oder eine Folge. Den Rest mache ich.",
+    "Hier sind die Geschichte und die Folgen. Einmal wählen, und los geht's.",
+    "Die Geschichte beginnt am Anfang. Eine Folge beginnt, wo ihr wollt.",
+    "Jede Folge geht von allein bis zum Ende, geführt von mir."
   ],
   "idle": [
     "Die Schornsteine rauchen leise. Die Fabrik wartet auf eure Geschenke.",
@@ -73,15 +73,14 @@
     "Eine Tür, die pünktlich aufgeht. Wie ihr Chef."
   ],
   "mail_intro": [
-    "Frau Stempel versteckt den goldenen Brief in einem Sack. Folgt ihm mit den Augen.",
-    "Der goldene Brief fällt in einen Sack. Die Säcke tanzen. Findet ihn wieder.",
-    "Folgt dem Sack mit dem goldenen Brief. Sechs Arme, das ist fast geschummelt.",
-    "Frau Stempel spielt Verstecken mit dem goldenen Brief. Folgt dem richtigen Sack."
+    "Folgt dem Sack mit dem goldenen Brief.",
+    "Der goldene Brief versteckt sich. Folgt seinem Sack.",
+    "Behaltet den Sack des Briefs im Auge."
   ],
   "mail_watch": [
-    "Schaut genau hin. Der goldene Brief fällt in einen Sack. Plumps.",
-    "Augen weit auf. Folgt dem Sack mit dem Brief.",
-    "Achtung, der Brief taucht in einen Sack. Lasst ihn nicht aus den Augen."
+    "Plumps. Der Brief ist in einem Sack.",
+    "Schaut. Plumps, in einen Sack.",
+    "Hopp, in einen Sack."
   ],
   "mail_faster": [
     "Frau Stempel wird schneller. Ihre sechs Arme haben Spaß.",
@@ -90,17 +89,17 @@
     "Noch ein Tausch. Frau Stempel gibt jetzt richtig an."
   ],
   "mail_find": [
-    "Die Säcke halten an. Zeigt den Sack mit dem Brief.",
-    "Stopp. Wählt den Sack mit dem goldenen Brief.",
-    "Alles steht still. Sogar ich. Findet den Sack mit dem Brief."
+    "Zeigt den Sack mit dem Brief.",
+    "Stopp. Zeigt den richtigen Sack.",
+    "Zeigt auf den richtigen Sack."
   ],
   "mail_good": [
-    "Gefunden. Der goldene Brief fliegt zum Band.",
-    "Bravo, es war dieser Sack. Frau Stempel staunt nicht schlecht.",
-    "Gut gesehen. Frau Stempel klatscht mit sechs Händen. Ich mit null.",
-    "Da ist er. Echte Wichtelaugen. Viel besser als meine.",
-    "Genau der richtige Sack. Der Brief winkt ein bisschen.",
-    "Gefunden. Frau Stempel stempelt vor Freude. Sogar die Wand."
+    "Bravo!",
+    "Gut gesehen!",
+    "Gefunden!",
+    "Genau dieser Sack!",
+    "Was für Augen!",
+    "Hurra!"
   ],
   "mail_bad": [
     "Oh, eine Socke. Hat hier nichts verloren. Der Brief steckt woanders.",
@@ -129,50 +128,38 @@
     "Frau Stempel hätte Micro Duck fast gestempelt. Er kommt ganz glücklich raus."
   ],
   "machine_intro": [
-    "Das ist Bolzen, mein Lieblingsingenieur. Kopf, Körper, Füße, dann Go.",
-    "Bolzens Maschine erfindet Spielzeug. Ein Kopf, ein Körper, Füße.",
-    "Bei Bolzen erfindet ihr das Spielzeug. Drei Teile, dann Go für den Hebel.",
-    "Bolzen hat siebenundzwanzig Spielzeuge in seiner Maschine. Wählt die Teile, dann Go."
+    "Bolzens Maschine hat drei Zahnräder verloren. Setzen wir sie wieder ein.",
+    "Bolzen hat geniest. Drei Zahnräder sind aus der Maschine gesprungen.",
+    "Für ein Spielzeug muss die Maschine laufen. Drei Zahnräder fehlen.",
+    "Drei Löcher in der Maschine. Findet für jedes das richtige Zahnrad."
   ],
-  "machine_order": [
-    "Auf diesem Brief steht: {piece}. Den Rest erfindet ihr.",
-    "Gewünscht wird {piece}. Den Rest traut man euch zu.",
-    "Bestellung des Tages: {piece}. Der Rest ist eine Überraschung.",
-    "Im Brief steht: {piece}. Erfindet den ganzen Rest.",
-    "Bolzen liest den Brief: {piece}. Der Rest ist eure Sache."
+  "machine_gear": [
+    "Das leuchtende Loch braucht sein Zahnrad. Das kleine, das mittelgroße oder das große.",
+    "Schaut auf das leuchtende Loch. Wählt das Zahnrad in der richtigen Größe.",
+    "Findet das Zahnrad, das in das leuchtende Loch passt."
   ],
-  "machine_free": [
-    "Diesmal keine Bestellung. Erfindet das Spielzeug, das ihr wollt.",
-    "Ein leerer Brief. Der Weihnachtsmann hat vergessen zu schreiben. Erfindet, was euch gefällt.",
-    "Keine Bestellung. Die Maschine wartet auf eure Ideen."
+  "machine_gear_big": [
+    "Zu groß. Das ist für das Rad vom Schlitten.",
+    "Bonk. Zu groß für dieses Loch. Es rollt und rollt und rollt.",
+    "Zu groß. Das hebe ich für die Uhr vom Weihnachtsmann auf."
   ],
-  "machine_head": [
-    "Zuerst ein Kopf.",
-    "Wählt einen Kopf.",
-    "Ein Kopf zum Anfang. Sehr wichtig, so ein Kopf."
-  ],
-  "machine_body": [
-    "Jetzt der Körper.",
-    "Wählt einen Körper.",
-    "Und hier sind die Körper."
-  ],
-  "machine_feet": [
-    "Und zum Schluss die Füße.",
-    "Wählt die Füße. Ich selbst habe keine.",
-    "Jetzt die Füße."
+  "machine_gear_small": [
+    "Zu klein. Es wackelt darin wie eine kleine Erbse.",
+    "Ding, zu klein. Das kommt in eine Wichteluhr.",
+    "Zu klein. Das ist für Micro Ducks eigene Maschine."
   ],
   "machine_good": [
-    "Klack, das Teil sitzt.",
-    "Es läuft, es brummt. Gute Wahl, hätte ich nicht besser gekonnt.",
-    "Prima. Bolzen reckt seinen Schraubenzieher hoch.",
-    "Die Maschine macht mjam. Dieses Teil schmeckt ihr.",
-    "Gut gesehen. Noch ein Stückchen Zauber.",
-    "Ding. Bolzen ist mächtig stolz. Ich auch, aber ich lasse mir nichts anmerken."
+    "Klack, es sitzt. Es dreht sich.",
+    "Perfekt. Die Maschine schnurrt schon.",
+    "Genau die richtige Größe. Bolzen hebt seinen Schraubenzieher.",
+    "Ding. Es dreht sich. Besser hätte ich es nicht gemacht.",
+    "Gut gesehen. Noch ein kleines Stück Zauberei.",
+    "Es rastet ein. Bolzen ist so stolz. Ich auch, aber ich verstecke es besser."
   ],
   "machine_go": [
-    "Alles bereit. Drückt Go, um den großen Hebel zu ziehen.",
-    "Die drei Teile sind drin. Drückt auf Go.",
-    "Bolzen drückt die Daumen. Ich drücke die Antennen. Hebel ziehen mit Go."
+    "Alle Zahnräder sitzen. Go, um die Maschine zu starten.",
+    "Alles dreht sich rund. Drückt auf Go.",
+    "Bolzen drückt die Daumen. Ich die Antennen. Go zum Starten."
   ],
   "machine_toy": [
     "Und da ist {jouet}. Bolzen weint vor Freude.",
@@ -181,36 +168,16 @@
     "Puff, hier ist {jouet}. Daran hat noch niemand gedacht.",
     "Das ist {jouet}. Bolzen macht gleich eine Zeichnung."
   ],
-  "machine_wish_yes": [
-    "Hier ist {jouet}, genau wie im Brief.",
-    "Tadaa, {jouet}. Bestellung perfekt. Ich unterschreibe mit der Antenne.",
-    "Da ist {jouet}. Ein Kind wird vor Freude hüpfen.",
-    "Bestellung erledigt: {jouet}. Bolzen ist mächtig stolz."
-  ],
-  "machine_wish_surprise": [
-    "Oh, {jouet}. Nicht geplant, aber noch besser.",
-    "Überraschung: {jouet}. Der Brief wird begeistert sein.",
-    "Hier ist {jouet}. Besser als bestellt, finde ich.",
-    "Nanu, {jouet}. Bolzen staunt, das ist großartig."
-  ],
-  "duck_lever": [
-    "Oh nein, Micro Duck hat ganz allein den Hebel gezogen.",
-    "Micro Duck, warte. Zu spät, er hat den Hebel gezogen.",
-    "Micro Duck wollte helfen. Ich notiere: Zwischenfall Hebel.",
-    "Quak quak, knack. Micro Duck hat den Hebel gedrückt."
-  ],
-  "machine_funny": [
-    "Nanu, {jouet}. Nicht geplant, aber großartig.",
-    "Oh, {jouet}. Ein Kind wird dieses Überraschungsgeschenk lieben.",
-    "Hier ist {jouet}. Micro Duck sagt, das war Absicht.",
-    "Ha, {jouet}. Das lustigste Geschenk des Jahres.",
-    "Da ist {jouet}. Bolzen notiert die Erfindung im Heft."
+  "duck_gear": [
+    "Micro Duck wartet, bis das Loch leuchtet. Dann bringt er das Zahnrad.",
+    "Micro Duck hat auf den richtigen Moment gewartet. Perfekte Lieferung, null Zwischenfälle.",
+    "Schaut, Micro Duck trägt das Zahnrad auf dem Kopf. Er hat gewartet."
   ],
   "machine_done": [
-    "Bravo, alle Bestellungen sind fertig. Die Maschine macht ein Nickerchen.",
-    "Keine Bestellung mehr. Bolzen steckt pfeifend seinen Schraubenzieher weg.",
-    "Das war Arbeit. Die Regale sind voll. Ich brauche eine größere Fabrik.",
-    "Die Maschine pustet ein Wölkchen in Herzform. Sie ist zufrieden."
+    "Hurra, die Maschine läuft wie ein Uhrwerk. Bolzen räumt sein Werkzeug weg.",
+    "Repariert und zufrieden. Die Maschine macht ein kleines Nickerchen.",
+    "Was für eine Arbeit. Ich schreibe ins Logbuch: perfekte Reparatur.",
+    "Die Maschine pustet eine kleine Wolke in Herzform. Sie ist glücklich."
   ],
   "wrap_intro": [
     "Ein Paket ist falsch eingepackt. Findet es: links, Mitte oder rechts.",
@@ -463,6 +430,11 @@
     "Familienfoto. Rückt schön zusammen. Ja, die Enten auch.",
     "Alle aufs Foto. Zusammenrücken, und lächeln.",
     "Los, das Weihnachtsfoto. Keiner bewegt sich. Vor allem du, Micro Duck."
+  ],
+  "photo_smile": [
+    "Eins, zwei, drei, lächeln.",
+    "Stillhalten. Eins, zwei, drei, lächeln.",
+    "Und jetzt: eins, zwei, drei, lächeln."
   ],
   "merry_christmas": [
     "Frohe Weihnachten, ihr Wichtel, und dem Kleinsten, Micro Duck!",

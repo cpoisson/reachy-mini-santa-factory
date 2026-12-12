@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeContent, play, bot, limited, PICK, PULL, GO, MENU, MODE, MODE_KEYS, WAIT, ABORT, seeded, flightTarget } from "./fixtures.js";
 import { followSack, mailLevel } from "../../web/engine/mail.js";
-import { MAX_TOYS } from "../../web/engine/machine.js";
+import { GEAR_SIZES, gearOffer } from "../../web/engine/machine.js";
 import { ODDITIES, WHEEL_GAGS, MAX_HINT, levelOf } from "../../web/engine/wrap.js";
 import { SHAPES, HELPERS, landing, options, stack, makeLoad } from "../../web/engine/sleigh.js";
 
@@ -215,106 +215,104 @@ test("mail: played by voice, the shell game is the same", T, async () => {
   assert.equal(count(voiced.cats(), "mail_find"), 3 + 1); // said at every letter, by voice (and the next pass starts)
 });
 
-// ---- machine: the toy inventor ------------------------------------------------------------------
+// ---- machine: the gear puzzle -------------------------------------------------------------------
 
-test("machine: the order wishes a part; head, body and feet are chosen freely; Go pulls the lever", T, async () => {
+/** A child who tries every wrong gear of a peg first (a bot `choose`), then the one that fits. */
+const wrongFirst = () => {
+  const tried = new Map();
+  return (s) => {
+    const done = tried.get(s.peg) ?? new Set();
+    tried.set(s.peg, done);
+    const wrong = Object.keys(s.offer).find((id) => s.offer[id] !== s.pegs[s.peg] && !done.has(id));
+    if (!wrong) return undefined;
+    done.add(wrong);
+    return wrong;
+  };
+};
+
+test("machine: three pegs, small, medium and big; the gear that fits goes in; Go, then a toy", T, async () => {
   const f = await solo("machine");
   const t = f.trace();
+  const pegs = f.calls("machineGears")[0][0];
+  assert.deepEqual([...pegs].sort(), [...GEAR_SIZES].sort());
+  const offers = before(f, "machineOffer", "machine_done").filter(([i]) => i !== null);
+  assert.deepEqual(offers.map(([i]) => i), [0, 1, 2]);
+  for (const [, offer] of offers) assert.deepEqual(Object.values(offer).sort(), [...GEAR_SIZES].sort());
+  // every fit is the gear of the right size, in its peg
+  const fits = before(f, "machineFit", "machine_done");
+  assert.deepEqual(fits.map(([i]) => i), [0, 1, 2]);
+  fits.forEach(([i, pick]) => assert.equal(offers[i][1][pick], pegs[i]));
+  assert.deepEqual(before(f, "setCount", "machine_done").filter(([c]) => c).map(([c]) => c.n), [0, 1, 2, 3]);
+  // the lines, in order: the ask once, then Go, the run, the toy by name
+  assert.deepEqual(t.slice(idx(t, "say:machine_intro"), idx(t, "say:machine_done") + 1).filter((x) => /^say|setPrompt:go|machineRun/.test(x) && x !== "say:machine_good"),
+    ["say:machine_intro", "say:machine_gear", "say:machine_go", "factory.setPrompt:go", "factory.machineRun", "say:machine_toy", "say:machine_done"]);
   const runs = f.calls("machineRun").map(([toy]) => toy);
-  assert.equal(runs.length, 3);
-  // each toy is made of the parts fed, slot by slot, in the order of toys.json
-  const feeds = f.calls("machineFeed");
-  assert.deepEqual(feeds.slice(0, 3).map(([slot]) => slot), ["head", "body", "feet"]);
-  runs.forEach((toy, i) => {
-    assert.deepEqual(Object.keys(toy), ["head", "body", "feet"]);
-    assert.deepEqual(feeds.slice(3 * i, 3 * i + 3).map(([, p]) => p), [toy.head, toy.body, toy.feet]);
-  });
-  const stages = f.calls("machineStage").map(([s]) => s);
-  assert.deepEqual(stages.slice(0, 4), ["head", "body", "feet", null]);
-  // the first toy always has a wish; the bot grants it: proud line, with the toy's name in words
-  const wish = f.calls("machineOrder")[0][0];
-  assert.ok(wish && ["head", "body", "feet"].includes(wish.slot));
-  assert.equal(runs[0][wish.slot], wish.pickId);
-  const from = idx(t, "say:machine_order");
-  assert.deepEqual(t.slice(from, idx(t, "say:machine_wish_yes") + 1).filter((x) => /^say|setPrompt:go|machineRun/.test(x) && x !== "say:machine_good"),
-    ["say:machine_order", "say:machine_head", "say:machine_body", "say:machine_feet", "say:machine_go", "factory.setPrompt:go",
-      "factory.machineRun", "say:machine_wish_yes"]);
+  assert.equal(runs.length, 1);
+  assert.deepEqual(Object.keys(runs[0]), ["head", "body", "feet"]);
   const parts = makeContent().toys.parts;
-  const name = `${parts.head[runs[0].head]} ${parts.body[runs[0].body]} ${parts.feet[runs[0].feet]}`;
-  assert.ok(f.says().some((s) => s.startsWith("machine_wish_yes") && s.endsWith(name)));
-  const piece = f.says().find((s) => s.startsWith("machine_order"));
-  assert.ok(piece.endsWith(wish.slot === "head" ? parts.head[wish.pickId] : `toy ${parts[wish.slot][wish.pickId]}`));
-  // the slot lines are said for the first toy only
-  assert.equal(count(f.cats().slice(0, f.cats().indexOf("machine_done")), "machine_head"), 1);
-  assert.deepEqual(before(f, "machineOrder", "machine_done").at(-1), [null]);
-});
-
-test("machine: a wish not granted is a happy surprise, never a mistake", T, async () => {
-  const f = await solo("machine", { bot: { choose: (slot, wish) => (wish?.slot === slot ? others(wish.pickId)[0] : "green") } });
-  const wished = before(f, "machineOrder", "machine_done").filter(([w]) => w).length;
-  assert.equal(count(f.cats(), "machine_wish_surprise"), wished);
-  assert.equal(count(f.cats(), "machine_wish_yes"), 0);
-  assert.ok(f.calls("flashPick").every(([, kind]) => kind !== "bad"));
-});
-
-test("machine: with no wish the order says to invent anything; the toy is shown proudly", T, async () => {
-  const f = await solo("machine", { io: { random: () => 0.99 } }); // no wish after the first, no duck
-  assert.ok(f.calls("machineOrder")[0][0]); // the first toy always wishes
-  assert.equal(count(f.cats(), "machine_free"), 2);
-  assert.equal(count(f.cats(), "machine_toy"), 2);
-});
-
-test("machine: played by voice, each slot is announced at every toy", T, async () => {
-  const f = await solo("machine", {}, voice());
-  assert.equal(count(f.cats(), "machine_feet"), 3);
-  assert.equal(count(f.cats(), "machine_head"), 3 + 1); // and the next pass has begun
-});
-
-test("machine: in Story the duck pulls the lever early once; the missing parts come at random", T, async () => {
-  const f = await story({ io: { random: () => 0 } });
-  const runs = f.calls("machineRun").map(([toy]) => toy);
-  assert.equal(runs.length, 2);
-  const t = f.trace();
-  const lever = idx(t, "factory.duck:pull_lever");
-  assert.ok(lever > t.indexOf("factory.machineRun")); // never the first toy
-  assert.deepEqual(t.slice(lever).filter((x) => /^say:|machineRun|duck/.test(x)).slice(0, 4),
-    ["factory.duck:pull_lever", "factory.machineRun", "say:duck_lever", "say:machine_funny"]);
-  // he pulled it after the head: one part fed for that toy, the toy still has its three parts
-  assert.equal(f.calls("machineFeed").length, 3 + 1);
-  assert.deepEqual(Object.keys(runs[1]), ["head", "body", "feet"]);
-  assert.equal(count(t, "say:machine_go"), 1); // no Go for the duck's toy
-  assert.ok(f.says().some((s) => s.startsWith("machine_funny") && s.endsWith(`${runs[1].head === "red" ? "bear" : runs[1].head} spots wheels`)));
-  const looks = f.log.filter((e) => e.name === "look" || e.name === "factory.duck");
-  assert.ok(looks.some((e, i) => e.name === "factory.duck" && e.args[0] === "pull_lever" && looks[i - 1]?.args[0] === "screen"));
-});
-
-test("machine: three toys at most, in the Story and alone, the wish first; the count shows it; it ends with a party", T, async () => {
-  for (const [mode, play] of [["story", () => story({ io: { random: () => 0 } })], ["solo", () => solo("machine")]]) {
-    const c = makeContent();
-    assert.ok(scene(c, "machine")[mode].toys <= MAX_TOYS, `${mode} in scenes.json`);
-    const f = await play();
-    const toys = before(f, "machineRun", "machine_done").length;
-    assert.ok(toys >= 1 && toys <= MAX_TOYS, `${mode}: ${toys} toys`);
-    assert.deepEqual(before(f, "setCount", "machine_done").filter(([x]) => x?.total !== undefined).map(([x]) => x.total).filter((n, i, a) => a.indexOf(n) === i).slice(-1), [toys], `${mode}: the count`);
-    assert.ok(before(f, "machineOrder", "machine_done")[0][0], `${mode}: the first toy wishes a part`);
-    const cats = f.cats();
-    const done = cats.indexOf("machine_done");
-    assert.ok(cats.slice(0, done).some((x) => x === "machine_wish_yes" || x === "machine_wish_surprise"), `${mode}: the wish beat`);
-  }
-  // even a scenes.json asking for more makes three toys
-  const c = makeContent();
-  scene(c, "machine").solo.toys = 9;
-  const f = await solo("machine", {}, c);
-  assert.equal(before(f, "machineRun", "machine_done").length, MAX_TOYS);
-  const t = f.trace();
+  assert.ok(f.says().some((s) => s.startsWith("machine_toy") && s.endsWith(`${parts.head[runs[0].head]} ${parts.body[runs[0].body]} ${parts.feet[runs[0].feet]}`)));
+  assert.ok(f.calls("flashPick").every(([, kind]) => kind === "ok"));
   assert.equal(t[idx(t, "say:machine_done") + 1], "factory.celebrate");
 });
 
-test("machine: alone, the duck's gag only comes now and then", T, async () => {
+test("machine: a wrong gear bounces off with a joke, too big or too small, and leaves the picks", T, async () => {
+  const f = await solo("machine", { bot: { choose: wrongFirst() } });
+  const pegs = f.calls("machineGears")[0][0];
+  const offers = before(f, "machineOffer", "machine_done").filter(([i]) => i !== null).map(([, o]) => o);
+  const fits = before(f, "machineFit", "machine_done");
+  assert.equal(fits.length, 9); // two gears that do not fit, then the one that does, at each peg
+  const jokes = f.cats().slice(0, f.cats().indexOf("machine_done")).filter((c) => c === "machine_gear_big" || c === "machine_gear_small");
+  assert.equal(jokes.length, 6);
+  const order = ["small", "medium", "big"];
+  fits.forEach(([i, pick], k) => {
+    const fitting = offers[i][pick] === pegs[i];
+    assert.equal(fitting, k % 3 === 2, `fit ${k}`);
+    if (!fitting) assert.equal(jokes[i * 2 + (k % 3)], order.indexOf(offers[i][pick]) > order.indexOf(pegs[i]) ? "machine_gear_big" : "machine_gear_small");
+  });
+  // a gear that bounced off is no longer offered; the last one left is shown as the hint
+  const picks = before(f, "setPicks", "machine_done").filter(([p]) => p).map(([p]) => p.length);
+  assert.deepEqual(picks.slice(0, 3), [3, 2, 1]);
+  assert.equal(before(f, "flashPick", "machine_done").filter(([, kind]) => kind === "bad").length, 6);
+  assert.equal(before(f, "flashPick", "machine_done").filter(([, kind]) => kind === "hint").length, 3);
+  assert.equal(f.calls("machineRun").length, 1); // and the machine still makes its toy
+});
+
+test("machine: played by voice, the ask is said at every peg", T, async () => {
+  const f = await solo("machine", {}, voice());
+  assert.equal(count(f.cats().slice(0, f.cats().indexOf("machine_done")), "machine_gear"), 3);
+});
+
+test("machine: in Story Micro Duck carries one gear to its hole, never the first one", T, async () => {
+  const f = await story({ io: { random: () => 0.99 } });
+  const t = f.trace();
+  const duck = idx(t, "factory.duck:hand_gear");
+  assert.ok(duck > 0);
+  assert.equal(count(t, "factory.duck:hand_gear"), 1);
+  const fits = t.slice(idx(t, "factory.goTo:machine"), duck).filter((x) => x === "factory.machineFit");
+  assert.ok(fits.length >= 1, "never the first peg");
+  assert.deepEqual(t.slice(duck).filter((x) => /^say:|machineFit|duck/.test(x)).slice(0, 3), ["factory.duck:hand_gear", "say:duck_gear", "factory.machineFit"]);
+  const looks = f.log.filter((e) => e.name === "look" || e.name === "factory.duck");
+  assert.ok(looks.some((e, i) => e.name === "factory.duck" && e.args[0] === "hand_gear" && looks[i - 1]?.args[0] === "screen"));
+  assert.equal(count(t, "factory.duck:pull_lever"), 0);
+});
+
+test("machine: alone, Micro Duck's help only comes now and then", T, async () => {
   const never = await solo("machine", { io: { random: () => 0.99 } });
-  assert.equal(never.calls("duck").filter(([g]) => g === "pull_lever").length, 0);
+  assert.equal(never.calls("duck").filter(([g]) => g === "hand_gear").length, 0);
   const once = await solo("machine", { io: { random: () => 0 } });
-  assert.equal(once.calls("duck").filter(([g]) => g === "pull_lever").length, 1);
+  assert.equal(once.calls("duck").filter(([g]) => g === "hand_gear").length, 1);
+});
+
+test("machine: the gears offered for a peg are never laid out as for the one before", () => {
+  let n = 0;
+  const randInt = (k) => (n++ * 7) % k;
+  let last = null;
+  for (let i = 0; i < 20; i++) {
+    const offer = gearOffer(PICKS, randInt, last);
+    assert.deepEqual(Object.values(offer).sort(), [...GEAR_SIZES].sort());
+    if (last) assert.ok(PICKS.some((id) => offer[id] !== last[id]));
+    last = offer;
+  }
 });
 
 // ---- wrap: spot the odd parcel ----------------------------------------------------------------
@@ -785,6 +783,7 @@ test("finale: the letter, the hat, the friends, the picture, Merry Christmas, th
     ["factory.goTo:finale", "say:story_reveal", "say:story_wish", "say:story_alone", "factory.flock:alone", "say:story_earned",
       "say:story_hat", "factory.duck:wave", "say:story_sack", "factory.flock:sack", "say:story_friends", "factory.flock:arrive",
       "say:story_quack", "factory.flock:meet", "say:story_report", "factory.flock:dance", "say:photo", "factory.flock:photo",
+      "say:photo_smile", "factory.flock:shot", // the flash comes after the count down, never before
       "say:merry_christmas", "factory.finale:merry_christmas A", "say:story_done", "say:bye", "say:menu"]
       .map((x) => (x.startsWith("factory.finale:") ? t.find((y) => y.startsWith("factory.finale:")) : x)),
   );

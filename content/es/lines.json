@@ -16,10 +16,10 @@
     "Hola a todos. Soy el jefe de taller. Sí, el famoso."
   ],
   "menu": [
-    "Elijan un taller. Pulsen su número, y yo me encargo del resto.",
-    "Estos son los talleres. Un número, y allá vamos.",
-    "Elijan un taller en la pantalla. El uno es toda la historia.",
-    "Cada taller tiene su número. El uno es la gran visita, guiada por mí."
+    "Elijan la historia, o un episodio. Yo me encargo del resto.",
+    "Aquí están la historia y los episodios. Una elección, y allá vamos.",
+    "La historia empieza por el principio. Un episodio empieza donde quieran.",
+    "Cada episodio sigue solo hasta el final, guiado por mí."
   ],
   "idle": [
     "Las chimeneas humean despacito. La fábrica espera sus regalos.",
@@ -73,15 +73,14 @@
     "Una puerta puntual. Como su jefe."
   ],
   "mail_intro": [
-    "La Señora Sello esconde la carta dorada en un saco. Síganla con los ojos.",
-    "La carta dorada cae en un saco. Los sacos bailan. Encuéntrenla.",
-    "Sigan el saco de la carta dorada. Seis brazos para mezclar, casi es trampa.",
-    "La Señora Sello juega al escondite con la carta dorada. Sigan el saco bueno."
+    "Sigan el saco de la carta dorada.",
+    "La carta dorada se esconde. Sigan su saco.",
+    "Ojo al saco de la carta."
   ],
   "mail_watch": [
-    "Miren bien. La carta dorada cae en un saco. Plof.",
-    "Ojos bien abiertos. Sigan el saco de la carta.",
-    "Atención, la carta se zambulle en un saco. No le quiten el ojo."
+    "Plof. La carta está en un saco.",
+    "Miren. Plof, en un saco.",
+    "Hop, en un saco."
   ],
   "mail_faster": [
     "La Señora Sello acelera. Sus seis brazos se divierten.",
@@ -90,17 +89,17 @@
     "Un cambio más. La Señora Sello se está luciendo."
   ],
   "mail_find": [
-    "Los sacos se paran. Señalen el saco de la carta.",
-    "Alto. Elijan el saco de la carta dorada.",
-    "Todo está quieto. Hasta yo. Encuentren el saco de la carta."
+    "Señalen el saco de la carta.",
+    "Alto. Señalen el saco bueno.",
+    "Señalen el saco bueno."
   ],
   "mail_good": [
-    "Encontrada. La carta dorada vuela hacia la cinta.",
-    "Bravo, era ese saco. La Señora Sello no se lo cree.",
-    "Bien visto. La Señora Sello aplaude con seis manos. Yo, con cero.",
-    "Ahí está. Ojos de duende, de verdad. Mucho mejores que los míos.",
-    "Justo el saco bueno. La carta hace un saludito.",
-    "Encontrada. La Señora Sello sella de alegría. Hasta selló la pared."
+    "¡Bravo!",
+    "¡Bien visto!",
+    "¡Encontrada!",
+    "¡Justo ese saco!",
+    "¡Qué ojos!",
+    "¡Hurra!"
   ],
   "mail_bad": [
     "Oh, un calcetín. No pinta nada ahí dentro. La carta está en otro saco.",
@@ -129,50 +128,38 @@
     "La Señora Sello casi sella a Micro Duck. Sale muy contento."
   ],
   "machine_intro": [
-    "Este es Tuerca, mi ingeniero favorito. Una cabeza, un cuerpo, unos pies, y Go.",
-    "La máquina de Tuerca inventa juguetes. Una cabeza, un cuerpo, unos pies.",
-    "Con Tuerca, ustedes inventan el juguete. Tres piezas, y Go para la palanca.",
-    "Tuerca tiene veintisiete juguetes en su máquina. Elijan las piezas, y luego Go."
+    "La máquina de Tuerca ha perdido tres engranajes. Vamos a ponerlos.",
+    "Tuerca estornudó. Tres engranajes salieron volando de la máquina.",
+    "Para hacer un juguete, la máquina debe girar. Faltan tres engranajes.",
+    "Tres huecos en la máquina. Encontrad el engranaje justo para cada uno."
   ],
-  "machine_order": [
-    "Esta carta pide {piece}. Lo demás lo inventan ustedes.",
-    "Un niño quiere {piece}. Para lo demás, confía en ustedes.",
-    "Pedido del día: {piece}. Lo demás es una sorpresa.",
-    "La carta dice: {piece}. Inventen todo lo demás.",
-    "Tuerca lee la carta: {piece}. Lo demás les toca a ustedes."
+  "machine_gear": [
+    "El hueco que brilla espera su engranaje. El pequeño, el mediano o el grande.",
+    "Mirad el hueco que brilla. Elegid el engranaje del tamaño justo.",
+    "Encontrad el engranaje que cabe en el hueco que brilla."
   ],
-  "machine_free": [
-    "Esta vez no hay pedido. Inventen el juguete que quieran.",
-    "Carta en blanco. Papá Noel se olvidó de escribir. Inventen lo que les guste.",
-    "Ningún pedido. La máquina espera sus ideas."
+  "machine_gear_big": [
+    "Demasiado grande. Ese es para la rueda del trineo.",
+    "Bonk. Demasiado grande para este hueco. Rueda y rueda y rueda.",
+    "Demasiado grande. Lo guardo para el reloj de Papá Noel."
   ],
-  "machine_head": [
-    "Primero, una cabeza.",
-    "Elijan una cabeza.",
-    "Una cabeza para empezar. Muy importante, una cabeza."
-  ],
-  "machine_body": [
-    "Ahora, el cuerpo.",
-    "Elijan un cuerpo.",
-    "Y aquí están los cuerpos."
-  ],
-  "machine_feet": [
-    "Y para terminar, los pies.",
-    "Elijan unos pies. Yo no tengo.",
-    "Ahora, los pies."
+  "machine_gear_small": [
+    "Demasiado pequeño. Baila ahí dentro como un guisante.",
+    "Ding, demasiado pequeño. Irá en el reloj de un duende.",
+    "Demasiado pequeño. Ese es para la máquina de Micro Duck."
   ],
   "machine_good": [
-    "Clac, la pieza está en su sitio.",
-    "Va girando, va ronroneando. Buena elección, yo no lo habría hecho mejor.",
-    "Perfecto. Tuerca levanta su destornillador.",
-    "La máquina dice ñam. Le gusta esta pieza.",
-    "Bien visto. Otro trocito de magia.",
-    "Ding. Tuerca está orgullosísimo. Yo también, pero lo disimulo mejor."
+    "Clac, ya está en su sitio. Gira.",
+    "Perfecto. La máquina ya ronronea.",
+    "Justo del tamaño bueno. Tuerca levanta su destornillador.",
+    "Ding. Gira. Yo no lo habría hecho mejor.",
+    "Bien visto. Otro poquito de magia.",
+    "Encaja. Tuerca está orgulloso. Yo también, pero lo disimulo mejor."
   ],
   "machine_go": [
-    "Todo listo. Go, para tirar de la gran palanca.",
-    "Las tres piezas ya están dentro. Pulsen Go.",
-    "Tuerca cruza los dedos. Yo, las antenas. Go para la palanca."
+    "Todos los engranajes están en su sitio. Go, para arrancar la máquina.",
+    "Todo gira redondo. Pulsad Go.",
+    "Tuerca cruza los dedos. Yo, las antenas. Go para arrancar."
   ],
   "machine_toy": [
     "Y aquí está {jouet}. Tuerca llora de alegría.",
@@ -181,35 +168,15 @@
     "Puf, {jouet}. A nadie se le había ocurrido.",
     "Aquí está {jouet}. Tuerca lo dibuja en su libreta."
   ],
-  "machine_wish_yes": [
-    "Aquí está {jouet}, como en la carta.",
-    "Tachán, {jouet}. Pedido perfecto. Lo firmo con la antena.",
-    "Vaya, {jouet}. Un niño saltará de alegría.",
-    "Pedido logrado: {jouet}. Tuerca está orgullosísimo."
-  ],
-  "machine_wish_surprise": [
-    "Oh, {jouet}. No estaba previsto, pero es aún mejor.",
-    "Sorpresa, {jouet}. A la carta le va a encantar.",
-    "Aquí está {jouet}. Mejor que el pedido, creo yo.",
-    "Vaya, {jouet}. Tuerca no se lo cree, es genial."
-  ],
-  "duck_lever": [
-    "Oh no, Micro Duck tiró de la palanca él solito.",
-    "Micro Duck, espera. Demasiado tarde, ya tiró de la palanca.",
-    "Micro Duck quería ayudar. Lo apunto: incidente de palanca.",
-    "Cuac cuac, crac. Micro Duck apretó la palanca."
-  ],
-  "machine_funny": [
-    "Vaya, {jouet}. No estaba previsto, pero es genial.",
-    "Oh, {jouet}. Qué regalo sorpresa tan bonito.",
-    "Aquí está {jouet}. Micro Duck dice que fue adrede.",
-    "Ja, {jouet}. El regalo más divertido del año.",
-    "Ahí va {jouet}. Tuerca lo apunta en su libreta."
+  "duck_gear": [
+    "Micro Duck espera a que brille el hueco. Luego trae el engranaje.",
+    "Micro Duck esperó el momento justo. Entrega perfecta, cero incidentes.",
+    "Mirad, Micro Duck lleva el engranaje en la cabeza. Esperó su turno."
   ],
   "machine_done": [
-    "Bravo, todos los pedidos están listos. La máquina se echa una siestecita.",
-    "Ya no quedan pedidos. Tuerca guarda su destornillador y silba.",
-    "Qué trabajazo. Los estantes están a reventar. Voy a necesitar otra fábrica.",
+    "Bravo, la máquina va como un reloj. Tuerca guarda su destornillador.",
+    "Arreglada y contenta. La máquina se echa una siesta.",
+    "Qué trabajo. Lo apunto en mi cuaderno: reparación perfecta.",
     "La máquina suelta una nubecita con forma de corazón. Está contenta."
   ],
   "wrap_intro": [
@@ -463,6 +430,11 @@
     "Foto de familia. Júntense bien. Sí, los patos también.",
     "Todos en la foto. Bien juntitos, y a sonreír.",
     "Vamos, la foto de Navidad. Que nadie se mueva. Sobre todo tú, Micro Duck."
+  ],
+  "photo_smile": [
+    "Uno, dos, tres, sonrían.",
+    "Quietos todos. Uno, dos, tres, sonrían.",
+    "Allá va. Uno, dos, tres, sonrían."
   ],
   "merry_christmas": [
     "Feliz Navidad a todos los duendes, y al más chiquito, Micro Duck.",

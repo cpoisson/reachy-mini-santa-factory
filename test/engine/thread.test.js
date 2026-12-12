@@ -164,7 +164,7 @@ test("the tray: empty at the start, the letter from the mail to the reveal, one 
 test("each badge is given once the workshop's game is played, after its duck gag", T, async () => {
   const f = await story();
   const b = beats(f);
-  for (const [scene, gag, badge] of [["mail", "letter", "stamp"], ["machine", "pull_lever", "bolt"], ["wrap", "wheel_", "ribbon"], ["sleigh", "parcel", "bell"]]) {
+  for (const [scene, gag, badge] of [["mail", "letter", "stamp"], ["machine", "hand_gear", "bolt"], ["wrap", "wheel_", "ribbon"], ["sleigh", "parcel", "bell"]]) {
     const at = b.indexOf(`beat:badge:${badge}`);
     const blunder = b.findIndex((x) => x.startsWith(`duck:${gag}`)); // wrap: one of the wheel's gags
     assert.ok(blunder >= 0 && blunder < at, `${scene}: he blunders first`);
