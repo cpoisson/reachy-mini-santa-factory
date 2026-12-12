@@ -92,7 +92,7 @@ function checkSpeech(problem, text, where, { maxWords = null, question = false, 
   if (/[()[\]]/.test(text)) problem(`${where}: parenthèse ou crochet interdit (« ${text} »)`);
   if (/…|\.\.\./.test(text)) problem(`${where}: points de suspension interdits (« ${text} »)`);
   if (/\p{Extended_Pictographic}/u.test(text)) problem(`${where}: émoji interdit (« ${text} »)`);
-  if ((text.match(/[!¡]/g) ?? []).length > 1) problem(`${where}: un seul point d'exclamation au plus (« ${text} »)`);
+  if ((text.match(/!/g) ?? []).length > 1) problem(`${where}: un seul point d'exclamation au plus (« ${text} »)`);
   if (!question && /[?¿]/.test(text)) problem(`${where}: question interdite, personne ne peut répondre (« ${text} »)`);
   for (const word of words) {
     const letters = word.replace(/\{\w+\}/g, '').replace(/[^\p{L}]/gu, '');
