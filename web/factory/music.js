@@ -1,6 +1,7 @@
 // Christmas music, synthesised with WebAudio: a soft music box, celesta and pipe over a quiet pad,
 // a bed under Reachy's voice. No file, no network. Nothing touches AudioContext until play() or
-// unlock() is called. What each tune id plays (sections, rests, variations) is in tunes.js.
+// unlock() is called. What each tune id plays (sections, rests, variations) is in tunes.js: each
+// pass of a programme comes in a new arrangement, and tension(0..1) builds a round up.
 import { TUNES, buildProgramme } from "./tunes.js";
 
 const DEFAULT_VOLUME = 0.18;
@@ -15,6 +16,14 @@ const FADE_IN_MIN_S = 2.5;
 const BRIGHTNESS_HZ = 3200; // a gentle low-pass on the whole music: no piercing highs
 const LOOKAHEAD_S = 0.4; // how far ahead notes are handed to the audio clock
 const TICK_MS = 80;
+// Tension (0..1, a round building up): the tune plays a little faster, the tension layers of the
+// programme come in one after the other through a filter that opens. Release is quicker than build.
+const TEMPO_UP = 0.1; // at tension 1 the tune plays 10 % faster
+const RATE_TAU_S = 1.2; // the tempo follows the tension smoothly
+const TENSE_FADE = 0.15; // a layer fades in over this much tension above its threshold
+const TENSE_LP_HZ = [700, 3000]; // the tension layers' filter, closed to open
+const TENSE_GAIN = 0.75; // the layers sit under the tune
+const TENSE_RAMP_MS = 2500; // default time to reach a new tension
 
 const midiHz = (m) => 440 * 2 ** ((m - 69) / 12);
 
@@ -26,7 +35,10 @@ export function createMusic() {
   let volume = DEFAULT_VOLUME;
   let enabled = true;
   let ducked = false;
-  let current = null; // the programme now playing: { id, bus, events, length, start, loop, idx }
+  let current = null; // the programme now playing (see start())
+  let tension = 0; // 0..1, where the round is
+  let tensionTo = 0, tensionFrom = 0, tensionAt = 0, tensionMs = 0; // the ramp, on the audio clock
+  const passes = {}; // tune id -> how many passes of it have started: the next one is a new arrangement
   let wanted = null; // { id, fadeMs } asked before the context could run
   let timer = null;
 
@@ -186,21 +198,47 @@ export function createMusic() {
     }
   }
 
-  function playEvent(a, bus, e, t) {
+  /** Tension layer: a tiny soft pluck, high, very short. */
+  function tick(a, dest, midi, t, vel) {
+    osc(a, dest, midiHz(midi), t, { gain: 0.07 * vel, attack: 0.004, decay: 0.16 });
+  }
+
+  /** Tension layer: a pad an octave up that swells over the whole bar. */
+  function riser(a, dest, midi, t, vel, dur) {
+    const f = midiHz(midi);
+    for (const k of [1, 1.006]) swell(a, dest, f * k, t, { gain: 0.016 * vel, attack: dur * 0.8, dur, release: 0.5 });
+  }
+
+  function playEvent(a, bus, e, t, dur = e.dur) {
     switch (e.voice) {
-      case "box": return box(a, bus, e.midi, t, e.vel, e.dur);
-      case "celesta": return celesta(a, bus, e.midi, t, e.vel, e.dur);
-      case "shimmer": return celesta(a, bus, e.midi, t, e.vel * 0.5, e.dur);
-      case "pipe": return pipe(a, bus, e.midi, t, e.vel, e.dur);
+      case "tick": return tick(a, bus, e.midi, t, e.vel);
+      case "riser": return riser(a, bus, e.midi, t, e.vel, dur);
+      case "glint": return celesta(a, bus, e.midi, t, e.vel * 0.35, dur);
+      case "box": return box(a, bus, e.midi, t, e.vel, dur);
+      case "celesta": return celesta(a, bus, e.midi, t, e.vel, dur);
+      case "shimmer": return celesta(a, bus, e.midi, t, e.vel * 0.5, dur);
+      case "pipe": return pipe(a, bus, e.midi, t, e.vel, dur);
       case "harp": return harp(a, bus, e.midi, t, e.vel);
       case "bass": return bass(a, bus, e.midi, t, e.vel);
-      case "pad": return pad(a, bus, e.midi, t, e.vel, e.dur);
-      case "counter": return counter(a, bus, e.midi, t, e.vel, e.dur);
+      case "pad": return pad(a, bus, e.midi, t, e.vel, dur);
+      case "counter": return counter(a, bus, e.midi, t, e.vel, dur);
       case "sleigh": return sleigh(a, bus, t, e.vel);
     }
   }
 
   // ---- scheduler: runs on the audio clock, the timer only wakes it up ----
+  // The music has its own position (seconds of the programme), which runs at `rate` against the
+  // audio clock: the tension changes the rate, and the notes not yet handed over follow it.
+
+  /** The tension now, on its ramp. */
+  function tensionNow(t) {
+    if (t >= tensionAt + tensionMs / 1000 || tensionMs <= 0) return tensionTo;
+    const k = Math.max(0, (t - tensionAt) / (tensionMs / 1000));
+    return tensionFrom + (tensionTo - tensionFrom) * k;
+  }
+
+  const posAt = (v, t) => v.p0 + (t - v.t0) * v.rate;
+  const timeAt = (v, p) => v.t0 + (p - v.p0) / v.rate;
 
   function schedule() {
     timer = null;
@@ -208,19 +246,43 @@ export function createMusic() {
     if (!a || !current) return;
     if (a.state === "running") {
       const v = current;
-      const horizon = a.currentTime + LOOKAHEAD_S;
+      const now = a.currentTime;
+      tension = tensionNow(now);
+      // the tempo leans towards the tension, from the position reached now
+      if (now > v.t0) {
+        const p = posAt(v, now);
+        const want = 1 + TEMPO_UP * tension;
+        v.rate += (want - v.rate) * Math.min(1, (now - v.t0) / RATE_TAU_S);
+        v.t0 = now;
+        v.p0 = p;
+      }
+      const horizon = now + LOOKAHEAD_S;
       for (;;) {
-        const e = v.events[v.idx];
-        const t = v.start + v.loop * v.length + e.at;
+        const e = v.pass.events[v.idx];
+        const t = timeAt(v, v.passAt + e.at);
         if (t > horizon) break;
-        if (t >= a.currentTime - 0.05) playEvent(a, v.bus, e, Math.max(t, a.currentTime));
-        if (++v.idx >= v.events.length) {
+        if (t >= now - 0.05) {
+          let vel = e.vel;
+          if (e.tense) vel *= Math.min(1, Math.max(0, (tensionNow(t) - e.tense) / TENSE_FADE));
+          if (vel > 0.001) playEvent(a, e.tense ? v.tbus : v.bus, { ...e, vel }, Math.max(t, now), e.dur / v.rate);
+        }
+        if (++v.idx >= v.pass.events.length) {
+          // the next pass, in the next arrangement
+          v.passAt += v.pass.length;
+          v.pass = buildProgramme(v.id, { variant: passes[v.id]++ });
           v.idx = 0;
-          v.loop++;
         }
       }
     }
     timer = setTimeout(schedule, TICK_MS);
+  }
+
+  /** Opens the tension layers' filter with the tension, on the audio clock. */
+  function tensionFilter(v, t) {
+    const f = v.tlp.frequency;
+    hold(f, t);
+    const to = TENSE_LP_HZ[0] + (TENSE_LP_HZ[1] - TENSE_LP_HZ[0]) * tensionTo;
+    f.linearRampToValueAtTime(to, t + Math.max(0.05, tensionMs / 1000));
   }
 
   function retire(v, fadeS) {
@@ -236,21 +298,34 @@ export function createMusic() {
   function start(id, fadeMs) {
     const a = audio();
     if (!a) return;
-    const prog = id ? buildProgramme(id) : null;
-    if (id && !prog) return;
+    if (id && !TUNES[id]) return;
     if (current && current.id === id) return;
     const fadeS = Math.max(0, fadeMs) / 1000;
     retire(current, fadeS);
     current = null;
-    if (!prog) return;
+    if (!id) return;
+    // each time a scene comes back, its tune comes back in another arrangement
+    passes[id] = passes[id] ?? 0;
+    const pass = buildProgramme(id, { variant: passes[id]++ });
+    if (!pass) return;
     // The new tune waits for the old one to be half gone, then fades in slowly.
     const t0 = a.currentTime + 0.08 + fadeS * 0.5;
     const bus = a.createGain();
     bus.gain.setValueAtTime(0, a.currentTime);
     bus.gain.setValueAtTime(0.0001, t0);
-    bus.gain.linearRampToValueAtTime(prog.gain, t0 + Math.max(FADE_IN_MIN_S, fadeS));
+    bus.gain.linearRampToValueAtTime(pass.gain, t0 + Math.max(FADE_IN_MIN_S, fadeS));
     bus.connect(out);
-    current = { id, bus, events: prog.events, length: prog.length, start: t0, loop: 0, idx: 0 };
+    // the tension layers: through their own filter, into the same bus (same fade, same ducking)
+    const tlp = a.createBiquadFilter();
+    tlp.type = "lowpass";
+    tlp.Q.value = 0.7;
+    tlp.frequency.value = TENSE_LP_HZ[0];
+    const tbus = a.createGain();
+    tbus.gain.value = TENSE_GAIN;
+    tbus.connect(tlp);
+    tlp.connect(bus);
+    current = { id, bus, tbus, tlp, pass, passAt: 0, idx: 0, t0, p0: 0, rate: 1 + TEMPO_UP * tension };
+    tensionFilter(current, a.currentTime);
     if (!timer) timer = setTimeout(schedule, 0);
   }
 
@@ -289,6 +364,23 @@ export function createMusic() {
       hold(p, t);
       if (ducked) p.setTargetAtTime(DUCK_LEVEL, t, DUCK_DOWN_S);
       else p.setTargetAtTime(1, t + DUCK_HOLD_S, DUCK_UP_S);
+    },
+    /**
+     * How far a round has gone, 0..1: the music builds up (a little faster, a pulse, a rising pad,
+     * the filter opening) and releases at 0. `rampMs`: the time to get there.
+     */
+    tension(level, { rampMs = TENSE_RAMP_MS } = {}) {
+      const to = Math.min(1, Math.max(0, Number(level) || 0));
+      if (!ctx) {
+        tension = tensionTo = tensionFrom = to;
+        return;
+      }
+      const t = ctx.currentTime;
+      tensionFrom = tensionNow(t);
+      tensionTo = to;
+      tensionAt = t;
+      tensionMs = Math.max(0, Number(rampMs) || 0);
+      if (current) tensionFilter(current, t);
     },
     setVolume(v) {
       volume = Math.min(1, Math.max(0, Number(v) || 0));

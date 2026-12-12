@@ -22,6 +22,7 @@ import { buildSleighScene } from "./sleigh.js";
 import { buildFlight } from "./flight.js";
 import { buildFinale } from "./finale.js";
 import { createStoryBeats } from "./story-beats.js";
+import { createTension, TENSION_CALLS } from "./tension.js";
 
 const CSS_URL = new URL("../styles/factory.css", import.meta.url).href;
 const SCENE_IDS = ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"];
@@ -769,6 +770,12 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
       return current;
     },
   };
+  // The music follows the rounds: the calls that move a round on tell it how tense the round is.
+  const tension = createTension((level, rampMs) => music((m) => m?.tension?.(level, { rampMs })));
+  for (const name of TENSION_CALLS) {
+    const call = factory[name];
+    if (typeof call === "function") factory[name] = (...args) => (tension.on(name, args), call(...args));
+  }
   Object.defineProperty(factory, "_debug", { value: { world, scenes: S, tasks, duck } }); // for the demo and tests
   return factory;
 }
