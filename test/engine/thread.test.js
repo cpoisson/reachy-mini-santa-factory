@@ -69,7 +69,7 @@ test("the Story: every beat of Micro Duck's wish, in order", T, async () => {
     // the stuck elastic: the four badges, then his quack
     "stretch:0.8", "say:story_stuck", "say:story_recall_a", "beat:recall:stamp", "beat:recall:bolt",
     "say:story_recall_b", "beat:recall:ribbon", "beat:recall:bell",
-    "duck:spark", "stretch:1", "say:story_spark", "clock:24", "takeoff",
+    "duck:spark", "say:story_spark", "clock:24", "stretch:1", "takeoff",
     // the letter: he wishes for friends; he helped everyone, so the hat and the wish; the picture
     "say:story_reveal", `letter:${LETTER}`, "say:story_wish", "letter:null", "say:story_alone", "say:story_earned", "beat:honor",
     "hat:true", "say:story_hat", "say:story_sack", "say:story_friends", "say:story_quack", "say:story_report",
@@ -226,7 +226,7 @@ test("the clock is hidden when the Story is left for the menu, or for the title 
 
 // ---- the flight: the stuck elastic ------------------------------------------------------------------
 
-test("the Story's elastic sticks short of full: one pull, then the badges and the quack stretch it, midnight, release", T, async () => {
+test("the Story's elastic sticks short of full: one pull, then the badges and the quack stretch it, midnight, take-off", T, async () => {
   const f = await story({ bot: { stopAfter: "takeoff" } });
   const flight = f.log.findIndex((e) => e.name === "factory.goTo" && e.args[0] === "flight");
   const stuck = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "story_stuck");
@@ -236,18 +236,25 @@ test("the Story's elastic sticks short of full: one pull, then the badges and th
   assert.deepEqual(f.calls("flightSling")[0], [{ max: 0.8, need: 0.7 }]);
   assert.equal(f.log.slice(flight, stuck).filter((e) => e.name === "input" && e.args[0].type === "pull").length, 1);
   assert.equal(f.calls("flightHop").length, 0);
-  // stuck at 0.8, then fully stretched after the spark, then midnight, then the release
+  // stuck at 0.8; after the spark and its line, midnight strikes and the take-off line starts as it
+  // stretches fully; then the take-off at once
   const s08 = f.log.findIndex((e) => e.name === "factory.flightStretch" && e.args[0] === 0.8);
   const s1 = f.log.findIndex((e) => e.name === "factory.flightStretch" && e.args[0] === 1);
   const midnight = f.log.findIndex((e) => e.name === "factory.setClock" && e.args[0] === 24);
-  assert.ok(flight < s08 && s08 < spark && spark < s1 && s1 < midnight && midnight < take);
-  assert.ok(f.log.slice(midnight, take).some((e) => e.name === "factory.setPrompt" && e.args[0] === "go"));
+  const line = f.log.findIndex((e) => e.name === "say" && e.args[1].category === "takeoff");
+  assert.ok(flight < s08 && s08 < spark && spark < midnight && midnight < line && line < s1 && s1 < take);
+  assert.equal(f.cats().filter((c) => c === "takeoff").length, 1);
 });
 
-test("the Story's elastic: with no release, it lets go by itself", T, async () => {
+test("the Story's elastic: no wait at full stretch, the sleigh flies when the stretch ends", T, async () => {
   const f = await story({ bot: { stopAfter: "takeoff", silent: (sim) => stretched(sim, 1) } });
-  assert.ok(f.ios("nextInput").some(([ms]) => ms === 3500));
+  const s1 = f.log.findIndex((e) => e.name === "factory.flightStretch" && e.args[0] === 1);
+  const take = f.log.findIndex((e) => e.name === "factory.takeoff");
+  const between = f.log.slice(s1, take);
+  assert.ok(!between.some((e) => e.name === "nextInput" || e.name === "factory.setPrompt"));
   assert.equal(f.calls("takeoff").length, 1);
+  // the take-off line goes on over the stretch and the take-off, said once
+  assert.equal(f.cats().filter((c) => c === "takeoff").length, 1);
 });
 
 test("the Story's elastic: Escape while pulling still goes back to the menu", T, async () => {

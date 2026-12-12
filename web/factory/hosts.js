@@ -350,10 +350,13 @@ export function createSanta() {
   face.smile.visible = false;
   // the beard and the moustache
   const beardM = toon(fur, { roughness: 0.95 });
-  mesh(G.sphere(20), beardM, { p: [0, -0.32, 0.18], s: [0.52, 0.5, 0.38], parent: head });
-  mesh(G.sphere(16), beardM, { p: [0, -0.62, 0.22], s: [0.36, 0.3, 0.26], parent: head });
+  // it falls over the coat: the coat is ~0.5 wide at the chin and ~0.85 at the chest, so each lobe
+  // sits further forward the lower it hangs
+  mesh(G.sphere(20), beardM, { p: [0, -0.3, 0.3], s: [0.5, 0.46, 0.36], parent: head });
+  mesh(G.sphere(18), beardM, { p: [0, -0.58, 0.56], s: [0.5, 0.38, 0.3], parent: head });
+  mesh(G.sphere(16), beardM, { p: [0, -0.84, 0.74], s: [0.36, 0.28, 0.22], parent: head });
   for (const s of [-1, 1]) {
-    mesh(G.sphere(14), beardM, { p: [s * 0.36, -0.2, 0.12], s: [0.24, 0.3, 0.26], parent: head });
+    mesh(G.sphere(14), beardM, { p: [s * 0.34, -0.26, 0.2], s: [0.24, 0.32, 0.28], parent: head });
     mesh(G.sphere(12), beardM, { p: [s * 0.15, -0.08, 0.46], s: [0.19, 0.1, 0.1], r: [0, 0, s * -0.3], parent: head });
     mesh(roundedBox(0.2, 0.06, 0.05, 0.02), beardM, { p: [s * 0.17, 0.33, 0.44], r: [0, 0, s * -0.15], parent: head });
   }

@@ -1,5 +1,5 @@
 // The final image: the scene is drawn into an HDR target, the brightest lights (windows, lamps,
-// fairy lights, sparkles) bleed into a soft glow (a small dual-filter bloom at a quarter of the
+// fairy lights) bleed into a soft glow (a small dual-filter bloom at a quarter of the
 // size and below), then one pass adds the glow, a gentle warm grade and a vignette, tone maps
 // (ACES) and writes sRGB. About five cheap passes; drawn straight to the screen when the target
 // cannot be made.
