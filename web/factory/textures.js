@@ -945,18 +945,58 @@ export function bannerTexture(color, seal) {
   );
 }
 
-// Micro Duck's portrait, painted for the Elf of the month frame: a warm red ground with gold stars,
-// his cream box head and big round eye, the orange beak, the elf hat, the red scarf, a gold medal.
+// Micro Duck's portrait for the Elf of the month frame: a warm red ground with gold stars, Micro
+// Duck from the front, a gold medal on his scarf. The canvas holds a painted duck at first (and for
+// good if his model cannot be loaded); duck-portrait.js then paints him over from his 3D model.
+// Drawn on a 384 × 480 page, stored at twice that.
+export const PORTRAIT = { w: 384, h: 480, scale: 2 };
 export function duckPortraitTexture() {
   return cached("duck-portrait", () =>
-    canvasTexture(384, 480, (g, w, h) => {
-      const bg = g.createRadialGradient(w / 2, h * 0.42, 20, w / 2, h * 0.45, h * 0.7);
-      bg.addColorStop(0, "#d8484a");
-      bg.addColorStop(1, "#7e1a22");
-      g.fillStyle = bg;
-      g.fillRect(0, 0, w, h);
-      const r = seeded(7);
-      for (let i = 0; i < 16; i++) drawSeal(g, "star", r() * w, r() * h * 0.9, 14 + r() * 16, "rgba(255,214,120,0.55)");
+    canvasTexture(PORTRAIT.w * PORTRAIT.scale, PORTRAIT.h * PORTRAIT.scale, (g) => {
+      g.scale(PORTRAIT.scale, PORTRAIT.scale);
+      const w = PORTRAIT.w, h = PORTRAIT.h;
+      paintPortraitGround(g, w, h);
+      paintPortraitDuck(g, w, h);
+      paintPortraitMedal(g, w / 2 - 48, h * 0.72, 1);
+    }),
+  );
+}
+
+// The ground: a warm red glow and scattered gold stars.
+export function paintPortraitGround(g, w, h) {
+  const bg = g.createRadialGradient(w / 2, h * 0.42, 20, w / 2, h * 0.45, h * 0.7);
+  bg.addColorStop(0, "#d8484a");
+  bg.addColorStop(1, "#7e1a22");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, w, h);
+  const r = seeded(7);
+  for (let i = 0; i < 16; i++) drawSeal(g, "star", r() * w, r() * h * 0.9, 14 + r() * 16, "rgba(255,214,120,0.55)");
+}
+
+// The gold medal on its red ribbon, the ribbon's knot at (x, y), `k` its size.
+export function paintPortraitMedal(g, x, y, k = 1) {
+  g.save();
+  g.translate(x, y);
+  g.scale(k, k);
+  g.fillStyle = "#c8323c";
+  g.beginPath();
+  g.moveTo(-18, 0);
+  g.lineTo(0, 67);
+  g.lineTo(18, 0);
+  g.fill();
+  g.fillStyle = "#ffd21e";
+  g.strokeStyle = "#b98a1e";
+  g.lineWidth = 5;
+  g.beginPath();
+  g.arc(0, 77, 30, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  drawSeal(g, "star", 0, 77, 36, "#fff3b0");
+  g.restore();
+}
+
+// The painted duck, until his model is drawn over it.
+function paintPortraitDuck(g, w, h) {
       const cx = w / 2;
       // shoulders: the body and the scarf
       g.fillStyle = "#f3ead8";
@@ -1042,23 +1082,6 @@ export function duckPortraitTexture() {
       g.beginPath();
       g.arc(cx + 152, hy - 92, 24, 0, Math.PI * 2);
       g.fill();
-      // the gold medal on his scarf
-      g.fillStyle = "#c8323c";
-      g.beginPath();
-      g.moveTo(cx - 66, h * 0.72);
-      g.lineTo(cx - 48, h * 0.86);
-      g.lineTo(cx - 30, h * 0.72);
-      g.fill();
-      g.fillStyle = "#ffd21e";
-      g.strokeStyle = "#b98a1e";
-      g.lineWidth = 5;
-      g.beginPath();
-      g.arc(cx - 48, h * 0.88, 30, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-      drawSeal(g, "star", cx - 48, h * 0.88, 36, "#fff3b0");
-    }),
-  );
 }
 
 // A brass plaque: a gold plate, a darker rim, the caption in dark brown.
