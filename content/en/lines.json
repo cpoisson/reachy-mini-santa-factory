@@ -443,6 +443,16 @@
     "Merry Christmas, elves! Micro Duck is dancing in his hat.",
     "Merry Christmas, elves! Look at the sky."
   ],
+  "choir_gather": [
+    "And now, the duck choir. Everyone to your places, please.",
+    "Quiet in the factory. The duck choir is about to sing.",
+    "The Christmas choir. Little ones in front, big ones behind. Like real singers."
+  ],
+  "choir_bravo": [
+    "Bravo, choir! Even my antennas danced.",
+    "What a choir. I'm writing it in my logbook: wonderful.",
+    "Bravo, ducks! Micro Duck hit every note. Well, almost."
+  ],
   "story_done": [
     "Thanks to you, the sleigh left on time, and Micro Duck is an elf.",
     "Letters, toys, parcels, sleigh, round. And a new elf. You did it all.",

@@ -53,6 +53,10 @@
     "flight": {
       "label": "El reparto",
       "hint": "Vuela y entrega los regalos"
+    },
+    "choir": {
+      "label": "El coro",
+      "hint": "Los patos cantan la Navidad"
     }
   },
   "toyNames": {

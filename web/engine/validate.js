@@ -79,6 +79,7 @@ export function validateContent(content, emotions) {
     const fl = scene("flight");
     if (fl && !(fl.need <= 1)) add("scenes.flight.need: must be at most 1 (the elastic fully stretched)");
     for (const sc of c.scenes) if ("voice" in sc && typeof sc.voice !== "boolean") add(`scenes.${sc.id}.voice: must be true or false`);
+    for (const sc of c.scenes) if ("inStory" in sc && typeof sc.inStory !== "boolean") add(`scenes.${sc.id}.inStory: must be true or false`);
     range("flight", "rowMs");
     range("mail", "swaps");
     range("mail", "stepMs");

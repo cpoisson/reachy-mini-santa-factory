@@ -8,6 +8,7 @@ import { mat, mesh, group, G, white, lathe } from "./mats.js";
 import { createTampon, createBoulon, createPenguins, createComete, createSanta } from "./hosts.js";
 import { createFlock } from "./flock.js";
 import { ease } from "./tasks.js";
+import { createChoir } from "./choir.js";
 
 const DUCK = 1.15; // Micro Duck's size on this stage
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -48,6 +49,7 @@ export function buildFinale(env) {
     hug: view([0.8, 3.8, 13.6], [0.8, 1.7, 5.8]),
     photo: view([0, 5.8, 16.8], [0, 2.5, 2.0]),    // from a little higher, so that nobody hides anybody
     party: view([0, 4.4, 19.5], [0, 5.2, 2.5]),    // the same crowd, and the sky for the fireworks
+    choir: view([0, 3.4, 15.8], [0, 2.5, 6.0]),    // the four sections of the choir, all the beaks
   };
 
   const cast = [];
@@ -553,6 +555,7 @@ export function buildFinale(env) {
 
   async function photo(task) {
     const crowd = phase >= 2;
+    if (crowd) choir.prepare(); // the voices of the choir that follows, rendered while they pose
     if (crowd) ensureFlock();
     loseSack();
     restless = 0;
@@ -661,8 +664,30 @@ export function buildFinale(env) {
     }, ease.linear);
   }
 
+  // ---- the choir: every duck in its section, then the carol (choir.js) -----------------------------------
+  const onStage = () => everyDuck().filter((f) => f !== micro || micro.g.parent === g);
+  const choir = createChoir(env, { ducks: onStage, go, camTo, view: VIEW.choir, music: env.music });
+  async function gather(task) {
+    ensureFlock();
+    loseSack();
+    restless = 0;
+    dropFrame();
+    hosts("happy");
+    await choir.gather(task);
+  }
+  async function sing(task) {
+    ensureFlock();
+    loseSack();
+    restless = 0;
+    // the music stops for the choir, and comes back after it (if we are still here)
+    task.finally(() => {
+      if (env.current === "finale") env.music((m) => m?.play?.(env.sceneMusic("finale"), { fadeMs: 2500 }));
+    });
+    await choir.sing(task);
+  }
+
   // ---- the factory's `flock(step)`: one at a time; a new one cuts the one before ------------------------
-  const STEPS = { alone, sack: bringSack, arrive, meet, dance, photo, shot };
+  const STEPS = { alone, sack: bringSack, arrive, meet, dance, photo, shot, gather, choir: sing };
   function step(task, name) {
     const run = STEPS[name];
     if (!run) return null;

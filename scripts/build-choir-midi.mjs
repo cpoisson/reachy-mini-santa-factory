@@ -1,0 +1,104 @@
+// Writes web/assets/choir-les-anges.mid: the duck choir's carol, "Les anges dans nos campagnes"
+// (French traditional carol, 18th century, public domain), in an original four-part arrangement
+// for this game. One track per part, named Soprano, Alto, Tenor, Bass, as a notation editor
+// exports them; one tempo. The ranges are those the ducks sing well (bass A2–A3, tenor E3–E4,
+// alto A3–A4, soprano D4–D5).
+// Usage: node scripts/build-choir-midi.mjs
+
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'web', 'assets', 'choir-les-anges.mid');
+export const BPM = 108;
+const TPB = 480; // ticks per beat
+
+// One bar per string: `pitch:beats` (F4:1.5), a rest is `r:beats`. Key of F major, four beats a bar.
+// The verse is sung twice to the same harmony; the Gloria twice, the last chord held.
+const VERSE = {
+  soprano: ['A4:1 A4:1 A4:1 C5:1', 'C5:1.5 Bb4:.5 A4:2', 'A4:1 G4:1 A4:1 C5:1', 'A4:1.5 G4:.5 F4:2'],
+  alto: ['F4:1 F4:1 F4:1 A4:1', 'G4:2 F4:2', 'F4:1 E4:1 F4:1 F4:1', 'F4:1 E4:1 C4:2'],
+  tenor: ['C4:1 D4:1 C4:1 C4:1', 'E4:2 C4:2', 'C4:1 C4:1 C4:1 C4:1', 'C4:1 Bb3:1 A3:2'],
+  bass: ['F3:1 D3:1 C3:1 F3:1', 'C3:2 F3:2', 'F3:1 E3:1 F3:1 A2:1', 'C3:1 C3:1 F3:2'],
+};
+// Glo-o-o-ria: the soprano's runs, the alto a sixth under it; then "in excelsis Deo".
+const GLORIA = {
+  soprano: ['C5:2 D5:.5 C5:.5 Bb4:.5 A4:.5', 'Bb4:2 C5:.5 Bb4:.5 A4:.5 G4:.5', 'A4:2 Bb4:.5 A4:.5 G4:.5 F4:.5', 'G4:3 E4:1', 'F4:1 G4:1 A4:1 Bb4:1', 'A4:2 G4:2'],
+  alto: ['A4:2 F4:.5 E4:.5 D4:.5 C4:.5', 'E4:2 E4:.5 D4:.5 C4:.5 Bb3:.5', 'F4:2 D4:.5 C4:.5 Bb3:.5 A3:.5', 'E4:3 C4:1', 'C4:1 C4:1 D4:1 D4:1', 'F4:2 E4:2'],
+  tenor: ['C4:2 Bb3:2', 'G3:4', 'C4:2 F3:2', 'C4:3 G3:1', 'A3:1 G3:1 F3:1 F3:1', 'C4:2 Bb3:2'],
+  bass: ['F3:2 Bb2:2', 'C3:4', 'F3:2 Bb2:2', 'C3:4', 'F3:1 E3:1 D3:1 Bb2:1', 'C3:2 C3:2'],
+};
+const END = { soprano: 'F4', alto: 'C4', tenor: 'A3', bass: 'F3' };
+
+// How loud, as MIDI velocity: the verse mezzo-forte, the first Gloria forte, the second a little more.
+const VERSE_VEL = 64, GLORIA_VEL = 80, LAST_VEL = 88;
+
+export function arrangement() {
+  const parts = {};
+  for (const part of ['soprano', 'alto', 'tenor', 'bass']) {
+    const bars = [];
+    for (let k = 0; k < 2; k++) bars.push(...VERSE[part].map((b) => [b, VERSE_VEL]));
+    bars.push(...GLORIA[part].map((b) => [b, GLORIA_VEL]), [`${END[part]}:4`, GLORIA_VEL]);
+    bars.push(...GLORIA[part].map((b) => [b, LAST_VEL]), [`${END[part]}:6`, LAST_VEL]);
+    parts[part] = bars;
+  }
+  return parts;
+}
+
+const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+export function midiOf(name) {
+  const m = /^([A-G])(b|#)?(-?\d)$/.exec(name);
+  if (!m) throw new Error(`bad pitch ${name}`);
+  return 12 * (Number(m[3]) + 1) + STEP[m[1]] + (m[2] === 'b' ? -1 : m[2] === '#' ? 1 : 0);
+}
+
+const varint = (n) => {
+  const out = [n & 0x7f];
+  while ((n >>= 7)) out.unshift((n & 0x7f) | 0x80);
+  return out;
+};
+const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+const chunk = (tag, data) => [...Buffer.from(tag, 'ascii'), ...u32(data.length), ...data];
+const meta = (type, bytes) => [0x00, 0xff, type, ...varint(bytes.length), ...bytes];
+
+function track(name, channel, bars) {
+  const ev = [...meta(0x03, [...Buffer.from(name, 'ascii')])];
+  let pending = 0; // ticks of rest before the next event
+  for (const [bar, vel] of bars) {
+    for (const tok of bar.split(/\s+/)) {
+      const [p, b] = tok.split(':');
+      const ticks = Math.round(Number(b) * TPB);
+      if (p === 'r') {
+        pending += ticks;
+        continue;
+      }
+      const key = midiOf(p);
+      ev.push(...varint(pending), 0x90 | channel, key, vel);
+      ev.push(...varint(ticks), 0x80 | channel, key, 0);
+      pending = 0;
+    }
+  }
+  ev.push(...varint(pending), 0xff, 0x2f, 0x00);
+  return chunk('MTrk', ev);
+}
+
+export function buildMidi() {
+  const parts = arrangement();
+  const tempo = Math.round(60_000_000 / BPM);
+  const conductor = chunk('MTrk', [
+    ...meta(0x03, [...Buffer.from('Les anges dans nos campagnes', 'ascii')]),
+    ...meta(0x58, [4, 2, 24, 8]),
+    ...meta(0x51, [(tempo >> 16) & 255, (tempo >> 8) & 255, tempo & 255]),
+    0x00, 0xff, 0x2f, 0x00,
+  ]);
+  const names = { soprano: 'Soprano', alto: 'Alto', tenor: 'Tenor', bass: 'Bass' };
+  const tracks = Object.entries(parts).map(([part, bars], i) => track(names[part], i, bars));
+  const header = chunk('MThd', [0, 1, 0, tracks.length + 1, (TPB >> 8) & 255, TPB & 255]);
+  return Buffer.from([...header, ...conductor, ...tracks.flat()]);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const bytes = buildMidi();
+  writeFileSync(OUT, bytes);
+  console.log(`wrote ${OUT} (${bytes.length} bytes)`);
+}

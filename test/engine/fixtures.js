@@ -8,7 +8,7 @@ const data = (name) => JSON.parse(readFileSync(new URL(`../../content/${name}.js
 
 export const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
   "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
-export const MODE_KEYS = { story: "1", mail: "2", machine: "3", wrap: "4", sleigh: "5", flight: "6" };
+export const MODE_KEYS = { story: "1", mail: "2", machine: "3", wrap: "4", sleigh: "5", flight: "6", choir: "7" };
 
 const PLACEHOLDER = { turn: " {numero}", machine_toy: " {jouet}", flight_done: " {nombre}", flight_stars: " {nombre}" };
 
@@ -124,7 +124,7 @@ function createFakeFactory(record, { fail = [], hang = [], reject = [] } = {}, c
       record(`factory.${name}`, ...args);
       const value = handlers[name]?.(...args); // what the child sees is shown even when the call then fails
       if (fail.includes(name)) throw new Error(`${name} failed`);
-      if (hang.includes(name)) return new Promise(() => {});
+      if (hang.includes(name) || hang.includes(`${name}:${args[0]}`)) return new Promise(() => {}); // "flock:choir": one step only
       if (reject.includes(name)) return Promise.reject(new Error(`${name} rejected`));
       return Promise.resolve(value);
     },
