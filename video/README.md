@@ -40,13 +40,13 @@ TV. The camera dives into the TV and cuts back to him reacting.
 | wake | 0-6.5 | the dark room lights up, the TV comes on, Reachy wakes; the title; "Hey, I'm Reachy, Santa's factory foreman!", then to us: "Little elves, I need you to get every present delivered on time for Christmas!" |
 | push1, rink | 6.5-13.6 | into the TV: Micro Duck's slide on the rink, into the snowman; "Micro Duck is already here, helping. Let's join him!" |
 | react | 13.6-16.4 | antennas droop, then spring back up |
-| mail, machine | 12.7-20.0 | the sacks ("Found it!"), the gear machine and its toy |
-| proud | 20.0-21.8 | antennas spring up, a nod |
-| wrap, sleigh, lanes | 21.8-32.7 | the odd parcel (the reindeer line), the load bay, the flight |
-| watch, launch | 32.7-40.0 | over his shoulder, into the TV: the doors open, the pull, the sleigh flies on the release ("Midnight strikes…") |
-| friends, hug, photo | 40.0-49.1 | the ten ducks, the hug, the photo ("Family picture…") |
-| solo, tutti | 49.1-58.4 | the duck choir: the soloist sings the first phrase, the whole choir answers (a cut of six exact bars) |
-| card | 58.4-63.6 | Reachy beside his TV, the choir singing on it: "Bravo, choir! Even my antennas danced."; "A game for Reachy Mini" |
+| mail, machine | 16.4-23.6 | the sacks ("Found it!"), the gear machine and its toy |
+| proud | 23.6-25.5 | antennas spring up, a nod |
+| wrap, sleigh, lanes | 25.5-36.4 | the odd parcel (the reindeer line), the load bay, the flight |
+| watch, launch | 36.4-43.6 | over his shoulder, into the TV: the doors open, the pull, the sleigh flies on the release ("Midnight strikes…") |
+| friends, hug, photo | 43.6-52.7 | the ten ducks, the hug, the photo ("Family picture…") |
+| solo, tutti | 52.7-62.0 | the duck choir: the soloist sings the first phrase, the whole choir answers (a cut of six exact bars) |
+| card | 62.0-67.2 | Reachy beside his TV, the choir singing on it: "Bravo, choir! Even my antennas danced."; "A game for Reachy Mini" |
 
 ## Make it
 
