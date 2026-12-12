@@ -72,9 +72,12 @@ export async function playFinale(ctx, cfg = {}) {
     }
     if (!heard) await ctx.say("wish_nothing");
   }
-  // the group picture: everybody squeezes in, a flash, the picture in its frame for a moment
+  // the group picture: everybody squeezes in and poses, Reachy counts down, and the flash fires
+  // right after "smile" (not before the line is said), the picture in its frame for a moment
   ctx.look("screen");
   await ctx.together(ctx.say("photo"), ctx.act("flock", "photo"));
+  await ctx.say("photo_smile");
+  await ctx.act("flock", "shot");
   ctx.look("front");
   const text = await ctx.say("merry_christmas");
   const big = ctx.content.screen?.finale ?? text ?? "";

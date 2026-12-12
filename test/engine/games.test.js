@@ -768,6 +768,7 @@ test("finale: the letter, the hat, the friends, the picture, Merry Christmas, th
     ["factory.goTo:finale", "say:story_reveal", "say:story_wish", "say:story_alone", "factory.flock:alone", "say:story_earned",
       "say:story_hat", "factory.duck:wave", "say:story_sack", "factory.flock:sack", "say:story_friends", "factory.flock:arrive",
       "say:story_quack", "factory.flock:meet", "say:story_report", "factory.flock:dance", "say:photo", "factory.flock:photo",
+      "say:photo_smile", "factory.flock:shot", // the flash comes after the count down, never before
       "say:merry_christmas", "factory.finale:merry_christmas A", "say:story_done", "say:bye", "say:menu"]
       .map((x) => (x.startsWith("factory.finale:") ? t.find((y) => y.startsWith("factory.finale:")) : x)),
   );

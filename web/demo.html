@@ -77,7 +77,7 @@
     const log = [];
     let scene = "outside", mood = 0, gauge = 0, objDone = 0;
     let clock = 18, hat = true, wish = false, flock = 0;
-    const FLOCK = ["alone", "sack", "arrive", "meet", "dance", "photo"];
+    const FLOCK = ["alone", "sack", "arrive", "meet", "dance", "photo", "shot"];
     let sub = -1, prompt = 0, mode = -1, turn = 0, count = 0, listen = 0, robot = 0, title = false, menu = false, speaking = false;
     // the little game loops, one per workshop
     const SPEEDS = [900, 600, 380, 240];
@@ -404,7 +404,7 @@
         // the answer to Micro Duck's wish, beat after beat
         const step = FLOCK[flock++ % FLOCK.length];
         track(`flock ${step}`, factory.flock(step));
-      } else if (k === "." && scene === "finale") track("flock photo", factory.flock("photo"));
+      } else if (k === "." && scene === "finale") track("flock photo + shot", factory.flock("photo").then(() => factory.flock("shot")));
       else if (k === " ") action();
       else if (k === "n") second();
       else if (k === ".") third();
@@ -492,7 +492,7 @@
       wrap: "<b>n</b> une manche : la roue, trois paquets, un intrus au hasard\n<b>.</b> une manche avec l'intrus suivant de la liste\n<b>r v j</b> choisir une place : l'intrus se déballe, un autre est parfait\n<b>Espace</b> indice plus gros (un à trois)\n<b>d</b> les trois gags de la roue, tour à tour",
       sleigh: "<b>s</b> nouvelle hotte (ou <b>Espace</b>)\n<b>r v j</b> viser une place, <b>Espace</b> lâcher\n<b>.</b> hotte de 4 ou 5 rangées\n<b>/</b> un trou bouché  <b>\\\\</b> hotte parfaite\n<b>n</b> prêt : corde, rennes, grelots",
       flight: "<b>souris</b> tirer le traîneau en arrière, lâcher\n<b>Espace</b> tenu : tirer ; relâché : lâcher\n<b>n</b> tirer tout seul  <b>.</b> l'élastique bloqué (histoire)\nen vol : <b>Espace</b> lâcher le cadeau\n<b>r v j</b> couloir  <b>n</b> flot  <b>.</b> une maison",
-      finale: "<b>n</b> le vœu : seul, sac, arrivée, câlin,\n  danse, photo  <b>.</b> photo\n<b>Espace</b> finale",
+      finale: "<b>n</b> le vœu : seul, sac, arrivée, câlin,\n  danse, photo, déclic  <b>.</b> photo\n<b>Espace</b> finale",
     };
     function render() {
       legend.innerHTML =
