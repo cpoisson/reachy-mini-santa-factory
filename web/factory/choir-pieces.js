@@ -9,7 +9,7 @@ export const CHOIR_PIECES = {
   o_tannenbaum: "choir-o-tannenbaum.mid",
   les_anges: "choir-les-anges.mid",
 };
-export const DEFAULT_CHOIR_PIECE = "jingle_bells";
+export const DEFAULT_CHOIR_PIECE = "we_wish_you";
 
 /** The piece to sing: the one named when it exists, else the default. */
 export const choirPiece = (name) => (Object.hasOwn(CHOIR_PIECES, name ?? "") ? name : DEFAULT_CHOIR_PIECE);
