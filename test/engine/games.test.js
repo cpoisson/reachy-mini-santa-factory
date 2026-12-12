@@ -316,15 +316,27 @@ test("machine: alone, Micro Duck's help only comes now and then", T, async () =>
   assert.equal(once.calls("duck").filter(([g]) => g === "hand_gear").length, 1);
 });
 
-test("machine: the gears offered for a peg are never laid out as for the one before", () => {
+test("machine: the gear that fits is never on the same pick twice in a row", () => {
   let n = 0;
   const randInt = (k) => (n++ * 7) % k;
-  let last = null;
-  for (let i = 0; i < 20; i++) {
-    const offer = gearOffer(PICKS, randInt, last);
+  let avoid = null;
+  for (let i = 0; i < 30; i++) {
+    const size = GEAR_SIZES[i % 3];
+    const offer = gearOffer(PICKS, randInt, size, avoid);
     assert.deepEqual(Object.values(offer).sort(), [...GEAR_SIZES].sort());
-    if (last) assert.ok(PICKS.some((id) => offer[id] !== last[id]));
-    last = offer;
+    const right = PICKS.find((id) => offer[id] === size);
+    assert.notEqual(right, avoid);
+    avoid = right;
+  }
+});
+
+test("machine: over a game, the right gear moves from pick to pick", T, async () => {
+  for (let seed = 0; seed < 5; seed++) {
+    const run = await solo("machine");
+    const offers = run.calls("machineOffer").filter(([i, o]) => o);
+    const gears = run.calls("machineGears")[0][0];
+    const rights = offers.map(([i, o]) => PICKS.find((id) => o[id] === gears[i]));
+    for (let k = 1; k < rights.length; k++) assert.notEqual(rights[k], rights[k - 1]);
   }
 });
 

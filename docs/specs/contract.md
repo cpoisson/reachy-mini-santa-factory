@@ -249,8 +249,9 @@ export function createSfx()   // → { play(name), setVolume(0..1), setEnabled(o
 ```
 
 WebAudio only, no file. Tunes (public-domain melodies, arranged as a music box / glockenspiel with
-soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, `silent_night`,
-`il_est_ne`, `we_wish_you`, `deck_the_halls`, `good_king`. `duck(true)` lowers the music to about 12 % in 250 ms
+soft sleigh bells, light and smiling, looping): `jingle_bells`, `o_tannenbaum`, `jolly_old_nick`,
+`up_on_housetop`, `we_wish_you`, `deck_the_halls`, all secular. `silent_night`, `il_est_ne` and
+`good_king` stay in `tunes.js` but no scene plays them. `duck(true)` lowers the music to about 12 % in 250 ms
 while Reachy speaks or the microphone is open; it comes back over two seconds, half a second after. `unlock()` is called on the first key or click (autoplay rules).
 Each pass of a tune's programme, and each time a scene comes back, is a new arrangement of the same
 carols (`VARIATIONS` in `tunes.js`): the melody's instrument and register, the accompaniment's
