@@ -121,8 +121,7 @@ dernières, qui restent un travail de relecture :
 - Au plus un point d'exclamation.
 - Les nombres en lettres ; pas d'abréviation, de parenthèse, de crochet, de points de suspension,
   d'émoji ni de mot en capitales.
-- Pas de question : personne ne peut lui répondre. Seule exception, `wish_ask`, qui finit par une
-  question, car le micro s'ouvre pour la réponse.
+- Pas de question : personne ne peut lui répondre.
 - Au moins trois variantes par catégorie, cinq pour les plus fréquentes (`mail_good`, `mail_bad`,
   `machine_good`, `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `idle`, `turn`).
 - Les placeholders : `{numero}` dans `turn`, `{piece}` dans `machine_order` (la pièce souhaitée :

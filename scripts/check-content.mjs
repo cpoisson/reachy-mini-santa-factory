@@ -32,7 +32,7 @@ export const PLACEHOLDERS = {
 };
 const KNOWN_PLACEHOLDERS = ['{numero}', '{prenom}', '{jouet}', '{piece}', '{nombre}'];
 // Only one line asks a question: the microphone opens for the child's answer.
-const QUESTIONS = ['wish_ask'];
+const QUESTIONS = []; // lines that must ask (the game listens for the answer): none now
 const MAX_WORDS = 14;
 
 // Words of guide.json « voicePlay » that the app and the game read as they are: the tools of the
@@ -69,7 +69,7 @@ const RESERVED_KEYS = ['p'];
 // (web/settings-screen.js). The other keys of the French screen are required by the reference.
 export const SCREEN_TEXTS = [
   'title', 'go', 'space', 'player', 'finale', 'music',
-  'decorHub', 'decorSacks', 'decorModels', 'decorMail',
+  'decorHub', 'decorSacks', 'decorModels', 'decorMail', 'calendarDays', 'calendarTonight', 'calendarChristmas',
   'settings', 'language', 'players', 'playersNames', 'playersNote', 'playersForget', 'play', 'playAuto',
   'playAutoHint', 'playVoice', 'playVoiceHint', 'playKeys', 'playKeysHint', 'playNoVoice', 'screenSide',
   'screenLeft', 'screenRight', 'cancel', 'ok',

@@ -425,8 +425,7 @@ changes. The flight is for everyone.
    In the Story the take-off follows "The story" below.
 7. `finale` (Story only): `goTo("finale")`, the end of the Story ("The story" below), `photo` with
    `flock("photo")`, `photo_smile`, `flock("shot")` (the flash comes after "smile"), the choir (`choir_gather` with `flock("gather")`, `flock("choir")`, `choir_bravo`; Escape leaves it), `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
-   menu. With `io.listen`, before the finale: `wish_ask`
-   (the child says the present they dream of), `io.listen`, Reachy answers by himself.
+   menu. Nobody is asked anything: the microphone stays closed in the finale.
 
 **Gestures and looks.** The emotion of a line comes from `content/lines.json`. `io.look("screen")`
 before each duck gag and each `machineRun`, `io.look("front")` after the line that follows.
@@ -449,7 +448,7 @@ Language pack `content/<lang>/` (French first, the source of the others):
 
 | File | Content |
 |---|---|
-| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, say, words } }`…, `say`: the phrase the guide asks for by voice, its place, two syllables at least; `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice, the first is the magic word asked for, three syllables at least), `toyWords` (`{ [partId]: [names] }`: names of the parts of `toys.json`, the first is the name the guide uses; never one name for two parts of a slot, nor a word of a pick), `gearWords` (`{ small, medium, big }`: what a child may say for each gear size, the first is the name the guide uses; never one word for two sizes, nor a word of a pick), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor) |
+| `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, say, words } }`…, `say`: the phrase the guide asks for by voice, its place, two syllables at least; `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice, the first is the magic word asked for, three syllables at least), `toyWords` (`{ [partId]: [names] }`: names of the parts of `toys.json`, the first is the name the guide uses; never one name for two parts of a slot, nor a word of a pick), `gearWords` (`{ small, medium, big }`: what a child may say for each gear size, the first is the name the guide uses; never one word for two sizes, nor a word of a pick), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `toyNames`, `screen` (every text on screen and on the decor; the tear-off calendars' labels are `calendarDays`, under the number of days left, `calendarTonight` on 24 December and `calendarChristmas` on the 25th) |
 | `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `wrap_perfect`, `idle`, `turn`) |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |

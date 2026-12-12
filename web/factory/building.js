@@ -16,6 +16,7 @@ import {
   rugTexture, clockFaceTexture, glowTexture, canvasTexture,
 } from "./textures.js";
 import { buildGarlands, buildBunting, buildBanner, buildElfOfTheMonth } from "./hall-decor.js";
+import { buildCalendar, calendarLabels } from "./calendar.js";
 
 export const HOUSE = { wall: 15, ridge: 29, out: BOX.hw + 0.8, eave: BOX.hw + 1.8, split: -12, front: BOX.front, back: BOX.back };
 export const DOOR = { hw: 3.6, rise: 5.6 };
@@ -666,6 +667,9 @@ export function buildFactoryHouse(scene, { T = (k, d) => d } = {}) {
     buildBanner(decor, [PX, 13.6, z], -Math.PI / 2, ...BANNERS[(i + 2) % 5]);
   });
   const elfOfMonth = buildElfOfTheMonth(decor, T("decorElfOfMonth", "Lutin du mois"), [-8.15, 6.0, BOX.back + 0.3], 0, { w: 2.0, h: 2.5 });
+  // its twin on the right of the back door: the tear-off calendar, the days until Christmas
+  const calendar = buildCalendar(decor, calendarLabels(T), [8.15, 6.2, BOX.back + 0.2], 0, { w: 1.8 });
+  let calendarCheck = 0;
 
   // ---- the door light and its glow on the snow (the outside scene drives them) ---------------------------------
   // the light pours out of the open door onto the snow (a spot: it does not light the hall)
@@ -692,6 +696,10 @@ export function buildFactoryHouse(scene, { T = (k, d) => d } = {}) {
     hour = Number(h);
   }
   function update(dt, t) {
+    if ((calendarCheck -= dt) < 0) {
+      calendarCheck = 30; // past midnight, a new day
+      calendar.refresh();
+    }
     shown += (hour - shown) * Math.min(1, dt * 3);
     hourHand.rotation.z = -((shown % 12) / 12) * Math.PI * 2;
     minHand.rotation.z = -(shown % 1) * Math.PI * 2 - Math.sin(t * 0.5) * 0.02;
