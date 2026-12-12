@@ -177,7 +177,7 @@
     "Hurra, die Maschine läuft wie ein Uhrwerk. Bolzen räumt sein Werkzeug weg.",
     "Repariert und zufrieden. Die Maschine macht ein kleines Nickerchen.",
     "Was für eine Arbeit. Ich schreibe ins Logbuch: perfekte Reparatur.",
-    "Die Maschine pustet eine kleine Wolke in Herzform. Sie ist glücklich."
+    "Die Maschine summt ein kleines Lied. Sie ist glücklich."
   ],
   "wrap_intro": [
     "Ein Paket ist falsch eingepackt. Findet es: links, Mitte oder rechts.",
@@ -437,7 +437,7 @@
     "Und jetzt: eins, zwei, drei, lächeln."
   ],
   "merry_christmas": [
-    "Frohe Weihnachten, ihr Wichtel, und dem Kleinsten, Micro Duck!",
+    "Frohe Weihnachten allen Wichteln, auch dem Kleinsten, Micro Duck!",
     "Frohe Weihnachten. Die Fabrik feiert. Sogar ich tanze.",
     "Frohe Weihnachten, ihr Wichtel! Micro Duck tanzt mit seiner Mütze.",
     "Frohe Weihnachten, ihr Wichtel! Schaut zum Himmel."
@@ -450,9 +450,9 @@
   ],
   "story_eve": [
     "Der Schlitten startet um Mitternacht. Micro Duck hat noch keine Wichtelmütze.",
-    "Mitternacht, der Schlitten fliegt. Micro Duck, mein Lehrling, hat noch keine Mütze.",
+    "Um Mitternacht fliegt der Schlitten. Micro Duck, mein Lehrling, hat noch keine Mütze.",
     "Abflug um Mitternacht. Micro Duck ist Lehrling: noch keine Mütze.",
-    "Schaut auf die Uhr: Mitternacht. Micro Duck hat noch keine Wichtelmütze."
+    "Schaut auf die Uhr. Um Mitternacht geht's los. Micro Duck hat noch keine Mütze."
   ],
   "story_letter": [
     "Ein Brief in seinem Schnabel, mit Entenpfoten-Stempel. Geheimnis, ich behalte ihn.",
@@ -473,14 +473,14 @@
     "Bravo, Micro Duck. Dein Funke hat den Zauber geweckt."
   ],
   "story_reveal": [
-    "Der Weihnachtsmann öffnet den geheimen Brief. Unterschrift: Quak. Das ist Micro Duck.",
+    "Der Weihnachtsmann öffnet den geheimen Brief. Unterschrift: Quak quak. Das ist Micro Duck.",
     "Krakelschrift, genauer gesagt Entenschrift. Das ist der Brief von Micro Duck.",
     "Der geheime Brief ist von Micro Duck. Der Weihnachtsmann liest ihn ganz leise.",
     "Der Weihnachtsmann öffnet den geheimen Brief. Das ist die Schrift von Micro Duck."
   ],
   "story_wish": [
     "Da steht: Lieber Weihnachtsmann, ich wünsche mir Freunde.",
-    "Er schreibt: Lieber Weihnachtsmann, ich wünsche mir Freunde. Unterschrift: Quak.",
+    "Er schreibt: Lieber Weihnachtsmann, ich wünsche mir Freunde. Quak quak.",
     "Kein Spielzeug. Er schreibt: Ich wünsche mir Freunde."
   ],
   "story_alone": [
@@ -536,7 +536,7 @@
   ],
   "story_machine_badge": [
     "Die Maschine läuft, Bolzen atmet auf. Ein goldener Bolzen für den geduldigen Micro Duck.",
-    "Diesmal hat Micro Duck auf das Zeichen gewartet. Bolzen schenkt ihm einen goldenen Bolzen.",
+    "Micro Duck hat auf das Zeichen gewartet. Bolzen schenkt ihm einen goldenen Bolzen.",
     "Bolzen ist beruhigt, eigentlich. Ein goldener Bolzen für den Lehrling, der warten kann."
   ],
   "story_wrap_worry": [

@@ -177,7 +177,7 @@
     "Hooray, the machine runs like clockwork. Bolt puts away his screwdriver.",
     "Fixed and happy. The machine takes a little nap.",
     "What a job. I write it in my logbook: perfect repair.",
-    "The machine puffs a little heart shaped cloud. It is happy."
+    "The machine hums a little tune. It is happy."
   ],
   "wrap_intro": [
     "One parcel is wrapped wrong. Find it: left, middle or right.",
@@ -450,9 +450,9 @@
   ],
   "story_eve": [
     "The sleigh leaves at midnight. Micro Duck has no elf hat yet.",
-    "Midnight, the sleigh flies. Micro Duck, my apprentice, has no hat yet.",
+    "At midnight, the sleigh flies. Micro Duck, my apprentice, has no hat yet.",
     "We leave at midnight. Micro Duck is an apprentice: no hat yet.",
-    "See the clock: midnight. Micro Duck has no elf hat yet."
+    "Watch the clock. At midnight, off we go. Micro Duck has no hat yet."
   ],
   "story_letter": [
     "A letter in his beak, with a duck foot stamp. Mystery. I keep it.",
@@ -473,14 +473,14 @@
     "Well done, Micro Duck. Your spark woke the magic."
   ],
   "story_reveal": [
-    "Santa opens the mystery letter. It is signed Quack. It is Micro Duck.",
+    "Santa opens the mystery letter. Signed: quack quack. It is Micro Duck.",
     "Wobbly writing, or rather wobbly duck writing. It is Micro Duck's letter.",
     "The mystery letter is from Micro Duck. Santa reads it very softly.",
     "Santa opens the mystery letter. That is Micro Duck's handwriting."
   ],
   "story_wish": [
     "He wrote: Dear Santa, I would like some friends.",
-    "It says: Dear Santa, I would like some friends. Signed, Quack.",
+    "It says: Dear Santa, I would like some friends. Quack quack.",
     "No toy. He wrote: I would like some friends."
   ],
   "story_alone": [
@@ -536,7 +536,7 @@
   ],
   "story_machine_badge": [
     "The machine works, Bolt can breathe. A golden bolt for Micro Duck, who waited.",
-    "This time, Micro Duck waited for the signal. Bolt gives him a golden bolt.",
+    "Micro Duck waited for the signal. Bolt gives him a golden bolt.",
     "Bolt is reassured, in theory. A golden bolt for the apprentice who can wait."
   ],
   "story_wrap_worry": [

@@ -176,8 +176,8 @@
   "machine_done": [
     "Viva, a máquina trabalha como um relógio. O Parafuso arruma a ferramenta.",
     "Arranjada e contente. A máquina faz uma soneca.",
-    "Que trabalho. Escrevo no meu caderno: reparação perfeita.",
-    "A máquina solta uma nuvenzinha em forma de coração. Está contente."
+    "Que trabalho. Escrevo no meu registo: reparação perfeita.",
+    "A máquina cantarola uma cançãozinha. Está contente."
   ],
   "wrap_intro": [
     "Um embrulho está mal feito. Encontrem-no: esquerda, meio ou direita.",
@@ -450,9 +450,9 @@
   ],
   "story_eve": [
     "O trenó parte à meia-noite. O Micro Duck ainda não tem gorro.",
-    "Meia-noite, o trenó voa. O aprendiz Micro Duck ainda não tem gorro.",
+    "À meia-noite, o trenó voa. O aprendiz Micro Duck ainda não tem gorro.",
     "Partimos à meia-noite. O Micro Duck é aprendiz: ainda sem gorro.",
-    "Olhem o relógio: meia-noite. O Micro Duck ainda não tem gorro."
+    "Olhem o relógio. À meia-noite, partimos. O Micro Duck ainda não tem gorro."
   ],
   "story_letter": [
     "Uma carta no bico dele, com carimbo de pata de pato. Mistério, fica comigo.",
@@ -473,14 +473,14 @@
     "Bravo, Micro Duck. A tua faísca acordou a magia."
   ],
   "story_reveal": [
-    "O Pai Natal abre a carta mistério. Assinada Quá: é do Micro Duck.",
+    "O Pai Natal abre a carta mistério. Assinada: quá quá. É do Micro Duck.",
     "Que letra torta, parece pegadas de pato. É a carta do Micro Duck.",
     "A carta mistério é do Micro Duck. O Pai Natal lê-a muito devagarinho.",
     "O Pai Natal abre a carta mistério. É a letra do Micro Duck."
   ],
   "story_wish": [
     "Ele escreveu: Querido Pai Natal, eu queria ter amigos.",
-    "Diz assim: Querido Pai Natal, eu queria ter amigos. Assinado, Quá.",
+    "Diz assim: Querido Pai Natal, eu queria ter amigos. Quá quá.",
     "Nenhum brinquedo. Ele escreveu: eu queria ter amigos."
   ],
   "story_alone": [
@@ -536,11 +536,11 @@
   ],
   "story_machine_badge": [
     "A máquina funciona, o Parafuso respira. Um parafuso dourado para o paciente Micro Duck.",
-    "Desta vez, o Micro Duck esperou pelo sinal. O Parafuso dá-lhe um parafuso dourado.",
+    "O Micro Duck esperou pelo sinal. O Parafuso dá-lhe um parafuso dourado.",
     "O Parafuso sossega, em princípio. Um parafuso dourado para o aprendiz que sabe esperar."
   ],
   "story_wrap_worry": [
-    "Os pinguins embrulham depressa demais. Até o bule vai.",
+    "Os pinguins embrulham depressa demais. Até o bule fica embrulhado.",
     "Os pinguins embrulham sem olhar. Precisam dos vossos bons olhos.",
     "Problema: os pinguins embrulham tudo, depressa demais. Precisam de bons olhos."
   ],
@@ -565,7 +565,7 @@
     "Tão leve, e um desejo tão grande."
   ],
   "story_sleigh_badge": [
-    "A horas, a horas. Um guizo para o suave Micro Duck.",
+    "A horas, a horas. Um guizo para o Micro Duck, sempre com jeitinho.",
     "A Cometa respira, duas vezes. Um guizo para o Micro Duck.",
     "O trenó sai a horas. Um guizo para o Micro Duck."
   ],
