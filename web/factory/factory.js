@@ -94,6 +94,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     try {
       sound?.music?.unlock?.();
       sound?.sfx?.unlock?.();
+      sound?.choir?.unlock?.();
     } catch {}
   };
   window.addEventListener("keydown", unlock, true);
@@ -114,7 +115,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
   const duckLight = new THREE.SpotLight("#ffe2b8", 0, 24, 0.36, 0.9, 1.2);
   world.scene.add(duckLight, duckLight.target);
   const dw = new THREE.Vector3(), toCam = new THREE.Vector3();
-  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, duck, box, hud, emit, shared: {}, get current() { return current; } };
+  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, music, sceneMusic: (id) => sceneDefs.find((d) => d.id === id)?.music ?? null, choir: sound?.choir ?? null, duck, box, hud, emit, shared: {}, get current() { return current; } };
 
   const S = {};
   S.outside = buildOutside(env);
@@ -753,7 +754,8 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, onInp
     flightSpawn: method("flight", "flightSpawn"),
     flightHit: method("flight", "flightHit"),
     flightDrop: method("flight", "flightDrop"),
-    // the answer to Micro Duck's wish, one beat at a time: "alone", "sack", "arrive", "meet", "dance", "photo"
+    // the answer to Micro Duck's wish, one beat at a time: "alone", "sack", "arrive", "meet", "dance",
+    // "photo", "shot"; then the choir: "gather" (everyone to their section), "choir" (the carol)
     flock: safeP((step) => (current === "finale" ? tasks.run("scene:finale:flock", (task) => S.finale.methods.flock(task, String(step))) : Promise.resolve())),
     finale: safeP((text) => tasks.run("scene:finale:finale", (task) => S.finale.methods.finale(task, text || T("finale", "Joyeux Noël")))),
     onInput(cb) {

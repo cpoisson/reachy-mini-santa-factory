@@ -24,7 +24,7 @@ test("the data and the French pack make the content of the engine", () => {
   assert.equal(content.lines.welcome.emotion, "welcoming1");
   assert.equal(content.emotions, data.emotions.moves);
   assert.equal(content.numbers[3], "trois");
-  assert.deepEqual(Object.keys(content.modes), ["story", "mail", "machine", "wrap", "sleigh", "flight"]);
+  assert.deepEqual(Object.keys(content.modes), ["story", "mail", "machine", "wrap", "sleigh", "flight", "choir"]);
   assert.equal(content.modes.mail.label, "Le courrier");
   for (const slot of data.toys.slots) {
     for (const pick of content.picks) assert.ok(content.toyNames.parts[slot][pick.id], `${slot}.${pick.id}`);

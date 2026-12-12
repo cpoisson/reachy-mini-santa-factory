@@ -1,5 +1,5 @@
-// finale (Story only): Micro Duck's wish comes true, then the group picture, the fireworks, the big
-// text; nothing to do.
+// finale (Story only): Micro Duck's wish comes true, then the group picture, the duck choir, the
+// fireworks, the big text; nothing to do. choir (from the menu): the duck choir alone.
 
 import { carry, honor } from "./thread.js";
 
@@ -24,6 +24,41 @@ async function pauseOrGo(ctx, ms) {
   } finally {
     ctx.fx("setPrompt", null);
   }
+}
+
+/** Waits for a factory call that lasts (the choir), Escape still going back to the menu. */
+async function untilDone(ctx, promise) {
+  let done = false;
+  Promise.resolve(promise).then(() => (done = true), () => (done = true));
+  await ctx.drain({ menu: true });
+  while (!done) {
+    const x = await ctx.guard(ctx.io.nextInput({
+      timeoutMs: 300,
+      verdict: (i) => (i.type === "menu" ? "ok" : "not_now"),
+    }));
+    if (x?.type === "menu") throw new ctx.ToMenu();
+  }
+  await ctx.guard(promise);
+}
+
+/**
+ * The duck choir: every duck to its section, then a four-part carol (a silent count-in, the beaks
+ * on their own notes); the bow, and Reachy's bravo.
+ */
+async function choir(ctx) {
+  ctx.look("screen");
+  await ctx.together(ctx.say("choir_gather"), ctx.act("flock", "gather"));
+  await untilDone(ctx, ctx.act("flock", "choir"));
+  ctx.look("front");
+  await ctx.say("choir_bravo");
+}
+
+/** The choir alone, from the menu: on the finale's stage. */
+export async function playChoir(ctx) {
+  ctx.fx("setPrompt", null);
+  await ctx.act("goTo", "finale"); // Micro Duck already wears his hat (story.js)
+  await choir(ctx);
+  await ctx.say("bye");
 }
 
 /**
@@ -78,6 +113,7 @@ export async function playFinale(ctx, cfg = {}) {
   await ctx.together(ctx.say("photo"), ctx.act("flock", "photo"));
   await ctx.say("photo_smile");
   await ctx.act("flock", "shot");
+  await choir(ctx);
   ctx.look("front");
   const text = await ctx.say("merry_christmas");
   const big = ctx.content.screen?.finale ?? text ?? "";

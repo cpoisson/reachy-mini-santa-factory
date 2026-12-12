@@ -441,6 +441,16 @@
     "Joyeux Noël, les lutins ! Micro Duck danse avec son bonnet.",
     "Joyeux Noël, les lutins ! Regardez le ciel."
   ],
+  "choir_gather": [
+    "Et maintenant, la chorale des canards. Chacun à sa place, s'il vous plaît.",
+    "Silence dans la fabrique. La chorale des canards va chanter.",
+    "La chorale de Noël. Les petits devant, les grands derrière. Comme les vrais."
+  ],
+  "choir_bravo": [
+    "Bravo, la chorale ! Même mes antennes ont dansé.",
+    "Quelle chorale. Je le note dans mon registre : magnifique.",
+    "Bravo, les canards ! Micro Duck n'a raté aucune note. Enfin, presque."
+  ],
   "story_done": [
     "Grâce à vous, le traîneau est parti à l'heure.",
     "Des lettres aux cadeaux, vous avez aidé dans tous les ateliers.",

@@ -10,11 +10,14 @@
 // units for both ducks: the hat lives there. `beak` is where he holds the mystery letter.
 //
 // play() animates the body only (the factory moves `group` around the scene). Motions:
-// idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack, and on the ice
+// idle, walk, wave, slide, fall, hang, hide, ride, climb, wiggle, jump, cheer, quack, sing, and on the ice
 // skate, spin, windmill, teeter, belly, bow (setSkates(on) puts his ice skates on); the gag names of the
 // contract are accepted as aliases (waddle, slide_in, fall_in_bag, pull_lever,
 // parcel). Looping motions (idle, walk, slide, hang, hide, ride, climb) keep going until the
 // next play() and resolve after one cycle; the others resolve when they end, back to idle.
+// sing: the choir (chorale/); sing(state) gives what the beak and head do now, { open (0..1, the
+// beak, already at the note's level), reach (0..1, how high in his part), beat (0..1, a nod on the
+// beat), sway (-1..1) }, or null.
 
 import * as THREE from "three";
 import { mat, mesh, group, G, white, addFace, blinker, addRim, contactShadow, roundedBox } from "./mats.js";
@@ -44,8 +47,8 @@ const ALIAS = {
   pull_lever: "hang",
   parcel: "hang",
 };
-const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride", "climb", "skate", "spin", "windmill", "teeter", "belly"]);
-const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride: 1000, climb: 600, wave: 1500, fall: 900, wiggle: 1400, jump: 650, cheer: 1300, quack: 900, skate: 1100, spin: 500, windmill: 900, teeter: 400, belly: 400, bow: 1300 };
+const LOOPS = new Set(["idle", "walk", "slide", "hang", "hide", "ride", "climb", "skate", "spin", "windmill", "teeter", "belly", "sing"]);
+const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride: 1000, climb: 600, wave: 1500, fall: 900, wiggle: 1400, jump: 650, cheer: 1300, quack: 900, sing: 1000, skate: 1100, spin: 500, windmill: 900, teeter: 400, belly: 400, bow: 1300 };
 // the primitive duck has no skating motions: the nearest of its own
 const PRIMITIVE = { skate: "slide", spin: "wiggle", windmill: "hang", teeter: "hang", belly: "fall", bow: "wave" };
 
@@ -75,6 +78,10 @@ export function createDuck(opts = {}) {
   const holdAt = group(crown, { p: [0, -0.06, 0.38], name: "duck-beak" });
   mesh(G.sphere(12), orange, { p: [0, 0.02, 0.06], s: [0.17, 0.05, 0.14], parent: beak });
   const jaw = mesh(G.sphere(12), orange, { p: [0, -0.04, 0.04], s: [0.14, 0.04, 0.11], parent: beak });
+  // the real duck's open beak when he sings: dark, at the seam under his eye (placed with the model)
+  const mouth = mesh(G.sphere(14), mat("#2a0d12", { roughness: 1 }), { s: [0.22, 0.01, 0.05], parent: crown, shadow: false });
+  mouth.visible = false;
+  let voice = null;
   // elf hat: a soft green Christmas hat flopping to the side, a white fur band, a pompom
   const HAT_REST = { p: new THREE.Vector3(0, 0.22, -0.02), r: new THREE.Euler(-0.25, 0, 0.12) };
   const { group: hat, tip, pom } = christmasHat(crown, { color: "#2fa35a", r: 0.25, h: 0.62, bend: 0.62, p: HAT_REST.p.toArray(), rot: [HAT_REST.r.x, HAT_REST.r.y, HAT_REST.r.z] });
@@ -241,6 +248,13 @@ export function createDuck(opts = {}) {
         jaw.position.y = -0.09;
         break;
       }
+      case "sing": {
+        const v = voice ?? {};
+        head.rotation.x = -0.3 * (v.open ?? 0) - 0.1 * (v.reach ?? 0) + 0.25 * (v.beat ?? 0);
+        head.rotation.z = 0.1 * (v.sway ?? 0);
+        jaw.position.y = -0.04 - 0.08 * (v.open ?? 0);
+        break;
+      }
     }
     tail.rotation.z = 0.3 + Math.sin(t * 2.5) * 0.1;
   }
@@ -253,6 +267,8 @@ export function createDuck(opts = {}) {
     const up = real ? real.lift() : 0;
     shadow.scale.set(1.5 - up * 0.6, 1.3 - up * 0.5, 1);
     if (real) real.pose(mode, e, clock);
+    mouth.visible = !!real && mode === "sing" && (voice?.open ?? 0) > 0.03;
+    if (mouth.visible) mouth.scale.y = 0.02 + 0.12 * voice.open;
     else {
       blink.update(dt);
       pose(PRIMITIVE[mode] ?? mode, e);
@@ -287,7 +303,8 @@ export function createDuck(opts = {}) {
   (opts.model ? Promise.resolve(opts.model) : loadDuck())
     .then((model) => {
       if (!model) return;
-      real = realDuck(model, crown, scarf, holdAt, opts.seed);
+      real = realDuck(model, crown, scarf, holdAt, opts.seed, () => voice);
+      mouth.position.set(0, -0.2, 0.6);
       real.setSkates(skatesOn);
       root.add(real.group);
       hop.visible = false;
@@ -310,6 +327,9 @@ export function createDuck(opts = {}) {
 
   return {
     group: root, play, update, hat, hatRest: HAT_REST, setHat, setSkates, beak: holdAt,
+    sing(state) {
+      voice = state ?? null;
+    },
     get mode() {
       return mode;
     },
@@ -328,7 +348,7 @@ export function createDuck(opts = {}) {
 // mirrored), so the legs are driven in "about +x" angles: hx > 0 swings the thigh back, kx > 0 the
 // shin back, and the ankle keeps the foot flat. Head: head_pitch > 0 nods down, neck_pitch > 0
 // leans back, head_yaw > 0 turns to his left (+x), head_roll > 0 tilts his head to his left.
-function realDuck(model, crown, scarfMat, holdAt, seed = 0) {
+function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null) {
   const S = REAL_SCALE;
   const J = model.joints;
   const root = new THREE.Group();
@@ -654,6 +674,17 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0) {
         leg(1, -0.2 * up, 0.35 * up, 0.05);
         leg(-1, 0.75 * up, 0.3 * up, 0.15 * up);
         look(0.55 * up, 0, -0.12 * up, 0.1 * up);
+        break;
+      }
+      case "sing": {
+        // the choir: chin up as the beak opens, a little higher for a high note, a nod on the beat
+        const v = voiceOf() ?? {}, open = v.open ?? 0, reach = v.reach ?? 0, beat = v.beat ?? 0, sway = v.sway ?? 0;
+        const P = { roll: 0.035 * sway, pitch: 0, turn: 0.04 * sway, toe: 0, lift: [0, 0], fwd: [0, 0], foot: [0, 0], yaw: 0 };
+        P.crouch = 0.004 * beat;
+        P.nod = -0.3 * open - 0.14 * reach + 0.26 * beat;
+        P.neck = -0.16 * open - 0.08 * reach + 0.06 * beat;
+        P.hroll = -0.12 * sway;
+        stand(P);
         break;
       }
       case "quack": {

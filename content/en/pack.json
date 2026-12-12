@@ -13,7 +13,8 @@
     "machine": { "label": "The machine", "hint": "Put the gears back" },
     "wrap": { "label": "The wrapping", "hint": "Spot the odd parcel" },
     "sleigh": { "label": "The sleigh", "hint": "Pack the presents in the sleigh" },
-    "flight": { "label": "The round", "hint": "Fly and deliver the presents" }
+    "flight": { "label": "The round", "hint": "Fly and deliver the presents" },
+    "choir": { "label": "The choir", "hint": "The ducks sing for Christmas" }
   },
   "toyNames": {
     "toy": "a {body} {head} {feet}",

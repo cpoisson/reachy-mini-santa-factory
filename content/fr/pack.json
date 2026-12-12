@@ -13,7 +13,8 @@
     "machine": { "label": "La machine", "hint": "Répare la machine à jouets" },
     "wrap": { "label": "L'emballage", "hint": "Trouve le paquet bizarre" },
     "sleigh": { "label": "Le traîneau", "hint": "Range les cadeaux dans le traîneau" },
-    "flight": { "label": "La tournée", "hint": "Vole et livre les cadeaux" }
+    "flight": { "label": "La tournée", "hint": "Vole et livre les cadeaux" },
+    "choir": { "label": "La chorale", "hint": "Les canards chantent Noël" }
   },
   "toyNames": {
     "toy": "{head} {body} {feet}",

@@ -15,11 +15,11 @@ const IDLE = IDLE_REMINDERS_BEFORE_TITLE;
 
 // ---- menu ---------------------------------------------------------------------------------
 
-test("start: welcome, then the menu: Story on 1, the five workshops on 2 to 6", T, async () => {
+test("start: welcome, then the menu: Story on 1, the five workshops on 2 to 6, the choir on 7", T, async () => {
   const f = await play({ script: [MODE("2")] });
   assert.deepEqual(f.cats().slice(0, 3), ["welcome", "menu", "mail_intro"]);
   const menu = f.calls("showMenu")[0][0];
-  assert.deepEqual(menu.map((m) => [m.key, m.id]), [["1", "story"], ["2", "mail"], ["3", "machine"], ["4", "wrap"], ["5", "sleigh"], ["6", "flight"]]);
+  assert.deepEqual(menu.map((m) => [m.key, m.id]), [["1", "story"], ["2", "mail"], ["3", "machine"], ["4", "wrap"], ["5", "sleigh"], ["6", "flight"], ["7", "choir"]]);
   assert.deepEqual(menu[0], { key: "1", id: "story", episode: false, label: "Label story", hint: "Hint story" });
   assert.deepEqual(menu[1], { key: "2", id: "mail", episode: true, label: "Label mail", hint: "Hint mail" });
   assert.deepEqual(f.calls("showMenu")[1], [null]);
@@ -70,7 +70,7 @@ test("invalid content stops the game at once, with every problem", T, async () =
 // ---- Escape -------------------------------------------------------------------------------
 
 for (const [id, key] of Object.entries(MODE_KEYS)) {
-  for (const answers of [0, 1, 4, 9]) {
+  for (const answers of id === "choir" ? [0] : [0, 1, 4, 9]) { // the choir asks for no answer (Escape in it: below)
     test(`Escape in ${id} after ${answers} answers: back to the menu, the scene cleared`, T, async () => {
       const f = await play({ script: [MODE(key), limited(bot(), answers), MENU, MODE("2"), ABORT] });
       // the menu is shown again, announced again, and the next game starts
@@ -130,7 +130,7 @@ test("nobody plays on the menu: three reminders, then the title screen", T, asyn
 
 test("nobody plays in a game: three reminders, the scene is cleared, the title screen, then the menu", T, async () => {
   for (const [id, key] of Object.entries(MODE_KEYS)) {
-    if (id === "story") continue;
+    if (id === "story" || id === "choir") continue; // the choir asks nothing of anyone
     const f = await play({ title: true, script: [MODE(key), limited(bot(), 0), WAIT(id === "flight" ? 63000 : 60000), MODE("2"), ABORT] });
     const cats = f.cats();
     const at = cats.indexOf("back_to_title");
@@ -318,4 +318,35 @@ test("never the same variant twice in a row for a category", T, async () => {
   assert.ok(bads.every((s, i) => s !== bads[i - 1]));
   const said = f.says();
   assert.ok(said.every((s, i) => i === 0 || s !== said[i - 1] || s.startsWith("menu")));
+});
+
+// ---- the duck choir --------------------------------------------------------------------------------
+
+test("the choir from the menu: the finale's stage, the ducks gather and sing, bravo, bye, the menu again", T, async () => {
+  for (const pick of [MODE(MODE_KEYS.choir), { type: "mode", key: MODE_KEYS.choir }]) {
+    const f = await play({ script: [pick, MODE("2"), ABORT] });
+    const t = f.trace().filter((x) => /^(say|factory\.(goTo|flock|duckHat|setStory|setClock))/.test(x));
+    assert.deepEqual(t.slice(0, 9), ["say:welcome", "say:menu", "factory.duckHat", "factory.goTo:finale",
+      "say:choir_gather", "factory.flock:gather", "factory.flock:choir", "say:choir_bravo", "say:bye"]);
+    assert.equal(f.calls("showMenu").filter(([m]) => m).length, 2); // once over, the menu
+    assert.deepEqual(f.calls("setStory"), []); // no letter, no badge: not the Story
+    assert.deepEqual(f.calls("goTo").slice(1), [["mail"]]);
+  }
+});
+
+test("the Story never plays the choir's menu scene: it sings in the finale, once", T, async () => {
+  const f = await play({ script: [bot({ menu: "1", stopAfter: "bye" })] });
+  assert.deepEqual(f.calls("goTo").map(([id]) => id), ["outside", "mail", "machine", "wrap", "sleigh", "flight", "finale"]);
+  assert.equal(f.calls("flock").filter(([s]) => s === "choir").length, 1);
+});
+
+test("Escape during the choir goes back to the menu", T, async () => {
+  const f = await play({
+    script: [MODE(MODE_KEYS.choir), WAIT(5000), MODE("2"), ABORT],
+    noise: [{ on: "factory.flock", match: /^choir$/, inputs: [MENU] }],
+    factoryOptions: { hang: ["flock:choir"] },
+  });
+  assert.ok(!f.cats().includes("choir_bravo"));
+  assert.equal(count(f.cats(), "menu"), 2);
+  assert.deepEqual(f.calls("goTo").at(-1), ["mail"]);
 });

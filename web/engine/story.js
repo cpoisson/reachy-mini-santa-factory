@@ -10,7 +10,7 @@ import { playMachine } from "./machine.js";
 import { playWrap } from "./wrap.js";
 import { playSleigh } from "./sleigh.js";
 import { playFlight } from "./flight.js";
-import { playFinale } from "./finale.js";
+import { playFinale, playChoir } from "./finale.js";
 import { startThread, endThread, seedThread } from "./thread.js";
 
 export { IDLE_REMINDERS_BEFORE_TITLE } from "./context.js";
@@ -23,6 +23,7 @@ const GAMES = {
   sleigh: playSleigh,
   flight: playFlight,
   finale: playFinale,
+  choir: playChoir,
 };
 
 /**
@@ -81,7 +82,8 @@ export async function runGame(io, content) {
     startThread(ctx); // no letter and no badge yet
     if (start > 0) seedThread(ctx, scenes.slice(0, start).map((s) => s.id));
     try {
-      for (const scene of scenes.slice(start)) await playScene(scene.id, "story", true);
+      // a scene out of the Story (`inStory: false`, the choir) is only played from its own menu entry
+      for (const scene of scenes.slice(start).filter((s) => s.inStory !== false)) await playScene(scene.id, "story", true);
     } finally {
       endThread(ctx);
       ctx.fx("setClock", null); // back to the menu or the title screen: no clock
@@ -98,6 +100,12 @@ export async function runGame(io, content) {
       first = false;
       await ctx.endOfRound();
     }
+  }
+
+  // A scene out of the Story (the choir), once, with no letter or badge on Micro Duck; then the menu.
+  async function single(id) {
+    ctx.fx("duckHat", true);
+    await playScene(id, "story", false);
   }
 
   async function chooseMode() {
@@ -132,7 +140,8 @@ export async function runGame(io, content) {
       const mode = await chooseMode();
       ctx.turn.reset();
       try {
-        if (mode.alone && mode.id !== "story") await solo(mode.id);
+        if (sceneById.get(mode.id)?.inStory === false) await single(mode.id);
+        else if (mode.alone && mode.id !== "story") await solo(mode.id);
         else await story(mode.id === "story" ? null : mode.id);
       } catch (e) {
         if (!(e instanceof ToMenu) && !(e instanceof ToTitle)) throw e;

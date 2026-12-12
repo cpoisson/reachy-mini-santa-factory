@@ -3,6 +3,7 @@
 import { createFactory } from './factory/factory.js';
 import { createMusic } from './factory/music.js';
 import { createSfx } from './factory/sfx.js';
+import { createChoirPlayer } from './factory/chorale/player.js';
 import { runGame } from './engine/story.js';
 import { numberWords, toyName } from './engine/words.js';
 import { loadContent, loadLanguageNames } from './content.js';
@@ -324,6 +325,7 @@ async function main() {
   // Sound: played by the page, on the screen's loudspeakers. Browsers start it at the first key or click.
   const musicPlayer = createMusic();
   const sfx = createSfx();
+  const choir = createChoirPlayer(); // the duck choir of the finale: the voices of the ducks, not the music
   const music = {
     on: store.get('music') ?? content.settings.music !== false,
     toggle() {
@@ -338,6 +340,7 @@ async function main() {
   if (new URLSearchParams(location.search).has('mute')) {
     musicPlayer.setEnabled(false);
     sfx.setEnabled(false);
+    choir.setEnabled(false);
     const NativeAudio = window.Audio;
     window.Audio = function MutedAudio(...args) {
       const audio = new NativeAudio(...args);
@@ -351,6 +354,7 @@ async function main() {
     unlocked = true;
     musicPlayer.unlock();
     sfx.unlock();
+    choir.unlock();
   };
   window.addEventListener('pointerdown', unlock, { capture: true });
   window.addEventListener('keydown', unlock, { capture: true });
@@ -362,7 +366,7 @@ async function main() {
     scenes: content.scenes,
     toys: content.toys,
     texts: screen,
-    sound: { music: musicPlayer, sfx },
+    sound: { music: musicPlayer, sfx, choir },
   });
   factory.setRobotStatus(config.robot);
   robot.onStatus?.((state) => factory.setRobotStatus(state));

@@ -137,7 +137,7 @@ server/, web/robot-*.js, web/guide-core.js, web/persona.js   route R (robot laye
 export function createFactory(rootEl, { picks, scenes, toys, texts, sound }) // → factory
 ```
 
-`texts` is `screen` of the language pack. `sound` is optional: `{ music, sfx }` from route S; without
+`texts` is `screen` of the language pack. `sound` is optional: `{ music, sfx, choir }` from route S; without
 it the factory is silent. The factory fills `rootEl` with one WebGL canvas and a DOM layer above it
 (HUD). It builds every scene once, along one camera path, so that travelling is a real ride through
 the factory in depth: outside in the falling snow, through the door, past the workshops, up to the
@@ -211,7 +211,7 @@ its Promise resolves. None rejects.
 | flight | `flightHit(kind, pickId)` → | what happens at the meeting: `"star"` caught (it joins a string of stars behind the sleigh), `"cloud"` bumped (a puff of snow, Santa's hat askew, everybody laughs), `"miss"` (it goes by) |
 | flight | `flightDrop(ok)` → | a present falls from the sleigh: into the chimney under it (`ok`, the windows light up) or beside it (`!ok`): a funny bounce on the roof, and the present flies back into the sleigh |
 | finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
-| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
+| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol: four silent beats, then every beak and head follows its part, and they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 The flight is the only game of timing: the factory owns the motion, the engine owns the rules and
 decides the lanes itself (`flightLane`, `flightSpawn`). In the sleigh nothing is timed: the engine
@@ -220,7 +220,7 @@ each present lands.
 Toy parts: `content/toys.json` is `{ slots: ["head","body","feet"], parts: { head: { red: "bear", green: "rabbit", yellow: "dragon" }, body: { red: "spots", green: "stripes", yellow: "spring" }, feet: { red: "wheels", green: "rocket", yellow: "flippers" } } }`;
 the factory draws the nine parts by those ids, the packs name them.
 | finale | `finale(text)` → | fireworks, the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
-| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
+| finale | `flock(step)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol: four silent beats, then every beak and head follows its part, and they bow). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 `web/demo.html` mounts the factory alone and triggers everything from the keyboard, with no server
 API and no engine (list of keys shown in a corner, only on that page).
@@ -256,6 +256,13 @@ Sound effects (`sfx.play`): `stamp`, `whoosh`, `pop`, `ding`, `bells`, `clunk`, 
 `paper`, `bow`, `slide`, `quack`, `tada`, `firework`, `tick`, `boing`. `play(name, opts)`: `quack` takes
 `{ rate }`, its pitch (one voice per duck of the finale).
 `web/sound-demo.html` plays every tune and effect from buttons.
+The duck choir (`web/factory/chorale/`): a port of Pollen Robotics' duck chorale
+([pollen-robotics/microduck](https://github.com/pollen-robotics/microduck), Apache-2.0, notice in
+`web/factory/chorale/LICENSE-APACHE`): each duck's own voice (harmonics, formant, breath), seated by
+register (the lowest voice sings bass), sings its part of `web/assets/choir-les-anges.mid`; the voices
+are rendered offline in the page (about two seconds, at the photo) and played by
+`createChoirPlayer()` → `{ enabled, start(samples, sampleRate, leadS) → { time(), stop() }, setVolume, setEnabled, unlock }`,
+peaking about 12 dB under full scale. Muted, the ducks still sing in silence on the page's clock.
 
 ## Route M: 3D models
 
@@ -326,7 +333,7 @@ played by voice (`settings.playMode === "voice"`). Slow, each scene's `slow` num
 the wrap have no timing: they are the same.
 
 **Menu.** `1` Story (all scenes in order), `2`…`6` one workshop alone (`mail`, `machine`, `wrap`,
-`sleigh`, `flight`), in a loop until Escape. With several players the turn passes to the next child
+`sleigh`, `flight`), in a loop until Escape; `7` the choir (`choir`, `inStory: false` in `scenes.json`: never in the Story, played once: `goTo("finale")`, the choir as at the end of the Story, `bye`, back to the menu). With several players the turn passes to the next child
 at each item (letter, slot of a toy, sequence, present); `turn` is said only when the player
 changes. The flight is for everyone.
 
@@ -416,7 +423,7 @@ changes. The flight is for everyone.
    No failure.
    In the Story the take-off follows "The story" below.
 7. `finale` (Story only): `goTo("finale")`, the end of the Story ("The story" below), `photo` with
-   `flock("photo")`, `photo_smile`, `flock("shot")` (the flash comes after "smile"), `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
+   `flock("photo")`, `photo_smile`, `flock("shot")` (the flash comes after "smile"), the choir (`choir_gather` with `flock("gather")`, `flock("choir")`, `choir_bravo`; Escape leaves it), `merry_christmas`, dance (`emote`), `finale(text)`; then `bye` and back to the
    menu. With `io.listen`, before the finale: `wish_ask`
    (the child says the present they dream of), `io.listen`, Reachy answers by himself.
 

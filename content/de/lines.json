@@ -441,6 +441,16 @@
     "Frohe Weihnachten, ihr Wichtel! Micro Duck tanzt mit seiner Mütze.",
     "Frohe Weihnachten, ihr Wichtel! Schaut zum Himmel."
   ],
+  "choir_gather": [
+    "Und jetzt: der Entenchor. Alle auf ihre Plätze, bitte.",
+    "Ruhe in der Fabrik. Gleich singt der Entenchor.",
+    "Der Weihnachtschor. Die Kleinen vorne, die Großen hinten. Wie bei den Echten."
+  ],
+  "choir_bravo": [
+    "Bravo, Chor! Sogar meine Antennen haben getanzt.",
+    "Was für ein Chor. Ich schreibe es ins Logbuch: wunderbar.",
+    "Bravo, Enten! Micro Duck hat jeden Ton getroffen. Na ja, fast."
+  ],
   "story_done": [
     "Dank euch ist der Schlitten pünktlich losgeflogen.",
     "Briefe, Spielzeug, Pakete, Schlitten. Ihr habt alles geschafft.",
