@@ -9,6 +9,8 @@ import { createTampon, createBoulon, createPenguins, createComete, createSanta }
 import { createFlock } from "./flock.js";
 import { ease } from "./tasks.js";
 import { createChoir } from "./choir.js";
+import { createConcertLook } from "../concert-look.js";
+import { snowfall } from "../winter.js";
 
 const DUCK = 1.15; // Micro Duck's size on this stage
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -657,6 +659,48 @@ export function buildFinale(env) {
   // ---- the choir: every duck in its section, then the carol (choir.js) -----------------------------------
   const onStage = () => everyDuck().filter((f) => f !== micro || micro.g.parent === g);
   const choir = createChoir(env, { ducks: onStage, go, camTo, view: VIEW.choir, music: env.music });
+
+  // The concert's look (#169, concert-look.js and winter.js, as on the choir page): from the gather
+  // to the bow, the choir's light, haze, halos and snow over this stage and a camera that breathes
+  // with the music; then it fades back to the factory's own light. The world's lights are only
+  // blended (world.onLate), the world's sky and post-processing stay; nothing stays changed after.
+  const LOOK_S = 1.2; // the fade in and out
+  let concert = null; // { on, amount, frame, flakes, off }
+  function concertLook(on) {
+    if (concert || !on) {
+      if (concert) concert.on = on;
+      return;
+    }
+    const frame = createConcertLook({
+      THREE, scene: world.scene, renderer: world.renderer, camera: world.camera, stage: {}, key: world.key,
+      hemi: world.hemi, rim: world.rim, ducks: onStage, parent: g, sky: false, vignette: !world.post, envMap: false,
+    });
+    const flakes = snowfall();
+    flakes.visible = false;
+    g.add(flakes);
+    const c = { on: true, amount: 0, frame, flakes };
+    c.off = world.onLate((dt, time) => {
+      c.amount = Math.min(1, Math.max(0, c.amount + (c.on ? dt : -dt) / LOOK_S));
+      if (!c.on && c.amount === 0) return endLook(c);
+      const still = !!env.reducedMotion?.matches;
+      // the choir's snow in place of the world's
+      flakes.visible = c.amount > 0.5;
+      if (world.snow) world.snow.visible = !flakes.visible;
+      flakes.material.uniforms.height.value = world.renderer.domElement.height;
+      if (!still) flakes.material.uniforms.seconds.value += dt;
+      frame({ time, dt, cue: still ? null : choir.cue, look: world.look, amount: ease.inOut(c.amount) });
+    });
+    concert = c;
+  }
+  function endLook(c) {
+    c.off();
+    c.frame.dispose();
+    c.flakes.removeFromParent();
+    c.flakes.geometry.dispose();
+    c.flakes.material.dispose();
+    if (world.snow) world.snow.visible = true;
+    if (concert === c) concert = null;
+  }
   // `piece`: the carol the children picked for the concert; none: the setting's (the Story's finale)
   async function gather(task, piece) {
     ensureFlock();
@@ -664,6 +708,7 @@ export function buildFinale(env) {
     restless = 0;
     dropFrame();
     hosts("happy");
+    concertLook(true);
     await choir.gather(task, piece);
   }
   async function sing(task, piece) {
@@ -672,8 +717,10 @@ export function buildFinale(env) {
     restless = 0;
     // the music stops for the choir, and comes back after it (if we are still here)
     task.finally(() => {
+      concertLook(false);
       if (env.current === "finale") env.music((m) => m?.play?.(env.sceneMusic("finale"), { fadeMs: 2500 }));
     });
+    concertLook(true);
     await choir.sing(task, piece);
   }
 
@@ -682,6 +729,7 @@ export function buildFinale(env) {
   function step(task, name, piece) {
     const run = STEPS[name];
     if (!run) return null;
+    if (name !== "gather" && name !== "choir") concertLook(false);
     env.tasks.abort("flock:");
     return env.tasks.run(`flock:${name}`, (t) => run(t, piece));
   }
@@ -700,6 +748,7 @@ export function buildFinale(env) {
   function clear() {
     env.tasks.abort("flock:");
     env.tasks.abort("finale:");
+    concertLook(false);
     sil.visible = false;
     dropFrame();
     restless = 0;

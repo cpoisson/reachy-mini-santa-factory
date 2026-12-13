@@ -229,6 +229,14 @@ export function createWorld(container) {
     frame.add(fn);
     return () => frame.delete(fn);
   };
+  // late: after the light and fog are blended and the camera looks at `look`, just before the
+  // image (the choir's concert look, #169); the camera's position is put back after the image
+  const late = new Set();
+  const onLate = (fn) => {
+    late.add(fn);
+    return () => late.delete(fn);
+  };
+  const camBase = new THREE.Vector3();
 
   let inside = 0;
   const tmp = new THREE.Color();
@@ -302,8 +310,19 @@ export function createWorld(container) {
     snow.material.uniforms.uTime.value = time;
     snow.material.uniforms.uCenter.value.copy(camera.position);
     snow.material.uniforms.uScale.value = height * 0.5;
+    const moved = late.size > 0;
+    if (moved) camBase.copy(camera.position);
+    for (const fn of [...late]) {
+      try {
+        fn(dt, time);
+      } catch (e) {
+        console.warn("[factory] late frame", e);
+        late.delete(fn);
+      }
+    }
     if (post) post.render(scene, camera);
     else renderer.render(scene, camera);
+    if (moved) camera.position.copy(camBase);
   }
   raf = requestAnimationFrame(loop);
 
@@ -321,11 +340,13 @@ export function createWorld(container) {
     camera,
     look,
     onFrame,
+    onLate,
     hemi,
     key,
     rim,
     post,
     sky,
+    snow,
     get inside() {
       return inside;
     },

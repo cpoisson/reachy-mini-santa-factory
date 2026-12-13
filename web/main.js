@@ -341,10 +341,12 @@ async function main() {
       this.on = !this.on;
       store.set('music', this.on);
       musicPlayer.setEnabled(this.on);
+      choir.setAccompaniment(this.on); // the choir's instrumental backing is music too
     },
   };
   musicPlayer.setVolume(content.settings.musicVolume ?? 0.35);
   musicPlayer.setEnabled(music.on);
+  choir.setAccompaniment(music.on);
   // `?mute=1`: a silent page, for tests at night (no music, no effect, the page's voice muted).
   if (new URLSearchParams(location.search).has('mute')) {
     musicPlayer.setEnabled(false);
