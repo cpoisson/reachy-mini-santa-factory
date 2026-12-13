@@ -4,20 +4,92 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Micro Duck Choir</title>
-  <link rel="stylesheet" href="styles/factory.css">
+  <meta name="description" content="Micro Ducks sing four-part Christmas carols in the snow.">
+  <meta name="theme-color" content="#0b1433">
   <style>
     html, body { margin: 0; height: 100%; background: #0b1433; }
-    #choir { position: fixed; inset: 0; }
-    .c-mute { position: absolute; right: calc(var(--u) * 3); top: calc(var(--u) * 3); z-index: 5; width: calc(var(--u) * 9); height: calc(var(--u) * 9); border: 0; border-radius: 50%; background: rgba(8, 14, 40, 0.6); color: #ffe9b0; cursor: pointer; display: grid; place-items: center; }
-    .c-mute svg { width: 60%; height: 60%; }
-    .c-credit { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 1.2); z-index: 5; text-align: center; font-size: max(11px, calc(var(--u) * 1.8)); color: rgba(255, 246, 224, 0.75); }
-    .c-credit a { color: #ffe9b0; }
-    .f-carols .f-carols-title { cursor: default; }
+    #choir { position: fixed; inset: 0; overflow: hidden; }
+    /* Keep the high-DPI canvas and navigation in frame while the page loads. */
+    #choir canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .c-game, .c-mute { position: absolute; top: clamp(10px, 2.4vmin, 24px); z-index: 5; color: white; }
+    .c-game { left: clamp(10px, 2.4vmin, 24px); }
+    .c-mute { right: clamp(10px, 2.4vmin, 24px); width: 46px; height: 46px; }
+    .c-backing { right: calc(clamp(10px, 2.4vmin, 24px) + 46px); }
+    .c-backing[aria-pressed=true] .slash { display: none; }
+    .f-menu { position: absolute; inset: 0; z-index: 3; }
+    .f-carols-row { position: absolute; left: 0; right: 0; bottom: 40px; }
+
+    .factory { font: 500 14px/1.2 system-ui, sans-serif; color: #fffaf0; }
+    .factory button { font: inherit; color: inherit; cursor: pointer; border: 0; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
+    .factory :is(button,a):focus-visible { outline: 2px solid #ffdc93; outline-offset: 3px; }
+    .c-game, .factory .c-mute, .f-carols-row {
+      background: #0c162ce0; box-shadow: inset 0 0 0 1px #ffffff26, 0 4px 18px #070d1d30;
+      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    }
+    .c-game { display: flex; align-items: center; gap: 16px; height: 46px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 650; text-decoration: none; }
+    .c-game small { display: block; color: #ffda95; font-size: 11px; font-weight: 500; margin-top: 2px; }
+    .c-game svg { color: #ffe4ab; }
+    .c-mute { display: grid; place-items: center; border-radius: 0 12px 12px 0; }
+    .c-mute svg { width: 23px; height: 23px; }
+    .c-backing { border-radius: 12px 0 0 12px; }
+    .factory .c-backing[aria-pressed=true] { color: #ffda95; }
+    .factory .c-backing[aria-pressed=false], .factory .c-mute:not(.c-backing)[aria-pressed=true] { color: #b6bdcc; }
+    .c-credit {
+      position: absolute; z-index: 4; bottom: 0; left: 0; right: 0; padding: 14px 8px max(7px, env(safe-area-inset-bottom));
+      text-align: center; font-size: clamp(11px, 1.5vmin, 14px); color: #fffaef;
+      text-shadow: 0 1px 3px #090e1f; background: linear-gradient(transparent, #071226b8);
+    }
+    .c-credit a { color: #ffe2a5; text-underline-offset: 2px; }
+    .f-menu { background: linear-gradient(#06102a66, transparent 22%, transparent 76%, #0c0c2444); }
+    .f-carols-title {
+      position: absolute; left: 50%; transform: translateX(-50%); top: 2.4vmin; white-space: nowrap;
+      color: #fff1cd; font: bold italic clamp(28px, 6vmin, 66px)/1.1 Georgia, serif;
+      text-shadow: 0 2px 0 #64301d, 0 3px 10px #0e1028;
+    }
+    .f-carols-title::before, .f-carols-title::after { content: '✦'; font: normal .52em Georgia, serif; color: #ffcf69; margin: 0 .65em; vertical-align: middle; }
+    .factory .f-carols-row {
+      bottom: max(34px, 5vh); width: min(96vw, 1150px); margin: auto; padding: 6px; box-sizing: border-box; border-radius: 17px;
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+    }
+    .f-carol { position: relative; display: flex; align-items: center; gap: clamp(6px, .85vw, 13px); min-height: 48px; border-radius: 11px; transition: background .16s ease; }
+    .factory .f-carol { padding: 5px clamp(6px, 1vw, 16px); }
+    .f-carol + .f-carol::before { content: ''; position: absolute; left: -2px; top: 20%; height: 60%; width: 1px; background: #ffffff29; }
+    .f-carol-ball { flex: none; display: grid; place-items: center; width: clamp(26px, 2.5vw, 36px); aspect-ratio: 1; background: var(--b); border-radius: 50%; }
+    .f-carol-ball svg { width: 76%; height: 76%; }
+    .f-carol-name { min-width: 0; font-size: clamp(12px, 1.18vw, 16px); font-weight: 600; text-align: left; text-wrap: balance; overflow-wrap: anywhere; }
+    .factory .f-carol.is-lit, .factory button:focus-visible { background: #ffffff24; }
+    @media (hover: hover) {
+      .factory .f-carol:hover { background: #ffffff26; }
+      .c-game:hover, .factory .c-mute:hover { background: #263552; }
+    }
+    .factory .f-carol:active { background: #ffffff38; }
+    @media (max-width: 760px) and (orientation: portrait) {
+      .f-carols-title { top: 82px; font-size: clamp(28px, 8vw, 42px); }
+      .factory .f-carols-row { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 94vw; bottom: max(47px, calc(36px + env(safe-area-inset-bottom))); }
+      .factory .f-carol { min-height: 44px; padding: 5px 8px; }
+      .f-carol + .f-carol::before { display: none; }
+      .f-carol:last-child { grid-column: 1 / -1; justify-content: center; }
+      .f-carol-name { font-size: clamp(12px, 3.25vw, 15px); }
+    }
+    @media (max-height: 510px) and (orientation: landscape) {
+      .factory .f-carols-row { bottom: 23px; padding: 3px; }
+      .factory .f-carol { min-height: 42px; padding: 3px 5px; }
+      .f-carol-ball { width: 22px; }
+      .f-carol-name { font-size: 11px; }
+      .c-credit { padding-bottom: 3px; font-size: 10px; }
+    }
+    @media (max-width: 620px) and (orientation: landscape) { .f-carol-ball { display: none; } .f-carols-title { font-size: 21px; top: 22px; } }
+    @media (prefers-reduced-motion: reduce) { .f-carol { transition: none; } }
   </style>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
-  <main id="choir" class="factory"></main>
+  <main id="choir" class="factory">
+    <a class="c-game" href="https://huggingface.co/spaces/cpoisson/reachy_mini_santa_factory" target="_blank" rel="noopener">
+      <span>Santa’s Toy Factory <small>Reachy Mini app</small></span>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+    </a>
+  </main>
   <script type="module" src="./choir-page.js"></script>
 </body>
 </html>
