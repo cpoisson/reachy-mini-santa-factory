@@ -25,8 +25,8 @@ Duck, a small clumsy duck robot, is his apprentice on screen. The factory is a c
 factory-house: snowy roofs, glowing windows, a big arched door with a wreath, smoking chimneys and
 string lights. The toys that come out of it are its "models".
 
-Tone: lightness and smiles. Nothing ever fails: a mistake becomes a funny present. Never the
-child's fault. Warm colours, smiling faces, every scene ends with a small party.
+Tone and reactions to unsuccessful attempts: [personnalite.md](personnalite.md#comment-il-parle).
+Warm colours, smiling faces, every scene ends with a small party.
 
 ### Scenes
 

@@ -100,3 +100,4 @@
 - 2026-12-14: page start (#175): a reload the watchdog has planned is dropped when the title shows in the meantime.
 - 2026-12-14: settings (#179): corrected title startup and unchanged submissions; documented settings behavior in the [README](../README.md).
 - 2026-12-14: connected guide (#178): speech cues and dialogue revised across the five language packs; a text-only export prepares repeatable review cases without opening the microphone or calling the robot.
+- 2026-12-14: dialogue documentation (#178): stale guidance about mistakes becoming presents replaced with pointers to the personality spec in agent, interface and translation guidance.

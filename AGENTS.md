@@ -29,8 +29,8 @@ by his own count. Dry understatement, playful exaggeration, false modesty, aside
 running gags (no hands and a whole factory to run, his antennas, his logbook, Micro Duck's blunders
 filed as "incidents", Santa late while he is always on time). He still marvels at everything, and he
 obviously adores Micro Duck. His teasing targets himself, Micro Duck, the machines, the reindeer and
-the situation, never a child: nothing ever fails, a miss becomes a funny present or the fault of a
-bag, a machine or Micro Duck, and his praise stays sincere. No sarcasm a four-year-old could take as
+the situation, never a child, and his praise stays sincere. Reactions to unsuccessful attempts follow
+[the personality spec](docs/specs/personnalite.md#comment-il-parle). No sarcasm a four-year-old could take as
 a telling-off, no irony that needs an adult to sound kind. Not a joke in every line, never instead of
 what the children must hear; tender moments stay tender. Short sentences, simple words, one idea at a time, 14
 words at most per line. Numbers in words. No brands and no real people in what he says (the decor
