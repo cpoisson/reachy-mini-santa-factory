@@ -42,6 +42,12 @@ export function normalizeSettings(raw) {
   };
 }
 
+/** Returns normalized settings only when the submitted values differ from those in use. */
+export function changedSettings(current, submitted) {
+  const clean = normalizeSettings(submitted);
+  return JSON.stringify(clean) === JSON.stringify(normalizeSettings(current)) ? null : clean;
+}
+
 // The keys of before, read once into one object; null when there are none.
 function readOldKeys(storage) {
   const found = Object.fromEntries(Object.entries(OLD_KEYS).map(([name, key]) => [name, storage.getItem(key)]));
@@ -61,9 +67,8 @@ function readOldKeys(storage) {
 }
 
 /**
- * The stored settings. `firstVisit` is true when nothing at all is stored (the settings screen then
- * opens by itself once). The keys of before (`santa-factory:players`, `:lang`, `:screen`) are moved into
- * the new object the first time, then removed. A browser that cannot store is never a first visit.
+ * The stored settings, or the defaults when none are available. The old keys
+ * (`santa-factory:players`, `:lang`, `:screen`) are moved into the new object, then removed.
  */
 export function loadSettings(storage = globalThis.localStorage) {
   try {
@@ -76,19 +81,18 @@ export function loadSettings(storage = globalThis.localStorage) {
         // Unreadable: as if nothing was stored.
       }
       const settings = normalizeSettings(parsed);
-      if (settings) return { settings, firstVisit: false };
+      if (settings) return { settings };
     }
     const migrated = readOldKeys(storage);
     if (migrated) {
       storage.setItem(SETTINGS_KEY, JSON.stringify(migrated));
       for (const key of Object.values(OLD_KEYS)) storage.removeItem(key);
-      return { settings: migrated, firstVisit: false };
+      return { settings: migrated };
     }
-    return { settings: { ...DEFAULT_SETTINGS, names: [] }, firstVisit: true };
   } catch {
-    // Private browsing or no storage: the defaults, without asking at every visit.
-    return { settings: { ...DEFAULT_SETTINGS, names: [] }, firstVisit: false };
+    // Private browsing or no storage: use the defaults.
   }
+  return { settings: { ...DEFAULT_SETTINGS, names: [] } };
 }
 
 /** Saves the settings (cleaned first). Returns the saved object, or null when nothing could be saved. */

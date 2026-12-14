@@ -161,8 +161,8 @@ function hideSplash() {
 
 // Title screen, outside in the snow in front of the factory: Reachy says a short line now and then,
 // Micro Duck waddles or slides by, until Go. The settings open from the gear button or
-// SETTINGS_KEY; on the very first visit, by themselves, before he says anything.
-async function titleScreen({ factory, lines, guideVoice, look, screen, languages, settings, music, titleGo, firstVisit = false }) {
+// the settings key, never automatically.
+async function titleScreen({ factory, lines, guideVoice, look, screen, languages, settings, music, titleGo }) {
   await factory.reset();
   factory.setMode(null);
   factory.setPicks(null);
@@ -210,7 +210,7 @@ async function titleScreen({ factory, lines, guideVoice, look, screen, languages
     }
     document.body.append(langBar);
   }
-  const showSettings = async ({ first = false } = {}) => {
+  const showSettings = async () => {
     robot.stop().catch(() => {});
     const next = await openSettings(settings.current, {
       texts: screen,
@@ -219,10 +219,7 @@ async function titleScreen({ factory, lines, guideVoice, look, screen, languages
       showScreen: guideVoice,
       screenSide: settings.screenSide,
     });
-    if (!next) {
-      if (first) saveSettings(loadSettings().settings);
-      return;
-    }
+    if (!next) return;
     if (next.forget) forgetNames();
     else saveSettings(next.settings);
     reloadWithSettings();
@@ -231,7 +228,6 @@ async function titleScreen({ factory, lines, guideVoice, look, screen, languages
   gear.addEventListener('click', () => {
     if (!settingsOpen()) showSettings();
   });
-  if (firstVisit) await showSettings({ first: true });
   let started = false;
   let stopped = Promise.resolve();
   const pressed = new Promise((resolve) => {
@@ -330,7 +326,7 @@ async function main() {
   window.addEventListener('pagehide', () => robot.muteOnLeave?.());
   const config = await robot.getConfig().catch(() => ({ robot: 'mock' }));
   // The settings of this browser (web/settings.js); the address may override them for this session.
-  const { settings: saved, firstVisit } = loadSettings();
+  const { settings: saved } = loadSettings();
   const langs = Array.isArray(config.langs) && config.langs.length ? config.langs : [config.lang ?? 'fr'];
   const session = sessionSettings(saved, location.search, langs);
   const lang = pickLanguage({ asked: session.lang, server: config.lang, langs });
@@ -494,11 +490,10 @@ async function main() {
   // On the title screen the game takes no key; a click on its Go goes to the title, not to the engine.
   let onTitle = false;
   const titleGo = { handler: null };
-  const showTitle = async ({ firstVisit: first = false } = {}) => {
+  const showTitle = async () => {
     onTitle = true;
     try {
       await titleScreen({
-        firstVisit: first,
         factory,
         lines: content.lines,
         guideVoice,
@@ -519,7 +514,7 @@ async function main() {
   };
   const nextInput = createInputs(picks, { factory, talkKey: guideVoice ? 'p' : null, queue, mic, onTitle: () => onTitle, titleGo, flightLane: () => flightLane, crane: () => crane });
 
-  await showTitle({ firstVisit });
+  await showTitle();
 
   const abort = new AbortController();
   window.addEventListener('pagehide', () => abort.abort());
