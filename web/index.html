@@ -19,7 +19,54 @@
     #splash .splash-balls i:nth-child(3) { background: #f5c531; animation-delay: 0.36s; }
     @keyframes splash-star { 0%, 100% { transform: scale(0.92) rotate(-6deg); } 50% { transform: scale(1.06) rotate(6deg); } }
     @keyframes splash-ball { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-3.4vmin); } }
+    #splash .splash-retry { margin-top: 2vmin; width: 9vmin; height: 9vmin; border: 0; border-radius: 50%; background: #ffd84a; color: #14234f; font: 700 5vmin/1 system-ui, sans-serif; cursor: pointer; }
   </style>
+  <script>
+    // Startup watchdog (#175): a classic script, so it runs even when a module of the page does not.
+    // In the Reachy Mini app, the robot serves this page a few seconds before the modules it loads
+    // (the app mounts them once it starts), and the desktop app opens the page as soon as it answers.
+    // If the page fails to start or the splash is still there after STARTUP_MS, the page reloads by
+    // itself after RETRY_MS, up to RETRIES times (`?retry=n`); then the splash gains a reload button.
+    (function () {
+      var STARTUP_MS = 30000;
+      var RETRY_MS = 2000;
+      var RETRIES = 5;
+      var url = new URL(location.href);
+      var tries = Number(url.searchParams.get('retry')) || 0;
+      var done = false;
+      function splashUp() {
+        var splash = document.getElementById('splash');
+        return splash && !splash.classList.contains('is-leaving') ? splash : null;
+      }
+      function failed(reason) {
+        var splash = splashUp();
+        if (done || !splash) return;
+        done = true;
+        console.error('[startup] the page did not start:', reason);
+        if (tries < RETRIES) {
+          url.searchParams.set('retry', String(tries + 1));
+          setTimeout(function () { location.replace(url.href); }, RETRY_MS);
+          return;
+        }
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'splash-retry';
+        button.textContent = '\u21bb';
+        button.setAttribute('aria-label', 'Reload');
+        button.title = String(reason && reason.message || reason);
+        button.onclick = function () { location.reload(); };
+        splash.removeAttribute('aria-hidden');
+        splash.querySelector('.splash-art').append(button);
+      }
+      window.startupFailed = failed;
+      // A script or module of the page that does not load (the window's error event, capture phase).
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (target && target.tagName === 'SCRIPT') failed(new Error('could not load ' + target.src));
+      }, true);
+      setTimeout(function () { failed(new Error('no title screen after ' + STARTUP_MS / 1000 + ' s')); }, STARTUP_MS);
+    })();
+  </script>
   <link rel="stylesheet" href="styles/factory.css" data-factory-css>
   <link rel="stylesheet" href="styles/settings.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
