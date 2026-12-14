@@ -33,14 +33,14 @@ Three threads, tied together at the end.
    His report at the end: four incidents, one elf, ten more ducks, and not enough pages.
 
 Each host has a worry that the children solve by playing, and one way of talking that the foreman
-quotes (the hosts do not speak).
+can quote occasionally, without having to repeat it in every response (the hosts do not speak).
 
 | Workshop | Host | Worry | The children solve it by | Voice trait, quoted by the foreman |
 |---|---|---|---|---|
-| mail | Madame Stamp | A letter is missing from her count | finding the letters in the sacks; the missing one is the mystery letter | ends her sentences with her stamp: « tchac » (thunk, zack, zas, zás) |
-| machine | Boulon | His machine coughed; he doubts it tonight | putting the three gears back | « normalement » in every sentence (in theory, eigentlich, en teoría, em princípio) |
+| mail | Madame Stamp | A letter is missing from her count | finding the letters in the sacks; the missing one is the mystery letter | the sound of her stamp, localized in each language pack |
+| machine | Boulon | His machine coughed; he doubts it tonight | putting the three gears back | often qualifies what he says, with the wording in each language pack |
 | wrap | the three penguins | They wrap so fast that they no longer look: everything gets wrapped, even the teapot | finding the odd parcels with their good eyes | all three talk at once: yes, no, maybe |
-| sleigh | Comète | She fears the sleigh will leave late | loading the sleigh | says and counts everything twice |
+| sleigh | Comète | She fears the sleigh will leave late | loading the sleigh | counts everything twice and likes to repeat words |
 
 | Badge | Given by | What Micro Duck learned | Seen in |
 |---|---|---|---|

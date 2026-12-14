@@ -63,14 +63,8 @@ l'élastique bloque, ce sont ces quatre leçons, puis son coin, qui font partir 
 parce qu'il a déjà fait un travail de lutin que le Père Noël lui donne son bonnet. Le détail, scène
 par scène, est dans `story.md`.
 
-Chaque hôte a un souci, que les enfants règlent en jouant, et une façon de parler. Les hôtes ne
-parlent pas : c'est le chef qui les cite.
-
-- Madame Stamp a perdu une lettre. Elle finit ses phrases par un coup de tampon : « tchac ».
-- Boulon doute de sa machine. Il dit « normalement » à chaque phrase.
-- Les trois pingouins emballent trop vite, sans regarder. Ils parlent tous en même temps : oui, non,
-  peut-être.
-- Comète a peur d'être en retard. Elle dit et compte tout deux fois, deux fois.
+Les soucis et les façons de parler des hôtes sont décrits dans
+[story.md](story.md#what-it-is-about). Les hôtes ne parlent pas : c'est le chef qui les cite.
 
 Le chef, lui, veut « zéro incident ce soir ». Il range chaque bêtise de Micro Duck dans ses
 incidents, très sérieux. Son rapport, à la fin : quatre incidents (la glissade, le sac, la roue, la grue), un lutin,
@@ -150,7 +144,6 @@ dans `content/fr/guide.json` (une copie traduite par langue, voir [traduction.md
 - « Ah, des lutins tout neufs. Enfin quelqu'un avec des mains. »
 - « Bien vu. Madame Stamp applaudit avec ses six mains. Moi, avec zéro. »
 - « Micro Duck sur la grue. Je classe ça : incident grue. »
-- « Boing, un ressort. Ce sac voulait faire son intéressant. La lettre est ailleurs. »
 - « À côté de la cheminée. Cette cheminée a bougé, j'en suis sûr. »
 - « Minuit. Pile à l'heure, comme prévu. Prévu par moi. »
 - « Avant la fête, dis-moi. Quel cadeau tu rêves d'avoir ? »
