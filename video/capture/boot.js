@@ -16,7 +16,9 @@
   const choir = {
     enabled: true,
     unlock() {},
-    start(samples, sampleRate, leadS) {
+    start(voices, sampleRate, leadS) {
+      // the voices are mono, or [left, right] with a staged opening: folded to mono for the edit
+      const samples = Array.isArray(voices) ? voices[0].map((v, i) => (v + (voices[1]?.[i] ?? v)) / 2) : voices;
       const t0 = performance.now() / 1000 + leadS;
       window.__CHOIR = { sampleRate, firstBeatMs: t0 * 1000, length: samples?.length ?? 0 };
       window.__CHOIR_SAMPLES = samples;

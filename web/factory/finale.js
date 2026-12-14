@@ -692,6 +692,7 @@ export function buildFinale(env) {
     });
     concert = c;
   }
+  let lookOwner = 0; // the last gather or carol to turn the look on; only its own end turns it off
   function endLook(c) {
     c.off();
     c.frame.dispose();
@@ -708,6 +709,7 @@ export function buildFinale(env) {
     restless = 0;
     dropFrame();
     hosts("happy");
+    lookOwner++;
     concertLook(true);
     await choir.gather(task, piece);
   }
@@ -716,8 +718,10 @@ export function buildFinale(env) {
     loseSack();
     restless = 0;
     // the music stops for the choir, and comes back after it (if we are still here)
+    const mine = ++lookOwner;
     task.finally(() => {
-      concertLook(false);
+      // a gather or a carol that cut this one keeps its look
+      if (lookOwner === mine) concertLook(false);
       if (env.current === "finale") env.music((m) => m?.play?.(env.sceneMusic("finale"), { fadeMs: 2500 }));
     });
     concertLook(true);
