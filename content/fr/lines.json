@@ -4,7 +4,7 @@
     "Voici ma fabrique. Ses fenêtres brillent comme des bonbons. Moi aussi, un peu.",
     "Le traîneau part à minuit pile. Moi, je suis prêt depuis midi.",
     "Ce soir, c'est le grand soir. Même le Père Noël a mis un réveil.",
-    "Micro Duck n'a pas encore de bonnet. Cette chaussette lui va très bien.",
+    "Micro Duck révise son métier de lutin. Il en est à la page un.",
     "Les lutins arrivent. Mes antennes frétillent. Elles ne se trompent presque jamais.",
     "Quand vous êtes prêts, appuyez sur Go. Moi, je suis toujours prêt.",
     "Un petit Go, et on entre au chaud. Je vous fais la visite officielle."
@@ -12,7 +12,7 @@
   "welcome": [
     "Bonjour, les lutins. Bienvenue dans la fabrique la mieux rangée du pôle Nord.",
     "Ah, des lutins tout neufs. Enfin quelqu'un avec des mains.",
-    "Bienvenue, les lutins. Ici, même les bêtises deviennent des cadeaux.",
+    "Bienvenue, les lutins. Vous tombez bien, j'attendais du renfort.",
     "Bonjour à tous. Je suis le chef d'atelier. Oui, le célèbre."
   ],
   "menu": [
@@ -24,10 +24,10 @@
   "idle": [
     "Les cheminées s'impatientent. Moi, jamais. Enfin, presque jamais.",
     "Micro Duck compte les flocons. Il en est à trois. Il recommence.",
-    "J'appuierais bien sur le bouton moi-même. Mais je n'ai pas de mains.",
+    "Je suis prêt. Mes antennes aussi.",
     "Je reste bien sage, comme les jouets. Ça me demande un gros effort.",
     "Tout est calme. Même les pingouins font la sieste. Ils ronflent en rythme.",
-    "Un petit bouton, et la fabrique se réveille."
+    "On reprend quand vous voulez."
   ],
   "back_to_title": [
     "Je ferme la porte pour l'instant. Appuyez sur Go pour revenir.",
@@ -96,12 +96,12 @@
     "Hourra !"
   ],
   "mail_bad": [
-    "Une chaussette. Le Père Noël la cherche depuis l'an dernier. La lettre est ailleurs.",
-    "Boing, un ressort. Ce sac voulait faire son intéressant. La lettre est ailleurs.",
-    "Une boule de neige. Le sac rigole. On en essaie un autre.",
-    "Tiens, un vieux bonnet. Direction les objets trouvés. La lettre se cache encore.",
-    "On dirait Micro Duck. Mais celui-là est en plastique.",
-    "Ding, un grelot. Ce sac fait de la musique. La lettre est ailleurs."
+    "Ce sac fait son intéressant. La lettre est ailleurs.",
+    "Surprise, mais pas de lettre. Elle se cache dans un autre sac.",
+    "Ce sac avait autre chose à montrer. La lettre est ailleurs.",
+    "Pas de lettre ici. Ce sac voulait juste qu'on l'ouvre.",
+    "Tiens, une surprise. La lettre joue à cache-cache dans un autre sac.",
+    "Ce sac garde ses trésors. La lettre est dans un autre."
   ],
   "mail_hint": [
     "Ce sac gigote. Il n'a jamais su garder une lettre secrète.",
@@ -110,7 +110,7 @@
   ],
   "mail_done": [
     "Toutes les lettres sont là. Les sacs ont un peu trop mangé.",
-    "Bravo, le courrier est prêt. Madame Stamp danse avec ses six bras.",
+    "Bravo, toutes les lettres sont retrouvées. Madame Stamp danse avec ses six bras.",
     "Plus une lettre à chercher. Je le note en grand dans mon registre.",
     "Madame Stamp vous dit merci, les lutins. Tchac."
   ],
@@ -168,7 +168,7 @@
     "Un engrenage sur la tête, et pas une seule chute. Je suis ému."
   ],
   "machine_done": [
-    "Bravo, la machine tourne comme une horloge. Boulon range son tournevis.",
+    "La machine tourne comme une horloge. Boulon range son tournevis en sifflant.",
     "Réparée et contente. La machine fait une petite sieste.",
     "Dans mon registre, je note : la machine tourne rond.",
     "La machine fredonne une petite chanson. Elle est contente."
@@ -268,7 +268,7 @@
   ],
   "wrap_done": [
     "Tous les paquets sont prêts. Vous avez l'œil, les lutins.",
-    "Bravo. Les pingouins vous saluent.",
+    "Tous les paquets sont vérifiés. Les pingouins vous saluent.",
     "Le chariot est plein. Les pingouins n'ont emballé personne, ou presque."
   ],
   "sleigh_intro": [
@@ -402,7 +402,7 @@
   ],
   "flight_pass": [
     "Cette maison dort encore. Le cadeau attend la suivante.",
-    "Pas grave, une autre maison arrive. Le cadeau est bien au chaud.",
+    "Une autre maison arrive. Le cadeau reste bien au chaud.",
     "Cette cheminée était timide. La prochaine sera la bonne."
   ],
   "flight_done": [
