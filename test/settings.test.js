@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  loadSettings, saveSettings, forgetNames, normalizeSettings, sessionSettings, pickLanguage, playMode,
+  loadSettings, saveSettings, forgetNames, normalizeSettings, changedSettings, sessionSettings, pickLanguage, playMode,
   SETTINGS_KEY, SETTINGS_VERSION, DEFAULT_SETTINGS,
 } from "../web/settings.js";
 
@@ -19,13 +19,14 @@ test("settings: one player, automatic way of playing, nothing chosen by default"
   assert.deepEqual(DEFAULT_SETTINGS, { version: SETTINGS_VERSION, lang: null, players: 1, names: [], play: "auto", screen: null });
 });
 
-test("settings: the very first visit is told apart, then the saved object is read back", () => {
+test("settings: an empty store uses defaults without writing, then reads back saved settings", () => {
   const store = memory();
-  assert.deepEqual(loadSettings(store), { settings: { ...DEFAULT_SETTINGS }, firstVisit: true });
+  assert.deepEqual(loadSettings(store), { settings: { ...DEFAULT_SETTINGS } });
+  assert.equal(store.getItem(SETTINGS_KEY), null);
   const saved = saveSettings({ lang: "de", players: 3, names: ["Lune", "", "Soleil"], play: "keys", screen: "right" }, store);
   assert.deepEqual(saved, { version: 1, lang: "de", players: 3, names: ["Lune", "", "Soleil"], play: "keys", screen: "right" });
   assert.deepEqual(JSON.parse(store.getItem(SETTINGS_KEY)), saved);
-  assert.deepEqual(loadSettings(store), { settings: saved, firstVisit: false });
+  assert.deepEqual(loadSettings(store), { settings: saved });
 });
 
 test("settings: the keys of before are moved into one object, once", () => {
@@ -35,8 +36,7 @@ test("settings: the keys of before are moved into one object, once", () => {
     "santa-factory:screen": "right",
     "santa-factory:record": "6",
   });
-  const { settings, firstVisit } = loadSettings(store);
-  assert.equal(firstVisit, false);
+  const { settings } = loadSettings(store);
   assert.deepEqual(settings, { version: 1, lang: "en", players: 3, names: ["Lune", "", "Soleil"], play: "auto", screen: "right" });
   for (const key of ["santa-factory:players", "santa-factory:lang", "santa-factory:screen"]) assert.equal(store.getItem(key), null, key);
   assert.equal(store.getItem("santa-factory:record"), "6", "the game's own keys stay");
@@ -47,7 +47,7 @@ test("settings: the keys of before are moved into one object, once", () => {
   assert.deepEqual(loadSettings(memory({ "santa-factory:lang": "pt" })).settings, { ...DEFAULT_SETTINGS, lang: "pt" });
 });
 
-test("settings: anything odd is cleaned; a browser that cannot store is not asked at every visit", () => {
+test("settings: anything odd is cleaned; a browser that cannot store uses defaults", () => {
   assert.equal(normalizeSettings(null), null);
   assert.equal(normalizeSettings([1]), null);
   assert.deepEqual(normalizeSettings({ lang: "Klingon", players: 40, names: ["a"], play: "telepathy", screen: "up" }), {
@@ -57,11 +57,19 @@ test("settings: anything odd is cleaned; a browser that cannot store is not aske
   assert.deepEqual(normalizeSettings({ players: 2, names: ["", "  "] }).names, [], "empty names are no names");
   assert.deepEqual(normalizeSettings({ players: 2, names: ["Lune", "Soleil", "Étoile"] }).names, ["Lune", "Soleil"]);
   const broken = memory({ [SETTINGS_KEY]: "not json" });
-  assert.deepEqual(loadSettings(broken), { settings: { ...DEFAULT_SETTINGS }, firstVisit: true });
+  assert.deepEqual(loadSettings(broken), { settings: { ...DEFAULT_SETTINGS } });
   const blocked = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } };
-  assert.deepEqual(loadSettings(blocked), { settings: { ...DEFAULT_SETTINGS }, firstVisit: false });
+  assert.deepEqual(loadSettings(blocked), { settings: { ...DEFAULT_SETTINGS } });
   assert.equal(saveSettings({ players: 2 }, blocked), null);
-  assert.deepEqual(loadSettings(null).firstVisit, false);
+  assert.deepEqual(loadSettings(null), { settings: { ...DEFAULT_SETTINGS } });
+});
+
+test("settings: confirming unchanged effective values, including URL overrides, is a no-op", () => {
+  const current = sessionSettings(DEFAULT_SETTINGS, "?lang=de&enfants=2&screen=right", ["de", "fr"]);
+  assert.equal(changedSettings(current, { ...current, names: ["", "  "] }), null);
+  const changed = { ...current, players: 3 };
+  assert.deepEqual(changedSettings(current, changed), changed);
+  assert.deepEqual(changedSettings(current, { ...current, screen: "left" }), { ...current, screen: "left" });
 });
 
 test("settings: forgetting the players removes the names only", () => {
