@@ -601,5 +601,5 @@ async function main() {
 main().catch((error) => {
   console.error(error);
   document.body.dataset.error = String(error?.message ?? error);
-  window.startupFailed?.(error); // web/index.html: reload once, then a reload button on the splash
+  window.startupFailed?.(error); // web/index.html: a few reloads, then a reload button on the splash
 });

@@ -23,12 +23,16 @@
   </style>
   <script>
     // Startup watchdog (#175): a classic script, so it runs even when a module of the page does not.
-    // If the page fails to start or the splash is still there after STARTUP_MS, the page reloads
-    // once by itself; the second time, the splash keeps its animation and gains a reload button.
+    // In the Reachy Mini app, the robot serves this page a few seconds before the modules it loads
+    // (the app mounts them once it starts), and the desktop app opens the page as soon as it answers.
+    // If the page fails to start or the splash is still there after STARTUP_MS, the page reloads by
+    // itself after RETRY_MS, up to RETRIES times (`?retry=n`); then the splash gains a reload button.
     (function () {
       var STARTUP_MS = 30000;
+      var RETRY_MS = 2000;
+      var RETRIES = 5;
       var url = new URL(location.href);
-      var retried = url.searchParams.has('retry');
+      var tries = Number(url.searchParams.get('retry')) || 0;
       var done = false;
       function splashUp() {
         var splash = document.getElementById('splash');
@@ -39,9 +43,9 @@
         if (done || !splash) return;
         done = true;
         console.error('[startup] the page did not start:', reason);
-        if (!retried) {
-          url.searchParams.set('retry', '1');
-          location.replace(url.href);
+        if (tries < RETRIES) {
+          url.searchParams.set('retry', String(tries + 1));
+          setTimeout(function () { location.replace(url.href); }, RETRY_MS);
           return;
         }
         var button = document.createElement('button');
