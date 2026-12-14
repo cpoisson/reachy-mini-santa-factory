@@ -141,10 +141,22 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function hideSplash() {
   const splash = document.getElementById('splash');
   if (!splash) return;
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  // A start that needed the watchdog's reload (web/index.html) leaves no trace in the address.
+  const url = new URL(location.href);
+  if (url.searchParams.has('retry')) {
+    url.searchParams.delete('retry');
+    history.replaceState(history.state, '', url);
+  }
+  let left = false;
+  const leave = () => {
+    if (left) return;
+    left = true;
     splash.classList.add('is-leaving');
     setTimeout(() => splash.remove(), 700);
-  }));
+  };
+  requestAnimationFrame(() => requestAnimationFrame(leave));
+  // A browser may hold animation frames back (a frame embedded in another app): leave anyway.
+  setTimeout(leave, 1000);
 }
 
 // Title screen, outside in the snow in front of the factory: Reachy says a short line now and then,
@@ -589,4 +601,5 @@ async function main() {
 main().catch((error) => {
   console.error(error);
   document.body.dataset.error = String(error?.message ?? error);
+  window.startupFailed?.(error); // web/index.html: reload once, then a reload button on the splash
 });
