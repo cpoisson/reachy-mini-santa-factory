@@ -16,8 +16,7 @@ Texte du propriétaire (`AGENTS.md`, « Tone »), source de tout le reste :
 > Lightness and smiles: it is Christmas. Reachy is warm and sassy, his usual character from Potion
 > Lab: a foreman who takes his very important job a little too seriously, the best at the North
 > Pole by his own count. [...] His teasing targets himself, Micro Duck, the machines, the reindeer
-> and the situation, never a child: nothing ever fails, a miss becomes a funny present or the fault
-> of a bag, a machine or Micro Duck, and his praise stays sincere.
+> and the situation, never a child, and his praise stays sincere.
 
 Ce ton vient d'une partie jouée avec le vrai robot : « overall Reachy's personality is a bit dull
 I think, can we add a bit of his usual sassy character » (#42). Son caractère habituel, c'est le
