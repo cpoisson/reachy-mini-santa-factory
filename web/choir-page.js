@@ -1,26 +1,23 @@
 // The duck choir on its own (#161): a snowy stage at night, the five carol cards, and the Micro
-// Ducks singing the one picked (factory/choir.js), then the cards again. No robot, no story.
+// Ducks singing the one picked (web/factory/choir.js), then the cards again. No robot, no story.
 // `?mute=1`: silent (the beaks still keep time). Labels from the content packs, by the browser's
 // language, French first.
 
 import * as THREE from "three";
 import { createDuck } from "./factory/duck.js";
 import { buildChoirStage } from "./choir-stage.js";
-import { createConcertLook } from "./concert-look.js";
-import { snowfall } from "./winter.js";
 import { createFlock } from "./factory/flock.js";
 import { createChoir } from "./factory/choir.js";
 import { CHOIR_PIECES } from "./factory/choir-pieces.js";
 import { createChoirPlayer } from "./factory/chorale/player.js";
 import { createTasks, ease } from "./factory/tasks.js";
-import { carolArt } from "./factory/menu-art.js";
+import { workshopIcons, carolArt } from "./factory/menu-art.js";
 
 const LANGS = ["fr", "en", "de", "es", "pt"];
 const CARDS = ["jingle_bells", "we_wish_you", "deck_the_halls", "o_tannenbaum", "les_anges"];
 const DUCK = 1.15;
 const root = document.getElementById("choir");
 const params = new URLSearchParams(location.search);
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---- the words ---------------------------------------------------------------------------------
 const lang = [params.get("lang"), ...(navigator.languages ?? [navigator.language])]
@@ -65,9 +62,7 @@ const VIEW = {
   cards: { pos: new THREE.Vector3(0, 5.2, 22), look: new THREE.Vector3(0, 2.6, 4) },
   choir: { pos: new THREE.Vector3(0, 4.0, 19.5), look: new THREE.Vector3(0, 2.2, 6.0) }, // all four sections, end to end
 };
-// Keep the concert camera's musical offsets out of the next frame's tween.
-const basePosition = VIEW.cards.pos.clone();
-camera.position.copy(basePosition);
+camera.position.copy(VIEW.cards.pos);
 look.copy(VIEW.cards.look);
 
 // a warm night: a golden key light, a soft sky, the windows and lanterns for the rest
@@ -105,8 +100,7 @@ points(500, () => {
   const a = Math.random() * Math.PI - Math.PI / 2, e = 0.12 + Math.random() * 1.2;
   return [Math.sin(a) * 180 * Math.cos(e), 180 * Math.sin(e), -Math.cos(a) * 180 * Math.cos(e)];
 }, 1.2);
-const snow = snowfall();
-scene.add(snow);
+const snow = points(1400, () => [(Math.random() - 0.5) * 50, Math.random() * 20, (Math.random() - 0.5) * 40 + 4], 0.16);
 
 // ---- the ducks --------------------------------------------------------------------------------
 const micro = createDuck();
@@ -114,7 +108,7 @@ micro.group.scale.setScalar(DUCK);
 scene.add(micro.group);
 const flock = createFlock(scene, DUCK);
 const ducks = [{ id: "micro", spec: { voice: 1 }, duck: micro, g: micro.group, size: DUCK }, ...flock.list];
-// waiting on the riser, in a loose crowd, facing the children
+// waiting on the street, in a loose crowd, facing the children
 ducks.forEach((f, i) => {
   f.g.visible = true;
   f.g.position.set((i - (ducks.length - 1) / 2) * 1.35, 0, 5.4 + (i % 2) * 0.9);
@@ -122,7 +116,6 @@ ducks.forEach((f, i) => {
 });
 
 // ---- the loop, the tasks, the moves (as in finale.js) ------------------------------------------
-const frameLook = createConcertLook({ THREE, scene, renderer, camera, stage, key, ducks });
 const frames = new Set();
 const tasks = createTasks((f) => (frames.add(f), () => frames.delete(f)));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -143,9 +136,9 @@ async function go(task, f, x, z, { speed = 5, motion = "walk", face = 0, turnMs 
 function camTo(v, ms) {
   tasks.abort("cam");
   return tasks.run("cam", async (task) => {
-    const p0 = basePosition.clone(), l0 = look.clone();
+    const p0 = camera.position.clone(), l0 = look.clone();
     await task.tween(ms, (k) => {
-      basePosition.lerpVectors(p0, v.pos, k);
+      camera.position.lerpVectors(p0, v.pos, k);
       look.lerpVectors(l0, v.look, k);
     }, ease.inOut);
   });
@@ -155,13 +148,12 @@ const player = createChoirPlayer();
 player.setVolume(0.6);
 let muted = params.get("mute") === "1";
 player.setEnabled(!muted);
-const env = { choir: player, reducedMotion };
+const env = { choir: player, choirPiece: undefined, spotlight: false, sfx: () => {} };
 const choir = createChoir(env, { ducks: () => ducks, go, camTo, view: VIEW.choir, music: () => {} });
 
 function resize() {
   const w = root.clientWidth, h = root.clientHeight;
   renderer.setSize(w, h, false);
-  snow.material.uniforms.height.value = renderer.domElement.height;
   camera.aspect = w / h;
   // the same width of stage on any screen: 40° high on a 16:9 screen, more on a narrower one
   camera.fov = Math.max(40, (2 * Math.atan(Math.tan((40 * Math.PI) / 360) * (16 / 9) / camera.aspect) * 180) / Math.PI);
@@ -185,10 +177,15 @@ renderer.setAnimationLoop((now) => {
     });
   }
   stage.update(dt);
-  if (!reducedMotion.matches) snow.material.uniforms.seconds.value += dt;
-  camera.position.copy(basePosition);
+  const pos = snow.geometry.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    let y = pos.getY(i) - dt * (0.9 + (i % 7) * 0.12);
+    if (y < 0) y += 20;
+    pos.setY(i, y);
+    pos.setX(i, pos.getX(i) + Math.sin(now / 900 + i) * dt * 0.2);
+  }
+  pos.needsUpdate = true;
   camera.lookAt(look);
-  frameLook({ time: now / 1000, dt, cue: reducedMotion.matches ? null : choir.cue, look });
   renderer.render(scene, camera);
 });
 
@@ -202,12 +199,13 @@ const el = (tag, cls, html) => {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const carols = el("div", "f-menu f-carols");
 const inner = el("div", "f-menu-inner");
-const head = el("div", "f-carols-title", `<span>${esc(title)}</span>`);
+const head = el("div", "f-carols-title", `${workshopIcons.choir}<span>${esc(title)}</span>`);
 const row = el("div", "f-carols-row");
-CARDS.filter((id) => CHOIR_PIECES[id]).forEach((id) => {
+CARDS.filter((id) => CHOIR_PIECES[id]).forEach((id, j) => {
   const art = carolArt[id];
-  const b = el("button", "f-carol", `<span class="f-carol-ball">${art.svg}</span><span class="f-carol-name">${esc(label(id))}</span>`);
+  const b = el("button", "f-carol", `<span class="f-carol-ball"><span class="f-shop-cap"></span>${art.svg}</span><span class="f-carol-name">${esc(label(id))}</span>`);
   b.style.setProperty("--b", art.color);
+  b.style.setProperty("--j", String(j));
   b.dataset.piece = id;
   b.addEventListener("click", () => sing(id));
   row.append(b);
@@ -219,31 +217,11 @@ const ICON = {
   on: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
   off: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
 };
-const [backingLabel, muteLabel] = {
-  en: ["Instrumental accompaniment", "Mute"],
-  fr: ["Accompagnement instrumental", "Couper le son"],
-  de: ["Instrumentalbegleitung", "Stummschalten"],
-  es: ["Acompañamiento instrumental", "Silenciar"],
-  pt: ["Acompanhamento instrumental", "Silenciar"],
-}[lang];
-const backing = el("button", "c-mute c-backing", `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-  <path d="M8 5 21 2v14a3.6 3.1 0 1 1-2-2.8V7l-9 2v10a3.6 3.1 0 1 1-2-2.8Z"/>
-  <path class="slash" d="m3 3 18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-</svg>`);
-backing.title = backingLabel;
-backing.setAttribute("aria-label", backingLabel);
-backing.setAttribute("aria-pressed", "true");
-backing.addEventListener("click", () => {
-  const enabled = backing.getAttribute("aria-pressed") !== "true";
-  player.setAccompaniment(enabled);
-  backing.setAttribute("aria-pressed", String(enabled));
-});
 const mute = el("button", "c-mute");
-mute.title = muteLabel;
 const showMute = () => {
   mute.innerHTML = muted ? ICON.off : ICON.on;
   mute.setAttribute("aria-pressed", String(muted));
-  mute.setAttribute("aria-label", muteLabel);
+  mute.setAttribute("aria-label", muted ? "🔇" : "🔊");
 };
 mute.addEventListener("click", () => {
   muted = !muted;
@@ -259,7 +237,7 @@ const credit = el(
   `Micro Duck <a href="https://github.com/pollen-robotics/microduck_rl" target="_blank" rel="noopener">model</a> (CC BY-NC-SA 4.0) and duck ` +
     `<a href="https://github.com/pollen-robotics/microduck" target="_blank" rel="noopener">chorale</a> (Apache 2.0) by Pollen Robotics`,
 );
-root.append(carols, backing, mute, credit);
+root.append(carols, mute, credit);
 
 // the lit card: `?carol=<id>` lights one; the arrows move it, Enter or 1 to 5 sing
 const cards = [...row.children];
@@ -271,7 +249,6 @@ const light = (i) => {
 if (params.has("carol")) light(lit);
 addEventListener("keydown", (e) => {
   if (busy || e.metaKey || e.ctrlKey || e.altKey) return;
-  if ((e.key === "Enter" || e.key === " ") && e.target.closest?.("button, a")) return;
   const n = Number(e.key);
   if (e.key === "ArrowRight") light(lit + 1);
   else if (e.key === "ArrowLeft") light(lit - 1);
