@@ -94,3 +94,4 @@
 - 2026-12-12: video (#13): the window behind Reachy's desk shows the factory yard without Micro Duck (a new still, yard), so he is only on the TV.
 - 2026-12-12: README (#164): the top rewritten as on the Space page (one line, the title still, the seven games with the menu still, the choir included as key `7`), "work in progress" and the old game texts gone, the run section trimmed.
 - 2026-12-12: content (#167): Reachy's arrival line no longer polishes the windows "with his eyes": everything shines and he "supervised", in every language.
+- 2026-12-13: choir page (#171): `web/choir.html`, `web/choir-page.js`, `web/choir-stage.js` and `scripts/build-choir-page.mjs` removed; the game never used them, and the published choir page is maintained on its own site.
