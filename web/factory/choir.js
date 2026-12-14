@@ -1,19 +1,22 @@
 // The duck choir of the finale (#81, #99): after the group picture, every Micro Duck gathers and
 // sings a four-part carol (`settings.choirPiece`, web/factory/choir-pieces.js). Seated by voice
 // (the lowest voices sing bass, chorale/voice.js), in four sections from left to right: soprano,
-// alto, tenor, bass; the small ones in front. One duck (Micro Duck when he is there) steps out to the middle, a short step ahead of the front row, into a beam of light; after
-// a silent count-in, every head nodding on the beat, he sings the first phrase alone. Then the light
-// fades, the whole choir answers with the same phrase, and each beak and head follows its own
-// part's notes. The voices (Pollen's duck chorale, ported) come from the screen's speakers.
+// alto, tenor, bass; the small ones in front. One duck (Micro Duck when he is there) steps out to
+// the middle, a short step ahead of the front row; after a short breath he sings the first phrase,
+// a few ducks adding soft harmonies (chorale/introductions.js). Then the whole choir answers with
+// the same phrase over a small instrumental backing (chorale/accompaniment.js), each beak and head
+// following its own part's notes and acting its section and character (performance.js); a
+// staggered bow. The voices (Pollen's duck chorale, ported) come from the screen's speakers.
 
-import * as THREE from "three";
+import { conduct } from "./performance.js";
+import { arrangeIntro } from "./chorale/introductions.js";
+import { renderAccompaniment } from "./chorale/accompaniment.js";
 import { parseMidi, PARTS } from "./chorale/midi.js";
 import { seat, singer, hash, lineCursor, renderAsync, duration, slew, TAU } from "./chorale/voice.js";
 import { CHOIR_PIECES, choirPiece, soloOf } from "./choir-pieces.js";
 
 export { soloOf };
 
-export const COUNT_IN = 4; // silent beats before everyone comes in together
 const SAMPLE_RATE = 24000;
 // where the sections stand (the stage's frame), left to right as the children see them
 const SECTION_X = { soprano: -4.7, alto: -1.6, tenor: 1.6, bass: 4.8 };
@@ -41,38 +44,6 @@ export function linesOf(score, parts, soloist) {
     const own = score.notes.filter((n) => n.part === part && (!solo || n.start >= solo.tutti));
     return solo && i === soloist ? [...solo.notes, ...own] : own;
   });
-}
-
-// The beam of light on the soloist: a soft cone and a pool on the ground, added light (no lamp:
-// a new light would make every material of the scene compile again).
-function makeBeam() {
-  const g = new THREE.Group();
-  g.name = "choir-solo-light";
-  const H = 9, R = 1.25;
-  const cone = new THREE.ConeGeometry(R, H, 40, 1, true);
-  // brighter near the lamp, fading to the ground; added light, so black is nothing
-  const pos = cone.getAttribute("position"), col = new Float32Array(pos.count * 3), warm = new THREE.Color("#fff1c2");
-  for (let i = 0; i < pos.count; i++) {
-    const k = 0.18 + 0.5 * (pos.getY(i) / H + 0.5);
-    col.set([warm.r * k, warm.g * k, warm.b * k], i * 3);
-  }
-  cone.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  const glow = (o) => new THREE.MeshBasicMaterial({ vertexColors: !!o.v, color: o.c ?? "#ffffff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-  const beam = new THREE.Mesh(cone, glow({ v: true }));
-  beam.position.y = H / 2;
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(R * 1.05, 48), glow({ c: "#ffe7a0" }));
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.y = 0.04;
-  g.add(beam, pool);
-  g.visible = false;
-  return {
-    group: g,
-    set(k) {
-      g.visible = k > 0.001;
-      beam.material.opacity = 0.5 * k;
-      pool.material.opacity = 0.35 * k;
-    },
-  };
 }
 
 const silentClock = (lead) => {
@@ -113,15 +84,16 @@ export function choirSpots(ducks, parts) {
 }
 
 /**
- * env.spotlight: false for no beam of light on the soloist (the choir page, #161); he still steps out.
  * env.choirPiece: the carol to sing (`settings.choirPiece`, web/factory/choir-pieces.js), unless
  * gather and sing are given another (`piece`: the concert's, picked on the menu).
+ * env.reducedMotion: a MediaQueryList whose matches value reduces performance motion.
+ * `cue` (null when nobody sings): { seconds, beat, beatS, tutti, end, piece, featured, reduced, dt }.
  * deps (from finale.js): { ducks() → the ducks on stage [{ id, spec, duck, g, size }], go(task, f, x,
  * z, opts), camTo(view, ms), view (the camera on the choir), music(fn) }.
  */
 export function createChoir(env, deps) {
-  let prepared = null; // { key, promise of { score, samples } }
-  let beam = null;
+  let prepared = null;
+  let cue = null; // Shared by the camera, lighting and performers; always on the audio clock.
 
   const seating = () => {
     const ducks = deps.ducks();
@@ -131,15 +103,26 @@ export function createChoir(env, deps) {
   /** The score and the rendered voices for these ducks (rendered once per cast, in the background). */
   function prepare(piece = env.choirPiece) {
     const { ducks, parts, soloist } = seating();
-    const player = env.choir;
-    const key = ducks.map((f, i) => `${f.id}:${parts[i]}`).join(",") + `/${soloist}` + (player?.enabled ? "+voice" : "") + `@${piece ?? ""}`;
+    // Mute and a cappella are live mix controls, not different renders.
+    const key = ducks.map((f, i) => `${f.id}:${parts[i]}`).join(",") + `/${soloist}@${piece ?? ""}`;
     if (prepared?.key === key) return prepared.promise;
     const promise = loadPiece(piece).then(async (score) => {
-      if (!player?.enabled) return { score, samples: null };
+      const tuttiBeat = soloOf(score)?.tutti ?? 0;
+      const tutti = tuttiBeat * 60 / score.bpm;
       const lines = linesOf(score, parts, soloist);
-      const singers = ducks.map((f, i) => ({ ...singer(hash(f.id), parts[i], i), notes: lines[i] }));
-      const samples = await renderAsync(score, singers, { sr: SAMPLE_RATE });
-      return { score, samples };
+      const featuredAt = arrangeIntro(choirPiece(piece), lines, ducks.map((f) => f.id), tuttiBeat);
+      const spots = choirSpots(ducks, parts);
+      // the opening in stereo: the soloist louder, in the middle where he steps out; the others
+      // a little to their side
+      const singers = ducks.map((f, i) => ({
+        ...singer(hash(f.id), parts[i], i), notes: lines[i],
+        pan: i === soloist ? 0 : Math.tanh(spots[f.id][0] / 3) * 0.18,
+        soloGain: i === soloist ? 2.25 : 1.45,
+      }));
+      const samples = await renderAsync(score, singers, { sr: SAMPLE_RATE, introS: featuredAt ? tutti : 0 });
+      const length = Array.isArray(samples) ? samples[0].length : samples.length;
+      const backing = renderAccompaniment(score, choirPiece(piece), SAMPLE_RATE, length, tutti);
+      return { score, samples, backing, tutti, lines, featuredAt };
     });
     promise.catch((e) => {
       console.warn("[factory] choir:", e);
@@ -155,11 +138,10 @@ export function createChoir(env, deps) {
     const { ducks, parts } = seating();
     const spots = choirSpots(ducks, parts);
     deps.camTo(deps.view, 1400);
-    await Promise.all(ducks.map((f) => () => deps.go(task, f, ...spots[f.id], { speed: 7, motion: f.spec.skates ? "skate" : "walk" })).map((fn) => fn()));
+    await Promise.all(ducks.map((f) => deps.go(task, f, ...spots[f.id], { speed: 7, motion: f.spec.skates ? "skate" : "walk" })));
   }
 
-  // The carol: the soloist steps into the light, the count-in, the solo, then every beak on its own
-  // part.
+  // The carol: the soloist steps out, a breath, the opening phrase, then every beak on its own part.
   async function sing(task, piece = env.choirPiece) {
     const { ducks, parts, soloist } = seating();
     const spots = choirSpots(ducks, parts);
@@ -172,55 +154,44 @@ export function createChoir(env, deps) {
       return; // no piece: nobody sings, nothing breaks
     }
     task.check();
-    const { score, samples } = ready;
+    const { score, samples, backing, tutti, lines, featuredAt } = ready;
     const beatS = 60 / score.bpm, end = duration(score);
     const solo = soloOf(score), star = solo ? ducks[soloist] : null;
     deps.music((m) => m?.play?.(null, { fadeMs: 900 }));
-    // the soloist steps forward, into a beam of light
-    const lit = star && env.spotlight !== false;
-    if (star && !lit) await deps.go(task, star, ...SOLO_SPOT, { speed: 3.5, motion: star.spec.skates ? "skate" : "walk" });
-    if (lit) {
-      beam ??= makeBeam();
-      star.g.parent?.add(beam.group);
-      const [x, z] = SOLO_SPOT;
-      beam.group.position.set(x, 0, z);
-      task.finally(() => beam.set(0));
-      await Promise.all([
-        task.tween(700, (k) => beam.set(k)),
-        deps.go(task, star, x, z, { speed: 3.5, motion: star.spec.skates ? "skate" : "walk" }),
-      ]);
-    }
-    const lines = linesOf(score, parts, star ? soloist : -1);
+    // the soloist steps forward
+    if (star) await deps.go(task, star, ...SOLO_SPOT, { speed: 3.5, motion: star.spec.skates ? "skate" : "walk" });
     for (const f of ducks) f.duck.play("sing");
     const voices = ducks.map((f, i) => ({
       f,
+      context: { id: f.id, index: i, part: parts[i], soloist: f === star, x: f.g.position.x, notes: lines[i] },
       cursor: lineCursor(lines[i], score.bpm),
       level: 0,
       open: 0,
       state: { open: 0, reach: 0, beat: 0, sway: 0 },
       onset: singer(hash(f.id), parts[i], i).onsetS,
     }));
-    const lead = COUNT_IN * beatS + 0.4;
-    const clock = env.choir?.start(samples, SAMPLE_RATE, lead) ?? silentClock(lead);
+    const lead = 0.4; // one short breath before the first note, independent of tempo
+    const clock = env.choir?.start(samples, SAMPLE_RATE, lead, backing) ?? silentClock(lead);
+    const finish = end + 1.6; // leave room for the staggered bow
+    cue = { seconds: -lead, beat: -lead / beatS, beatS, tutti, end, piece: choirPiece(piece) };
     task.finally(() => {
+      cue = null;
       clock.stop();
       for (const v of voices) v.f.duck.sing(null);
     });
     await new Promise((resolve, reject) => {
       // a hidden page draws no frame: the piece still ends on time
-      const late = setTimeout(resolve, (lead + end + 1) * 1000);
+      const late = setTimeout(resolve, (lead + finish + 1) * 1000);
       task.finally(() => clearTimeout(late));
       const off = task.every((t, dt) => {
         const now = clock.time();
-        const b = now / beatS; // beats since the first note (negative: the count-in)
-        // the count-in: a clear nod on each beat; then a smaller one, and a sway every two beats
-        const ph = b - Math.floor(b);
-        const pulse = Math.max(0, 1 - ph / 0.35) ** 2;
-        const beat = b < 0 ? (b >= -COUNT_IN ? pulse : 0) : 0.3 * pulse;
-        const sway = b < 0 ? 0 : Math.sin((Math.PI * b) / 2) * Math.min(1, b / 2);
+        const b = now / beatS; // beats since the first note
+        cue.seconds = now;
+        cue.beat = b;
+        cue.reduced = !!env.reducedMotion?.matches;
+        cue.dt = dt;
+        cue.featured = featuredAt?.(b);
         const kL = slew(TAU.level, dt), kO = slew(TAU.open, dt);
-        // the light goes down as the whole choir comes in
-        if (lit) beam.set(Math.min(1, Math.max(0, (solo.tutti - b) / 1.5)));
         for (const v of voices) {
           const a = v.cursor.at(Math.max(0, now - v.onset));
           const on = now >= 0 && a.note ? 1 : 0;
@@ -228,11 +199,10 @@ export function createChoir(env, deps) {
           v.open += (on * a.open - v.open) * kO;
           v.state.open = v.open * Math.min(1, v.level / 0.6);
           v.state.reach = a.reach;
-          v.state.beat = beat;
-          v.state.sway = sway;
+          conduct(v.state, Object.assign(v.context, cue));
           v.f.duck.sing(v.state);
         }
-        if (now > end + 0.3) {
+        if (now >= finish) {
           off();
           resolve();
         }
@@ -241,12 +211,8 @@ export function createChoir(env, deps) {
     }).catch(() => task.check());
     task.check();
     for (const v of voices) v.f.duck.sing(null);
-    // the bow, everyone together
-    for (const f of ducks) f.duck.play("bow");
-    env.sfx("tada");
-    await task.wait(1400);
     for (const f of ducks) f.duck.play("idle");
   }
 
-  return { prepare, gather, sing };
+  return { prepare, gather, sing, get cue() { return cue; } };
 }
