@@ -1,10 +1,10 @@
 // The settings screen, over the title screen: language, players, way of playing, side of the screen.
 // Opened by the gear button of the title screen or by SETTINGS_KEY. The mouse and the keyboard both
 // work: Tab moves, the arrows move inside a row of choices, Entrée validates, Échap cancels.
-// It only answers what was chosen; web/main.js saves it (web/settings.js) and reloads the page.
+// It reports changes; web/main.js saves them (web/settings.js) and reloads the page.
 
 import { MAX_PLAYERS, MAX_NAME, normalizePlayers, resizePlayers } from './players.js';
-import { playMode } from './settings.js';
+import { changedSettings, playMode } from './settings.js';
 
 /** The key that opens the settings on the title screen: the same in every language, never a game key. */
 export const SETTINGS_KEY_NAME = 'Tab';
@@ -38,7 +38,7 @@ let uid = 0;
  * `texts`: the pack's screen texts. `langs`: [{ code, name }]. `canListen`: the robot can hear a child
  * (else « À la voix » is greyed). `showScreen`: the guide voice is in use (else no screen row).
  * `screenSide`: the side in use when `current.screen` is null.
- * Resolves with `{ settings }` (Valider), `{ forget: true }` (Oublier les joueurs) or null (Annuler, Échap).
+ * Resolves with `{ settings }` (changed), `{ forget: true }` (forget names), or null (cancel or no change).
  */
 export function openSettings(current, { texts = {}, langs = [], canListen = false, showScreen = false, screenSide = 'left' } = {}) {
   const id = `settings-${++uid}`;
@@ -133,11 +133,12 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
   const playNote = canListen ? null : el('p', 'settings-note', texts.playNoVoice);
 
   // 4. Side of the screen, only with the guide voice (he turns his head towards it).
+  const shownSide = current.screen ?? screenSide;
   const screenChoices = showScreen
     ? choices('screen', [
         { value: 'left', label: texts.screenLeft },
         { value: 'right', label: texts.screenRight },
-      ], current.screen ?? screenSide)
+      ], shownSide)
     : null;
 
   const actions = el('div', 'settings-actions');
@@ -201,15 +202,15 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
     box.addEventListener('submit', (event) => {
       event.preventDefault();
       const typed = toggleBox.checked ? normalizePlayers(read()) ?? [] : [];
-      close({
-        settings: {
-          lang: chosen('lang') ?? current.lang,
-          players,
-          names: typed,
-          play: playTouched ? chosen('play') ?? current.play : current.play,
-          screen: screenChoices ? chosen('screen') : current.screen,
-        },
+      const side = chosen('screen');
+      const settings = changedSettings(current, {
+        lang: chosen('lang') ?? current.lang,
+        players,
+        names: typed,
+        play: playTouched ? chosen('play') ?? current.play : current.play,
+        screen: side && side !== shownSide ? side : current.screen,
       });
+      close(settings ? { settings } : null);
     });
     cancel.addEventListener('click', () => close(null));
     forget.addEventListener('click', () => close({ forget: true }));
