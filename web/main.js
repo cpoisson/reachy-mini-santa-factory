@@ -30,7 +30,7 @@ function reloadWithSettings() {
 // Fills `{name}` placeholders of a pack text.
 const fillText = (template, vars) => String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (vars[key] != null ? String(vars[key]) : m));
 
-// Every sentence the game can say, so the server can synthesise them before the children arrive.
+// Every sentence the game can say, so the server can send their recordings to the robot before the children arrive.
 export function knownTexts(content) {
   const texts = [];
   for (const category of Object.values(content.lines)) texts.push(...(category.variants ?? []));
@@ -334,7 +334,7 @@ async function main() {
   const offline = session.offlineVoiceLang === lang && robot.useOfflineSpeech?.(lang, { muted }) === true;
   const offlineVoices = config.offlineVoices && robot.offlineStatus && robot.offlineDownload
     ? { ...config.offlineVoices, status: robot.offlineStatus, download: robot.offlineDownload } : null;
-  // The server follows the page: the guide's situations and persona, the computer's voice.
+  // The server follows the page: the guide's situations and persona.
   if (!offline && config.lang && lang !== config.lang) await robot.setLang(lang).catch(() => {});
   const content = await loadContent(lang);
   const languageNames = loadLanguageNames(langs);
@@ -397,7 +397,7 @@ async function main() {
     factory.setRobotStatus(config.robot);
     robot.onStatus?.((state) => factory.setRobotStatus(state));
   }
-  // With the guide voice (the conversation app) nothing is synthesised ahead, and he chooses his own
+  // With the guide voice (the conversation app) nothing is sent ahead, and he chooses his own
   // words. Only he can hear a child (io.listen).
   const guideVoice = config.voice === 'guide';
   const canListen = guideVoice && !offline;

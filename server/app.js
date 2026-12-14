@@ -39,7 +39,8 @@ function cleanText(value) {
 }
 
 // `language` (optional): { current, available, set(lang) }, the language packs of server/lang.js.
-export function createApp({ bridge, tts, webDir, contentDir, players = [], language = null, log = console }) {
+// `voices` (optional): the recorded lines of server/voices.js, served at /voices/<hash>.wav.
+export function createApp({ bridge, voices, webDir, contentDir, players = [], language = null, log = console }) {
   const emotionsFile = join(contentDir, "emotions.json");
   async function validMoves() {
     return new Set(JSON.parse(await readFile(emotionsFile, "utf8")).moves);
@@ -49,7 +50,7 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], langu
     if (req.method === "GET" && pathname === "/api/config") {
       return {
         robot: bridge.robotState,
-        voice: bridge.voice ?? "tts",
+        voice: bridge.voice ?? "recorded",
         ...(bridge.screenSide ? { screenSide: bridge.screenSide } : {}),
         ...(language ? { lang: language.current, langs: language.available } : {}),
         ...(players.length ? { players } : {}),
@@ -112,8 +113,8 @@ export function createApp({ bridge, tts, webDir, contentDir, players = [], langu
         return res.end(json);
       }
       if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "method not allowed");
-      if (pathname.startsWith("/tts/")) {
-        const file = await tts.pathFor(pathname.slice(5).replace(/\.wav$/, ""));
+      if (pathname.startsWith("/voices/")) {
+        const file = await voices?.pathFor(pathname.slice("/voices/".length).replace(/\.wav$/, ""));
         if (!file) throw new HttpError(404, "not found");
         res.writeHead(200, { "content-type": "audio/wav", "cache-control": "no-store" });
         return req.method === "HEAD" ? res.end() : createReadStream(file).pipe(res);

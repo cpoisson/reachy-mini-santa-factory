@@ -1,6 +1,7 @@
 // Entry point. `npm start`: the guide speaks through the conversation app on
-// the robot. `npm run start:tts`: scripted Mac voice played by the robot.
-// `npm run start:mock`: no robot at all, the page plays the scripted voice.
+// the robot. `npm run start:recorded`: the recorded lines of voices/ played by
+// the robot, silent without them. `npm run start:mock`: no robot at all, the
+// page plays the recorded lines. Nothing is ever synthesised on this computer.
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { readFileSync } from "node:fs";
@@ -9,14 +10,14 @@ import { createBridge } from "./bridge.js";
 import { createGuideBridge, createRpc } from "./guide.js";
 import { listLanguages, loadLanguage, personaInstructions } from "./lang.js";
 import { createRobot } from "./robot.js";
-import { createTts, macSynth } from "./tts.js";
+import { createVoices } from "./voices.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = join(root, "content");
 const port = Number(process.env.PORT ?? 4321);
 const mode = process.env.ROBOT === "mock" ? "mock" : "live";
 
-const voice = mode === "mock" ? "tts" : (process.env.VOICE ?? "guide");
+const voice = mode === "mock" ? "recorded" : (process.env.VOICE ?? "guide");
 const robotUrl = process.env.ROBOT_URL ?? "http://reachy-mini.local:8000";
 const robot = createRobot({ baseUrl: robotUrl });
 
@@ -27,11 +28,7 @@ const asked = process.env.GAME_LANG ?? "fr";
 if (!languages.includes(asked)) console.warn(`GAME_LANG=${asked}: no content/${asked}/pack.json, using ${languages[0]}`);
 let language = loadLanguage(contentDir, languages.includes(asked) ? asked : languages[0]);
 
-const tts = createTts({
-  cacheDir: join(root, ".cache", "tts"),
-  voicesDir: join(root, "voices"),
-  synth: macSynth({ voice: () => process.env.TTS_VOICE ?? language.pack.macVoice ?? "Thomas", rate: process.env.TTS_RATE }),
-});
+const voices = createVoices({ voicesDir: join(root, "voices") });
 // First names of the children, one per line, in a git-ignored file: never committed.
 function readPlayers() {
   try {
@@ -68,10 +65,10 @@ function guideBridge() {
     persona: persona(),
   });
 }
-const bridge = voice === "guide" ? guideBridge() : createBridge({ robot, tts, mode });
+const bridge = voice === "guide" ? guideBridge() : createBridge({ robot, voices, mode });
 const server = createApp({
   bridge,
-  tts,
+  voices,
   players,
   webDir: join(root, "web"),
   contentDir,

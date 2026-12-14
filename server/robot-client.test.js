@@ -40,7 +40,7 @@ const load = () => import("../web/robot-client.js");
 
 test("live: say resolves after durationMs", async () => {
   const { say } = await load();
-  answer = { durationMs: 80, robot: "live", audioUrl: "/tts/x.wav" };
+  answer = { durationMs: 80, robot: "live", audioUrl: "/voices/x.wav" };
   const t = Date.now();
   await say("Bonjour");
   assert.ok(Date.now() - t >= 70);
@@ -49,12 +49,21 @@ test("live: say resolves after durationMs", async () => {
 
 test("mock: say plays audioUrl and resolves when it ends", async () => {
   const { say } = await load();
-  answer = { durationMs: 60_000, robot: "mock", audioUrl: "/tts/x.wav" };
+  answer = { durationMs: 60_000, robot: "mock", audioUrl: "/voices/x.wav" };
   const p = say("Bonjour");
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(audios[0].url, "/tts/x.wav");
+  assert.equal(audios[0].url, "/voices/x.wav");
   audios[0].handlers.ended();
   await p;
+});
+
+test("mock, no recording: say plays nothing and resolves after durationMs", async () => {
+  const { say } = await load();
+  answer = { durationMs: 80, robot: "mock", audioUrl: null };
+  const t = Date.now();
+  await say("Bonjour");
+  assert.ok(Date.now() - t >= 70);
+  assert.equal(audios.length, 0);
 });
 
 test("stop resolves a pending say", async () => {

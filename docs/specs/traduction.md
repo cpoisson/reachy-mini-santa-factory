@@ -19,7 +19,7 @@ pas.
 
 | Fichier | Ce qu'il contient |
 |---|---|
-| `pack.json` | nom de la langue écrit dans la langue elle-même (`name` : « Deutsch », « Português »), montré tel quel dans les réglages ; voix du Mac (`macVoice`) ; pour chaque couleur la touche (`key`), le nom à l'écran (`label`) le nom dit (`spoken`) et les autres mots qu'un enfant peut dire pour elle à la voix (`words` : son symbole, sa place à gauche, au milieu ou à droite, les autres formes de la couleur ; un mot seul, jamais pour deux couleurs) et la petite phrase que le chef d'atelier demande à la voix (`say` : sa place, « à gauche », deux syllabes au moins) (`picks`) ; les mots qui disent Go à la voix (`go`), le premier étant le mot magique demandé (« abracadabra », trois syllabes au moins) ; ce qu'un enfant peut dire pour chaque pièce que la machine montre (`toyWords`, par id de pièce de `content/toys.json` : le premier est le nom que dit le chef d'atelier, « le nounours », puis les autres, « nounours », « ours », « peluche » ; jamais un mot pour deux pièces montrées ensemble, ni un mot d'une couleur) ; nombres en lettres (`numbers`, de zéro à vingt au moins) ; nom et accroche des jeux du menu (`modes`) ; les mots des pièces des jouets et les modèles qui composent leurs vingt-sept noms (`toyNames`, voir `contract.md`, « Route C ») ; textes à l'écran et du décor (`screen`), dont ceux de l'écran des réglages |
+| `pack.json` | nom de la langue écrit dans la langue elle-même (`name` : « Deutsch », « Português »), montré tel quel dans les réglages ; pour chaque couleur la touche (`key`), le nom à l'écran (`label`) le nom dit (`spoken`) et les autres mots qu'un enfant peut dire pour elle à la voix (`words` : son symbole, sa place à gauche, au milieu ou à droite, les autres formes de la couleur ; un mot seul, jamais pour deux couleurs) et la petite phrase que le chef d'atelier demande à la voix (`say` : sa place, « à gauche », deux syllabes au moins) (`picks`) ; les mots qui disent Go à la voix (`go`), le premier étant le mot magique demandé (« abracadabra », trois syllabes au moins) ; ce qu'un enfant peut dire pour chaque pièce que la machine montre (`toyWords`, par id de pièce de `content/toys.json` : le premier est le nom que dit le chef d'atelier, « le nounours », puis les autres, « nounours », « ours », « peluche » ; jamais un mot pour deux pièces montrées ensemble, ni un mot d'une couleur) ; nombres en lettres (`numbers`, de zéro à vingt au moins) ; nom et accroche des jeux du menu (`modes`) ; les mots des pièces des jouets et les modèles qui composent leurs vingt-sept noms (`toyNames`, voir `contract.md`, « Route C ») ; textes à l'écran et du décor (`screen`), dont ceux de l'écran des réglages |
 | `lines.json` | les répliques du chef d'atelier, par catégorie, plusieurs variantes chacune |
 | `guide.json` | ce que le jeu dit au modèle de conversation : la situation de chaque catégorie, « À annoncer », « Idée », les messages de geste et de tête, les précisions envoyées par la page (`page`), le paragraphe du jeu à la voix |
 | `instructions.txt` | la personnalité du chef d'atelier, donnée à l'application de conversation |
@@ -121,12 +121,11 @@ Une nouvelle langue s'ajoute aussi à `content/langs.json`, la liste que lit la 
 Reachy Mini : `node scripts/check-content.mjs --write-langs` l'écrit.
 
 La vérification liste chaque fichier manquant, chaque texte manquant ou en trop, et chaque règle non
-respectée. Puis, pour entendre le jeu avec la voix du Mac :
+respectée. Puis, pour voir le jeu dans la langue :
 
 ```
-GAME_LANG=en npm run start:tts
+GAME_LANG=en npm run start:mock
 ```
 
 ou, sur un serveur déjà lancé, `http://localhost:4321/?lang=en` (pour cette adresse seulement ; la
-langue se garde dans les réglages, touche Tab sur l'écran d'accueil). Choisissez une voix du Mac de la
-langue dans `macVoice` (`say -v '?'` en donne la liste).
+langue se garde dans les réglages, touche Tab sur l'écran d'accueil).
