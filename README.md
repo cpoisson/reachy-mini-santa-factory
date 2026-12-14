@@ -24,7 +24,11 @@ simulator, from its Hugging Face Space:
 
 The menu shows no numbers; the keys still work. A child plays with three colours and Go: say them,
 press the colour's letter (`r` `g` `y` in English, `r` `v` `j` in French) or `←` `↓` `→` and Space,
-or click. `Escape` goes back to the menu; `Tab`, on the title screen, opens the settings.
+or click. `Escape` goes back to the menu.
+
+The title screen appears at startup, including on the first launch. Open settings with its gear
+button or `Tab`. Cancelling or applying unchanged settings closes the dialog without saving or
+reloading. Applying changes saves the settings in this browser and reloads the page.
 
 ## Run it from this repository
 
