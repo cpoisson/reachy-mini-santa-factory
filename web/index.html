@@ -45,7 +45,8 @@
         console.error('[startup] the page did not start:', reason);
         if (tries < RETRIES) {
           url.searchParams.set('retry', String(tries + 1));
-          setTimeout(function () { location.replace(url.href); }, RETRY_MS);
+          // The start may still succeed meanwhile (a slow start past STARTUP_MS): then no reload.
+          setTimeout(function () { if (splashUp()) location.replace(url.href); }, RETRY_MS);
           return;
         }
         var button = document.createElement('button');
