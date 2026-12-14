@@ -116,7 +116,7 @@ export function createFactory(rootEl, { picks, scenes, toys, texts, sound, choir
   const duckLight = new THREE.SpotLight("#ffe2b8", 0, 24, 0.36, 0.9, 1.2);
   world.scene.add(duckLight, duckLight.target);
   const dw = new THREE.Vector3(), toCam = new THREE.Vector3();
-  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, music, sceneMusic: (id) => sceneDefs.find((d) => d.id === id)?.music ?? null, choir: sound?.choir ?? null, choirPiece, duck, box, hud, emit, shared: {}, get current() { return current; } };
+  const env = { world, tasks, fx, picks: pickList, pickById, T, toyParts, sfx, music, sceneMusic: (id) => sceneDefs.find((d) => d.id === id)?.music ?? null, choir: sound?.choir ?? null, choirPiece, reducedMotion: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null, duck, box, hud, emit, shared: {}, get current() { return current; } };
 
   const S = {};
   S.outside = buildOutside(env);
