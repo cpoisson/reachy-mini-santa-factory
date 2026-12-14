@@ -66,10 +66,9 @@ pas.
 
 ## Le ton
 
-Le chef d'atelier est chaleureux et pince-sans-rire, très fier de sa fabrique ; il taquine lui-même,
-Micro Duck, les machines et les rennes, jamais un enfant ; rien ne rate jamais et ce n'est jamais la
-faute d'un enfant (voir [personnalite.md](personnalite.md)). Une blague se réécrit dans chaque
-langue pour y être drôle : on traduit l'intention, pas les mots. Des phrases courtes pour des
+Le ton et les réactions aux essais suivent [personnalite.md](personnalite.md#comment-il-parle).
+Une blague se réécrit dans chaque langue pour y être drôle : on traduit l'intention, pas les mots.
+Des phrases courtes pour des
 enfants de quatre à dix ans :
 
 - au plus 14 mots par réplique, en comptant `{jouet}` comme le nom de jouet le plus long ;
@@ -92,6 +91,24 @@ du menu ne sont pas des lettres. Si deux couleurs ont la même initiale, prenez 
 nom pour l'une d'elles. Les flèches `←` `↓` `→` marchent dans toutes les langues.
 
 Les réglages s'ouvrent avec Tab dans toutes les langues : il n'y a pas de touche à traduire pour eux.
+
+## Relire les réponses du guide connecté
+
+```sh
+node scripts/review-dialogue.mjs fr   # sans argument : les cinq langues
+```
+
+Le script exporte des cas fictifs en JSON et ne contacte ni le robot, ni le modèle, ni le micro.
+Pour chaque cas, utiliser la `persona` du `mode` indiqué et envoyer le `message` tel quel au modèle
+à évaluer. Garder `check` pour la relecture : ne pas le donner au modèle. Essayer aussi le `greeting`
+à part. Repartir d’une conversation vide pour chaque essai et refaire chaque cas au moins deux fois.
+
+Relire chaque réponse dans sa langue : l’action demandée est-elle claire, les faits et les mots à
+prononcer sont-ils exacts, la phrase sonne-t-elle naturelle à voix haute ? Vérifier aussi que le
+guide ne reproche rien à l’enfant et n’invente pas ce que le jeu ne lui a pas montré. Noter la
+langue, le cas, le moteur, la réponse et la correction proposée. Pas de noms réels ni de voix
+d’enfants dans les essais. L’export valide la préparation des messages ; un autre modèle peut aider
+à relire, sans remplacer un essai du moteur connecté ni une écoute de la voix finale.
 
 ## Vérifier et essayer
 

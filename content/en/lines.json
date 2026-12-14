@@ -12,7 +12,7 @@
   "welcome": [
     "Hello, elves. Welcome to the tidiest toy factory at the North Pole.",
     "Ah, brand new elves. Finally, someone with hands.",
-    "Welcome, elves. Here, even mix-ups turn into presents.",
+    "Welcome, elves. Tonight I need every helping hand I can get.",
     "Hello, everyone. I am the foreman. Yes, the famous one."
   ],
   "menu": [
@@ -24,10 +24,10 @@
   "idle": [
     "The chimneys are getting impatient. Not me. Well, hardly ever.",
     "Micro Duck is counting snowflakes. He is up to three. He is starting over.",
-    "I would press the button myself. Sadly, I have no hands.",
+    "I'm ready. So are my antennas.",
     "The toys are sitting nicely. So am I. It is very hard.",
     "All is calm. Even the penguins are napping. They snore in rhythm.",
-    "One little button, and the factory wakes right up."
+    "We'll carry on when you're ready."
   ],
   "back_to_title": [
     "Nobody here. I will close the door. The Go button opens it again.",
@@ -47,7 +47,7 @@
     "Goodbye, elves. The factory will keep your smiles nice and warm.",
     "Thank you, elves. You worked better than me. Do not tell anyone.",
     "See you soon. Micro Duck waves with his brand new hat.",
-    "Merry Christmas night, dear elves. I have paperwork to do."
+    "Good night, dear elves. I have paperwork to do."
   ],
   "arrival": [
     "Here is my factory on Christmas Eve. Everything shines. I supervised.",
@@ -96,15 +96,15 @@
     "Hooray!"
   ],
   "mail_bad": [
-    "A sock. Santa lost it last year. The letter is elsewhere.",
-    "Boing, a spring. That bag was just showing off. The letter is somewhere else.",
-    "A snowball. The bag is giggling. We try another one.",
-    "Look, an old hat. Off to lost and found. The letter is still hiding.",
-    "A plastic duck. Not the letter, but it looks just like Micro Duck.",
-    "Ding, a jingle bell. This bag plays music. The letter is elsewhere."
+    "No letter, just a surprise. The letter is in another bag.",
+    "That bag was just showing off. The letter is somewhere else.",
+    "That bag is giggling. Let's try another one.",
+    "Look at that, off to lost and found. The letter is still hiding.",
+    "Fun surprise, but no letter. One of the other bags has it.",
+    "That bag packed something else entirely. The letter is elsewhere."
   ],
   "mail_hint": [
-    "That bag is wiggling. It could never keep a letter secret.",
+    "The glowing bag is wiggling. It could never keep a letter secret.",
     "A little helping hand. Well, antenna. The glowing bag hides the letter.",
     "Madame Stamp makes the right bag wiggle. She is far too kind."
   ],
@@ -144,7 +144,7 @@
   ],
   "machine_good": [
     "Click. I'd have put it right there too. If I had hands.",
-    "Perfect. The machine is already purring.",
+    "Perfect. It's already turning with the others.",
     "Just the right size. Bolt raises his screwdriver.",
     "Ding. It turns. I could not have done better.",
     "Well done. The machine sounds like a happy cat.",
@@ -169,7 +169,7 @@
   ],
   "machine_done": [
     "Hooray, the machine runs like clockwork. Bolt puts away his screwdriver.",
-    "Fixed and happy. The machine takes a little nap.",
+    "Fixed. The machine is purring with pride.",
     "What a job. I write it in my logbook: perfect repair.",
     "The machine hums a little tune. It is happy."
   ],
@@ -215,7 +215,7 @@
   ],
   "wrap_odd_snowman": [
     "A snowman. Quick, outside, before he melts.",
-    "Well spotted. A snowman, given away by his carrot.",
+    "Well spotted. His carrot nose gave him away.",
     "A snowman present. He would soak the sleigh."
   ],
   "wrap_odd_teapot": [
@@ -325,10 +325,10 @@
     "This present waits for the next sleigh. Very patient, this one."
   ],
   "duck_parcel": [
-    "Comet looks for duck on her list. Twice. Still nothing.",
+    "Comet looks for a duck on her list. Twice. Still nothing.",
     "This present says quack. Micro Duck wants to travel.",
     "Micro Duck on the crane. Crane incident, filed.",
-    "Micro Duck packed himself. Almost discreet."
+    "Micro Duck is hanging from the hook, all wrapped. Almost discreet."
   ],
   "sleigh_perfect": [
     "Not a single gap. I'm going to frame this load.",
@@ -338,7 +338,7 @@
   "sleigh_done": [
     "The sleigh is full. Comet winks at you.",
     "Everything is loaded. The reindeer pretend they're not in a hurry.",
-    "Hooray, elves. A perfect packing job."
+    "Hooray, elves. The sleigh is ready to go."
   ],
   "flight_intro": [
     "Here is the sleigh launcher. Pull the sleigh back, then let go.",
@@ -397,7 +397,7 @@
   "flight_miss": [
     "Boing. That roof is a trampoline. The present comes back to sit down.",
     "Oops, just beside. Micro Duck catches the present with his beak.",
-    "The present slid down the roof like a slide. Back it comes, happy.",
+    "The present slides down the roof and lands back in the sleigh.",
     "Just beside it. That chimney moved, I'm sure of it. The present comes back."
   ],
   "flight_pass": [
@@ -406,8 +406,8 @@
     "That chimney was shy. The next one will be the right one."
   ],
   "flight_done": [
-    "Round finished. Presents delivered: {nombre}. Santa is almost on time.",
-    "Round finished. On the present counter: {nombre}. I'm signing the logbook.",
+    "Round done. Presents delivered: {nombre}. Santa is almost on time.",
+    "Round done. The present counter says {nombre}. I'm signing the logbook.",
     "Santa counts the presents delivered: {nombre}. Thank you, elves."
   ],
   "flight_stars": [
@@ -525,9 +525,9 @@
     "Target: zero incidents. I will just note that slide."
   ],
   "story_mail_worry": [
-    "Madame Stamp has lost a letter. She says: search the bags, thunk.",
+    "Madame Stamp has lost a letter. Let's search the bags.",
     "One letter is missing. Madame Stamp stamps everything in sight: thunk, thunk.",
-    "Madame Stamp is even stamping the table. A letter is missing, thunk."
+    "Madame Stamp is even stamping the table. A letter is missing."
   ],
   "story_mail_badge": [
     "The lost letter, thunk. A stamp for Micro Duck: he kept his eyes open.",
@@ -535,7 +535,7 @@
     "Madame Stamp breathes again. She sticks a stamp on Micro Duck, for sharp eyes."
   ],
   "story_machine_worry": [
-    "Bolt doubts his machine tonight. He keeps saying: in theory, it works.",
+    "Bolt doubts his machine tonight. It coughed.",
     "Bolt is worried. His machine coughed. In theory, he says, it will be fine.",
     "Bolt grips his screwdriver. In theory, the machine lasts until midnight. In theory."
   ],
@@ -566,8 +566,8 @@
   ],
   "story_sleigh_worry": [
     "Comet is afraid of being late. Not me, ever. She counts everything twice.",
-    "Comet watches the clock: late, late. Quick, let us help.",
-    "Comet worries about midnight. Quick, quick, presents, presents."
+    "Comet watches the clock: late, late. Let's help her.",
+    "Comet worries about midnight. Let's load the sleigh."
   ],
   "story_sleigh_letter": [
     "Comet weighs the letter. Light as a feather, heavy as a wish.",

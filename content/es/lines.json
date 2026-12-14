@@ -12,7 +12,7 @@
   "welcome": [
     "Hola, duendes. Bienvenidos a la fábrica más ordenada del Polo Norte.",
     "Ah, duendes nuevecitos. Por fin alguien con manos.",
-    "Bienvenidos, duendes. Aquí hasta los líos se convierten en regalos.",
+    "Bienvenidos, duendes. Esta noche necesitaba refuerzos, y aquí están.",
     "Hola a todos. Soy el jefe de taller. Sí, el famoso."
   ],
   "menu": [
@@ -24,10 +24,10 @@
   "idle": [
     "Las chimeneas se impacientan. Yo, nunca. Bueno, casi nunca.",
     "Micro Duck cuenta copos de nieve. Va por el tres. Vuelve a empezar.",
-    "Pulsaría el botón yo mismo. Pero no tengo manos.",
+    "Estoy listo. Mis antenas también.",
     "Los juguetes se portan muy bien. Yo también. Cuesta muchísimo.",
-    "Todo está en calma. Los pingüinos hacen la siesta. Roncan a compás.",
-    "Un botoncito, y la fábrica despierta."
+    "Todo está en calma. Los pingüinos duermen la siesta. Roncan a compás.",
+    "Seguimos cuando quieran."
   ],
   "back_to_title": [
     "No queda nadie. Cierro la puerta. El botón Go la abrirá otra vez.",
@@ -73,14 +73,14 @@
   ],
   "mail_watch": [
     "Plof. Mis antenas saben dónde. No dirán nada.",
-    "Hop. A partir de ahora, nadie parpadea.",
+    "Ya está. A partir de ahora, nadie parpadea.",
     "Plof. La Señora Sello se hace la inocente. Zas."
   ],
   "mail_faster": [
     "La Señora Sello acelera. Sus seis brazos se divierten.",
-    "Más rápido. Seis brazos contra vuestros dos ojos. Apuesto por vuestros ojos.",
+    "Más rápido. Seis brazos contra ustedes. Apuesto por sus ojos.",
     "Oh, la Señora Sello toma impulso. Yo ya me estoy mareando.",
-    "Otro cambio. Con seis brazos, es fácil. Con cero, yo admiro."
+    "Otro cambio. Con seis brazos, es fácil. Yo, sin manos, solo admiro."
   ],
   "mail_find": [
     "Señalen el saco de la carta.",
@@ -96,12 +96,12 @@
     "¡Hurra!"
   ],
   "mail_bad": [
-    "Un calcetín. Papá Noel lo perdió el año pasado. La carta está en otro.",
-    "Boing, un resorte. Ese saco quería lucirse. La carta está en otro sitio.",
-    "Una bola de nieve. El saco se ríe. Probamos con otro.",
-    "Miren, un gorro viejo. A objetos perdidos. La carta sigue escondida.",
-    "Un pato de plástico. No es la carta, pero se parece a Micro Duck.",
-    "Din, un cascabel. Este saco toca música. La carta está en otro."
+    "Ese saco solo quería lucirse. La carta está en otro.",
+    "Vaya sorpresa. La carta se esconde en otro saco.",
+    "Aquí no está la carta. Probemos con otro saco.",
+    "Este saco guardaba otra cosa. La carta sigue escondida.",
+    "La carta no salió. A ver qué esconde el siguiente saco.",
+    "Este saco quería que lo abrieran. La carta está en otro."
   ],
   "mail_hint": [
     "Ese saco se mueve. Nunca supo guardar una carta en secreto.",
@@ -193,7 +193,7 @@
   "wrap_perfect": [
     "Ese está perfecto. Miren otra vez.",
     "Un paquete perfecto. El intruso está en otro lado.",
-    "Hop, al carro. Ese les salió bien a los pingüinos. A veces pasa.",
+    "Al carrito. Ese les salió bien a los pingüinos. A veces pasa.",
     "Perfecto, ese. Los pingüinos aplauden.",
     "Qué paquete tan bonito. El pillo está en otro lado."
   ],
@@ -239,7 +239,7 @@
     "Chis, el gato de la fábrica. Quería que lo repartieran dormido."
   ],
   "wrap_odd_elf": [
-    "Un duende. Jugaba al escondite. Gracias a vosotros, ha perdido.",
+    "Un duende. Jugaba al escondite. Lo encontraron, así que perdió.",
     "Bien visto. Sus ojos miraban por un agujerito.",
     "Un duende envuelto. Campeón del escondite."
   ],
@@ -338,7 +338,7 @@
   "sleigh_done": [
     "El trineo está lleno. Cometa les guiña un ojo.",
     "Todo cargado. Los renos fingen que no tienen prisa.",
-    "Hurra, duendes. Una carga perfecta."
+    "Hurra, duendes. Carga atada y renos enganchados."
   ],
   "flight_intro": [
     "Este es el lanzatrineos. Tiren del trineo hacia atrás y suelten.",
@@ -351,7 +351,7 @@
     "Los renos están listos. Solo falta un buen tirón."
   ],
   "flight_hop": [
-    "Hop, un saltito de pulga. Tiren más lejos, al elástico le encanta.",
+    "Un saltito de pulga. Tiren más hacia atrás, al elástico le encanta.",
     "Boing. El trineo dio un salto de conejo. Otra vez, más atrás.",
     "Qué saltito tan bonito. Los renos ni se enteraron. Tiren más fuerte.",
     "Casi. El trineo quiere ir más lejos. Ahora un tirón bien grande."
@@ -371,11 +371,11 @@
   "flight_houses": [
     "Tres regalos que entregar. Las flechas cambian de carril, Go suelta el regalo.",
     "Tres regalos en el trineo. Go encima de una chimenea.",
-    "Izquierda, derecha para cambiar de carril. Go para entregar los tres regalos."
+    "Flechas para cambiar de carril, Go para entregar los tres regalos."
   ],
   "flight_star": [
     "Una estrella más.",
-    "Hop, una estrella. El cielo tiene muchas, no lo notará.",
+    "Atrapada. El cielo tiene muchas, no lo notará.",
     "Ding, otra estrella. Yo las cuento, es mi trabajo.",
     "Otra más. La guirnalda se está poniendo muy orgullosa.",
     "A las estrellas les encanta este trineo."
@@ -387,12 +387,12 @@
     "Puf. Micro Duck tiene nieve en el pico."
   ],
   "flight_good": [
-    "Justo por la chimenea. No dije nada, pero yo lo sabía.",
+    "Directo por la chimenea. No dije nada, pero sabía que entraría.",
     "Entregado. Toda la casa se ilumina de alegría.",
     "Bravo. Un niño sonreirá mañana por la mañana.",
     "Plof, por la chimenea. Marco la casilla.",
     "Entregado. Todo el pueblo sale a saludar.",
-    "Justo dentro. El pueblo lanza fuegos artificiales. Por vosotros, no por mí."
+    "Justo dentro. El pueblo lanza fuegos artificiales. Por ustedes, no por mí."
   ],
   "flight_miss": [
     "Boing. Ese tejado es una cama elástica. El regalo vuelve a sentarse.",
@@ -522,7 +522,7 @@
   "story_goal": [
     "Mi objetivo esta noche: cero incidentes. A partir de ahora.",
     "Esta noche: cero incidentes. Ese resbalón no cuenta.",
-    "Objetivo: cero incidentes. Solo apunto ese resbalón."
+    "Objetivo: cero incidentes. Ese resbalón fue un ensayo."
   ],
   "story_mail_worry": [
     "La Señora Sello perdió una carta. Dice: busquen en los sacos, zas.",
@@ -531,7 +531,7 @@
   ],
   "story_mail_badge": [
     "La carta perdida, zas. Un sello para Micro Duck: tuvo los ojos bien abiertos.",
-    "La cuenta ya sale, zas. Micro Duck gana un sello por mirar tan bien.",
+    "Carta encontrada, zas. Micro Duck gana un sello por mirar tan bien.",
     "La Señora Sello respira. Micro Duck recibe un sello por su buena vista."
   ],
   "story_machine_worry": [
@@ -551,7 +551,7 @@
   ],
   "story_wrap_worry": [
     "Los pingüinos envuelven demasiado rápido. Mi tetera ya tiene un lazo.",
-    "Los pingüinos envuelven sin mirar. Necesitan sus buenos ojos.",
+    "Los pingüinos envuelven sin mirar. Necesitan los ojos de mis duendes.",
     "Problema: los pingüinos lo envuelven todo, muy rápido. Hacen falta buenos ojos."
   ],
   "story_wrap_letter": [
@@ -566,7 +566,7 @@
   ],
   "story_sleigh_worry": [
     "Cometa teme llegar tarde. Yo, nunca. Lo cuenta todo dos veces.",
-    "Cometa mira el reloj: tarde, tarde. Rápido, ayudémosla.",
+    "Cometa mira el reloj: tarde, tarde. Vamos a ayudarla.",
     "A Cometa le preocupa la medianoche. Rápido, rápido, regalos, regalos."
   ],
   "story_sleigh_letter": [
