@@ -486,8 +486,41 @@ test("offline routes only a category, does not use conversation, and can cancel 
   assert.equal(robot.muteOnLeave(), true);
   assert.deepEqual(await saying, { played: false, durationMs: 0 });
   await pause(10);
-  assert.deepEqual(app.calls, [["game.offline.play", { lang: "fr", category: "welcome" }], ["game.offline.stop", {}]]);
+  assert.deepEqual(app.calls, [["game.offline.play", { lang: "fr", category: "welcome" }], ["game.offline.stop", {}], ["game.stop", {}]]);
 });
+
+for (const leave of [false, true]) {
+  for (const speech of [false, true]) {
+    test(`offline ${leave ? "page leave" : "stop"} cancels motion ${speech ? "with speech" : "without speech"}`, async () => {
+      let moving = false;
+      let playing = false;
+      const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {
+        "game.emote": () => (moving = true, { ok: true }),
+        "game.stop": () => (moving = false, { ok: true }),
+        "game.offline.play": () => (playing = true, { played: true, durationMs: 3000 }),
+        "game.offline.stop": () => (playing = false, { ok: true }),
+      } });
+      await rpc.open();
+      robot.useOfflineSpeech("fr");
+      await robot.emote("happy");
+      const saying = speech ? robot.say("A caption", { category: "welcome" }) : null;
+      await pause(20);
+      assert.equal(moving, true);
+      assert.equal(playing, speech);
+      if (leave) assert.equal(robot.muteOnLeave(), true);
+      else await robot.stop();
+      if (speech) assert.deepEqual(await saying, { played: false, durationMs: 0 });
+      await pause(10);
+      assert.equal(moving, false);
+      assert.equal(playing, false);
+      assert.deepEqual(app.calls, [
+        ["game.emote", { move: "happy" }],
+        ...(speech ? [["game.offline.play", { lang: "fr", category: "welcome" }], ["game.offline.stop", {}]] : []),
+        ["game.stop", {}],
+      ]);
+    });
+  }
+}
 
 test("offline speech with a valid duration waits for playback and does not send an interrupt", async () => {
   const clip = { played: true, durationMs: 480 };
@@ -508,7 +541,7 @@ test("offline cancels even with a play request in flight; missing, removed, or t
   const pending = stalled.robot.say("A caption", { category: "welcome" });
   await stalled.robot.stop();
   assert.deepEqual(await pending, { played: false, durationMs: 0 });
-  assert.deepEqual(stalled.app.methods(), ["game.offline.play", "game.offline.stop"]);
+  assert.deepEqual(stalled.app.methods(), ["game.offline.play", "game.offline.stop", "game.stop"]);
 
   const fallbacks = [
     setup({ config: OFFLINE_APP, handlers: { ...stopped, "game.offline.play": () => ({ played: false, durationMs: 0 }) } }),
@@ -534,7 +567,7 @@ test("offline respects mute; an older app ignores the persisted opt-in", async (
   const saying = muted.robot.say("A caption", { category: "welcome" });
   await muted.robot.stop();
   await saying;
-  assert.deepEqual(muted.app.calls, []);
+  assert.deepEqual(muted.app.calls, [["game.stop", {}]]);
 
   const old = setup();
   const persisted = { lang: "fr", offlineVoiceLang: "fr" };

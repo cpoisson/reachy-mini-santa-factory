@@ -327,7 +327,11 @@ export function createRobotRpc({
     },
 
     async stop() {
-      if (offline) return stopOfflineLine();
+      if (offline) {
+        const stopping = stopOfflineLine();
+        if (rpc.connected) await rpc.call('game.stop', {}, 3000).catch(() => {});
+        return stopping;
+      }
       for (const done of waits) done();
       return voice.stop();
     },
@@ -337,7 +341,7 @@ export function createRobotRpc({
     // waited for; the app's own time limit closes the microphone otherwise.
     muteOnLeave() {
       if (offline) {
-        void stopOfflineLine();
+        void robot.stop();
         return rpc.connected;
       }
       if (!rpc.connected) return false;
