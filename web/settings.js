@@ -12,13 +12,15 @@ const OLD_KEYS = { players: 'santa-factory:players', lang: 'santa-factory:lang',
 
 export const PLAYS = ['auto', 'voice', 'keys'];
 export const SIDES = ['left', 'right'];
+export const OFFLINE_VOICE_LANG = 'fr';
 
 /**
  * `play`: "auto" (voice for one or two players, keys for more), "voice" or "keys". `screen`: the
  * robot's "left" or "right", or null when never chosen (then the server's SCREEN_SIDE, else left).
  * `lang`: null when never chosen (then the server's or the app's). `names`: empty, or one per player.
+ * `offlineVoiceLang`: explicit opt-in for French only, used only with a compatible app.
  */
-export const DEFAULT_SETTINGS = Object.freeze({ version: SETTINGS_VERSION, lang: null, players: 1, names: [], play: 'auto', screen: null });
+export const DEFAULT_SETTINGS = Object.freeze({ version: SETTINGS_VERSION, lang: null, players: 1, names: [], play: 'auto', screen: null, offlineVoiceLang: null });
 
 const clampPlayers = (n, fallback = 1) => {
   const v = Math.floor(Number(n));
@@ -39,6 +41,7 @@ export function normalizeSettings(raw) {
     names,
     play: PLAYS.includes(raw.play) ? raw.play : 'auto',
     screen: SIDES.includes(raw.screen) ? raw.screen : null,
+    offlineVoiceLang: raw.offlineVoiceLang === OFFLINE_VOICE_LANG ? OFFLINE_VOICE_LANG : null,
   };
 }
 

@@ -30,6 +30,15 @@ The title screen appears at startup, including on the first launch. Open setting
 button or `Tab`. Cancelling or applying unchanged settings closes the dialog without saving or
 reloading. Applying changes saves the settings in this browser and reloads the page.
 
+### Offline voice pilot
+
+In a compatible version of the Reachy Mini app, select French in the title-screen settings,
+then download the offline voice pack and enable offline speech. The download needs internet once,
+but no Hugging Face login. The 12 clips stay on the robot. Play with a keyboard or mouse: Reachy
+plays a clip where one exists, and the game shows the text and continues silently otherwise.
+The connected conversation guide remains the default. Older robot apps and the standalone server
+do not expose the download option.
+
 ## Run it from this repository
 
 Node 22 or later, no dependencies to install.

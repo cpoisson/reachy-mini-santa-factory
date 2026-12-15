@@ -102,4 +102,5 @@
 - 2026-12-14: connected guide (#178): speech cues and dialogue revised across the five language packs; a text-only export prepares repeatable review cases without opening the microphone or calling the robot.
 - 2026-12-14: dialogue documentation (#178): stale guidance about mistakes becoming presents replaced with pointers to the personality spec in agent, interface and translation guidance.
 - 2026-12-14: dialogue documentation (#178): host speech habits made optional in the story spec, duplicate personality guidance replaced with a pointer, and an example naming an unidentified sack object removed.
+- 2026-12-15: offline voice (#182): a compatible Reachy Mini app can download the French Opus pilot from settings and play its fixed clips from the robot's cache. The connected guide stays the default; missing clips leave subtitles and no speech.
 - 2026-12-16: choir (#183): the microphone stays closed while the ducks sing and the next step follows the bow at once; a carol is picked by voice by its name, its other names (`words` in each pack) or a name said roughly, through `game_pick`.

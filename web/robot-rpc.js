@@ -10,7 +10,7 @@ import { createGuideVoice } from './guide-core.js';
 import { personaInstructions, playerNames, withVoicePlay } from './persona.js';
 import { VOICE_MIC_OPEN_SECONDS } from './voice-play.js';
 import { BASE } from './base.js';
-import { loadSettings, sessionSettings } from './settings.js';
+import { loadSettings, sessionSettings, OFFLINE_VOICE_LANG } from './settings.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -49,6 +49,66 @@ export function createRobotRpc({
   const canPlayByVoice = Boolean(app.voice && typeof app.voice === 'object');
   let voiceOn = false; // this page turned voice play on: it, and only it, answers game.action
   let onAction = null;
+
+  const advertised = app.offlineVoices;
+  const offlineVoices = Array.isArray(advertised?.languages) && advertised.languages.includes(OFFLINE_VOICE_LANG)
+    && langs.includes(OFFLINE_VOICE_LANG) && typeof advertised.version === 'string' && advertised.version
+    ? { languages: [OFFLINE_VOICE_LANG], version: advertised.version } : null;
+  let offline = null; // selected at page startup, before any connected guide is started
+  let line = null;
+  const playTimeoutMs = timings.offlinePlayMs ?? 1500;
+  // Don't queue a clip on an opening connection: it might otherwise play after the caption was canceled.
+  const offlineCall = (method, params, timeoutMs) => rpc.connected
+    ? rpc.call(`game.offline.${method}`, params, timeoutMs)
+    : Promise.reject(new Error('robot disconnected'));
+  const requestStop = () => offlineCall('stop', {}, playTimeoutMs).catch(() => ({ ok: false }));
+  function stopOfflineLine() {
+    if (!line) return Promise.resolve({ ok: true });
+    const { mayPlay, finish } = line;
+    finish();
+    return mayPlay ? requestStop() : Promise.resolve({ ok: true });
+  }
+  function sayOffline(text, category) {
+    void stopOfflineLine();
+    const readMs = Math.min(6000, 400 + text.length * 55);
+    const began = Date.now();
+    return new Promise((resolve) => {
+      const current = {
+        mayPlay: false,
+        timer: null,
+        finish(answer = { played: false, durationMs: 0 }) {
+          clearTimeout(current.timer);
+          line = null;
+          resolve(answer);
+        },
+      };
+      line = current;
+      const caption = (answer = { played: false, durationMs: 0 }) => {
+        if (line !== current) return;
+        current.timer = setTimeout(() => current.finish(answer), Math.max(readMs - (Date.now() - began), answer.durationMs));
+      };
+      if (offline.muted || typeof category !== 'string' || !category || !rpc.connected) {
+        caption();
+        return;
+      }
+      current.mayPlay = true;
+      offlineCall('play', { lang: offline.lang, category }, playTimeoutMs).then((answer) => {
+        if (line !== current) return;
+        if (answer?.played === true && Number.isFinite(answer.durationMs) && answer.durationMs > 0 && answer.durationMs <= 30000) {
+          caption({ played: true, durationMs: answer.durationMs });
+        } else {
+          current.mayPlay = false;
+          if (answer?.played !== false) void requestStop();
+          caption();
+        }
+      }, () => {
+        if (line !== current) return;
+        current.mayPlay = false;
+        void requestStop(); // play may have started before its reply timed out
+        caption();
+      });
+    });
+  }
 
   const setReady = (on) => {
     if (voice.ready === on) return;
@@ -133,8 +193,18 @@ export function createRobotRpc({
   const robot = {
     async getConfig() {
       const lang = langs.includes(app.language) ? app.language : langs.includes('fr') ? 'fr' : langs[0];
-      return { robot: voice.robotState, voice: 'guide', lang, langs, screenSide };
+      return { robot: voice.robotState, voice: 'guide', lang, langs, screenSide, ...(offlineVoices ? { offlineVoices } : {}) };
     },
+
+    ...(offlineVoices ? {
+      offlineStatus: (lang) => offlineCall('status', { lang }, 3000),
+      offlineDownload: (lang) => offlineCall('download', { lang }, 120000),
+      useOfflineSpeech(lang, { muted = false } = {}) {
+        if (wanted || !offlineVoices.languages.includes(lang)) return false;
+        offline = { lang, muted };
+        return true;
+      },
+    } : {}),
 
     // The language is applied with the persona (start), at every page load.
     async setLang(lang) {
@@ -166,6 +236,7 @@ export function createRobotRpc({
      * called again. Never throws.
      */
     async start({ lang, players = [], texts: guide = {}, categories: lines = null, solo = false, voicePlay = false }) {
+      if (offline) return { ok: false };
       const mine = ++version;
       wanted = { lang, players, texts: guide, categories: lines, solo, voicePlay: Boolean(voicePlay) && canPlayByVoice };
       voiceOn = false;
@@ -206,6 +277,7 @@ export function createRobotRpc({
 
     /** `cb()` each time the app hears a child start to speak (its voice detector), whatever is said. */
     onSpeech(cb) {
+      if (offline) return () => {};
       return rpc.on('conversation.activity', (p) => {
         if (p?.reason === 'user_speech_started') cb();
       });
@@ -220,6 +292,7 @@ export function createRobotRpc({
     // Resolves at the end of his speech. Before he is ready, after the time the line would take.
     // `meta` = { category, detail?, gesture? }, given by the caller.
     async say(text, { category, detail, gesture } = {}) {
+      if (offline) return sayOffline(text, category);
       for (const done of waits) done();
       const answer = await voice.say(text, { category, detail, gesture });
       if (answer.durationMs > 0) {
@@ -246,14 +319,15 @@ export function createRobotRpc({
     },
 
     async listen(options = {}) {
-      return voice.listen(options);
+      return offline ? { heard: false } : voice.listen(options);
     },
 
     async mic(on) {
-      return voice.mic(Boolean(on));
+      return offline ? { ok: false } : voice.mic(Boolean(on));
     },
 
     async stop() {
+      if (offline) return stopOfflineLine();
       for (const done of waits) done();
       return voice.stop();
     },
@@ -262,6 +336,10 @@ export function createRobotRpc({
     // voice play turned off if this page turned it on (its tools, its longer microphone limit). Not
     // waited for; the app's own time limit closes the microphone otherwise.
     muteOnLeave() {
+      if (offline) {
+        void stopOfflineLine();
+        return rpc.connected;
+      }
       if (!rpc.connected) return false;
       rpc.call('conversation.mic', { muted: true }, 3000).catch(() => {});
       if (voiceOn) {

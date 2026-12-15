@@ -162,7 +162,7 @@ function hideSplash() {
 // Title screen, outside in the snow in front of the factory: Reachy says a short line now and then,
 // Micro Duck waddles or slides by, until Go. The settings open from the gear button or
 // the settings key, never automatically.
-async function titleScreen({ factory, lines, guideVoice, look, screen, languages, settings, music, titleGo }) {
+async function titleScreen({ factory, lines, guideVoice, showSubtitles, look, screen, languages, settings, music, titleGo }) {
   await factory.reset();
   factory.setMode(null);
   factory.setPicks(null);
@@ -218,6 +218,7 @@ async function titleScreen({ factory, lines, guideVoice, look, screen, languages
       canListen: settings.canListen,
       showScreen: guideVoice,
       screenSide: settings.screenSide,
+      offlineVoices: settings.offlineVoices,
     });
     if (!next) return;
     if (next.forget) forgetNames();
@@ -279,7 +280,7 @@ async function titleScreen({ factory, lines, guideVoice, look, screen, languages
   };
   const nextLine = picker(lines.title?.variants ?? lines.welcome?.variants ?? []);
   const say = async (text, meta) => {
-    if (!guideVoice) factory.setSubtitle(text);
+    if (showSubtitles) factory.setSubtitle(text);
     factory.setSpeaking(true);
     await until(robot.say(text, meta).catch(() => {}));
     factory.setSpeaking(false);
@@ -330,8 +331,12 @@ async function main() {
   const langs = Array.isArray(config.langs) && config.langs.length ? config.langs : [config.lang ?? 'fr'];
   const session = sessionSettings(saved, location.search, langs);
   const lang = pickLanguage({ asked: session.lang, server: config.lang, langs });
+  const muted = new URLSearchParams(location.search).has('mute');
+  const offline = session.offlineVoiceLang === lang && robot.useOfflineSpeech?.(lang, { muted }) === true;
+  const offlineVoices = config.offlineVoices && robot.offlineStatus && robot.offlineDownload
+    ? { ...config.offlineVoices, status: robot.offlineStatus, download: robot.offlineDownload } : null;
   // The server follows the page: the guide's situations and persona, the computer's voice.
-  if (config.lang && lang !== config.lang) await robot.setLang(lang).catch(() => {});
+  if (!offline && config.lang && lang !== config.lang) await robot.setLang(lang).catch(() => {});
   const content = await loadContent(lang);
   const languageNames = loadLanguageNames(langs);
   const page = content.guide?.page ?? {};
@@ -356,7 +361,7 @@ async function main() {
   musicPlayer.setEnabled(music.on);
   choir.setAccompaniment(music.on);
   // `?mute=1`: a silent page, for tests at night (no music, no effect, the page's voice muted).
-  if (new URLSearchParams(location.search).has('mute')) {
+  if (muted) {
     musicPlayer.setEnabled(false);
     sfx.setEnabled(false);
     choir.setEnabled(false);
@@ -388,12 +393,16 @@ async function main() {
     sound: { music: musicPlayer, sfx, choir },
     choirPiece: content.settings.choirPiece,
   });
-  factory.setRobotStatus(config.robot);
-  robot.onStatus?.((state) => factory.setRobotStatus(state));
+  // The conversation connection indicator does not apply to cached speech.
+  if (!offline) {
+    factory.setRobotStatus(config.robot);
+    robot.onStatus?.((state) => factory.setRobotStatus(state));
+  }
   // With the guide voice (the conversation app) nothing is synthesised ahead, and he chooses his own
   // words. Only he can hear a child (io.listen).
   const guideVoice = config.voice === 'guide';
-  const canListen = guideVoice;
+  const canListen = guideVoice && !offline;
+  const showSubtitles = !guideVoice || offline;
   const fileNames = !session.names.length && Array.isArray(config.players) ? config.players : [];
   const names = session.names.length ? session.names : fileNames;
   const players = names.length || session.players;
@@ -402,7 +411,7 @@ async function main() {
   content.settings = { ...content.settings, players, play: session.play, playMode: voicePlay ? 'voice' : 'keys' };
   const screenSide = session.screen ?? undefined;
   const alone = content.settings.players === 1 && !names[0];
-  robot.start?.({ lang, players: names, texts: content.guide, categories: content.lines, solo: alone, voicePlay });
+  if (!offline) robot.start?.({ lang, players: names, texts: content.guide, categories: content.lines, solo: alone, voicePlay });
 
   let currentTurn = null;
   const factoryForEngine = Object.create(factory);
@@ -484,7 +493,7 @@ async function main() {
   }
   // A child talking to the robot is someone playing: the wait starts its silence again, so that no
   // reminder cuts in while a child is still answering (the game never judges a voice by its timing).
-  robot.onSpeech?.(() => queue.stir());
+  if (!offline) robot.onSpeech?.(() => queue.stir());
   const onVisibility = () => mic.setHidden(document.visibilityState === 'hidden');
   document.addEventListener('visibilitychange', onVisibility);
   onVisibility();
@@ -507,6 +516,7 @@ async function main() {
         factory,
         lines: content.lines,
         guideVoice,
+        showSubtitles,
         look: turn,
         screen,
         languages: { lang, langs, names: languageNames },
@@ -514,15 +524,16 @@ async function main() {
         titleGo,
         settings: {
           current: { ...session, lang, players, names },
-          canListen: canPlayByVoice,
+          canListen: guideVoice && Boolean(robot.canPlayByVoice),
           screenSide: session.screen ?? config.screenSide ?? 'left',
+          offlineVoices,
         },
       });
     } finally {
       onTitle = false;
     }
   };
-  const nextInput = createInputs(picks, { factory, talkKey: guideVoice ? 'p' : null, queue, mic, onTitle: () => onTitle, titleGo, flightLane: () => flightLane, crane: () => crane });
+  const nextInput = createInputs(picks, { factory, talkKey: canListen ? 'p' : null, queue, mic, onTitle: () => onTitle, titleGo, flightLane: () => flightLane, crane: () => crane });
 
   await showTitle();
 
@@ -544,7 +555,7 @@ async function main() {
       if (ask) meta = { ...meta, detail: [meta.detail, ask].filter(Boolean).join('. ') };
       if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
       pendingGesture = null;
-      if (!guideVoice) factory.setSubtitle(text);
+      if (showSubtitles) factory.setSubtitle(text);
       factory.setSpeaking(true);
       try {
         await mic.speaking(() => robot.say(text, meta));
@@ -556,7 +567,7 @@ async function main() {
       }
     },
     async emote(move) {
-      if (guideVoice) pendingGesture = { move, at: Date.now() };
+      if (guideVoice && !offline) pendingGesture = { move, at: Date.now() };
       else robot.emote(move).catch((error) => console.warn('emote failed', error));
     },
     look: turn,
