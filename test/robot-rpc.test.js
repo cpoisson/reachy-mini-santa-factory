@@ -431,8 +431,8 @@ test("voice play: what the machine shows goes to the app by name (game.options);
   assert.equal(keys.app.methods().includes("game.options"), false);
 });
 
-const OFFLINE_APP = { ...VOICE_APP, offlineVoices: { languages: ["fr"], version: "pilot-v4" } };
-const READY_PACK = { supported: true, ready: true, version: "pilot-v4", bytes: 168398 };
+const OFFLINE_APP = { ...VOICE_APP, offlineVoices: { languages: ["en", "fr", "xx"], version: "full-v1", schemaVersion: 2 } };
+const READY_PACK = { supported: true, ready: true, version: "full-v1", bytes: 7 };
 const EMPTY_PACK = { supported: true, ready: false, version: null, bytes: 0 };
 
 test("offline discovery works when the pack list falls back to FR and never downloads automatically", async () => {
@@ -440,7 +440,7 @@ test("offline discovery works when the pack list falls back to FR and never down
   const unavailableContent = async () => ({ ok: false, status: 404 });
   const robot = await chooseRobot({ fetchImpl: unavailableContent, WebSocketImpl: app.WebSocket, location, log: quiet });
   assert.deepEqual(await robot.getConfig(), {
-    robot: "mock", voice: "guide", lang: "fr", langs: ["fr"], screenSide: "left", offlineVoices: OFFLINE_APP.offlineVoices,
+    robot: "mock", voice: "guide", lang: "fr", langs: ["fr"], screenSide: "left", offlineVoices: { ...OFFLINE_APP.offlineVoices, languages: ["fr"] },
   });
   assert.deepEqual(app.calls, [["game.config", {}]]);
   assert.equal(robot.useOfflineSpeech("en"), false);
@@ -468,25 +468,26 @@ test("offline settings use local status and download is explicit and retryable",
   assert.ok(app.methods().includes("game.persona"), "installing the pack does not opt in");
 });
 
-test("offline routes only a category, does not use conversation, and can cancel on pagehide", async () => {
+test("offline routes an exact variant, does not use conversation, and can cancel on pagehide", async () => {
   const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {
     "game.offline.play": () => ({ played: true, durationMs: 3000 }),
     "game.offline.stop": () => ({ ok: true }),
   } });
   await rpc.open();
-  assert.equal(robot.useOfflineSpeech("fr"), true);
-  assert.deepEqual(await robot.start({ lang: "fr", players: ["Alpha"], texts: fr, voicePlay: true }), { ok: false });
+  assert.deepEqual((await robot.getConfig()).offlineVoices.languages, ["en", "fr"]);
+  assert.equal(robot.useOfflineSpeech("en"), true);
+  assert.deepEqual(await robot.start({ lang: "en", players: ["Alpha"], texts: fr, voicePlay: true }), { ok: false });
   assert.deepEqual(await robot.listen(), { heard: false });
   assert.deepEqual(await robot.mic(true), { ok: false });
   assert.deepEqual(await robot.setShown({ red: ["a toy"] }), { ok: false });
   robot.onSpeech(() => assert.fail("no offline voice input"));
   app.notify("conversation.activity", { reason: "user_speech_started" });
-  const saying = robot.say("A caption with a name", { category: "welcome", detail: "local only" });
+  const saying = robot.say("A caption with a name", { category: "welcome", variant: 2, detail: "local only" });
   await pause(20);
   assert.equal(robot.muteOnLeave(), true);
   assert.deepEqual(await saying, { played: false, durationMs: 0 });
   await pause(10);
-  assert.deepEqual(app.calls, [["game.offline.play", { lang: "fr", category: "welcome" }], ["game.offline.stop", {}], ["game.stop", {}]]);
+  assert.deepEqual(app.calls, [["game.offline.play", { lang: "en", category: "welcome", variant: 2 }], ["game.offline.stop", { lang: "en" }], ["game.stop", {}]]);
 });
 
 for (const leave of [false, true]) {
@@ -503,7 +504,7 @@ for (const leave of [false, true]) {
       await rpc.open();
       robot.useOfflineSpeech("fr");
       await robot.emote("happy");
-      const saying = speech ? robot.say("A caption", { category: "welcome" }) : null;
+      const saying = speech ? robot.say("A caption", { category: "welcome", variant: 0 }) : null;
       await pause(20);
       assert.equal(moving, true);
       assert.equal(playing, speech);
@@ -515,7 +516,7 @@ for (const leave of [false, true]) {
       assert.equal(playing, false);
       assert.deepEqual(app.calls, [
         ["game.emote", { move: "happy" }],
-        ...(speech ? [["game.offline.play", { lang: "fr", category: "welcome" }], ["game.offline.stop", {}]] : []),
+        ...(speech ? [["game.offline.play", { lang: "fr", category: "welcome", variant: 0 }], ["game.offline.stop", { lang: "fr" }]] : []),
         ["game.stop", {}],
       ]);
     });
@@ -528,9 +529,9 @@ test("offline speech with a valid duration waits for playback and does not send 
   await rpc.open();
   robot.useOfflineSpeech("fr");
   const began = performance.now();
-  assert.deepEqual(await robot.say("Hi", { category: "welcome" }), clip);
+  assert.deepEqual(await robot.say("Hi", { category: "welcome", variant: 0 }), clip);
   assert.ok(performance.now() - began >= clip.durationMs - 5);
-  assert.deepEqual(app.calls, [["game.offline.play", { lang: "fr", category: "welcome" }]]);
+  assert.deepEqual(app.calls, [["game.offline.play", { lang: "fr", category: "welcome", variant: 0 }]]);
 });
 
 test("offline cancels even with a play request in flight; missing, removed, or timed-out RPC stays silent", async () => {
@@ -538,7 +539,7 @@ test("offline cancels even with a play request in flight; missing, removed, or t
   const stalled = setup({ config: OFFLINE_APP, drop: "game.offline.play", handlers: stopped });
   await stalled.rpc.open();
   stalled.robot.useOfflineSpeech("fr");
-  const pending = stalled.robot.say("A caption", { category: "welcome" });
+  const pending = stalled.robot.say("A caption", { category: "welcome", variant: 0 });
   await stalled.robot.stop();
   assert.deepEqual(await pending, { played: false, durationMs: 0 });
   assert.deepEqual(stalled.app.methods(), ["game.offline.play", "game.offline.stop", "game.stop"]);
@@ -552,11 +553,11 @@ test("offline cancels even with a play request in flight; missing, removed, or t
     await rpc.open();
     robot.useOfflineSpeech("fr");
     app.calls.length = 0;
-    assert.deepEqual(await robot.say("", { category: "door_ask" }), { played: false, durationMs: 0 });
+    assert.deepEqual(await robot.say("", { category: "door_ask", variant: 0 }), { played: false, durationMs: 0 });
     assert.deepEqual(app.methods(), i === 0 ? ["game.offline.play"] : ["game.offline.play", "game.offline.stop"]);
   }));
   stalled.rpc.close();
-  assert.deepEqual(await stalled.robot.say("", { category: "welcome" }), { played: false, durationMs: 0 });
+  assert.deepEqual(await stalled.robot.say("", { category: "welcome", variant: 0 }), { played: false, durationMs: 0 });
   assert.deepEqual(stalled.app.methods(), ["game.offline.play", "game.offline.stop"], "no late playback on a disconnected socket");
 });
 
@@ -564,17 +565,17 @@ test("offline respects mute; an older app ignores the persisted opt-in", async (
   const muted = setup({ config: OFFLINE_APP });
   await muted.rpc.open();
   muted.robot.useOfflineSpeech("fr", { muted: true });
-  const saying = muted.robot.say("A caption", { category: "welcome" });
+  const saying = muted.robot.say("A caption", { category: "welcome", variant: 0 });
   await muted.robot.stop();
   await saying;
   assert.deepEqual(muted.app.calls, [["game.stop", {}]]);
 
-  const old = setup();
+  const old = setup({ config: { ...VOICE_APP, offlineVoices: { languages: ["fr"], version: "pilot-v4" } } });
   const persisted = { lang: "fr", offlineVoiceLang: "fr" };
   if (persisted.lang === persisted.offlineVoiceLang) assert.equal(old.robot.useOfflineSpeech?.(persisted.lang), undefined);
   assert.equal((await old.robot.getConfig()).offlineVoices, undefined);
   await old.robot.start({ lang: "fr", texts: fr, categories });
-  assert.deepEqual(without(old.app.methods(), "conversation.status"), ["game.persona", "language.set", "conversation.mic"]);
+  assert.deepEqual(without(old.app.methods(), "conversation.status"), ["game.persona", "game.voice", "language.set", "conversation.mic"]);
 });
 
 test("a child starting to speak is told to the page (the wait starts its silence again)", async () => {

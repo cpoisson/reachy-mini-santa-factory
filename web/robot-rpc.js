@@ -10,7 +10,7 @@ import { createGuideVoice } from './guide-core.js';
 import { personaInstructions, playerNames, withVoicePlay } from './persona.js';
 import { VOICE_MIC_OPEN_SECONDS } from './voice-play.js';
 import { BASE } from './base.js';
-import { loadSettings, sessionSettings, OFFLINE_VOICE_LANG } from './settings.js';
+import { loadSettings, sessionSettings } from './settings.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -51,9 +51,11 @@ export function createRobotRpc({
   let onAction = null;
 
   const advertised = app.offlineVoices;
-  const offlineVoices = Array.isArray(advertised?.languages) && advertised.languages.includes(OFFLINE_VOICE_LANG)
-    && langs.includes(OFFLINE_VOICE_LANG) && typeof advertised.version === 'string' && advertised.version
-    ? { languages: [OFFLINE_VOICE_LANG], version: advertised.version } : null;
+  const offlineLanguages = Array.isArray(advertised?.languages)
+    ? langs.filter((lang) => advertised.languages.includes(lang)) : [];
+  const offlineVoices = advertised?.schemaVersion === 2 && offlineLanguages.length
+    && typeof advertised.version === 'string' && advertised.version
+    ? { languages: offlineLanguages, version: advertised.version, schemaVersion: 2 } : null;
   let offline = null; // selected at page startup, before any connected guide is started
   let line = null;
   const playTimeoutMs = timings.offlinePlayMs ?? 1500;
@@ -61,19 +63,21 @@ export function createRobotRpc({
   const offlineCall = (method, params, timeoutMs) => rpc.connected
     ? rpc.call(`game.offline.${method}`, params, timeoutMs)
     : Promise.reject(new Error('robot disconnected'));
-  const requestStop = () => offlineCall('stop', {}, playTimeoutMs).catch(() => ({ ok: false }));
+  const requestStop = (lang) => offlineCall('stop', { lang }, playTimeoutMs).catch(() => ({ ok: false }));
   function stopOfflineLine() {
     if (!line) return Promise.resolve({ ok: true });
-    const { mayPlay, finish } = line;
+    const { mayPlay, finish, lang } = line;
     finish();
-    return mayPlay ? requestStop() : Promise.resolve({ ok: true });
+    return mayPlay ? requestStop(lang) : Promise.resolve({ ok: true });
   }
-  function sayOffline(text, category) {
+  function sayOffline(text, category, variant) {
     void stopOfflineLine();
+    const { lang, muted } = offline;
     const readMs = Math.min(6000, 400 + text.length * 55);
     const began = Date.now();
     return new Promise((resolve) => {
       const current = {
+        lang,
         mayPlay: false,
         timer: null,
         finish(answer = { played: false, durationMs: 0 }) {
@@ -87,24 +91,24 @@ export function createRobotRpc({
         if (line !== current) return;
         current.timer = setTimeout(() => current.finish(answer), Math.max(readMs - (Date.now() - began), answer.durationMs));
       };
-      if (offline.muted || typeof category !== 'string' || !category || !rpc.connected) {
+      if (muted || typeof category !== 'string' || !category || !Number.isInteger(variant) || variant < 0 || !rpc.connected) {
         caption();
         return;
       }
       current.mayPlay = true;
-      offlineCall('play', { lang: offline.lang, category }, playTimeoutMs).then((answer) => {
+      offlineCall('play', { lang, category, variant }, playTimeoutMs).then((answer) => {
         if (line !== current) return;
         if (answer?.played === true && Number.isFinite(answer.durationMs) && answer.durationMs > 0 && answer.durationMs <= 30000) {
           caption({ played: true, durationMs: answer.durationMs });
         } else {
           current.mayPlay = false;
-          if (answer?.played !== false) void requestStop();
+          if (answer?.played !== false) void requestStop(lang);
           caption();
         }
       }, () => {
         if (line !== current) return;
         current.mayPlay = false;
-        void requestStop(); // play may have started before its reply timed out
+        void requestStop(lang); // play may have started before its reply timed out
         caption();
       });
     });
@@ -290,9 +294,9 @@ export function createRobotRpc({
     },
 
     // Resolves at the end of his speech. Before he is ready, after the time the line would take.
-    // `meta` = { category, detail?, gesture? }, given by the caller.
-    async say(text, { category, detail, gesture } = {}) {
-      if (offline) return sayOffline(text, category);
+    // `meta` = { category, detail?, gesture? } or { category, variant } for a local clip.
+    async say(text, { category, detail, gesture, variant } = {}) {
+      if (offline) return sayOffline(text, category, variant);
       for (const done of waits) done();
       const answer = await voice.say(text, { category, detail, gesture });
       if (answer.durationMs > 0) {

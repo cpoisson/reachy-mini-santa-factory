@@ -79,14 +79,14 @@ test("settings: forgetting the players removes the names only", () => {
   assert.deepEqual(loadSettings(store).settings, { version: 1, lang: "es", players: 2, names: [], play: "voice", screen: null, offlineVoiceLang: "fr" });
 });
 
-test("settings: existing version 1 stays connected; only an explicit FR opt-in survives", () => {
-  const store = memory({ [SETTINGS_KEY]: JSON.stringify({ version: 1, lang: "fr", play: "voice" }) });
+test("settings: existing version 1 stays connected; a language-specific opt-in survives", () => {
+  const store = memory({ [SETTINGS_KEY]: JSON.stringify({ version: 1, lang: "en", play: "voice" }) });
   const { settings } = loadSettings(store);
-  assert.deepEqual(settings, { ...DEFAULT_SETTINGS, lang: "fr", play: "voice" });
-  for (const invalid of [true, "en", "FR", {}]) assert.equal(normalizeSettings({ offlineVoiceLang: invalid }).offlineVoiceLang, null);
-  const saved = saveSettings({ ...settings, offlineVoiceLang: "fr" }, store);
-  assert.equal(loadSettings(store).settings.offlineVoiceLang, "fr");
-  const otherLanguage = sessionSettings(saved, "?lang=en", ["fr", "en"]);
+  assert.deepEqual(settings, { ...DEFAULT_SETTINGS, lang: "en", play: "voice" });
+  for (const invalid of [true, "eng", "FR", {}]) assert.equal(normalizeSettings({ offlineVoiceLang: invalid }).offlineVoiceLang, null);
+  const saved = saveSettings({ ...settings, offlineVoiceLang: "en" }, store);
+  assert.equal(loadSettings(store).settings.offlineVoiceLang, "en");
+  const otherLanguage = sessionSettings(saved, "?lang=fr", ["fr", "en"]);
   assert.notEqual(otherLanguage.lang, otherLanguage.offlineVoiceLang);
   assert.equal(saved.lang, saved.offlineVoiceLang);
 });

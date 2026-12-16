@@ -444,6 +444,31 @@ export function checkLanguage(dir, data, reference = null) {
     for (const category of Object.keys(lines)) if (!categories.includes(category)) problem(`${file}: catégorie « ${category} » inconnue`);
   }
 
+  // Optional static variants replace only lines that otherwise need runtime values.
+  const offlinePath = join(dir, 'offline.json');
+  if (existsSync(offlinePath)) {
+    const file = `${label}/offline.json`;
+    const offline = readJson(offlinePath, problem, file);
+    if (!offline || typeof offline !== 'object' || Array.isArray(offline)) {
+      problem(`${file}: doit être un objet de catégories`);
+    } else {
+      for (const [category, variants] of Object.entries(offline)) {
+        const where = `${file}: catégorie « ${category} »`;
+        if (!Object.hasOwn(lines ?? {}, category)) problem(`${where} inconnue`);
+        else if (!placeholdersOf(lines[category])) problem(`${where}: aucune variable à remplacer dans lines.json`);
+        if (!Array.isArray(variants) || variants.length < MIN_VARIANTS || variants.length > 6) {
+          problem(`${where}: il faut une liste de ${MIN_VARIANTS} à 6 variantes`);
+        }
+        if (!Array.isArray(variants)) continue;
+        variants.forEach((variant, i) => {
+          const itemWhere = `${where} variante ${i + 1}`;
+          checkSpeech(problem, variant, itemWhere, { maxWords: MAX_WORDS });
+          if (/[{}]/.test(String(variant))) problem(`${itemWhere}: placeholder interdit`);
+        });
+      }
+    }
+  }
+
   // guide.json: what the game tells the conversation model
   const guide = load('guide.json');
   if (guide) {

@@ -29,6 +29,7 @@ export function createContext(io, content) {
   const players = Math.max(1, Math.floor(settings.players));
   const idleMs = settings.idleMs;
   const lines = content.lines ?? {};
+  const variantsOf = (category) => io.offlineSpeech ? content.offlineLines?.[category] : lines[category]?.variants;
   const numbers = content.numbers ?? [];
   const picks = content.picks ?? [];
   const pickIds = picks.map((p) => p.id);
@@ -118,7 +119,7 @@ export function createContext(io, content) {
     let i = randInt(variants.length);
     if (variants.length > 1 && lastVariant.get(key) === i) i = (i + 1) % variants.length;
     lastVariant.set(key, i);
-    return variants[i];
+    return i;
   }
   /**
    * Says a line of that category, the gesture starting just before. Never two at once (always
@@ -126,13 +127,15 @@ export function createContext(io, content) {
    */
   async function say(category, vars = {}, detail) {
     const line = lines[category];
-    if (!line || !Array.isArray(line.variants) || line.variants.length === 0) return null;
+    const variants = variantsOf(category);
+    if (!line || !Array.isArray(variants) || variants.length === 0) return null;
     if (signal.aborted) throw new Quit();
-    const text = fill(pickVariant(category, line.variants), vars);
+    const variant = pickVariant(category, variants);
+    const text = io.offlineSpeech ? variants[variant] : fill(variants[variant], vars);
     if (line.emotion) {
       try { Promise.resolve(io.emote(line.emotion)).catch(() => {}); } catch { /* a failing gesture never blocks */ }
     }
-    const meta = detail === undefined ? { category } : { category, detail };
+    const meta = io.offlineSpeech ? { category, variant } : detail === undefined ? { category } : { category, detail };
     try {
       await guard(io.say(text, meta));
     } catch (e) {
@@ -145,7 +148,7 @@ export function createContext(io, content) {
   // while another one is said is dropped. `hush()` waits for the one being said.
   let talking = null;
   function chatter(category, vars, detail) {
-    if (talking || signal.aborted || !lines[category]?.variants?.length) return false;
+    if (talking || signal.aborted || !variantsOf(category)?.length) return false;
     talking = say(category, vars, detail).catch(() => {}).finally(() => { talking = null; });
     return true;
   }

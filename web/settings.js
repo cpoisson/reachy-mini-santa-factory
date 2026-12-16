@@ -12,13 +12,13 @@ const OLD_KEYS = { players: 'santa-factory:players', lang: 'santa-factory:lang',
 
 export const PLAYS = ['auto', 'voice', 'keys'];
 export const SIDES = ['left', 'right'];
-export const OFFLINE_VOICE_LANG = 'fr';
+const languageCode = (value) => typeof value === 'string' && /^[a-z]{2}$/.test(value) ? value : null;
 
 /**
  * `play`: "auto" (voice for one or two players, keys for more), "voice" or "keys". `screen`: the
  * robot's "left" or "right", or null when never chosen (then the server's SCREEN_SIDE, else left).
  * `lang`: null when never chosen (then the server's or the app's). `names`: empty, or one per player.
- * `offlineVoiceLang`: explicit opt-in for French only, used only with a compatible app.
+ * `offlineVoiceLang`: explicit opt-in for a language, used only with a compatible app.
  */
 export const DEFAULT_SETTINGS = Object.freeze({ version: SETTINGS_VERSION, lang: null, players: 1, names: [], play: 'auto', screen: null, offlineVoiceLang: null });
 
@@ -36,12 +36,12 @@ export function normalizeSettings(raw) {
   const names = clean.some(Boolean) ? resizePlayers(clean, players) : [];
   return {
     version: SETTINGS_VERSION,
-    lang: typeof raw.lang === 'string' && /^[a-z]{2}$/.test(raw.lang) ? raw.lang : null,
+    lang: languageCode(raw.lang),
     players,
     names,
     play: PLAYS.includes(raw.play) ? raw.play : 'auto',
     screen: SIDES.includes(raw.screen) ? raw.screen : null,
-    offlineVoiceLang: raw.offlineVoiceLang === OFFLINE_VOICE_LANG ? OFFLINE_VOICE_LANG : null,
+    offlineVoiceLang: languageCode(raw.offlineVoiceLang),
   };
 }
 

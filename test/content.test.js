@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { mergeContent, PACK_JSON } from "../web/content.js";
+import { loadContent, mergeContent, PACK_JSON } from "../web/content.js";
+import { createContext } from "../web/engine/context.js";
 
 const load = (path) => JSON.parse(readFileSync(new URL(`../content/${path}.json`, import.meta.url), "utf8"));
 const data = Object.fromEntries(["picks", "scenes", "toys", "lines", "settings", "emotions"].map((n) => [n, load(n)]));
@@ -35,6 +36,44 @@ test("the data and the French pack make the content of the engine", () => {
   assert.equal(content.screen.title, "La Fabrique à jouets du Père Noël");
   assert.equal(content.screen.finale, "Joyeux Noël");
   assert.ok(content.guide.situations.arrival);
+});
+
+test("optional offline file selects a static caption and its matching variant index", async (t) => {
+  const overrides = { turn: ["Ready for a turn.", "The workshop is yours.", "Time to shine."] };
+  const lines = { ...pack.lines, turn: ["Player {numero}."], welcome: "Welcome." };
+  let offlineFile = null;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const path = url.split("/content/")[1].replace(/\.json$/, "");
+    const body = path === "en/offline" ? offlineFile : path === "en/lines" ? lines
+      : path === "en/pack" ? { ...pack.pack, numbers: ["zero", "one"] }
+      : path.startsWith("en/") ? pack[path.slice(3)] : data[path];
+    return { ok: body != null, status: body == null ? 404 : 200, json: async () => body };
+  });
+  assert.equal((await loadContent("en")).offlineLines.turn[0], "Player {numero}.");
+  offlineFile = overrides;
+  const content = await loadContent("en");
+  assert.deepEqual(content.lines.turn.variants, ["Player {numero}."]);
+
+  const said = [];
+  const io = { random: () => 0, say: (text, meta) => said.push({ text, ...meta }) };
+  const offline = createContext({ ...io, offlineSpeech: true }, content);
+  const connected = createContext(io, content);
+  try {
+    await offline.say("turn", { numero: 1 });
+    await offline.say("turn", { numero: 1 });
+    assert.equal(offline.chatter("welcome"), true);
+    await offline.hush();
+    await connected.say("turn", { numero: 1 });
+    assert.deepEqual(said, [
+      { category: "turn", variant: 0, text: overrides.turn[0] },
+      { category: "turn", variant: 1, text: overrides.turn[1] },
+      { category: "welcome", variant: 0, text: "Welcome." },
+      { category: "turn", text: "Player one." },
+    ]);
+  } finally {
+    offline.dispose();
+    connected.dispose();
+  }
 });
 
 test("a pack without texts still gives every key, with empty values", () => {

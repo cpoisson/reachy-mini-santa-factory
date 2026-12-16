@@ -162,7 +162,7 @@ function hideSplash() {
 // Title screen, outside in the snow in front of the factory: Reachy says a short line now and then,
 // Micro Duck waddles or slides by, until Go. The settings open from the gear button or
 // the settings key, never automatically.
-async function titleScreen({ factory, lines, guideVoice, showSubtitles, look, screen, languages, settings, music, titleGo }) {
+async function titleScreen({ factory, lines, offlineLines, guideVoice, showSubtitles, look, screen, languages, settings, music, titleGo }) {
   await factory.reset();
   factory.setMode(null);
   factory.setPicks(null);
@@ -268,17 +268,16 @@ async function titleScreen({ factory, lines, guideVoice, showSubtitles, look, sc
     facing = where;
     look(where);
   };
-  const picker = (variants) => {
-    let last = -1;
-    return () => {
-      if (!variants.length) return null;
-      let pick = Math.floor(Math.random() * variants.length);
-      if (pick === last) pick = (pick + 1) % variants.length;
-      last = pick;
-      return variants[pick];
-    };
+  const category = offlineLines && !offlineLines.title?.length ? 'welcome' : 'title';
+  const variants = offlineLines ? offlineLines[category] ?? [] : lines.title?.variants ?? lines.welcome?.variants ?? [];
+  let last = -1;
+  const nextLine = () => {
+    if (!variants.length) return null;
+    let variant = Math.floor(Math.random() * variants.length);
+    if (variant === last) variant = (variant + 1) % variants.length;
+    last = variant;
+    return { text: variants[variant], meta: offlineLines ? { category, variant } : { category } };
   };
-  const nextLine = picker(lines.title?.variants ?? lines.welcome?.variants ?? []);
   const say = async (text, meta) => {
     if (showSubtitles) factory.setSubtitle(text);
     factory.setSpeaking(true);
@@ -290,8 +289,8 @@ async function titleScreen({ factory, lines, guideVoice, showSubtitles, look, sc
   const DUCK_GAGS = ['waddle', 'slide_in', 'wave'];
   const events = [
     async () => {
-      const text = nextLine();
-      if (text) await say(text, { category: 'title' });
+      const line = nextLine();
+      if (line?.text) await say(line.text, line.meta);
     },
     async () => {
       turn('screen');
@@ -515,6 +514,7 @@ async function main() {
       await titleScreen({
         factory,
         lines: content.lines,
+        offlineLines: offline ? content.offlineLines : null,
         guideVoice,
         showSubtitles,
         look: turn,
@@ -542,11 +542,12 @@ async function main() {
 
   const io = {
     factory: factoryForEngine,
+    offlineSpeech: offline,
     async say(text, meta = {}) {
       const name = names[currentTurn - 1];
       // Alone and without a name there is no turn to announce.
       if (meta.category === 'turn' && alone) return;
-      if (meta.category === 'turn' && name) {
+      if (!offline && meta.category === 'turn' && name) {
         text = fillText(page.turnByName, { prenom: name });
         meta = { category: 'turn', detail: fillText(page.turnOf, { prenom: name }) };
       }

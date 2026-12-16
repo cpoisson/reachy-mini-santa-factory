@@ -1,5 +1,7 @@
 # Log
 
+* 2026-12-16: offline speech uses the same static variant for the caption and the app's manifest-driven audio in all five languages; connected dialogue stays dynamic (#182).
+
 ## 2026-12-10
 
 * Repository created from a copy of Potion Lab; new common contract for the factory, the engine, the content and the robot layer; three.js 0.170 vendored.

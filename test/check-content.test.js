@@ -27,6 +27,24 @@ test("the data and the French pack pass the checks", () => {
   assert.deepEqual(checkLanguage(`${CONTENT_DIR}/fr`, data, reference), []); // French against itself
 });
 
+test("optional offline variants follow the static speech rules", () => {
+  const turn = ["À toi de jouer.", "La fabrique compte sur toi.", "La piste est à toi."];
+  assert.deepEqual(broken((files) => { files.offline = { turn }; }), []);
+  const problems = broken((files) => {
+    files.offline = {
+      unknown: turn,
+      welcome: turn,
+      turn: ["Encore {numero}.", "Prêt pour 2 tours ?"],
+    };
+  });
+  has(problems, /offline.json: catégorie « unknown » inconnue/);
+  has(problems, /offline.json: catégorie « welcome »: aucune variable/);
+  has(problems, /offline.json: catégorie « turn »: il faut une liste de 3 à 6/);
+  has(problems, /offline.json: catégorie « turn » variante 1: placeholder interdit/);
+  has(problems, /offline.json: catégorie « turn » variante 2: chiffre dans le texte/);
+  has(problems, /offline.json: catégorie « turn » variante 2: question interdite/);
+});
+
 test("the French pack has every category, with enough variants", () => {
   for (const category of Object.keys(data.lines)) {
     assert.ok(frLines[category].length >= (FREQUENT.includes(category) ? 5 : 3), category);
