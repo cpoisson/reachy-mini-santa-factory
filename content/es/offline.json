@@ -1,0 +1,35 @@
+{
+  "turn": [
+    "Le toca al siguiente duende. ¡Adelante!",
+    "Ahora, el siguiente duende.",
+    "Siguiente duende, la fábrica cuenta contigo.",
+    "Paso al siguiente duende.",
+    "Siguiente duende, te toca.",
+    "Es el turno del siguiente duende."
+  ],
+  "machine_toy": [
+    "Tachán, un juguete nuevo. Justo el que tenía en mente.",
+    "Y aquí hay un juguete nuevo. Tuerca llora de alegría.",
+    "Aquí está el nuevo modelo. Lo apunto: modelo del año.",
+    "Puf, un juguete nuevo. A nadie se le había ocurrido.",
+    "Un modelo nuevo. Tuerca ya lo dibuja en su libreta."
+  ],
+  "flight_done": [
+    "Ya hemos repartido los regalos. Papá Noel llega casi a tiempo.",
+    "Reparto acabado. El contador de regalos está al día. Firmo el registro.",
+    "Papá Noel ha terminado su reparto. Gracias, duendes.",
+    "Fin del reparto. Cometa vuelve al Polo Norte con la cabeza bien alta."
+  ],
+  "flight_stars": [
+    "Hemos cogido estrellas. A ver si el cielo no nos las pide de vuelta.",
+    "Estrellas atrapadas por el camino. Qué guirnalda.",
+    "La guirnalda del trineo brilla con todas sus estrellas.",
+    "Y las estrellas atrapadas en vuelo. El cielo tiene envidia."
+  ],
+  "choir_intro": [
+    "Señoras y señores, el coro de patos. Mis antenas marcan el compás.",
+    "Silencio en la fábrica. Aquí está el coro de patos.",
+    "El coro de patos va a cantar. Micro Duck sabe casi todas las notas.",
+    "Aquí está el coro de patos. Han ensayado toda la semana."
+  ]
+}

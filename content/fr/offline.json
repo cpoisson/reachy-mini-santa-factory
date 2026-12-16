@@ -1,0 +1,35 @@
+{
+  "turn": [
+    "Au lutin suivant. À toi de jouer !",
+    "Au tour du lutin suivant.",
+    "Lutin suivant, la fabrique compte sur toi.",
+    "Place au lutin suivant.",
+    "Lutin suivant, à toi.",
+    "C'est au lutin suivant de jouer."
+  ],
+  "machine_toy": [
+    "Tadam, un jouet tout neuf. J’allais justement proposer celui-là.",
+    "Et voilà un jouet tout neuf. Boulon a les larmes aux yeux.",
+    "Voici le nouveau modèle. Je le classe : modèle de l'année.",
+    "Pouf, un nouveau jouet. Personne n'y avait pensé.",
+    "Regardez ce nouveau modèle. Boulon va le dessiner."
+  ],
+  "flight_done": [
+    "Tournée finie, les cadeaux sont livrés. Le Père Noël est presque à l'heure.",
+    "Tournée terminée. Le compteur des cadeaux est à jour. Je signe le registre.",
+    "Le Père Noël a fini sa tournée. Merci, les lutins.",
+    "Fin de la tournée. Comète rentre au pôle Nord, la tête haute."
+  ],
+  "flight_stars": [
+    "On a attrapé des étoiles. Le ciel va nous les réclamer.",
+    "Des étoiles attrapées en chemin. Quelle guirlande.",
+    "La guirlande du traîneau brille de toutes ses étoiles.",
+    "Et les étoiles attrapées en vol. Le ciel est jaloux."
+  ],
+  "choir_intro": [
+    "Mesdames et messieurs, la chorale des canards. Mes antennes battent la mesure.",
+    "Silence dans la fabrique. Voici la chorale des canards.",
+    "La chorale des canards va chanter. Micro Duck connaît presque toutes les notes.",
+    "Voici la chorale des canards. Ils ont répété toute la semaine."
+  ]
+}

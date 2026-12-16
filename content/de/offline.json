@@ -1,0 +1,35 @@
+{
+  "turn": [
+    "Der nächste Wichtel ist dran. Los geht’s!",
+    "Jetzt ist der nächste Wichtel dran.",
+    "Nächster Wichtel, die Fabrik zählt auf dich.",
+    "Platz für den nächsten Wichtel.",
+    "Nächster Wichtel, jetzt du.",
+    "Du bist dran, nächster Wichtel."
+  ],
+  "machine_toy": [
+    "Tadaa, ein neues Spielzeug. Genau das hatte ich im Kopf.",
+    "Und da ist ein neues Spielzeug. Bolzen weint vor Freude.",
+    "Hier ist das neue Modell. Ich trage ein: Modell des Jahres.",
+    "Puff, ein neues Spielzeug. Das gab es hier noch nie.",
+    "Seht mal, ein neues Modell. Bolzen holt schon seinen Zeichenblock."
+  ],
+  "flight_done": [
+    "Die Geschenke sind da. Und der Weihnachtsmann ist fast pünktlich.",
+    "Tour beendet. Der Geschenkezähler stimmt. Ich unterschreibe im Logbuch.",
+    "Der Weihnachtsmann hat seine Tour geschafft. Danke, ihr Wichtel.",
+    "Ende der Tour. Komet fliegt stolz zurück zum Nordpol."
+  ],
+  "flight_stars": [
+    "Wir haben Sterne gefangen. Hoffentlich will der Himmel sie nicht zurück.",
+    "Unterwegs Sterne gefangen. Was für eine Girlande.",
+    "Die Girlande am Schlitten glitzert mit all ihren Sternen.",
+    "Und die gefangenen Sterne. Der Himmel ist neidisch."
+  ],
+  "choir_intro": [
+    "Meine Damen und Herren, der Entenchor. Meine Antennen schlagen den Takt.",
+    "Ruhe in der Fabrik. Hier kommt der Entenchor.",
+    "Gleich singt der Entenchor. Micro Duck kann fast jede Note.",
+    "Hier ist der Entenchor. Er hat die ganze Woche geübt."
+  ]
+}
