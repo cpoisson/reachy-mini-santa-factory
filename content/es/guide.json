@@ -18,7 +18,8 @@
     "voiceRound": "Juego con la voz: el niño te dirá los colores o los sitios en voz alta; solo en la primera ronda, dile que puede hablarte",
     "voiceGo": "Juego con la voz: pide al niño que diga la palabra mágica «{go}»",
     "voicePick": "Juego con la voz: pide al niño que diga «a la izquierda», «en el medio» o «a la derecha»; el color también vale",
-    "voiceShown": "Juego con la voz: en la pantalla, {red} a la izquierda, {green} en el medio, {yellow} a la derecha; pide al niño que diga el nombre del que quiere, o su sitio"
+    "voiceShown": "Juego con la voz: en la pantalla, {red} a la izquierda, {green} en el medio, {yellow} a la derecha; pide al niño que diga el nombre del que quiere, o su sitio",
+    "voiceCarol": "Juego con la voz: las canciones son {chants}; pide a los niños que digan el nombre de una; cuando un niño diga una, aunque sea más o menos, llama a game_pick con su título en «name»"
   },
   "situations": {
     "title": "Se ve la pantalla de inicio, el juego no ha empezado: los niños se están sentando. Es Nochebuena y el trineo sale a medianoche. Di una sola frase corta: preséntate con un poco de orgullo, o cuenta una pequeña travesura de Micro Duck, distinta cada vez. A veces, recuerda que hay que pulsar Go para empezar.",
@@ -96,7 +97,7 @@
     "photo_smile": "La cuenta atrás de la foto, justo antes del flash: «uno, dos, tres, sonrían». La frase debe terminar en la palabra «sonrían», porque el flash salta justo después.",
     "merry_christmas": "Empieza la fiesta final: fuegos artificiales, todos bailan, Micro Duck con su gorro de duende nuevecito, en medio de sus amigos. Desea una feliz Navidad.",
     "choir_gather": "Todos los patos se colocan en coro delante de la puerta, en cuatro grupos, de las voces más agudas a las más graves: los pequeños delante, los grandes detrás. Van a cantar un villancico a cuatro voces, «Ángeles cantando están». Anuncia el coro, como un director muy orgulloso.",
-    "choir_choose": "Se ve la página del coro: cinco canciones de Navidad, cada una en una tarjeta, para tocar en la pantalla. Los patos cantarán la que elijan los niños. Invítalos a elegir una; si juegan con la voz, pueden decirte su nombre: llama entonces a game_menu con ese nombre.",
+    "choir_choose": "Se ve la página del coro: cinco canciones de Navidad, cada una en una tarjeta, para tocar en la pantalla. Los patos cantarán la que elijan los niños. Invítalos a elegir una; si juegan con la voz, pueden decirte su nombre: llama entonces a game_pick con ese nombre en «name».",
     "choir_intro": "Los niños han elegido una canción. Todos los patos se colocan en coro delante de la puerta, y el solista cantará solo en la luz antes de que todo el coro le responda. Anuncia la canción en una frase, como un director de coro muy orgulloso, y luego déjalos cantar sin decir nada.",
     "choir_bravo": "El coro de los patos acaba de terminar su villancico, y todos los patos saludan. Felicítalos, maravillado.",
     "story_done": "La historia de la fábrica terminó: los niños lo hicieron todo, del correo al reparto; el trineo salió a medianoche, Micro Duck se hizo un duende de verdad y encontró amigos. Dales las gracias.",

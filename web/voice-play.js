@@ -205,34 +205,127 @@ export function withShown(picks = [], names = null) {
   });
 }
 
+/** The plain names of each carol (`carols`: the pack's, { [id]: { label, words? } }): its id, its label, its other names. */
+function carolNames(carols = {}) {
+  return Object.entries(carols ?? {}).map(([id, carol]) => {
+    const names = [id, carol?.label, ...(Array.isArray(carol?.words) ? carol.words : [])].map(plainWords).filter(Boolean);
+    return [id, [...new Set(names)]];
+  });
+}
+
+/** A name as it sounds, roughly: one word, no h, no doubled letter, no plural s (« Jingle Bells » → "jinglebel"). */
+const loose = (words) =>
+  words
+    .split(' ')
+    .map((w) => (w.length > 3 ? w.replace(/s$/, '') : w))
+    .join('')
+    .replace(/h/g, '')
+    .replace(/(.)\1+/g, '$1');
+
+/** Edit distance between two short strings. */
+function distance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+/** How a name sounds like what was said, 0..1: the best window of as many words in what was said. */
+function likeness(said, name) {
+  const words = said.split(' ');
+  const n = name.split(' ').length;
+  const target = loose(name);
+  let best = 0;
+  for (let size = Math.max(1, n - 1); size <= n + 1; size++) {
+    for (let at = 0; at + size <= Math.max(size, words.length); at++) {
+      const heard = loose(words.slice(at, at + size).join(' '));
+      if (!heard) continue;
+      best = Math.max(best, 1 - distance(heard, target) / Math.max(heard.length, target.length));
+    }
+  }
+  return best;
+}
+
+/** At least this like a carol's name, and clearly more than any other carol, a name said roughly names it. */
+const LIKE_ENOUGH = 0.72;
+const LIKE_MARGIN = 0.1;
+
+/**
+ * The carol of the concert a child named, or null. `words`: its id, its name (`label`) or one of its
+ * other names (`words`: « Vive le vent » for Jingle Bells, « Mon beau sapin »), whole, within a
+ * longer phrase (« je veux Jingle Bells »), or in part (« les anges » for the whole title, never a
+ * lone short word: "the", "o"); else a name said roughly (« jingueul bell », as a French child says
+ * an English title), when it sounds clearly more like one carol than the others. A word of two carols
+ * names none. `carols`: the pack's, { [id]: { label, words? } }; `rough: false`: no name said roughly.
+ */
+export function carolOf(words, carols = {}, { rough = true } = {}) {
+  const said = plainWords(words);
+  if (!said) return null;
+  const all = carolNames(carols);
+  for (const [id, names] of all) if (names.includes(said)) return id;
+  // a name within what was said: the first one said, the longest at the same place
+  const owners = new Map();
+  for (const [id, names] of all) for (const name of names) owners.set(name, (owners.get(name) ?? new Set()).add(id));
+  let best = null;
+  for (const [name, ids] of owners) {
+    if (ids.size !== 1 || name.replace(/ /g, '').length < 5) continue;
+    const at = ` ${said} `.indexOf(` ${name} `);
+    if (at >= 0 && (!best || at < best.at || (at === best.at && name.length > best.length))) best = { id: [...ids][0], at, length: name.length };
+  }
+  if (best) return best.id;
+  if (said.replace(/ /g, '').length < 5) return null;
+  // what was said is part of one carol's name
+  const part = all.filter(([, names]) => names.some((name) => ` ${name} `.includes(` ${said} `)));
+  if (part.length === 1) return part[0][0];
+  if (part.length > 1 || !rough) return null;
+  // a name said roughly
+  const scores = all.map(([id, names]) => [id, Math.max(0, ...names.filter((n) => loose(n).length >= 5).map((n) => likeness(said, n)))]);
+  scores.sort((a, b) => b[1] - a[1]);
+  const [first, second] = scores;
+  return first && first[1] >= LIKE_ENOUGH && first[1] - (second?.[1] ?? 0) >= LIKE_MARGIN ? first[0] : null;
+}
+
+/**
+ * The carol a pick names on the page of carols, or null: the one whose names say one of the pick's
+ * words (its seal: « Mon beau sapin », « O Christmas Tree » for the tree), when only one does. The
+ * app turns such a name into that pick before the page hears it.
+ */
+export function carolOfPick(pickId, carols = {}, picks = []) {
+  const found = carolNames(carols).filter(([, names]) => names.some((name) => pickOf(name, picks) === pickId));
+  return found.length === 1 ? found[0][0] : null;
+}
+
 /**
  * A game.action ({ type: "pick", id } | { type: "go" } | { type: "mode", id } | { type: "menu" }) as
  * an engine input, exactly the one its key gives; null when it names no pick or game of the factory.
  * A pick's `id` is a pick id, or words that name one (see pickOf: a colour, a seal, a place, or the
  * name of what a pick shows now, `shown`: shownNames). A mode's `id` may also be a carol of the
- * concert, by its id or its name (`carols`: the pack's, { [id]: { label } }): its card.
+ * concert, by its id or its name (`carols`: the pack's, { [id]: { label, words? } }): its card.
+ * On the page of carols (`onCarols`), a pick's words may name a carol too (game_pick { name }: the
+ * child's words, sent on by the app), and a pick other than the first and the last (those move the
+ * light) is the carol its words name (carolOfPick: the middle, the tree, is « O Tannenbaum »).
  */
-export function carolOf(words, carols = {}) {
-  const said = plainWords(words);
-  if (!said) return null;
-  for (const [id, carol] of Object.entries(carols ?? {})) {
-    if (said === plainWords(id) || said === plainWords(carol?.label)) return id;
-  }
-  // the name said in part ("les anges" for the whole title), never a lone short word ("the", "o")
-  if (said.replace(/ /g, '').length < 5) return null;
-  const found = Object.entries(carols ?? {}).filter(([, carol]) => {
-    const name = plainWords(carol?.label);
-    return name && (` ${name} `.includes(` ${said} `) || ` ${said} `.includes(` ${name} `));
-  });
-  return found.length === 1 ? found[0][0] : null;
-}
-
-export function actionToInput(action, { picks: offered = [], scenes = [], shown = null, carols = {} } = {}) {
+export function actionToInput(action, { picks: offered = [], scenes = [], shown = null, carols = {}, onCarols = false } = {}) {
   if (!action || typeof action !== 'object') return null;
   if (action.type === 'pick') {
     const picks = withShown(offered, shown);
+    const ids = picks.map((p) => (typeof p === 'string' ? p : p?.id));
+    const words = onCarols && !ids.includes(action.id); // a child's own words, not a pick id
+    // a carol's name first (« Mon beau sapin » names the carol, not the tree), then a pick, then a name said roughly
+    const carol = words ? carolOf(action.id, carols, { rough: false }) : null;
+    if (carol) return { type: 'mode', id: carol };
     const id = pickOf(action.id, picks);
-    return id ? { type: 'pick', id } : null;
+    if (id && onCarols) {
+      const moves = id === ids[0] || id === ids.at(-1);
+      const named = moves ? null : carolOfPick(id, carols, picks);
+      if (named) return { type: 'mode', id: named };
+    }
+    if (id) return { type: 'pick', id };
+    const rough = words ? carolOf(action.id, carols) : null;
+    return rough ? { type: 'mode', id: rough } : null;
   }
   if (action.type === 'go') return { type: 'go' };
   if (action.type === 'mode') {
@@ -250,6 +343,7 @@ export function actionToInput(action, { picks: offered = [], scenes = [], shown 
 const ASK_GO = ['door_ask', 'machine_go'];
 const ASK_PICK = ['mail_find', 'mail_bad', 'mail_hint'];
 const ASK_SHOWN = ['machine_gear', 'machine_gear_big', 'machine_gear_small'];
+const ASK_CAROL = ['choir_choose'];
 
 const fillVars = (template, vars) => String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (vars[key] != null ? String(vars[key]) : m));
 
@@ -258,9 +352,12 @@ const fillVars = (template, vars) => String(template ?? '').replace(/\{(\w+)\}/g
  * of its [USINE] message), or null: the magic word to say for Go (`page.voiceGo`, `{go}`: the first
  * word of the pack's `go`), the places to say for a pick (`page.voicePick`), or what the machine
  * shows on each place, by its name (`page.voiceShown`, `{red}` `{green}` `{yellow}`: the first name
- * of each part in `toyWords`). `page`: guide.json's `page`; `shown`: `{ [pickId]: partId }`.
+ * of each part in `toyWords`), or the names of the carols on the concert's page (`page.voiceCarol`,
+ * `{chants}`: their labels, `carols` in the order of their cards). `page`: guide.json's `page`;
+ * `shown`: `{ [pickId]: partId }`.
  */
-export function voiceDetail(category, { page = {}, go = [], shown = null, toyWords = {} } = {}) {
+export function voiceDetail(category, { page = {}, go = [], shown = null, toyWords = {}, carols = [] } = {}) {
+  if (ASK_CAROL.includes(category) && page.voiceCarol && carols.length) return fillVars(page.voiceCarol, { chants: carols.join(', ') });
   if (ASK_GO.includes(category) && page.voiceGo && go[0]) return fillVars(page.voiceGo, { go: go[0] });
   if (ASK_PICK.includes(category) && page.voicePick) return String(page.voicePick);
   if (ASK_SHOWN.includes(category) && page.voiceShown) {

@@ -60,11 +60,11 @@
     }
   },
   "carols": {
-    "jingle_bells": { "label": "Jingle Bells" },
-    "we_wish_you": { "label": "We Wish You a Merry Christmas" },
-    "deck_the_halls": { "label": "Deck the Halls" },
-    "o_tannenbaum": { "label": "Oh, árbol de Navidad" },
-    "les_anges": { "label": "Ángeles cantando están" }
+    "jingle_bells": { "label": "Jingle Bells", "words": ["Navidad, Navidad", "Cascabel", "Jingle Bell"] },
+    "we_wish_you": { "label": "We Wish You a Merry Christmas", "words": ["Merry Christmas", "We Wish You"] },
+    "deck_the_halls": { "label": "Deck the Halls", "words": ["Deck the Hall", "Fa la la"] },
+    "o_tannenbaum": { "label": "Oh, árbol de Navidad", "words": ["Árbol de Navidad", "Tannenbaum"] },
+    "les_anges": { "label": "Ángeles cantando están", "words": ["Ángeles", "Gloria"] }
   },
   "toyNames": {
     "toy": "{head} {body} {feet}",

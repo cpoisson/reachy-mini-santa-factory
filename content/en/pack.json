@@ -17,11 +17,11 @@
     "choir": { "label": "The choir", "hint": "The ducks sing for Christmas" }
   },
   "carols": {
-    "jingle_bells": { "label": "Jingle Bells" },
-    "we_wish_you": { "label": "We Wish You a Merry Christmas" },
-    "deck_the_halls": { "label": "Deck the Halls" },
-    "o_tannenbaum": { "label": "O Christmas Tree" },
-    "les_anges": { "label": "Angels We Have Heard on High" }
+    "jingle_bells": { "label": "Jingle Bells", "words": ["Jingle Bell"] },
+    "we_wish_you": { "label": "We Wish You a Merry Christmas", "words": ["Merry Christmas", "We Wish You"] },
+    "deck_the_halls": { "label": "Deck the Halls", "words": ["Deck the Hall", "Fa la la"] },
+    "o_tannenbaum": { "label": "O Christmas Tree", "words": ["Christmas Tree", "O Tannenbaum"] },
+    "les_anges": { "label": "Angels We Have Heard on High", "words": ["Angels", "Gloria"] }
   },
   "toyNames": {
     "toy": "a {body} {head} {feet}",

@@ -448,6 +448,16 @@ async function main() {
     setShown(offer && typeof offer === 'object' ? offer : null);
     return factory.machineOffer(peg, offer);
   };
+  // The concert's page of carols, while it is shown: a child may name a carol by voice (« Jingle
+  // Bells », « Vive le vent »), and the guide is told their names.
+  let carolPage = false;
+  factoryForEngine.showCarols = (page) => {
+    carolPage = Boolean(page);
+    return factory.showCarols(page);
+  };
+  const carolLabels = () => (content.scenes?.find((s) => Array.isArray(s.carols))?.carols ?? [])
+    .map((id) => content.carols?.[id]?.label)
+    .filter(Boolean);
   factoryForEngine.reset = () => {
     setShown(null);
     return factory.reset();
@@ -467,7 +477,7 @@ async function main() {
   const queue = createInputQueue({ onWaiting: (on) => mic.setWaiting(on) });
   if (voicePlay) {
     robot.onAction?.((action) => {
-      if (queue.waiting) return queue.offer(actionToInput(action, { picks, scenes: content.scenes, shown: shownNames(shown, shownWords), carols: content.carols }));
+      if (queue.waiting) return queue.offer(actionToInput(action, { picks, scenes: content.scenes, shown: shownNames(shown, shownWords), carols: content.carols, onCarols: carolPage }));
       queue.stir();
       return null;
     });
@@ -530,7 +540,7 @@ async function main() {
         meta = { category: 'turn', detail: fillText(page.turnOf, { prenom: name }) };
       }
       // By voice, a line that asks the children something tells the guide what to have them say.
-      const ask = voicePlay ? voiceDetail(meta.category, { page, go: content.go, shown, toyWords: shownWords }) : null;
+      const ask = voicePlay ? voiceDetail(meta.category, { page, go: content.go, shown, toyWords: shownWords, carols: carolLabels() }) : null;
       if (ask) meta = { ...meta, detail: [meta.detail, ask].filter(Boolean).join('. ') };
       if (pendingGesture && Date.now() - pendingGesture.at < 2000) meta = { ...meta, gesture: pendingGesture.move };
       pendingGesture = null;

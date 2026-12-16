@@ -17,11 +17,11 @@
     "choir": { "label": "Der Chor", "hint": "Die Enten singen zu Weihnachten" }
   },
   "carols": {
-    "jingle_bells": { "label": "Jingle Bells" },
-    "we_wish_you": { "label": "We Wish You a Merry Christmas" },
-    "deck_the_halls": { "label": "Deck the Halls" },
-    "o_tannenbaum": { "label": "O Tannenbaum" },
-    "les_anges": { "label": "Engel auf den Feldern singen" }
+    "jingle_bells": { "label": "Jingle Bells", "words": ["Jingle Bell"] },
+    "we_wish_you": { "label": "We Wish You a Merry Christmas", "words": ["Merry Christmas", "We Wish You"] },
+    "deck_the_halls": { "label": "Deck the Halls", "words": ["Deck the Hall", "Fa la la"] },
+    "o_tannenbaum": { "label": "O Tannenbaum", "words": ["Tannenbaum"] },
+    "les_anges": { "label": "Engel auf den Feldern singen", "words": ["Engel", "Gloria"] }
   },
   "toyNames": {
     "toy": "ein {head} mit {body} und {feet}",

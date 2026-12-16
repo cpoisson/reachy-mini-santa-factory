@@ -18,7 +18,8 @@
     "voiceRound": "Jeu à la voix : l'enfant va te dire les couleurs ou les places à voix haute ; à la première manche seulement, dis-lui qu'il peut te parler",
     "voiceGo": "Jeu à la voix : demande à l'enfant de dire le mot magique « {go} »",
     "voicePick": "Jeu à la voix : demande à l'enfant de dire « à gauche », « au milieu » ou « à droite » ; la couleur compte aussi",
-    "voiceShown": "Jeu à la voix : à l'écran, {red} à gauche, {green} au milieu, {yellow} à droite ; demande à l'enfant de dire le nom de celui qu'il veut, ou sa place"
+    "voiceShown": "Jeu à la voix : à l'écran, {red} à gauche, {green} au milieu, {yellow} à droite ; demande à l'enfant de dire le nom de celui qu'il veut, ou sa place",
+    "voiceCarol": "Jeu à la voix : les chansons sont {chants} ; demande aux enfants d'en dire le nom ; quand un enfant en dit une, même à peu près, appelle game_pick avec son titre dans « name »"
   },
   "situations": {
     "title": "L'écran d'accueil est affiché, le jeu n'a pas commencé : les enfants s'installent. C'est le soir de Noël et le traîneau part à minuit. Dis une seule phrase courte : présente-toi avec un brin de fierté, ou raconte ce que fait Micro Duck en attendant, chaque fois autre chose. Parfois, rappelle qu'il faut appuyer sur Go pour commencer.",
@@ -96,7 +97,7 @@
     "photo_smile": "Le décompte de la photo, juste avant le flash : « un, deux, trois, souriez ». La phrase doit finir sur le mot « souriez », parce que le flash part juste après.",
     "merry_christmas": "La fête finale commence : feux d'artifice, tout le monde danse, Micro Duck avec son bonnet de lutin tout neuf, au milieu de ses copains. Souhaite un joyeux Noël.",
     "choir_gather": "Tous les canards se rangent en chorale devant la porte, en quatre groupes, des voix les plus aiguës aux plus graves : les petits devant, les grands derrière. Ils vont chanter un chant de Noël à quatre voix, « Les anges dans nos campagnes ». Annonce la chorale, comme un chef de chœur très fier.",
-    "choir_choose": "La page de la chorale est affichée : cinq chansons de Noël, chacune sur une carte, à toucher sur l'écran. Les canards chanteront celle que les enfants choisissent. Invite-les à en choisir une ; s'ils jouent à la voix, ils peuvent te dire son nom : appelle alors game_menu avec ce nom.",
+    "choir_choose": "La page de la chorale est affichée : cinq chansons de Noël, chacune sur une carte, à toucher sur l'écran. Les canards chanteront celle que les enfants choisissent. Invite-les à en choisir une ; s'ils jouent à la voix, ils peuvent te dire son nom : appelle alors game_pick avec ce nom dans « name ».",
     "choir_intro": "Les enfants ont choisi une chanson. Tous les canards se rangent en chorale devant la porte, et le soliste va chanter seul dans la lumière avant que toute la chorale lui réponde. Annonce la chanson en une phrase, comme un chef de chœur très fier, puis laisse-les chanter sans rien dire.",
     "choir_bravo": "La chorale des canards vient de finir son chant de Noël, et tous les canards saluent. Félicite-les, émerveillé.",
     "story_done": "L'histoire de la fabrique est finie : les enfants ont tout fait, du courrier à la tournée ; le traîneau est parti à minuit, Micro Duck est devenu un vrai lutin et il a trouvé des copains. Remercie-les.",
