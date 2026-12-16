@@ -365,19 +365,75 @@ export function buildFlight(env) {
   }
 
   // ---- the slingshot -------------------------------------------------------------------------
-  // The sky, the hills, the snow and the village appear only at the take-off: their shaders are
-  // compiled while the children pull, not in the first frame of the flight.
+  // The sky, the hills, the snow and the village appear only at the take-off; nothing of their
+  // first frame is left for the frame of the release (#183). The village's bounding spheres (a tile
+  // is millions of vertices) are sized now, with the scene. When the slingshot is armed, the
+  // shaders are compiled, then the parts are drawn once off screen, one per frame, which uploads
+  // their geometry and textures. Both into a render target, as each frame draws the scene
+  // (web/factory/post.js): a shader built for the screen is another shader.
+  const warmParts = [[sky.group, hills, flakes, ...laneDots.map((l) => l.m)], ...tiles.map((t) => [land, t.group])];
+  const warmShown = [...new Set(warmParts.flat())];
+  for (const tile of tiles) {
+    tile.group.traverse((m) => {
+      if (m.frustumCulled && m.geometry && !m.isInstancedMesh && !m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    });
+  }
   let warmed = false;
-  function prewarm() {
-    if (warmed || !world.renderer?.compileAsync) return;
-    warmed = true;
-    const shown = [sky.group, hills, land, flakes, ...laneDots.map((l) => l.m), ...tiles.map((t) => t.group)];
-    const was = shown.map((o) => o.visible);
-    shown.forEach((o) => (o.visible = true));
+  let warmQueue = [];
+  let warmTarget = null;
+  function warmDraw(part) {
+    const r = world.renderer;
+    const was = warmShown.map((o) => o.visible);
+    const culled = [];
+    warmShown.forEach((o) => (o.visible = part.includes(o)));
+    for (const o of part) {
+      o.traverseVisible((m) => {
+        if (!m.frustumCulled) return;
+        m.frustumCulled = false; // drawn wherever the camera looks now
+        culled.push(m);
+      });
+    }
+    const prev = r.getRenderTarget();
     try {
-      world.renderer.compileAsync(world.scene, world.camera).catch(() => {});
-    } catch {}
-    shown.forEach((o, i) => (o.visible = was[i])); // compileAsync walks the scene before it returns
+      r.setRenderTarget(warmTarget);
+      r.render(world.scene, world.camera);
+    } catch {} finally {
+      r.setRenderTarget(prev);
+      culled.forEach((m) => (m.frustumCulled = true));
+      warmShown.forEach((o, i) => (o.visible = was[i]));
+    }
+  }
+  function prewarm() {
+    const r = world.renderer;
+    if (warmed || !r?.compileAsync || !r.setRenderTarget) return;
+    warmed = true;
+    warmTarget?.dispose();
+    warmTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+    const was = warmShown.map((o) => o.visible);
+    warmShown.forEach((o) => (o.visible = true));
+    const prev = r.getRenderTarget();
+    let compiled = Promise.resolve();
+    try {
+      r.setRenderTarget(warmTarget);
+      compiled = r.compileAsync(world.scene, world.camera); // walks the scene before it returns
+    } catch {} finally {
+      r.setRenderTarget(prev);
+      warmShown.forEach((o, i) => (o.visible = was[i]));
+    }
+    Promise.resolve(compiled).catch(() => {}).then(() => (warmQueue = [...warmParts]));
+  }
+  // one part per frame, while the slingshot is up and nothing flies yet
+  function warmStep() {
+    if (!warmQueue.length) return;
+    const stop = flying || airborne || env.current !== "flight";
+    if (stop) {
+      warmQueue = [];
+      warmed = false; // cut short: the next slingshot warms the rest
+    } else warmDraw(warmQueue.shift());
+    if (!warmQueue.length) {
+      warmTarget?.dispose();
+      warmTarget = null;
+    }
   }
   // `{ max, need }` lets the children pull (Micro Duck hops aboard first); null: no more pulls
   function flightSling(state) {
@@ -814,6 +870,7 @@ export function buildFlight(env) {
         });
       }
       sling.update(dt, t);
+      warmStep();
       if (env.current === "flight" && !flying) slingCamera(dt);
     },
     methods: { takeoff, flightLane, flightSpawn, flightHit, flightDrop, flightHop, flightStretch, pullSling },
