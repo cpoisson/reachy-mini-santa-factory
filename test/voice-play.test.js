@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createInputQueue, actionToInput, pickOf, createMicPolicy, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS, HOLD_MAX_MS, shownNames, withShown, voiceDetail } from "../web/voice-play.js";
+import { createInputQueue, actionToInput, pickOf, carolOf, createMicPolicy, MIC_REARM_MS, VOICE_MIC_OPEN_SECONDS, HOLD_MAX_MS, shownNames, withShown, voiceDetail } from "../web/voice-play.js";
 import { runGame, IDLE_REMINDERS_BEFORE_TITLE } from "../web/engine/story.js";
 import { makeContent, createFakeIo, play, bot, MODE_KEYS, ABORT, seeded } from "./engine/fixtures.js";
 
@@ -329,6 +329,66 @@ test("by voice, the guide is told what to have the children say, in phrases long
   assert.equal(voiceDetail("door_ask", { ...opts, page: {} }), null, "a pack without the texts: nothing added");
 });
 
+// ---- a carol named on the concert's page (game_pick { name }: the app sends the child's words on) ----
+const CAROL_IDS = makeContent().scenes.find((s) => s.id === "choir").carols;
+const onCarolsOf = (lang) => ({ picks: picksOf(lang), scenes: makeContent().scenes, carols: packOf(lang).carols, onCarols: true });
+
+for (const lang of LANGS) {
+  test(`${lang}: on the page of carols, each carol by its name, its other names, or in a phrase`, () => {
+    const ctx = onCarolsOf(lang);
+    for (const id of CAROL_IDS) {
+      const { label, words = [] } = ctx.carols[id];
+      for (const said of [label, label.toUpperCase(), ...words, `${words[0] ?? label} !`]) {
+        assert.deepEqual(actionToInput({ type: "pick", id: said }, ctx), { type: "mode", id }, `${lang} « ${said} »`);
+        assert.deepEqual(actionToInput({ type: "mode", id: said }, ctx), { type: "mode", id }, `${lang} game_menu « ${said} »`);
+      }
+    }
+    // the left and right picks still move the light; other words name nothing
+    assert.deepEqual(actionToInput({ type: "pick", id: "red" }, ctx), { type: "pick", id: "red" });
+    assert.deepEqual(actionToInput({ type: "pick", id: SAID[lang].yellow[1] }, ctx), { type: "pick", id: "yellow" });
+    for (const said of ["Silent Night", "Petit papa Noël", "the", "o", "la"]) assert.equal(actionToInput({ type: "pick", id: said }, ctx), null, `${lang} « ${said} »`);
+    // off the page of carols, a carol's name is no pick
+    assert.equal(actionToInput({ type: "pick", id: ctx.carols.jingle_bells.label }, { ...ctx, onCarols: false }), null);
+  });
+}
+
+test("fr: English titles said roughly, as French children say them, and the French names", () => {
+  const ctx = onCarolsOf("fr");
+  const said = {
+    jingle_bells: ["jingle bells", "Jingle Bell", "jingueul bell", "dingle bells", "djingle bel", "vive le vent", "je veux Jingle Bells"],
+    we_wish_you: ["we wish you a merry christmas", "merry christmas", "we wish you"],
+    deck_the_halls: ["deck the halls", "deck ze hall", "fa la la"],
+    o_tannenbaum: ["O Tannenbaum", "o tanenbaum", "mon beau sapin"],
+    les_anges: ["les anges", "les anges dans nos campagne", "la chanson des anges", "gloria"],
+  };
+  for (const [id, phrases] of Object.entries(said)) {
+    for (const words of phrases) assert.deepEqual(actionToInput({ type: "pick", id: words }, ctx), { type: "mode", id }, `« ${words} »`);
+  }
+  assert.equal(carolOf("jingueul bell", ctx.carols, { rough: false }), null, "a rough name only when asked for");
+});
+
+test("on the page of carols, the middle pick is the carol of its seal (the app turns « sapin », « tree », « Tannenbaum » into it)", () => {
+  for (const lang of ["fr", "en", "de", "es"]) {
+    const ctx = onCarolsOf(lang);
+    assert.deepEqual(actionToInput({ type: "pick", id: "green" }, ctx), { type: "mode", id: "o_tannenbaum" }, lang);
+    assert.deepEqual(actionToInput({ type: "pick", id: "green" }, { ...ctx, onCarols: false }), { type: "pick", id: "green" }, lang);
+  }
+  // Portuguese: no carol's name says the tree, so the middle stays a pick (refused on that page)
+  assert.deepEqual(actionToInput({ type: "pick", id: "green" }, onCarolsOf("pt")), { type: "pick", id: "green" });
+});
+
+test("by voice, the guide is told the names of the carols on the concert's page", () => {
+  for (const lang of LANGS) {
+    const guide = JSON.parse(readFileSync(new URL(`../content/${lang}/guide.json`, import.meta.url), "utf8"));
+    const labels = CAROL_IDS.map((id) => packOf(lang).carols[id].label);
+    const detail = voiceDetail("choir_choose", { page: guide.page, carols: labels });
+    for (const label of labels) assert.ok(detail.includes(label), `${lang}: ${label}`);
+    assert.match(detail, /game_pick/);
+    assert.match(guide.situations.choir_choose, /game_pick/, `${lang}: the app's game_menu takes no carol`);
+    assert.equal(voiceDetail("choir_choose", { page: guide.page }), null, "no carols, nothing added");
+  }
+});
+
 // ---- the microphone ----------------------------------------------------------------------------
 function fakeTimers() {
   let id = 0;
@@ -458,7 +518,7 @@ test("mic: p opens for HOLD_MAX_MS at most and is never re-armed; a held key rep
 
 // ---- with the real engine ----------------------------------------------------------------------
 // The engine on the fake io, its inputs through the page's queue, its lines through the mic policy.
-function voiceGame({ title = false, idleMs = 300, voice = true } = {}) {
+function voiceGame({ title = false, idleMs = 300, voice = true, prepare = null } = {}) {
   const content = makeContent();
   content.settings.players = 1;
   content.settings.idleMs = idleMs;
@@ -479,6 +539,7 @@ function voiceGame({ title = false, idleMs = 300, voice = true } = {}) {
     return say(text, meta);
   });
   fake.io.nextInput = queue.nextInput;
+  prepare?.(content, fake);
   const game = runGame(fake.io, content);
   const act = async (action) => {
     await until(() => queue.waiting, `a wait before ${JSON.stringify(action)}`);
@@ -511,6 +572,47 @@ test("by voice with the engine: a key and a voice action at once act once; the m
   assert.equal(g.mic.open, false, "closed at once on Escape");
   await until(() => g.fake.calls("showMenu").filter(([m]) => m).length === 2, "the menu again");
   await g.end();
+});
+
+test("by voice with the engine: a carol named on its page; the microphone stays closed while the ducks sing, and the menu follows at once", T, async () => {
+  let sung = null; // the carol lasts until the test ends it
+  let carolPage = false;
+  const g = voiceGame({
+    prepare: (content, fake) => {
+      content.carols = packOf("fr").carols;
+      content.picks = picksOf("fr");
+      const factory = fake.io.factory;
+      fake.io.factory = Object.create(factory, {
+        flock: { value: (step, piece) => { factory.flock(step, piece); return step === "choir" ? new Promise((r) => (sung = r)) : Promise.resolve(); } },
+        showCarols: { value: (page) => { carolPage = Boolean(page); return factory.showCarols(page); } },
+      });
+    },
+  });
+  const say = (action) => g.queue.offer(actionToInput(action, { picks: g.content.picks, scenes: g.content.scenes, carols: g.content.carols, onCarols: carolPage }));
+  try {
+    assert.equal(await g.act({ type: "mode", id: "choir" }), "ok");
+    await until(() => carolPage && g.queue.waiting && g.mic.open, "the page of carols, listening");
+    assert.equal(say({ type: "pick", id: "vive le vent" }), "ok", "its French name picks Jingle Bells");
+    await until(() => sung, "the choir singing");
+    assert.deepEqual(g.fake.calls("flock"), [["gather", "jingle_bells"], ["choir", "jingle_bells"]]);
+    const opened = g.calls.length;
+    for (let i = 0; i < 5; i++) {
+      await pause(60);
+      assert.equal(g.mic.open, false, "closed while the ducks sing");
+      assert.equal(say({ type: "pick", id: "red" }), "not_now", "no voice action meanwhile");
+    }
+    assert.deepEqual(g.calls.slice(opened).filter((on) => on), [], "never opened during the carol");
+    assert.equal(g.opened.filter(([on]) => on).length, g.opened.filter(([on]) => !on).length, "no listening sign");
+    const menus = () => g.fake.calls("showMenu").filter(([m]) => m).length;
+    const end = performance.now();
+    sung();
+    await until(() => menus() === 2, "the menu after the carol");
+    assert.ok(performance.now() - end < 300, `the menu ${Math.round(performance.now() - end)} ms after the bow`);
+    await until(() => g.mic.open, "listening again on the menu");
+  } finally {
+    sung?.();
+    await g.end();
+  }
 });
 
 // ---- nobody plays: the overall guarantee -----------------------------------------------------------

@@ -10,7 +10,7 @@ import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { toyName, partName } from '../web/engine/words.js';
-import { pickOf, shownNames, withShown } from '../web/voice-play.js';
+import { pickOf, shownNames, withShown, carolOf } from '../web/voice-play.js';
 import { GEAR_SIZES } from '../web/engine/machine.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,7 +43,7 @@ export const VOICE_PLAY_WORDS = ['game_pick', 'game_go', 'game_menu', 'not_now',
 // Where guide.json « voicePlay » takes « voicePlayRules »: the sentence that limits its precedence.
 export const VOICE_PLAY_RULES = '{regles}';
 // The texts the page builds around a line: required in every pack.
-export const PAGE_TEXTS = ['turnByName', 'turnOf', 'voiceRound', 'voiceGo', 'voicePick', 'voiceShown'];
+export const PAGE_TEXTS = ['turnByName', 'turnOf', 'voiceRound', 'voiceGo', 'voicePick', 'voiceShown', 'voiceCarol'];
 // What the guide asks the children to say by voice must pass the robot's voice detector, which
 // misses very short words (« oui », « go », « rouge » alone): a phrase of two syllables at least,
 // and a launch word for Go of three at least (docs/specs/contract.md, "Voice").
@@ -336,6 +336,13 @@ export function checkLanguage(dir, data, reference = null) {
       }
     }
     for (const id of Object.keys(pack.carols ?? {})) if (!carols.includes(id)) problem(`${file}: chant « carols.${id} » inconnu`);
+    // words: the other names a child may say for a carol by voice (« Vive le vent »); each finds its carol
+    for (const id of carols) {
+      const words = pack.carols?.[id]?.words;
+      if (words === undefined) continue;
+      if (!Array.isArray(words) || !words.every(isText)) problem(`${file}: chant « carols.${id}.words » doit être une liste de noms`);
+      else for (const word of words) if (carolOf(word, pack.carols, { rough: false }) !== id) problem(`${file}: chant « carols.${id}.words »: « ${word} » ne trouve pas ce chant (nom en double ?)`);
+    }
 
     // Toy names: the words of each part, and the templates that compose a toy (27 names) and a wish.
     const names = pack.toyNames ?? {};
@@ -476,6 +483,7 @@ export function checkLanguage(dir, data, reference = null) {
         if (isText(say) && !plain(guide.page.voicePick).includes(plain(say))) problem(`${file}: « page.voicePick » doit demander « ${say} » (pack.json, « say » de « ${id} »)`);
       }
     }
+    if (isText(guide.page?.voiceCarol) && !guide.page.voiceCarol.includes('{chants}')) problem(`${file}: « page.voiceCarol » doit contenir {chants}`);
     if (isText(guide.page?.voiceShown) && placeholdersOf(guide.page.voiceShown) !== placeholdersOf(pickIds.map((id) => `{${id}}`).join(' '))) {
       problem(`${file}: « page.voiceShown » doit contenir ${pickIds.map((id) => `{${id}}`).join(' ')}`);
     }

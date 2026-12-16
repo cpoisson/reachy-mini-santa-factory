@@ -18,7 +18,8 @@
     "voiceRound": "Voice game: the child will say the colors or the places out loud; in the first round only, tell them they can talk to you",
     "voiceGo": "Voice game: ask the child to say the magic word \"{go}\"",
     "voicePick": "Voice game: ask the child to say \"on the left\", \"in the middle\" or \"on the right\"; the color counts too",
-    "voiceShown": "Voice game: on the screen, {red} on the left, {green} in the middle, {yellow} on the right; ask the child to say the name of the one they want, or its place"
+    "voiceShown": "Voice game: on the screen, {red} on the left, {green} in the middle, {yellow} on the right; ask the child to say the name of the one they want, or its place",
+    "voiceCarol": "Voice game: the songs are {chants}; ask the children to say the name of one; when a child says one, even roughly, call game_pick with its title in \"name\""
   },
   "situations": {
     "title": "The welcome screen is showing, the game has not started: the children are settling in. It is Christmas Eve and the sleigh leaves at midnight. Say one short sentence: introduce yourself with a touch of pride, or tell a little blunder of Micro Duck, a different one each time. Now and then, remind them that Go starts the game.",
@@ -96,7 +97,7 @@
     "photo_smile": "The countdown of the picture, right before the flash: \"one, two, three, smile\". The line must end on the word \"smile\", because the flash fires right after it.",
     "merry_christmas": "The final party begins: fireworks, everybody dances, Micro Duck in his brand new elf hat, in the middle of his friends. Wish everyone a merry Christmas.",
     "choir_gather": "All the ducks line up as a choir in front of the door, in four groups, from the highest voices to the lowest: the little ones in front, the big ones behind. They are going to sing a Christmas carol in four parts, \"Angels We Have Heard on High\". Announce the choir, like a very proud choirmaster.",
-    "choir_choose": "The choir's page is on screen: five Christmas songs, each on a card, to touch on the screen. The ducks will sing the one the children pick. Invite them to pick one; if they play by voice, they can tell you its name: then call game_menu with that name.",
+    "choir_choose": "The choir's page is on screen: five Christmas songs, each on a card, to touch on the screen. The ducks will sing the one the children pick. Invite them to pick one; if they play by voice, they can tell you its name: then call game_pick with that name in \"name\".",
     "choir_intro": "The children picked a song. All the ducks line up as a choir in front of the door, and the soloist will sing alone in the light before the whole choir answers. Announce the song in one sentence, like a very proud choirmaster, then let them sing without a word.",
     "choir_bravo": "The duck choir has just finished its Christmas carol, and all the ducks bow. Congratulate them, amazed.",
     "story_done": "The factory story is over: the children did it all, from the mail to the round; the sleigh left at midnight, Micro Duck became a real elf and he found friends. Thank them.",
