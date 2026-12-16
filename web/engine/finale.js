@@ -5,6 +5,7 @@
 import { carry, honor } from "./thread.js";
 
 const LETTER_MS = 3000;  // how long the duck's letter stays on screen once read, unless Go comes first
+const LISTEN_EVERY_MS = 100; // during the choir, how often Escape is looked for: the next step follows the bow at once
 
 /** A pause of `ms`, or less when Go comes; Escape leaves for the menu as everywhere. */
 async function pauseOrGo(ctx, ms) {
@@ -26,15 +27,21 @@ async function pauseOrGo(ctx, ms) {
   }
 }
 
-/** Waits for a factory call that lasts (the choir), Escape still going back to the menu. */
+/**
+ * Waits for a factory call that lasts (the choir), Escape still going back to the menu. Nobody is
+ * asked anything meanwhile: the waits are keys only (`voice: false`), so the robot's microphone stays
+ * closed while the ducks sing (it would hear the carol) and no listening sign is shown. Short waits,
+ * so that the next step follows the end of the call at once.
+ */
 async function untilDone(ctx, promise) {
   let done = false;
   Promise.resolve(promise).then(() => (done = true), () => (done = true));
   await ctx.drain({ menu: true });
   while (!done) {
     const x = await ctx.guard(ctx.io.nextInput({
-      timeoutMs: 300,
+      timeoutMs: LISTEN_EVERY_MS,
       verdict: (i) => (i.type === "menu" ? "ok" : "not_now"),
+      voice: false,
     }));
     if (x?.type === "menu") throw new ctx.ToMenu();
   }

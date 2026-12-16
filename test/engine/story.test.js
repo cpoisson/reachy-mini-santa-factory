@@ -392,6 +392,20 @@ test("after a concert, the Story's finale still sings the setting's piece", T, a
   assert.deepEqual(sung, [["choir", "deck_the_halls"], ["choir"]]);
 });
 
+test("while the ducks sing, nobody is asked anything: keys only (the microphone closed), looked at often", T, async () => {
+  for (const script of [
+    [MODE(MODE_KEYS.choir), GO, WAIT(3000), MODE("2"), ABORT], // the concert, from the menu
+    [bot({ menu: "1" })], // the Story's finale (the bot lets the time pass while they sing; the fake io ends the run)
+  ]) {
+    const f = await play({ script, factoryOptions: { hang: ["flock:choir"] } });
+    const from = f.log.findIndex((e) => e.name === "factory.flock" && e.args[0] === "choir");
+    assert.ok(from > 0, "the choir sings");
+    const waits = f.log.slice(from).filter((e) => e.name === "nextInput" && e.args[0] > 0);
+    assert.ok(waits.length >= 20, `${waits.length} waits during the carol`);
+    for (const e of waits.slice(0, 20)) assert.deepEqual(e.args, [100, false], "a short wait, without the voice");
+  }
+});
+
 test("Escape during the choir goes back to the menu", T, async () => {
   const f = await play({
     script: [MODE(MODE_KEYS.choir), GO, WAIT(5000), MODE("2"), ABORT],
