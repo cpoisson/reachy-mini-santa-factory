@@ -406,6 +406,16 @@ test("while the ducks sing, nobody is asked anything: keys only (the microphone 
   }
 });
 
+test("the pause on the duck's letter is keys only: the finale never listens", T, async () => {
+  const f = await play({ script: [bot({ menu: "1" })] });
+  const from = f.log.findIndex((e) => e.name === "factory.showLetter" && typeof e.args[0] === "string");
+  const to = f.log.findIndex((e, i) => i > from && e.name === "factory.showLetter" && e.args[0] === null);
+  assert.ok(from > 0 && to > from, "the letter is shown, then put away");
+  const waits = f.log.slice(from, to).filter((e) => e.name === "nextInput" && e.args[0] > 0);
+  assert.ok(waits.length > 0, "the letter waits for Go");
+  for (const e of waits) assert.equal(e.args[1], false, "a wait without the voice");
+});
+
 test("Escape during the choir goes back to the menu", T, async () => {
   const f = await play({
     script: [MODE(MODE_KEYS.choir), GO, WAIT(5000), MODE("2"), ABORT],
