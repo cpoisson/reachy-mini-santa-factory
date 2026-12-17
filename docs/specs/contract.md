@@ -533,6 +533,11 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
   `game.action` carries `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", id }`. `game_pick`
   takes a colour or a place (`left`, `middle`, `right`) and sends the pick id; the page also takes words
   that name a pick in its language (`pickOf` in `web/voice-play.js`, from the pack's `words`).
+- Inside the app, `start` sends `game.persona { instructions, greeting, restart: false, greet: false }`
+  (the page says the first line, the app does not greet), then `language.set`, which restarts the
+  conversation; `conversation.status` reports `backend_connected: false` from that request until
+  the new session is up. A line asked meanwhile waits for him (15 s at most), and is dropped by a
+  newer line or a stop. A language change reloads the page; the splash covers the screen at once.
 - Three ways to run: `npm start` (conversation app on the robot), `npm run start:recorded` (the
   recorded lines of `voices/` played by the robot), `npm run start:mock` (no robot, the page plays
   the recorded lines). Nothing is synthesised on the computer: a recorded line is

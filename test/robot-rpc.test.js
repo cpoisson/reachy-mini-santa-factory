@@ -62,6 +62,7 @@ test("start: persona without reconnecting, then the language (one reconnection),
   assert.deepEqual(without(app.methods(), "conversation.status"), ["game.persona", "language.set", "conversation.mic"]);
   const [, persona] = app.calls.find(([m]) => m === "game.persona");
   assert.equal(persona.restart, false);
+  assert.equal(persona.greet, false, "the page says the first line, the app does not greet over it");
   assert.equal(persona.instructions, instructions);
   assert.equal(persona.greeting, greeting.trim());
   assert.deepEqual(app.calls.find(([m]) => m === "language.set")[1], { language: "fr", scope: "profile" });
@@ -90,10 +91,59 @@ test("start waits for an app still starting, the indicator saying mock meanwhile
   const starting = robot.start({ lang: "fr", players: [], texts: fr, categories });
   await pause(10);
   assert.equal((await robot.getConfig()).robot, "mock");
-  await robot.say("Bonjour.", { category: "welcome" }); // not ready: waits a while, says nothing
+  await robot.say("Bonjour.", { category: "welcome" }); // not ready: the line waits for him
   await starting;
   assert.ok(checks > 4);
   assert.deepEqual(states, ["live"]);
+});
+
+test("a line asked while the language change reconnects the app is said once he is ready, not lost", async () => {
+  let connected = true;
+  const { app, robot } = setup({ handlers: {
+    "conversation.status": () => ({ backend_connected: connected }),
+    "language.set": (p) => {
+      connected = false; // the old session goes away, the new one comes a little later
+      setTimeout(() => { connected = true; }, 60);
+      return { language: p.language };
+    },
+  } });
+  const starting = robot.start({ lang: "fr", players: [], texts: fr, categories });
+  const saying = robot.say("Bonjour.", { category: "welcome" });
+  await starting;
+  await saying;
+  const methods = without(app.methods(), "conversation.status");
+  assert.deepEqual(methods, ["game.persona", "language.set", "conversation.mic", "conversation.say"]);
+});
+
+test("a line waiting for him is dropped by stop() or by a newer line, never said late", async () => {
+  let connected = false;
+  const { app, robot } = setup({ handlers: { "conversation.status": () => ({ backend_connected: connected }) } });
+  const starting = robot.start({ lang: "fr", players: [], texts: fr, categories });
+  const older = robot.say("Un.", { category: "welcome" });
+  const newer = robot.say("Deux.", { category: "welcome" });
+  assert.equal((await older).durationMs, 0);
+  await robot.stop();
+  assert.equal((await newer).durationMs, 0);
+  connected = true;
+  await starting;
+  await pause(20);
+  assert.equal(app.methods().includes("conversation.say"), false);
+});
+
+test("a line waits for him at most readyWaitMs, then passes in silence as before", async () => {
+  let connected = false;
+  const app = fakeApp({ handlers: { "conversation.status": () => ({ backend_connected: connected }) } });
+  const rpc = createRpc({ url: "ws://reachy-mini.local:7860/rpc", WebSocketImpl: app.WebSocket, log: quiet, retryMs: 5 });
+  const robot = createRobotRpc({ rpc, app: { app: "santa_factory", language: "fr" }, langs: ["fr"], fetchImpl: contentFetch, log: quiet,
+    timings: { ...fast, readyWaitMs: 40, appWithinMs: 100000 } });
+  const starting = robot.start({ lang: "fr", players: [], texts: fr, categories });
+  const began = performance.now();
+  const answer = await robot.say("Bonjour.", { category: "welcome" });
+  assert.ok(performance.now() - began >= 35);
+  assert.equal(answer.robot, "mock");
+  assert.ok(answer.durationMs > 0, "the time the line would take");
+  connected = true;
+  await starting;
 });
 
 test("the app restarted: once the connection is back, the persona is applied again", async () => {
