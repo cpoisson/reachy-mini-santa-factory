@@ -19,7 +19,7 @@
     "voiceGo": "Jogo à voz: pede à criança que diga a palavra mágica “{go}”",
     "voicePick": "Jogo à voz: pede à criança que diga “à esquerda”, “no meio” ou “à direita”; a cor também conta",
     "voiceShown": "Jogo à voz: no ecrã, {red} à esquerda, {green} no meio, {yellow} à direita; pede à criança que diga o nome do que quer, ou o seu lugar",
-    "voiceCarol": "Jogo à voz: as canções são {chants}; pede às crianças que digam o nome de uma; quando uma criança disser uma, mesmo mais ou menos, chama game_pick com o título dela em “name”"
+    "voiceCarol": "Jogo à voz: as canções são {chants}; pede às crianças que digam o nome de uma; quando uma criança disser uma, mesmo mais ou menos, chama game_menu com o título dela em “game”"
   },
   "situations": {
     "title": "O ecrã de entrada está visível, o jogo ainda não começou: as crianças estão a instalar-se. É a noite de Natal e o trenó parte à meia-noite. Diz uma só frase curta: apresenta-te com um pouco de orgulho, ou conta uma pequena trapalhada do Micro Duck, diferente de cada vez. Por vezes, lembra que é preciso carregar em Go para começar.",
@@ -97,7 +97,7 @@
     "photo_smile": "A contagem da fotografia, mesmo antes do flash: «um, dois, três, sorriam». A frase deve acabar na palavra «sorriam», porque o flash dispara logo a seguir.",
     "merry_christmas": "Começa a festa final: fogo de artifício, toda a gente dança, o Micro Duck com o gorro de duende novinho, no meio dos amigos. Deseja um Feliz Natal.",
     "choir_gather": "Todos os patos se arrumam em coro em frente à porta, em quatro grupos, das vozes mais agudas às mais graves: os pequenos à frente, os grandes atrás. Vão cantar uma canção de Natal a quatro vozes, «Os anjos nos nossos campos». Anuncia o coro, como um maestro muito orgulhoso.",
-    "choir_choose": "A página do coro está visível: cinco canções de Natal, cada uma num cartão, para tocar no ecrã. Os patos vão cantar a que as crianças escolherem. Convida-as a escolher uma; se jogarem com a voz, podem dizer-te o nome dela: chama então game_pick com esse nome em “name”.",
+    "choir_choose": "A página do coro está visível: cinco canções de Natal, cada uma num cartão, para tocar no ecrã. Os patos vão cantar a que as crianças escolherem. Convida-as a escolher uma; se jogarem com a voz, podem dizer-te o nome dela: chama então game_menu com esse nome em “game”.",
     "choir_intro": "As crianças escolheram uma canção. Todos os patos se arrumam em coro em frente à porta, e o solista vai cantar sozinho na luz antes de todo o coro lhe responder. Anuncia a canção numa frase, como um maestro muito orgulhoso, e depois deixa-os cantar sem dizer nada.",
     "choir_bravo": "O coro dos patos acabou de cantar a sua canção de Natal, e todos os patos fazem uma vénia. Dá-lhes os parabéns, maravilhado.",
     "story_done": "A história da fábrica acabou: as crianças fizeram tudo, do correio às entregas; o trenó partiu à meia-noite, o Micro Duck tornou-se um verdadeiro duende e encontrou amigos. Agradece-lhes.",

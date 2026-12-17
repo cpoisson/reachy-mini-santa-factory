@@ -367,14 +367,18 @@ test("fr: English titles said roughly, as French children say them, and the Fren
   assert.equal(carolOf("jingueul bell", ctx.carols, { rough: false }), null, "a rough name only when asked for");
 });
 
-test("on the page of carols, the middle pick is the carol of its seal (the app turns « sapin », « tree », « Tannenbaum » into it)", () => {
-  for (const lang of ["fr", "en", "de", "es"]) {
+test("on the page of carols, a pick is only a pick: the middle is never a carol", () => {
+  for (const lang of LANGS) {
     const ctx = onCarolsOf(lang);
-    assert.deepEqual(actionToInput({ type: "pick", id: "green" }, ctx), { type: "mode", id: "o_tannenbaum" }, lang);
-    assert.deepEqual(actionToInput({ type: "pick", id: "green" }, { ...ctx, onCarols: false }), { type: "pick", id: "green" }, lang);
+    assert.deepEqual(actionToInput({ type: "pick", id: "green" }, ctx), { type: "pick", id: "green" }, lang);
+    assert.deepEqual(actionToInput({ type: "pick", id: SAID[lang].green[0] }, ctx), { type: "pick", id: "green" }, lang);
   }
-  // Portuguese: no carol's name says the tree, so the middle stays a pick (refused on that page)
-  assert.deepEqual(actionToInput({ type: "pick", id: "green" }, onCarolsOf("pt")), { type: "pick", id: "green" });
+});
+
+test("game_menu names the choir by its id and each carol by its name", () => {
+  const ctx = { ...onCarolsOf("fr"), onCarols: false };
+  assert.deepEqual(actionToInput({ type: "mode", id: "choir" }, ctx), { type: "mode", id: "choir" });
+  assert.deepEqual(actionToInput({ type: "mode", id: "Mon beau sapin" }, { ...ctx, onCarols: true }), { type: "mode", id: "o_tannenbaum" });
 });
 
 test("by voice, the guide is told the names of the carols on the concert's page", () => {
@@ -383,8 +387,8 @@ test("by voice, the guide is told the names of the carols on the concert's page"
     const labels = CAROL_IDS.map((id) => packOf(lang).carols[id].label);
     const detail = voiceDetail("choir_choose", { page: guide.page, carols: labels });
     for (const label of labels) assert.ok(detail.includes(label), `${lang}: ${label}`);
-    assert.match(detail, /game_pick/);
-    assert.match(guide.situations.choir_choose, /game_pick/, `${lang}: the app's game_menu takes no carol`);
+    assert.match(detail, /game_menu/);
+    assert.match(guide.situations.choir_choose, /game_menu/, `${lang}: a carol is named through game_menu`);
     assert.equal(voiceDetail("choir_choose", { page: guide.page }), null, "no carols, nothing added");
   }
 });
