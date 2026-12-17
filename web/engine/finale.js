@@ -63,14 +63,14 @@ async function choir(ctx) {
 /**
  * The page of carols (`carols` of the choir in scenes.json, their names in the pack's `carols`): one
  * card each, the first one lit. ← and → (the left and right picks) move the light and Go sings the lit
- * card; a card's key (1, 2…), a touch on it or its name said aloud sings it at once. Escape: the menu.
+ * card, the middle pick lights the middle card; a card's key (1, 2…), a touch on it or its name said aloud sings it at once. Escape: the menu.
  */
 async function chooseCarol(ctx, carols) {
   const names = ctx.content.carols ?? {};
   const cards = carols.map((id, i) => ({ key: String(i + 1), id, label: names[id]?.label ?? id }));
-  const left = ctx.pickIds[0], right = ctx.pickIds.at(-1);
+  const left = ctx.pickIds[0], right = ctx.pickIds.at(-1), middle = ctx.pickIds[1];
   const card = (x) => (x.type === "mode" ? cards.find((c) => c.key === String(x.key ?? "") || c.id === x.id) ?? null : null);
-  const moves = (x) => x.type === "pick" && (x.id === left || x.id === right);
+  const moves = (x) => x.type === "pick" && (x.id === left || x.id === right || x.id === middle);
   let at = 0;
   const title = ctx.content.modes?.choir?.label ?? "";
   const show = () => ctx.fx("showCarols", { title, cards, at });
@@ -83,7 +83,7 @@ async function chooseCarol(ctx, carols) {
       });
       if (x.type === "go") return cards[at];
       if (moves(x)) {
-        at = (at + (x.id === left ? -1 : 1) + cards.length) % cards.length;
+        at = x.id === middle ? Math.floor(cards.length / 2) : (at + (x.id === left ? -1 : 1) + cards.length) % cards.length;
         show();
         continue;
       }

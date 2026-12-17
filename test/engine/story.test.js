@@ -368,10 +368,16 @@ test("the carols page: left and right move the light around the cards, Go sings 
   assert.deepEqual(g.calls("flock")[1], ["choir", "les_anges"]);
 });
 
+test("the carols page: the middle pick lights the middle card, it never sings", T, async () => {
+  const f = await play({ script: [MODE(MODE_KEYS.choir), PICK("green"), GO, ABORT] });
+  assert.deepEqual(f.calls("showCarols").filter(([p]) => p).map(([p]) => p.at), [0, 2]);
+  assert.deepEqual(f.calls("flock")[1], ["choir", "deck_the_halls"], "Go sings the lit one");
+});
+
 test("the carols page: other keys and games are refused; Escape goes back to the menu", T, async () => {
-  const f = await play({ script: [MODE(MODE_KEYS.choir), MODE("9"), { type: "mode", id: "mail" }, PICK("green"), MENU, MODE("2"), ABORT] });
+  const f = await play({ script: [MODE(MODE_KEYS.choir), MODE("9"), { type: "mode", id: "mail" }, PICK("green"), PICK("red"), MENU, MODE("2"), ABORT] });
   const verdicts = f.ios("verdict").map(([, v]) => v);
-  assert.deepEqual(verdicts.slice(1, 4), ["unknown", "unknown", "not_now"]);
+  assert.deepEqual(verdicts.slice(1, 4), ["unknown", "unknown", "ok"]);
   assert.deepEqual(f.calls("showCarols").at(-1), [null]);
   assert.deepEqual(f.calls("goTo").map(([id]) => id), ["mail"], "never on the stage");
   assert.deepEqual(f.calls("flock"), []);

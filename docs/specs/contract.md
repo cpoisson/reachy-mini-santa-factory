@@ -91,15 +91,19 @@ The page also sends the names to the app (`game.options { options: { red: [names
 so that its `game_pick { name }` resolves them itself; an unresolved name is sent on to the page as
 the pick's `id`.
 
-A carol named by voice: while the concert's page of carols is shown (`showCarols`), the guide is told
-their names with `choir_choose` (`page.voiceCarol`, `{chants}`: the labels, in the order of the
-cards) and calls `game_pick { name }` with the name the child said (the app's `game_menu` takes the
-six modes only); the app sends it on to the page as the pick's `id`. The page (`carolOf` in
-`web/voice-play.js`) finds the carol by its `label` or one of its `words` in the pack, whole, in a
-phrase or in part, else by a name said roughly (« jingueul bell ») when it sounds clearly more like
-one carol than the others, and hands the engine `{ type: "mode", id }`. The left and right picks
-still move the light; the middle pick, which the app makes of a name that says its seal (« Mon beau
-sapin », « O Christmas Tree », « Tannenbaum »), is the carol whose names say it (`carolOfPick`).
+The choir and its carols by voice: `game_menu { game }` takes the six modes' ids (`story`, `mail`,
+`machine`, `wrap`, `sleigh`, `flight`), `choir` (the concert; « la chorale », « the choir », « der Chor »,
+« el coro », « o coro ») and their keys; the app sends the child's words on as the mode's `id`
+when it is none of those, and the page (`actionToInput`, `web/voice-play.js`) resolves them. While the
+concert's page of carols is shown (`showCarols`), the guide is told the carols' names with
+`choir_choose` (`page.voiceCarol`, `{chants}`: the labels, in the order of the cards) and calls
+`game_menu { game }` with the name the child said. The page (`carolOf`) finds the carol by its `label` or
+one of its `words` in the pack, whole, in a phrase or in part, else by a name said roughly
+(« jingueul bell ») when it sounds clearly more like one carol than the others, and hands the engine
+`{ type: "mode", id }`. A name sent as a pick's `id` (`game_pick { name }`) is resolved the same way, but a
+pick is never a carol: on the page of carols the left and right picks move the light, the middle pick
+lights the middle card, and Go sings the lit card; « au milieu », « in the middle » never start « O
+Tannenbaum ». A word of the tree in `game_pick` stays the middle pick.
 
 In `sleigh` the picks are the three columns of the load bay. A present two columns wide is offered
 only `red` (against the left side) and `yellow` (against the right side).
@@ -525,7 +529,7 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
 - `say(text, meta)`: the page passes `{ category, detail }` itself (the engine gives them), so the
   lookup of a category from a text (`createDescriber`) goes away.
 - Voice play: the app's tools become `game_pick { pick?, name? }` (`name`: the child's own words for
-  what the machine shows), `game_go`, `game_menu { game }`;
+  what the machine shows), `game_go`, `game_menu { game }` (a mode id, `choir`, or on the page of carols a carol's name);
   `game.action` carries `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", id }`. `game_pick`
   takes a colour or a place (`left`, `middle`, `right`) and sends the pick id; the page also takes words
   that name a pick in its language (`pickOf` in `web/voice-play.js`, from the pack's `words`).

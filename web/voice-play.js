@@ -289,24 +289,14 @@ export function carolOf(words, carols = {}, { rough = true } = {}) {
 }
 
 /**
- * The carol a pick names on the page of carols, or null: the one whose names say one of the pick's
- * words (its seal: « Mon beau sapin », « O Christmas Tree » for the tree), when only one does. The
- * app turns such a name into that pick before the page hears it.
- */
-export function carolOfPick(pickId, carols = {}, picks = []) {
-  const found = carolNames(carols).filter(([, names]) => names.some((name) => pickOf(name, picks) === pickId));
-  return found.length === 1 ? found[0][0] : null;
-}
-
-/**
  * A game.action ({ type: "pick", id } | { type: "go" } | { type: "mode", id } | { type: "menu" }) as
  * an engine input, exactly the one its key gives; null when it names no pick or game of the factory.
  * A pick's `id` is a pick id, or words that name one (see pickOf: a colour, a seal, a place, or the
  * name of what a pick shows now, `shown`: shownNames). A mode's `id` may also be a carol of the
  * concert, by its id or its name (`carols`: the pack's, { [id]: { label, words? } }): its card.
  * On the page of carols (`onCarols`), a pick's words may name a carol too (game_pick { name }: the
- * child's words, sent on by the app), and a pick other than the first and the last (those move the
- * light) is the carol its words name (carolOfPick: the middle, the tree, is « O Tannenbaum »).
+ * child's words, sent on by the app); a pick id is only a pick (left and right move the light, the
+ * middle lights the middle card), never a carol.
  */
 export function actionToInput(action, { picks: offered = [], scenes = [], shown = null, carols = {}, onCarols = false } = {}) {
   if (!action || typeof action !== 'object') return null;
@@ -318,11 +308,6 @@ export function actionToInput(action, { picks: offered = [], scenes = [], shown 
     const carol = words ? carolOf(action.id, carols, { rough: false }) : null;
     if (carol) return { type: 'mode', id: carol };
     const id = pickOf(action.id, picks);
-    if (id && onCarols) {
-      const moves = id === ids[0] || id === ids.at(-1);
-      const named = moves ? null : carolOfPick(id, carols, picks);
-      if (named) return { type: 'mode', id: named };
-    }
     if (id) return { type: 'pick', id };
     const rough = words ? carolOf(action.id, carols) : null;
     return rough ? { type: 'mode', id: rough } : null;
