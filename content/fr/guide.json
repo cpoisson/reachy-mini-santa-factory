@@ -19,7 +19,7 @@
     "voiceGo": "Jeu à la voix : demande à l'enfant de dire le mot magique « {go} »",
     "voicePick": "Jeu à la voix : demande à l'enfant de dire « à gauche », « au milieu » ou « à droite » ; la couleur compte aussi",
     "voiceShown": "Jeu à la voix : à l'écran, {red} à gauche, {green} au milieu, {yellow} à droite ; demande à l'enfant de dire le nom de celui qu'il veut, ou sa place",
-    "voiceCarol": "Jeu à la voix : les chansons sont {chants} ; demande aux enfants d'en dire le nom ; quand un enfant en dit une, même à peu près, appelle game_menu avec son titre dans « game »"
+    "voiceCarol": "Jeu à la voix : les chansons sont {chants} ; demande aux enfants d'en dire le nom ; quand un enfant en dit une, même à peu près, appelle game_menu avec son titre dans « game » ; si l'application répond « unknown », la chanson n'est pas reconnue : redemande le nom d'une chanson de la liste, jamais une place"
   },
   "situations": {
     "title": "L'écran d'accueil est affiché, le jeu n'a pas commencé : les enfants s'installent. C'est le soir de Noël et le traîneau part à minuit. Dis une seule phrase courte : présente-toi avec un brin de fierté, ou raconte ce que fait Micro Duck en attendant, chaque fois autre chose. Parfois, rappelle qu'il faut appuyer sur Go pour commencer.",

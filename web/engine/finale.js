@@ -34,22 +34,27 @@ async function pauseOrGo(ctx, ms) {
 /**
  * Waits for a factory call that lasts (the choir), Escape still going back to the menu. Nobody is
  * asked anything meanwhile: the waits are keys only (`voice: false`), so the robot's microphone stays
- * closed while the ducks sing (it would hear the carol) and no listening sign is shown. Short waits,
+ * closed while the ducks sing (it would hear the carol; `io.quiet` also turns push-to-talk off) and no listening sign is shown. Short waits,
  * so that the next step follows the end of the call at once.
  */
 async function untilDone(ctx, promise) {
   let done = false;
   Promise.resolve(promise).then(() => (done = true), () => (done = true));
-  await ctx.drain({ menu: true });
-  while (!done) {
-    const x = await ctx.guard(ctx.io.nextInput({
-      timeoutMs: LISTEN_EVERY_MS,
-      verdict: (i) => (i.type === "menu" ? "ok" : "not_now"),
-      voice: false,
-    }));
-    if (x?.type === "menu") throw new ctx.ToMenu();
+  ctx.io.quiet?.(true); // push-to-talk too: the page keeps the microphone closed until the carol ends
+  try {
+    await ctx.drain({ menu: true });
+    while (!done) {
+      const x = await ctx.guard(ctx.io.nextInput({
+        timeoutMs: LISTEN_EVERY_MS,
+        verdict: (i) => (i.type === "menu" ? "ok" : "not_now"),
+        voice: false,
+      }));
+      if (x?.type === "menu") throw new ctx.ToMenu();
+    }
+    await ctx.guard(promise);
+  } finally {
+    ctx.io.quiet?.(false);
   }
-  await ctx.guard(promise);
 }
 
 /**

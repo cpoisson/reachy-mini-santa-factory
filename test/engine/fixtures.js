@@ -240,6 +240,7 @@ export function createFakeIo({
       return undefined;
     },
     async emote(move) { record("emote", move); },
+    quiet(on) { record("quiet", on); },
     async look(where) { record("look", where); },
     async sleep(ms) { record("sleep", ms); now += ms; },
     now: () => now,
@@ -294,7 +295,7 @@ export function createFakeIo({
     };
   }
 
-  const clean = (list) => list.filter((e) => !["nextInput", "verdict", "input", "sleep", "emote", "look"].includes(e.name) && !e.name.startsWith("store."));
+  const clean = (list) => list.filter((e) => !["nextInput", "verdict", "input", "sleep", "emote", "look", "quiet"].includes(e.name) && !e.name.startsWith("store."));
   return {
     io, controller, log, state, sim,
     get now() { return now; },

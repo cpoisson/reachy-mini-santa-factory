@@ -10,7 +10,7 @@ import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { toyName, partName } from '../web/engine/words.js';
-import { pickOf, shownNames, withShown, carolOf } from '../web/voice-play.js';
+import { pickOf, shownNames, withShown, plainWords } from '../web/voice-play.js';
 import { GEAR_SIZES } from '../web/engine/machine.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -340,7 +340,19 @@ export function checkLanguage(dir, data, reference = null) {
       const words = pack.carols?.[id]?.words;
       if (words === undefined) continue;
       if (!Array.isArray(words) || !words.every(isText)) problem(`${file}: chant « carols.${id}.words » doit être une liste de noms`);
-      else for (const word of words) if (carolOf(word, pack.carols, { rough: false }) !== id) problem(`${file}: chant « carols.${id}.words »: « ${word} » ne trouve pas ce chant (nom en double ?)`);
+    }
+    // a name (id, label or other name, said plainly) belongs to one carol only, whichever order they come in
+    const owner = new Map();
+    for (const id of carols) {
+      const carol = pack.carols?.[id];
+      const names = [id, carol?.label, ...(Array.isArray(carol?.words) ? carol.words : [])];
+      for (const name of names) {
+        const plain = isText(name) ? plainWords(name) : '';
+        if (!plain) continue;
+        const first = owner.get(plain);
+        if (first === undefined) owner.set(plain, id);
+        else if (first !== id) problem(`${file}: chant « carols.${id} »: « ${name} » est déjà le nom du chant « ${first} » (nom en double)`);
+      }
     }
 
     // Toy names: the words of each part, and the templates that compose a toy (27 names) and a wish.

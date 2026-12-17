@@ -134,7 +134,7 @@ export function createInputQueue({ onWaiting = () => {} } = {}) {
 }
 
 /** Lower case, no accents, words of letters and digits with one space between: « À gauche ! » → "a gauche". */
-const plainWords = (text) =>
+export const plainWords = (text) =>
   String(text ?? '')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -379,6 +379,7 @@ export function createMicPolicy({
   let speaking = 0;
   let held = false;
   let hidden = false;
+  let quiet = false;
   let open = false;
   let rearm = null;
   let holdTimer = null;
@@ -406,7 +407,7 @@ export function createMicPolicy({
   const forWait = () => voice && waiting && speaking === 0;
 
   function apply() {
-    const want = !hidden && (held || forWait());
+    const want = !hidden && !quiet && (held || forWait());
     // Only a wait is re-armed: `p` gets the app's own limit, and holdMaxMs.
     if (want && forWait()) {
       if (rearm == null) startRearm();
@@ -428,6 +429,7 @@ export function createMicPolicy({
     },
     /** Push-to-talk: the key is held (true) or released (false). Held longer than holdMaxMs, it closes. */
     hold(on) {
+      if (quiet && on) return; // see setQuiet
       if (Boolean(on) === held) return;
       held = Boolean(on);
       if (holdTimer != null) timers.clearTimeout(holdTimer);
@@ -438,6 +440,16 @@ export function createMicPolicy({
           held = false;
           apply();
         }, holdMaxMs);
+      }
+      apply();
+    },
+    /** The engine needs silence (the choir sings): the microphone stays closed, push-to-talk included. */
+    setQuiet(on) {
+      quiet = Boolean(on);
+      if (quiet) {
+        held = false;
+        if (holdTimer != null) timers.clearTimeout(holdTimer);
+        holdTimer = null;
       }
       apply();
     },
