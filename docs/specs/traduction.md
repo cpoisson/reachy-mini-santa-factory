@@ -1,131 +1,135 @@
 ---
 type: Specification
-title: Traduire le jeu
-description: "Guide des traducteurs : un dossier par langue dans content/, les fichiers à copier depuis content/fr, ce qui ne doit pas changer, le ton du chef d'atelier, le choix des touches et la vérification."
-tags: [traduction, langue, contenu, chef-atelier]
+title: Translating the game
+description: "Translators' guide: one folder per language in content/, the files to copy from content/fr, what must not change, the foreman's tone, the choice of keys and the check."
+tags: [translation, language, content, foreman]
 spec_status: draft
 generated: { by: claude/opus-5.5, at: 2026-12-10T23:07:12Z }
 ---
 
-# Traduire le jeu
+# Translating the game
 
-Une langue, c'est un dossier `content/<code>/`, avec le code à deux lettres de la langue (`en`,
-`es`, `de`, `pt`). On n'écrit pas de code : on copie les fichiers de `content/fr/` et on traduit les
-textes. Les données du jeu (couleurs, scènes, jouets et leurs pièces, catégories de répliques et
-leurs émotions, réglages) sont dans `content/*.json`, communes à toutes les langues : n'y touchez
-pas.
+A language is a folder `content/<code>/`, named with the language's two-letter code (`en`, `es`,
+`de`, `pt`). No code is written: copy the files of `content/fr/` and translate the texts. The
+game's data (colors, scenes, toys and their parts, line categories and their emotions, settings) is
+in `content/*.json`, shared by all languages: do not touch it.
 
-## Les fichiers
+What children see and hear is written in each language of the game, French first. French words
+quoted in this guide (`À annoncer`, `Idée`, example phrases) are the French pack's own text, kept
+as is, with an English gloss in parentheses where a reader needs it.
 
-| Fichier | Ce qu'il contient |
+## The files
+
+| File | What it contains |
 |---|---|
-| `pack.json` | nom de la langue écrit dans la langue elle-même (`name` : « Deutsch », « Português »), montré tel quel dans les réglages ; pour chaque couleur la touche (`key`), le nom à l'écran (`label`) le nom dit (`spoken`) et les autres mots qu'un enfant peut dire pour elle à la voix (`words` : son symbole, sa place à gauche, au milieu ou à droite, les autres formes de la couleur ; un mot seul, jamais pour deux couleurs) et la petite phrase que le chef d'atelier demande à la voix (`say` : sa place, « à gauche », deux syllabes au moins) (`picks`) ; les mots qui disent Go à la voix (`go`), le premier étant le mot magique demandé (« abracadabra », trois syllabes au moins) ; ce qu'un enfant peut dire pour chaque pièce que la machine montre (`toyWords`, par id de pièce de `content/toys.json` : le premier est le nom que dit le chef d'atelier, « le nounours », puis les autres, « nounours », « ours », « peluche » ; jamais un mot pour deux pièces montrées ensemble, ni un mot d'une couleur) ; nombres en lettres (`numbers`, de zéro à vingt au moins) ; nom et accroche des jeux du menu (`modes`) ; les mots des pièces des jouets et les modèles qui composent leurs vingt-sept noms (`toyNames`, voir `contract.md`, « Route C ») ; textes à l'écran et du décor (`screen`), dont ceux de l'écran des réglages |
-| `lines.json` | les répliques du chef d'atelier, par catégorie, plusieurs variantes chacune |
-| `guide.json` | ce que le jeu dit au modèle de conversation : la situation de chaque catégorie, « À annoncer », « Idée », les messages de geste et de tête, les précisions envoyées par la page (`page`), le paragraphe du jeu à la voix |
-| `instructions.txt` | la personnalité du chef d'atelier, donnée à l'application de conversation |
-| `greeting.txt` | sa première phrase |
+| `pack.json` | the language's name written in the language itself (`name`: "Deutsch", "Português"), shown as is in the settings; for each color the key (`key`), the name on screen (`label`), the spoken name (`spoken`), the other words a child can say for it by voice (`words`: its symbol, its place left, middle or right, the other forms of the color; one word alone, never for two colors) and the short phrase the foreman asks for by voice (`say`: its place, "à gauche" (on the left), at least two syllables) (`picks`); the words that say Go by voice (`go`), the first being the magic word asked for ("abracadabra", at least three syllables); what a child can say for each part the machine shows (`toyWords`, by part id from `content/toys.json`: the first is the name the foreman says, "le nounours" (the teddy), then the others, "nounours", "ours" (bear), "peluche" (plush); never one word for two parts shown together, nor a word of a color); numbers in words (`numbers`, from zero to twenty at least); name and tagline of the menu's games (`modes`); the words for the toys' parts and the models that make up their twenty-seven names (`toyNames`, see `contract.md`, "Route C"); texts on screen and in the decor (`screen`), including those of the settings screen |
+| `lines.json` | the foreman's lines, by category, several variants each |
+| `guide.json` | what the game says to the conversation model: the situation of each category, "À annoncer" (To announce), "Idée" (Idea), the gesture and head messages, the details sent by the page (`page`), the voice-game paragraph |
+| `instructions.txt` | the foreman's personality, given to the conversation app |
+| `greeting.txt` | his first sentence |
 
-## Ce qui ne change pas
+## What does not change
 
-- Les clés JSON et les `id` (`red`, `head`, `mail_good`, `story`...) : seuls les textes
-  se traduisent.
-- Les placeholders entre accolades : `{numero}`, `{jouet}`, `{piece}`, `{nombre}` dans les
-  répliques, `{texte}`, `{prenom}`, `{prenoms}`, `{couleurs}`... dans `guide.json`. Les mêmes que le
-  français, à la place qui convient dans la phrase.
-- Le marqueur `[USINE]` dans `instructions.txt` et `guide.json`, tel quel dans toutes les langues.
-- Les instructions doivent citer « À annoncer » et « Idée » avec les mots choisis dans `guide.json`
-  (`announce`, `idea`), et le mot « Silence » des messages de geste.
-- `numberedRule` est le début exact de la ligne des instructions qui parle des lutins numérotés :
-  quand les prénoms des enfants sont connus, cette ligne est remplacée par `namesRule`.
-  `soloRule` la remplace quand un seul enfant joue sans nom : elle dit aussi que le chef d'atelier
-  ne connaît pas son prénom et ne le lui demande jamais.
-- `voicePlay` est le paragraphe ajouté à la fin des instructions quand on joue à la voix. Les noms des
-  outils (`game_pick`, `game_go`, `game_menu`), les refus (`not_now`, `unknown`) et `[USINE]` restent
-  tels quels (`check-content` le vérifie). Il ne lève qu'une règle des instructions, « pas de
-  question » : ici, le chef d'atelier peut demander à l'enfant ce qu'il veut faire. Cette phrase est
-  à part, dans `voicePlayRules`, et dit aussi que toutes les autres règles s'appliquent toujours,
-  celles qui protègent les enfants d'abord ; `voicePlay` garde `{regles}` à sa place, avant la
-  première ligne « - » (`check-content` le vérifie).
-- `page.turnByName` remplace la réplique `turn` quand le prénom de l'enfant est connu ;
-  `page.voiceRound` est ajouté à la précision du début d'une manche, à la voix.
-- À la voix, le micro du robot entend mal les mots très courts (« oui », « go », « rouge » seuls) :
-  le chef d'atelier demande toujours une petite phrase. `page.voiceGo` (avec `{go}`, le mot
-  magique), `page.voicePick` (les trois `say` des couleurs, tels quels) et `page.voiceShown` (avec
-  `{red}`, `{green}`, `{yellow}` : le premier nom de `toyWords` de chaque pièce montrée) sont ajoutés
-  aux messages des répliques qui attendent une réponse ; `voicePlay` demande le mot magique tel quel
-  (`check-content` vérifie tout cela).
-- `back_to_title` : personne n'a joué depuis trois rappels ; le chef d'atelier retourne à l'écran
-  d'accueil et dit que le bouton Go fait revenir.
-- L'écran des réglages est lu par un parent, de loin : des textes courts. `playAutoHint` est suivi du
-  nom d'une façon de jouer (« Selon le nombre de joueurs : » puis « À la voix ») ; `playVoiceHint` et
-  `playKeysHint` disent en une ligne à un parent ce que fait chaque façon de jouer, et quand le micro du
-  robot est ouvert. `playersNote` dit où vont les noms, et que d'autres applications du robot ouvertes
-  dans ce navigateur peuvent les lire.
-- Les textes du décor (`decorHub`, `decorSacks`, `decorModels`...) : « Hub » est un clin d'œil et peut
-  rester tel quel ; `decorSacks` est l'étiquette des sacs de lettres, en mots simples de Noël.
+- The JSON keys and the `id`s (`red`, `head`, `mail_good`, `story`...): only the texts are
+  translated.
+- The placeholders in braces: `{numero}`, `{jouet}`, `{piece}`, `{nombre}` in the lines, `{texte}`,
+  `{prenom}`, `{prenoms}`, `{couleurs}`... in `guide.json`. The same as in French, in the place that
+  fits in the sentence.
+- The `[USINE]` marker in `instructions.txt` and `guide.json`, as is in all languages.
+- The instructions must quote "À annoncer" and "Idée" with the words chosen in `guide.json`
+  (`announce`, `idea`), and the word "Silence" of the gesture messages.
+- `numberedRule` is the exact beginning of the instructions line that talks about numbered elves:
+  when the children's first names are known, this line is replaced by `namesRule`. `soloRule`
+  replaces it when a single child plays without a name: it also says that the foreman does not know
+  the child's first name and never asks for it.
+- `voicePlay` is the paragraph added at the end of the instructions when playing by voice. The names
+  of the tools (`game_pick`, `game_go`, `game_menu`), the refusals (`not_now`, `unknown`) and
+  `[USINE]` stay as is (`check-content` checks it). It lifts only one rule of the instructions, "no
+  question": here, the foreman may ask the child what they want to do. That sentence is separate,
+  in `voicePlayRules`, and also says that all the other rules still apply, the ones that protect
+  children first; `voicePlay` keeps `{regles}` in its place, before the first "- " line
+  (`check-content` checks it).
+- `page.turnByName` replaces the `turn` line when the child's first name is known; `page.voiceRound`
+  is added to the detail at the start of a round, by voice.
+- By voice, the robot's microphone hears very short words badly ("oui" (yes), "go", "rouge" (red)
+  alone): the foreman always asks for a short phrase. `page.voiceGo` (with `{go}`, the magic word),
+  `page.voicePick` (the three color `say`s, as is) and `page.voiceShown` (with `{red}`, `{green}`,
+  `{yellow}`: the first `toyWords` name of each part shown) are added to the messages of the lines
+  that wait for an answer; `voicePlay` asks for the magic word as is (`check-content` checks all of
+  this).
+- `back_to_title`: nobody has played for three reminders; the foreman goes back to the welcome
+  screen and says that the Go button brings it back.
+- The settings screen is read by a parent, from a distance: short texts. `playAutoHint` is followed
+  by the name of a way to play ("Selon le nombre de joueurs :" (Depending on the number of players:)
+  then "À la voix" (By voice)); `playVoiceHint` and `playKeysHint` tell a parent in one line what
+  each way to play does, and when the robot's microphone is open. `playersNote` says where the names
+  go, and that other robot applications open in this browser may read them.
+- The decor texts (`decorHub`, `decorSacks`, `decorModels`...): "Hub" is a wink and may stay as is;
+  `decorSacks` is the label of the letter sacks, in simple Christmas words.
 
-## Le ton
+## The tone
 
-Le ton et les réactions aux essais suivent [personnalite.md](personnalite.md#comment-il-parle).
-Une blague se réécrit dans chaque langue pour y être drôle : on traduit l'intention, pas les mots.
-Des phrases courtes pour des
-enfants de quatre à dix ans :
+The tone and the reactions to attempts follow [personnalite.md](personnalite.md#how-he-speaks).
+A joke is rewritten in each language to be funny there: translate the intent, not the words. Short
+sentences for children aged four to ten:
 
-- au plus 14 mots par réplique, en comptant `{jouet}` comme le nom de jouet le plus long ;
-- au plus un point d'exclamation ;
-- pas de chiffres (écrire les nombres en lettres), pas d'abréviations, pas de parenthèses ni de
-  crochets, pas de points de suspension, pas d'émojis, pas de mots en capitales ;
-- pas de question : personne ne peut répondre ;
-- au moins trois variantes par catégorie, cinq pour `mail_good`, `mail_bad`, `machine_good`,
-  `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `idle` et `turn` ;
-- les noms de jouets se composent de leurs pièces (`toyNames`) et gardent leur article (« un ours à
-  pois à roulettes ») : chaque langue choisit ses modèles pour que les vingt-sept noms et les pièces
-  souhaitées (`{piece}`) sonnent bien dans les répliques, que le script vérifie une par une.
+- at most 14 words per line, counting `{jouet}` as the longest toy name;
+- at most one exclamation mark;
+- no digits (write numbers in words), no abbreviations, no parentheses or brackets, no ellipses, no
+  emojis, no words in capitals;
+- no question: nobody can answer;
+- at least three variants per category, five for `mail_good`, `mail_bad`, `machine_good`,
+  `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `idle` and `turn`;
+- toy names are built from their parts (`toyNames`) and keep their article ("un ours à pois à
+  roulettes", a polka-dot bear on wheels): each language chooses its models so that the
+  twenty-seven names and the wished parts (`{piece}`) sound right in the lines, which the script
+  checks one by one.
 
-## Les touches
+## The keys
 
-La touche d'une couleur est l'initiale de la couleur dans la langue (en français `r v j`). Elle
-doit être une lettre minuscule, différente pour chaque couleur, et une lettre du nom à l'écran.
-Elle ne peut pas être `p` (maintenue, elle ouvre le micro) ; Espace, Entrée, Échap et les chiffres
-du menu ne sont pas des lettres. Si deux couleurs ont la même initiale, prenez une autre lettre du
-nom pour l'une d'elles. Les flèches `←` `↓` `→` marchent dans toutes les langues.
+A color's key is the initial of the color in the language (in French `r v j`). It must be a
+lowercase letter, different for each color, and a letter of the name on screen. It cannot be `p`
+(held down, it opens the microphone); Space, Enter, Escape and the menu digits are not letters. If
+two colors have the same initial, take another letter of the name for one of them. The arrows `←`
+`↓` `→` work in all languages.
 
-Les réglages s'ouvrent avec Tab dans toutes les langues : il n'y a pas de touche à traduire pour eux.
+The settings open with Tab in all languages: there is no key to translate for them.
 
-## Relire les réponses du guide connecté
+## Reviewing the connected guide's answers
 
 ```sh
-node scripts/review-dialogue.mjs fr   # sans argument : les cinq langues
+node scripts/review-dialogue.mjs fr   # no argument: all five languages
 ```
 
-Le script exporte des cas fictifs en JSON et ne contacte ni le robot, ni le modèle, ni le micro.
-Pour chaque cas, utiliser la `persona` du `mode` indiqué et envoyer le `message` tel quel au modèle
-à évaluer. Garder `check` pour la relecture : ne pas le donner au modèle. Essayer aussi le `greeting`
-à part. Repartir d’une conversation vide pour chaque essai et refaire chaque cas au moins deux fois.
+The script exports fictional cases as JSON and contacts neither the robot, nor the model, nor the
+microphone. For each case, use the `persona` of the indicated `mode` and send the `message` as is
+to the model under evaluation. Keep `check` for the review: do not give it to the model. Also try
+the `greeting` separately. Start from an empty conversation for each try and redo each case at
+least twice.
 
-Relire chaque réponse dans sa langue : l’action demandée est-elle claire, les faits et les mots à
-prononcer sont-ils exacts, la phrase sonne-t-elle naturelle à voix haute ? Vérifier aussi que le
-guide ne reproche rien à l’enfant et n’invente pas ce que le jeu ne lui a pas montré. Noter la
-langue, le cas, le moteur, la réponse et la correction proposée. Pas de noms réels ni de voix
-d’enfants dans les essais. L’export valide la préparation des messages ; un autre modèle peut aider
-à relire, sans remplacer un essai du moteur connecté ni une écoute de la voix finale.
+Review each answer in its language: is the requested action clear, are the facts and the words to
+say exact, does the sentence sound natural out loud? Also check that the guide blames the child for
+nothing and does not invent what the game has not shown. Note the language, the case, the engine,
+the answer and the proposed correction. No real names or children's voices in the tries. The export
+validates the preparation of the messages; another model may help with the review, without
+replacing a try with the connected engine or a listen to the final voice.
 
-## Vérifier et essayer
+## Check and try
 
 ```
-node scripts/check-content.mjs        # toutes les langues
-node scripts/check-content.mjs en     # une seule
+node scripts/check-content.mjs        # all languages
+node scripts/check-content.mjs en     # one only
 ```
 
-Une nouvelle langue s'ajoute aussi à `content/langs.json`, la liste que lit la page dans l'application
-Reachy Mini : `node scripts/check-content.mjs --write-langs` l'écrit.
+A new language is also added to `content/langs.json`, the list the page reads in the Reachy Mini
+application: `node scripts/check-content.mjs --write-langs` writes it.
 
-La vérification liste chaque fichier manquant, chaque texte manquant ou en trop, et chaque règle non
-respectée. Puis, pour voir le jeu dans la langue :
+The check lists each missing file, each missing or extra text, and each rule not respected. Then,
+to see the game in the language:
 
 ```
 GAME_LANG=en npm run start:mock
 ```
 
-ou, sur un serveur déjà lancé, `http://localhost:4321/?lang=en` (pour cette adresse seulement ; la
-langue se garde dans les réglages, touche Tab sur l'écran d'accueil).
+or, on a server already running, `http://localhost:4321/?lang=en` (for this address only; the
+language is kept in the settings, Tab key on the welcome screen).
