@@ -20,6 +20,10 @@ export function mergeContent(data, pack) {
     scenes: data.scenes,
     toys: data.toys,
     lines: Object.fromEntries(Object.entries(data.lines).map(([category, line]) => [category, { ...line, variants: pack.lines?.[category] ?? [] }])),
+    offlineLines: Object.fromEntries(Object.keys(data.lines).map((category) => {
+      const entry = pack.offline?.[category] ?? pack.lines?.[category];
+      return [category, typeof entry === 'string' ? [entry] : Array.isArray(entry) ? entry : []];
+    })),
     settings: data.settings,
     emotions: data.emotions.moves,
     numbers: texts.numbers ?? [],
@@ -34,8 +38,9 @@ export function mergeContent(data, pack) {
   };
 }
 
-async function loadJson(path) {
+async function loadJson(path, { optional = false } = {}) {
   const res = await fetch(`${BASE}content/${path}.json`);
+  if (optional && res.status === 404) return null;
   if (!res.ok) throw new Error(`content/${path}.json: HTTP ${res.status}`);
   return res.json();
 }
@@ -44,8 +49,10 @@ async function loadJson(path) {
 export async function loadContent(lang) {
   const load = async (names, dir = "") =>
     Object.fromEntries(await Promise.all(names.map(async (name) => [name, await loadJson(`${dir}${name}`)])));
-  const [data, pack] = await Promise.all([load(DATA_JSON), load(PACK_JSON, `${lang}/`)]);
-  return mergeContent(data, pack);
+  const [data, pack, offline] = await Promise.all([
+    load(DATA_JSON), load(PACK_JSON, `${lang}/`), loadJson(`${lang}/offline`, { optional: true }),
+  ]);
+  return mergeContent(data, { ...pack, offline });
 }
 
 /**

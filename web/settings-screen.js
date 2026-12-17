@@ -6,6 +6,39 @@
 import { MAX_PLAYERS, MAX_NAME, normalizePlayers, resizePlayers } from './players.js';
 import { changedSettings, playMode } from './settings.js';
 
+// Use the language of the open settings screen until Apply reloads the page.
+const OFFLINE_TEXT = {
+  de: {
+    title: 'Offline-Stimme', checking: 'Wird geprüft…', missing: 'Nicht installiert',
+    downloading: 'Wird heruntergeladen…', ready: 'Verfügbar', error: 'Sprachpaket konnte nicht geprüft oder geladen werden',
+    download: 'Herunterladen', retry: 'Erneut versuchen', enable: 'Offline-Stimme verwenden (Tastaturspiel)',
+    names: 'Optionale Namen bleiben in diesem Browser, wo andere Roboter-Apps sie lesen können.',
+  },
+  en: {
+    title: 'Offline speech', checking: 'Checking…', missing: 'Not installed', downloading: 'Downloading…',
+    ready: 'Available', error: 'Could not check or download the voice pack', download: 'Download', retry: 'Retry',
+    enable: 'Use offline speech (keyboard play)', names: 'Optional names stay in this browser, where other robot apps can read them.',
+  },
+  es: {
+    title: 'Voz sin conexión', checking: 'Comprobando…', missing: 'No instalado',
+    downloading: 'Descargando…', ready: 'Disponible', error: 'No se pudo comprobar ni descargar el paquete de voz',
+    download: 'Descargar', retry: 'Reintentar', enable: 'Usar voz sin conexión (juego con teclado)',
+    names: 'Los nombres son opcionales y se guardan en este navegador, donde otras aplicaciones del robot pueden leerlos.',
+  },
+  fr: {
+    title: 'Voix hors ligne', checking: 'Vérification…', missing: 'Non installé',
+    downloading: 'Téléchargement…', ready: 'Disponible', error: 'Impossible de vérifier ou de télécharger le pack vocal',
+    download: 'Télécharger', retry: 'Réessayer', enable: 'Utiliser la voix hors ligne (jeu au clavier)',
+    names: 'Noms facultatifs. Ils restent dans ce navigateur, où les autres applications du robot peuvent les lire.',
+  },
+  pt: {
+    title: 'Voz offline', checking: 'A verificar…', missing: 'Não instalado',
+    downloading: 'A descarregar…', ready: 'Disponível', error: 'Não foi possível verificar ou descarregar o pacote de voz',
+    download: 'Descarregar', retry: 'Tentar novamente', enable: 'Usar voz offline (jogar com o teclado)',
+    names: 'Os nomes são opcionais e ficam neste navegador, onde outras aplicações do robô os podem ler.',
+  },
+};
+
 /** The key that opens the settings on the title screen: the same in every language, never a game key. */
 export const SETTINGS_KEY_NAME = 'Tab';
 
@@ -37,10 +70,11 @@ let uid = 0;
  * Opens the screen. `current`: the settings in use ({ lang, players, names, play, screen }).
  * `texts`: the pack's screen texts. `langs`: [{ code, name }]. `canListen`: the robot can hear a child
  * (else « À la voix » is greyed). `showScreen`: the guide voice is in use (else no screen row).
- * `screenSide`: the side in use when `current.screen` is null.
+ * `screenSide`: the side in use when `current.screen` is null. `offlineVoices`: optional app capability
+ * with `languages`, `version`, `status(lang)` and `download(lang)`.
  * Resolves with `{ settings }` (changed), `{ forget: true }` (forget names), or null (cancel or no change).
  */
-export function openSettings(current, { texts = {}, langs = [], canListen = false, showScreen = false, screenSide = 'left' } = {}) {
+export function openSettings(current, { texts = {}, langs = [], canListen = false, showScreen = false, screenSide = 'left', offlineVoices = null } = {}) {
   const id = `settings-${++uid}`;
   let players = Math.min(MAX_PLAYERS, Math.max(1, current.players || 1));
   let names = resizePlayers(current.names ?? [], players);
@@ -94,6 +128,24 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
 
   // 1. Language: each one named in its own language.
   const langChoices = choices('lang', langs.map((l) => ({ value: l.code, label: l.name })), current.lang, 'settings-choices--lang');
+  const selectedLang = () => chosen('lang') ?? current.lang;
+  const offlineTexts = OFFLINE_TEXT[current.lang] ?? OFFLINE_TEXT.en;
+  const offeredLanguages = offlineVoices?.languages ?? [];
+  const offersOffline = offeredLanguages.length > 0;
+  const offersSelected = () => offeredLanguages.includes(selectedLang());
+  const status = el('p', 'settings-note');
+  status.setAttribute('role', 'status');
+  const download = el('button', 'settings-btn settings-btn--offline', offlineTexts.download);
+  download.type = 'button';
+  const optIn = el('label', 'settings-switch');
+  const offlineBox = el('input');
+  offlineBox.type = 'checkbox';
+  optIn.append(offlineBox, el('span', 'settings-switch-track'), el('span', null, offlineTexts.enable));
+  const offlineRow = row(offlineTexts.title, status, download, optIn);
+  let optedInLang = current.offlineVoiceLang;
+  const offlineSelected = () => offersSelected() && optedInLang === selectedLang();
+  const packStates = new Map();
+  let closed = false;
 
   // 2. Players: how many, then the names, folded away.
   const count = el('output', 'settings-count');
@@ -115,7 +167,8 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
   const forget = el('button', 'settings-btn settings-btn--forget', texts.playersForget);
   forget.type = 'button';
   const namesBox = el('div', 'settings-names-box');
-  namesBox.append(list, el('p', 'settings-note', texts.playersNote), forget);
+  const namesNote = el('p', 'settings-note', texts.playersNote);
+  namesBox.append(list, namesNote, forget);
 
   // 3. Way of playing: automatic, by voice, by keys. By voice only when the robot can hear.
   const modeLabel = (mode) => (mode === 'voice' ? texts.playVoice : texts.playKeys);
@@ -130,7 +183,58 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
   let playTouched = false;
   playChoices.addEventListener('change', () => { playTouched = true; });
   const autoHint = playOptions[0].hintEl;
-  const playNote = canListen ? null : el('p', 'settings-note', texts.playNoVoice);
+  const playNote = el('p', 'settings-note', texts.playNoVoice);
+  const voiceChoice = playChoices.querySelector('input[value="voice"]');
+  function renderPlay() {
+    const listening = canListen && !offlineSelected();
+    voiceChoice.disabled = !listening;
+    playNote.hidden = listening;
+    autoHint.textContent = `${texts.playAutoHint ?? ''} ${modeLabel(playMode({ play: 'auto', players, canListen: listening }))}`.trim();
+    namesNote.textContent = (offlineSelected() ? offlineTexts.names : texts.playersNote) ?? '';
+  }
+  function renderOffline() {
+    const selected = offersSelected();
+    const state = packStates.get(selectedLang()) ?? 'checking';
+    offlineRow.hidden = !selected;
+    status.textContent = offlineTexts[state];
+    const focusOptIn = selected && state === 'ready' && document.activeElement === download;
+    download.hidden = state === 'ready';
+    download.setAttribute('aria-disabled', String(state === 'checking' || state === 'downloading'));
+    download.textContent = state === 'error' ? offlineTexts.retry : offlineTexts.download;
+    offlineBox.checked = offlineSelected();
+    offlineBox.disabled = !offlineBox.checked && state !== 'ready';
+    if (focusOptIn) offlineBox.focus();
+    renderPlay();
+  }
+  async function checkPack(install = false) {
+    const lang = selectedLang();
+    const state = packStates.get(lang);
+    if (!offersSelected() || state === 'checking' || state === 'downloading' || (install && state === 'ready')) return;
+    packStates.set(lang, install ? 'downloading' : 'checking');
+    renderOffline();
+    let result = 'error';
+    try {
+      const pack = await (install ? offlineVoices.download : offlineVoices.status)(lang);
+      if (pack?.supported === true) {
+        if (pack.ready === true && pack.version === offlineVoices.version) result = 'ready';
+        else if (pack.ready === false && !install) result = 'missing';
+      }
+    } catch { /* a failed check or install can be retried */ }
+    packStates.set(lang, result);
+    if (!closed && lang === selectedLang()) renderOffline();
+  }
+  if (offersOffline) {
+    langChoices.addEventListener('change', () => {
+      renderOffline();
+      void checkPack();
+    });
+    download.addEventListener('click', () => checkPack(true));
+    offlineBox.addEventListener('change', () => {
+      optedInLang = offlineBox.checked ? selectedLang() : null;
+      renderOffline();
+    });
+    renderOffline();
+  }
 
   // 4. Side of the screen, only with the guide voice (he turns his head towards it).
   const shownSide = current.screen ?? screenSide;
@@ -152,7 +256,8 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
     title,
     ...(langs.length > 1 ? [row(texts.language, langChoices)] : []),
     row(texts.players, top, namesBox),
-    row(texts.play, playChoices, ...(playNote ? [playNote] : [])),
+    ...(offersOffline ? [offlineRow] : []),
+    row(texts.play, playChoices, playNote),
     ...(screenChoices ? [row(texts.screenSide, screenChoices)] : []),
     actions,
   );
@@ -176,7 +281,7 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
       input.spellcheck = false;
       return input;
     }));
-    autoHint.textContent = `${texts.playAutoHint ?? ''} ${modeLabel(playMode({ play: 'auto', players, canListen }))}`.trim();
+    renderPlay();
   }
   const resize = (delta) => {
     names = resizePlayers(read(), players + delta);
@@ -195,6 +300,7 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
   return new Promise((resolve) => {
     const before = document.activeElement;
     const close = (result) => {
+      closed = true;
       panel.remove();
       before?.focus?.();
       resolve(result);
@@ -204,7 +310,8 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
       const typed = toggleBox.checked ? normalizePlayers(read()) ?? [] : [];
       const side = chosen('screen');
       const settings = changedSettings(current, {
-        lang: chosen('lang') ?? current.lang,
+        lang: selectedLang(),
+        offlineVoiceLang: optedInLang,
         players,
         names: typed,
         play: playTouched ? chosen('play') ?? current.play : current.play,
@@ -226,7 +333,7 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
       } else if (event.key === 'Tab') {
         // Tab stays inside the screen.
         const focusable = [...box.querySelectorAll('button, input')].filter(
-          (node) => !node.disabled && node.offsetParent !== null && (node.type !== 'radio' || node.checked || !box.querySelector(`input[name="${node.name}"]:checked`)),
+          (node) => !node.disabled && node.offsetParent !== null && (node.type !== 'radio' || node.checked || !box.querySelector(`input[name="${node.name}"]:checked:not(:disabled)`)),
         );
         const first = focusable[0];
         const last = focusable.at(-1);
@@ -240,6 +347,7 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
       }
     });
     document.body.append(panel);
-    (box.querySelector('input:checked') ?? ok).focus();
+    (box.querySelector('input:checked:not(:disabled)') ?? ok).focus();
+    if (offersOffline) void checkPack();
   });
 }

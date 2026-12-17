@@ -1,7 +1,7 @@
 {
   "title": [
     "Hello, I am the foreman. The best at the North Pole, by my count.",
-    "Here is my factory. Its windows shine like candy. So do I, a little.",
+    "Here is my factory. Everything shines, everything comes alive.",
     "The sleigh leaves at midnight sharp. I have been ready since noon.",
     "Tonight is the big night. Even Santa has set an alarm clock.",
     "Micro Duck is hunting for an elf hat. So far, he wears a sock.",
@@ -10,10 +10,10 @@
     "One little Go, and we step inside. I will give you the official tour."
   ],
   "welcome": [
-    "Hello, elves. Welcome to the tidiest toy factory at the North Pole.",
-    "Ah, brand new elves. Finally, someone with hands.",
+    "Hello, elves! Welcome to the tidiest toy factory at the North Pole.",
+    "Ah, brand new elves!",
     "Welcome, elves. Tonight I need every helping hand I can get.",
-    "Hello, everyone. I am the foreman. Yes, the famous one."
+    "Hello, everyone. I am the foreman. The most famous one at the North Pole."
   ],
   "menu": [
     "Pick the story, or an episode. I will handle the rest.",
@@ -22,7 +22,7 @@
     "Every episode carries on by itself to the end, guided by me."
   ],
   "idle": [
-    "The chimneys are getting impatient. Not me. Well, hardly ever.",
+    "The presents are getting impatient. Not me. Well, hardly ever.",
     "Micro Duck is counting snowflakes. He is up to three. He is starting over.",
     "I'm ready. So are my antennas.",
     "The toys are sitting nicely. So am I. It is very hard.",
@@ -44,13 +44,13 @@
     "Elf number {numero}, time to play."
   ],
   "bye": [
-    "Goodbye, elves. The factory will keep your smiles nice and warm.",
+    "Goodbye, elves. Come back whenever you like!",
     "Thank you, elves. You worked better than me. Do not tell anyone.",
     "See you soon. Micro Duck waves with his brand new hat.",
     "Good night, dear elves. I have paperwork to do."
   ],
   "arrival": [
-    "Here is my factory on Christmas Eve. Everything shines. I supervised.",
+    "Here is my factory on Christmas Eve. Everything shines. I watch over every gear!",
     "Christmas Eve. This is my factory. Well, mostly mine.",
     "And here comes my apprentice. He doesn't walk, he slides. It's his style.",
     "The factory glows. And here comes Micro Duck, sliding, as usual."
@@ -63,8 +63,8 @@
   "door_open": [
     "Oh, look at that light. Welcome inside.",
     "Open. It smells like hot chocolate and glitter.",
-    "Come in, it's nice and warm. I set the heating with my antennas.",
-    "A door right on time. Just like its foreman."
+    "Come in, it's nice and warm. I set the heating just for you!",
+    "A door that's never late. Just like me: always right on time!"
   ],
   "mail_intro": [
     "Follow the bag with the golden letter.",
@@ -72,12 +72,12 @@
     "Keep your eyes on the letter's bag."
   ],
   "mail_watch": [
-    "Plop. My antennas know where. They won't tell.",
+    "Plop. Hee hee, I know where. But I won't tell!",
     "Hop. From now on, nobody blinks.",
-    "Plop. Madame Stamp looks very innocent. Thunk."
+    "Plop. Madame Stamp shuffles the bags. Thunk."
   ],
   "mail_faster": [
-    "Madame Stamp speeds up. Her six arms are having fun.",
+    "Madame Stamp speeds up. Her six arms are whizzing around.",
     "Faster now. Six arms against your two eyes. I'm betting on your eyes.",
     "Oh, Madame Stamp is winding up. I am getting dizzy just watching.",
     "Another swap. With six arms, easy. With zero, I just admire."
@@ -96,7 +96,7 @@
     "Hooray!"
   ],
   "mail_bad": [
-    "No letter, just a surprise. The letter is in another bag.",
+    "Not in this bag. The letter is somewhere else.",
     "That bag was just showing off. The letter is somewhere else.",
     "That bag is giggling. Let's try another one.",
     "Look at that, off to lost and found. The letter is still hiding.",
@@ -125,12 +125,12 @@
     "Bolt's machine lost three gears. Let's put them back.",
     "Bolt sneezed. Three gears popped out of the machine.",
     "To make a toy, the machine must turn. Three gears are missing.",
-    "Three holes in the machine. Find the right gear for each one."
+    "Three slots in the machine. Find the right gear for each one."
   ],
   "machine_gear": [
-    "The shining hole needs its gear. The small, the medium or the big one.",
-    "Look at the shining hole. Pick the gear of the right size.",
-    "Find the gear that fits the shining hole."
+    "The shining slot needs its gear. The small, the medium or the big one.",
+    "Look at the shining slot. Pick the gear of the right size.",
+    "Find the gear that fits the shining slot."
   ],
   "machine_gear_big": [
     "Too big. That one is for the sleigh's wheel.",
@@ -182,7 +182,7 @@
     "Run, Micro Duck.",
     "Again, Micro Duck.",
     "Faster, champ.",
-    "Go, feather engine."
+    "Go, my little duck!"
   ],
   "wrap_which": [
     "Find the odd one.",
@@ -252,7 +252,7 @@
     "Micro Duck is inventing a new sport. I don't know which one yet.",
     "Whoa. Micro Duck's head is spinning. Mine too, just from watching.",
     "Two loops. Filed under wheel incidents.",
-    "The wheel tossed him like a pancake."
+    "The wheel carried him away. Come back!"
   ],
   "duck_wheel_mummy": [
     "A Christmas mummy. I can tell who it is by the quack.",

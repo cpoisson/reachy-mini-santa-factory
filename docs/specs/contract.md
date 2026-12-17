@@ -485,6 +485,7 @@ Language pack `content/<lang>/` (French first, the source of the others):
 |---|---|
 | `pack.json` | `name`, `macVoice`, `picks` (`{ red: { key, label, spoken, say, words } }`…, `say`: the phrase the guide asks for by voice, its place, two syllables at least; `words`: the other single words a child may say for it by voice: its seal, its place, other forms of its colour; never one word for two picks), `go` (words for voice, the first is the magic word asked for, three syllables at least), `toyWords` (`{ [partId]: [names] }`: names of the parts of `toys.json`, the first is the name the guide uses; never one name for two parts of a slot, nor a word of a pick), `gearWords` (`{ small, medium, big }`: what a child may say for each gear size, the first is the name the guide uses; never one word for two sizes, nor a word of a pick), `numbers`, `modes` (`story`, `mail`, `machine`, `wrap`, `sleigh`, `flight`: `label`, `hint`; `story` has no `hint`), `carols` (`{ [piece]: { label, words } }`: the name of each carol of the concert, on its card, in `choir_intro` and by voice; `words`, optional: its other names a child may say, such as the carol's name in the language (« Vive le vent » for Jingle Bells); never one name for two carols), `toyNames`, `screen` (every text on screen and on the decor; the tear-off calendars' labels are `calendarDays`, under the number of days left, `calendarTonight` on 24 December and `calendarChristmas` on the 25th) |
 | `lines.json` | `{ [category]: [variants] }`, at least 3 variants each, 5 for the frequent ones (`mail_good`, `mail_bad`, `machine_good`, `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `wrap_perfect`, `idle`, `turn`) |
+| `offline.json` (optional) | `{ [category]: [static variants] }` for categories with placeholders in `lines.json`. Three to six variants, no placeholders, same writing rules. |
 | `guide.json` | what the game tells the conversation model: situations per category, marker `[USINE]` (same in every language), gesture and head messages (the `docteur.json` of Potion Lab) |
 | `instructions.txt`, `greeting.txt` | the persona given to the conversation app |
 
@@ -506,6 +507,9 @@ with the head. `wish.<slot>` names one wished part alone (`{piece}`). `toyName(t
 Writing rules: see [personnalite.md](personnalite.md). `node scripts/check-content.mjs` checks every
 pack against `lines.json` and the placeholders (`{numero}`, `{jouet}`, `{piece}`, `{nombre}`,
 `{prenom}`, `{chant}`: the longest carol name of the pack), and every one of the 27 toy names.
+It also checks optional offline variants. Connected speech still uses the contextual lines and
+guide; offline captions and clips use `offline.json[category]` when present, else
+`lines.json[category]`. A single string has variant index zero.
 
 ## Route R: the robot layer
 
@@ -527,6 +531,20 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
   that name a pick in its language (`pickOf` in `web/voice-play.js`, from the pack's `words`).
 - Three ways to run, as before: `npm start` (conversation app on the robot), `npm run start:tts`
   (the computer's voice through the robot), `npm run start:mock` (no robot, the page plays the voices).
+
+**Offline speech.** The app advertises `offlineVoices: { schemaVersion: 2, version, languages }`
+in `game.config`. Settings can install and opt into a ready pack for the selected advertised
+language (French, English, German, Spanish or Portuguese). Offline play uses the keyboard and
+does not start a conversation or send names. For the title and gameplay, the page chooses one
+zero-based variant and shows its exact static text as the caption while calling
+`game.offline.play { lang, category, variant }`. Unavailable clips leave the caption only.
+`game.offline.status`, `game.offline.download` and `game.offline.stop` take `{ lang }`.
+
+The app downloads a schema-2 Opus manifest from a commit-pinned revision of
+`cpoisson/santa-factory-voices`. The chosen language's manifest entries bind text and ordinal
+to `voices/<lang>/<category>/<variant>.opus`. The manifest text must match this release's
+offline content. The app downloads only listed clips for that language, verifies bytes and
+SHA-256 before atomic activation, and verifies a listed clip again before playback.
 
 **Quiet tests.** The robot may be on a desk at night: tests never play a sound on it. Use
 `ROBOT=mock`, or the fake app of `test/fake-app.js`; to check a voice path end to end, inject the

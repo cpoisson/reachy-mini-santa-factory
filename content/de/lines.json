@@ -1,7 +1,7 @@
 {
   "title": [
     "Hallo, ich bin der Werkstattchef. Der beste am Nordpol, hab ich selbst gezählt.",
-    "Das ist meine Fabrik. Die Fenster glänzen wie Bonbons. Und ich auch.",
+    "Das ist meine Fabrik. Alles glänzt, alles ist in Bewegung.",
     "Der Schlitten startet um Mitternacht. Ich bin schon seit Mittag bereit.",
     "Heute ist der große Abend. Sogar der Weihnachtsmann hat sich einen Wecker gestellt.",
     "Micro Duck sucht eine Wichtelmütze. Bis jetzt trägt er eine Socke.",
@@ -10,10 +10,10 @@
     "Drückt auf Go, dann gehen wir rein. Ich mache die offizielle Führung."
   ],
   "welcome": [
-    "Hallo, ihr Wichtel. Willkommen in der ordentlichsten Fabrik am Nordpol.",
-    "Ah, neue Wichtel. Endlich jemand mit Händen.",
+    "Hallo, ihr Wichtel! Willkommen in der ordentlichsten Fabrik am Nordpol.",
+    "Ah, ganz neue Wichtel!",
     "Willkommen, ihr Wichtel. Heute Abend brauche ich jede helfende Hand.",
-    "Hallo zusammen. Ich bin der Werkstattchef. Ja, der berühmte."
+    "Hallo zusammen. Ich bin der Werkstattchef. Der berühmteste am Nordpol."
   ],
   "menu": [
     "Sucht euch die Geschichte oder eine Folge aus. Den Rest mache ich.",
@@ -22,7 +22,7 @@
     "Jede Folge läuft von allein bis zum Ende. Ich führe euch."
   ],
   "idle": [
-    "Die Schornsteine werden ungeduldig. Ich nie. Na ja, fast nie.",
+    "Die Geschenke werden ungeduldig. Ich nie. Na ja, fast nie.",
     "Micro Duck zählt Schneeflocken. Er ist bei drei. Er fängt von vorn an.",
     "Ich bin bereit. Meine Antennen auch.",
     "Die Spielzeuge warten ganz brav. Ich auch. Das ist anstrengend.",
@@ -44,13 +44,13 @@
     "Wichtel Nummer {numero} ist dran. Los geht's!"
   ],
   "bye": [
-    "Tschüss, ihr Wichtel. Kommt bald wieder in die Fabrik.",
+    "Tschüss, ihr Wichtel. Kommt wieder, wann ihr wollt!",
     "Danke, ihr Wichtel. Ihr habt besser gearbeitet als ich. Nicht weitersagen.",
     "Bis bald. Micro Duck winkt euch mit seiner brandneuen Mütze.",
     "Schöne Weihnachten, liebe Wichtel. Ich muss jetzt noch Papierkram erledigen."
   ],
   "arrival": [
-    "Das ist meine Fabrik an Heiligabend. Alles glänzt. Ich hatte die Aufsicht.",
+    "Das ist meine Fabrik an Heiligabend. Alles glänzt. Ich wache über jedes Zahnrad!",
     "Es ist Heiligabend, und das ist meine Fabrik. Na ja, fast meine.",
     "Und da kommt mein Lehrling. Er läuft nicht, er rutscht. Das ist sein Stil.",
     "Die Fabrik leuchtet. Und da kommt Micro Duck angerutscht, wie immer."
@@ -63,8 +63,8 @@
   "door_open": [
     "Oh, schaut mal, das Licht. Kommt rein.",
     "Die Tür ist auf. Es duftet nach heißer Schokolade.",
-    "Kommt rein, es ist schön warm. Die Heizung regeln meine Antennen.",
-    "Die Tür geht pünktlich auf. Ganz wie ihr Chef."
+    "Kommt rein, es ist schön warm. Ich habe die Heizung für euch aufgedreht!",
+    "Diese Tür ist nie zu spät. Wie ich: immer pünktlich!"
   ],
   "mail_intro": [
     "Folgt dem Sack mit dem goldenen Brief.",
@@ -72,12 +72,12 @@
     "Behaltet den Sack mit dem Brief im Auge."
   ],
   "mail_watch": [
-    "Plumps. Meine Antennen wissen, wo er ist. Sie verraten nichts.",
+    "Plumps. Hihi, ich weiß es. Aber ich verrate nichts!",
     "Hopp, drin. Ab jetzt nicht mehr blinzeln.",
-    "Plumps. Frau Stempel schaut ganz unschuldig."
+    "Plumps. Frau Stempel mischt die Säcke."
   ],
   "mail_faster": [
-    "Frau Stempel wird schneller. Ihre sechs Arme haben Spaß.",
+    "Frau Stempel wird schneller. Ihre sechs Arme wirbeln los.",
     "Jetzt schneller. Sechs Arme gegen eure Augen. Ich setze auf eure Augen.",
     "Oh, Frau Stempel holt Schwung. Mir wird schon vom Zuschauen schwindelig.",
     "Noch schneller. Mit sechs Armen ist das leicht. Ich habe null und schaue zu."
@@ -96,7 +96,7 @@
     "Gut aufgepasst!"
   ],
   "mail_bad": [
-    "Kein Brief, nur eine Überraschung. Der Brief steckt in einem anderen Sack.",
+    "Nicht in diesem Sack. Der Brief ist woanders.",
     "Der Sack wollte nur angeben. Der Brief ist woanders.",
     "Nanu, das gehört ins Fundbüro. Der Brief versteckt sich noch.",
     "Dieser Sack hatte etwas ganz anderes dabei. Probieren wir einen anderen.",
@@ -125,12 +125,12 @@
     "Bolzens Maschine hat drei Zahnräder verloren. Setzen wir sie wieder ein.",
     "Bolzen hat geniest. Drei Zahnräder sind aus der Maschine gesprungen.",
     "Ohne Zahnräder baut die Maschine kein Spielzeug. Drei fehlen.",
-    "Drei Löcher in der Maschine. Findet für jedes das richtige Zahnrad."
+    "Drei leere Plätze in der Maschine. Findet für jeden das richtige Zahnrad."
   ],
   "machine_gear": [
-    "Das leuchtende Loch braucht sein Zahnrad. Das kleine, das mittelgroße oder das große.",
-    "Schaut auf das leuchtende Loch. Wählt das Zahnrad in der richtigen Größe.",
-    "Findet das Zahnrad, das in das leuchtende Loch passt."
+    "Der leuchtende Platz braucht sein Zahnrad. Das kleine, das mittelgroße oder das große.",
+    "Schaut auf den leuchtenden Platz. Wählt das Zahnrad in der richtigen Größe.",
+    "Findet das Zahnrad, das auf den leuchtenden Platz passt."
   ],
   "machine_gear_big": [
     "Zu groß. Das nehmen wir für den Schlitten.",
@@ -182,7 +182,7 @@
     "Lauf, Micro Duck.",
     "Weiter, Micro Duck.",
     "Schneller, Champion.",
-    "Los, Entenmotor."
+    "Los, mein kleines Entchen!"
   ],
   "wrap_which": [
     "Sucht das Paket, das nicht passt.",
@@ -252,7 +252,7 @@
     "Micro Duck erfindet eine neue Sportart. Welche, weiß ich noch nicht.",
     "Huch. Micro Duck ist ganz schwindlig. Mir auch, nur vom Zuschauen.",
     "Zwei Loopings. Ich notiere: Zwischenfall Rad.",
-    "Das Rad hat ihn gewendet wie einen Pfannkuchen."
+    "Das Rad hat ihn mitgerissen. Komm zurück!"
   ],
   "duck_wheel_mummy": [
     "Eine Weihnachtsmumie. Ich erkenne sie an ihrem Quak.",

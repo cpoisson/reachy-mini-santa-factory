@@ -1,0 +1,35 @@
+{
+  "turn": [
+    "É a vez do próximo duende. Vamos lá!",
+    "Agora, o próximo duende.",
+    "Próximo duende, a fábrica conta contigo.",
+    "Lugar ao próximo duende.",
+    "Próximo duende, agora és tu.",
+    "Próximo duende, é hora de jogar."
+  ],
+  "machine_toy": [
+    "Tcharam, um brinquedo novinho. Era mesmo esse que eu tinha em mente.",
+    "E aqui está um brinquedo novo. O Parafuso chora de alegria.",
+    "Aqui está o novo modelo. Fica registado: modelo do ano.",
+    "Puf, um brinquedo novo. Ninguém se tinha lembrado.",
+    "Olhem, um modelo novo. O Parafuso desenha-o no caderno."
+  ],
+  "flight_done": [
+    "Já entregámos os presentes. O Pai Natal até chegou quase a horas.",
+    "Volta acabada. O contador de presentes está em dia. Assino o registo.",
+    "O Pai Natal acabou a volta. Obrigado, duendes.",
+    "Fim da volta. Cometa volta ao Polo Norte de cabeça erguida."
+  ],
+  "flight_stars": [
+    "Apanhámos estrelas. Se o céu as quiser de volta, que fale comigo.",
+    "Estrelas apanhadas pelo caminho. Que grinalda.",
+    "A grinalda do trenó brilha com todas as estrelas.",
+    "E as estrelas apanhadas em voo. O céu está com inveja."
+  ],
+  "choir_intro": [
+    "Senhoras e senhores, o coro dos patos. As minhas antenas marcam o compasso.",
+    "Silêncio na fábrica. Aqui está o coro dos patos.",
+    "O coro dos patos vai cantar. E eu dirijo, sem mãos.",
+    "Aqui está o coro dos patos. O Micro Duck ensaiou muito."
+  ]
+}

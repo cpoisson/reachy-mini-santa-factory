@@ -79,6 +79,7 @@ html, body { margin: 0; height: 100%; background: #1c2f66; overflow: hidden; }
   padding: calc(var(--u) * 1.5) 0;
   border-top: calc(var(--u) * 0.25) solid rgba(111, 90, 168, 0.7);
 }
+.settings-row[hidden] { display: none; }
 .settings-label { margin: calc(var(--u) * 1.4) 0 0; font-size: calc(var(--u) * 3.6); font-weight: 800; line-height: 1.1; }
 .settings-body { display: grid; gap: calc(var(--u) * 1.2); }
 .settings-choices { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4); }
@@ -171,7 +172,10 @@ html, body { margin: 0; height: 100%; background: #1c2f66; overflow: hidden; }
 }
 .settings-btn { padding: calc(var(--u) * 1.4) calc(var(--u) * 3); }
 .settings-btn--ok { background: linear-gradient(#ffe680, #ffc93c); border-color: #b98a12; box-shadow: 0 calc(var(--u) * 0.6) 0 #b98a12; }
-.settings-btn--forget { font-size: calc(var(--u) * 2.5); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); }
+.settings-btn--forget, .settings-btn--offline { font-size: calc(var(--u) * 2.5); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); }
+.settings-btn--offline { justify-self: start; }
+.settings-btn--offline[aria-disabled="true"], .settings-switch:has(input:disabled) { opacity: 0.4; cursor: not-allowed; }
+.settings-switch[hidden] { display: none; }
 
 /* ---- mouse: everything a key does can be clicked ---------------------------------- */
 .bottle, .flask-slot, .menu-card, .title-key { cursor: pointer; }

@@ -16,7 +16,7 @@ const memory = (initial = {}) => {
 };
 
 test("settings: one player, automatic way of playing, nothing chosen by default", () => {
-  assert.deepEqual(DEFAULT_SETTINGS, { version: SETTINGS_VERSION, lang: null, players: 1, names: [], play: "auto", screen: null });
+  assert.deepEqual(DEFAULT_SETTINGS, { version: SETTINGS_VERSION, lang: null, players: 1, names: [], play: "auto", screen: null, offlineVoiceLang: null });
 });
 
 test("settings: an empty store uses defaults without writing, then reads back saved settings", () => {
@@ -24,7 +24,7 @@ test("settings: an empty store uses defaults without writing, then reads back sa
   assert.deepEqual(loadSettings(store), { settings: { ...DEFAULT_SETTINGS } });
   assert.equal(store.getItem(SETTINGS_KEY), null);
   const saved = saveSettings({ lang: "de", players: 3, names: ["Lune", "", "Soleil"], play: "keys", screen: "right" }, store);
-  assert.deepEqual(saved, { version: 1, lang: "de", players: 3, names: ["Lune", "", "Soleil"], play: "keys", screen: "right" });
+  assert.deepEqual(saved, { version: 1, lang: "de", players: 3, names: ["Lune", "", "Soleil"], play: "keys", screen: "right", offlineVoiceLang: null });
   assert.deepEqual(JSON.parse(store.getItem(SETTINGS_KEY)), saved);
   assert.deepEqual(loadSettings(store), { settings: saved });
 });
@@ -37,7 +37,7 @@ test("settings: the keys of before are moved into one object, once", () => {
     "santa-factory:record": "6",
   });
   const { settings } = loadSettings(store);
-  assert.deepEqual(settings, { version: 1, lang: "en", players: 3, names: ["Lune", "", "Soleil"], play: "auto", screen: "right" });
+  assert.deepEqual(settings, { version: 1, lang: "en", players: 3, names: ["Lune", "", "Soleil"], play: "auto", screen: "right", offlineVoiceLang: null });
   for (const key of ["santa-factory:players", "santa-factory:lang", "santa-factory:screen"]) assert.equal(store.getItem(key), null, key);
   assert.equal(store.getItem("santa-factory:record"), "6", "the game's own keys stay");
   // An old list without any name: its number of players only.
@@ -51,7 +51,7 @@ test("settings: anything odd is cleaned; a browser that cannot store uses defaul
   assert.equal(normalizeSettings(null), null);
   assert.equal(normalizeSettings([1]), null);
   assert.deepEqual(normalizeSettings({ lang: "Klingon", players: 40, names: ["a"], play: "telepathy", screen: "up" }), {
-    version: 1, lang: null, players: 12, names: ["a", "", "", "", "", "", "", "", "", "", "", ""], play: "auto", screen: null,
+    version: 1, lang: null, players: 12, names: ["a", "", "", "", "", "", "", "", "", "", "", ""], play: "auto", screen: null, offlineVoiceLang: null,
   });
   assert.equal(normalizeSettings({ players: 0 }).players, 1);
   assert.deepEqual(normalizeSettings({ players: 2, names: ["", "  "] }).names, [], "empty names are no names");
@@ -74,9 +74,21 @@ test("settings: confirming unchanged effective values, including URL overrides, 
 
 test("settings: forgetting the players removes the names only", () => {
   const store = memory();
-  saveSettings({ lang: "es", players: 2, names: ["Lune", "Soleil"], play: "voice" }, store);
+  saveSettings({ lang: "es", players: 2, names: ["Lune", "Soleil"], play: "voice", offlineVoiceLang: "fr" }, store);
   forgetNames(store);
-  assert.deepEqual(loadSettings(store).settings, { version: 1, lang: "es", players: 2, names: [], play: "voice", screen: null });
+  assert.deepEqual(loadSettings(store).settings, { version: 1, lang: "es", players: 2, names: [], play: "voice", screen: null, offlineVoiceLang: "fr" });
+});
+
+test("settings: existing version 1 stays connected; a language-specific opt-in survives", () => {
+  const store = memory({ [SETTINGS_KEY]: JSON.stringify({ version: 1, lang: "en", play: "voice" }) });
+  const { settings } = loadSettings(store);
+  assert.deepEqual(settings, { ...DEFAULT_SETTINGS, lang: "en", play: "voice" });
+  for (const invalid of [true, "eng", "FR", {}]) assert.equal(normalizeSettings({ offlineVoiceLang: invalid }).offlineVoiceLang, null);
+  const saved = saveSettings({ ...settings, offlineVoiceLang: "en" }, store);
+  assert.equal(loadSettings(store).settings.offlineVoiceLang, "en");
+  const otherLanguage = sessionSettings(saved, "?lang=fr", ["fr", "en"]);
+  assert.notEqual(otherLanguage.lang, otherLanguage.offlineVoiceLang);
+  assert.equal(saved.lang, saved.offlineVoiceLang);
 });
 
 test("settings: ?lang, ?enfants and ?screen override them for this address only", () => {
