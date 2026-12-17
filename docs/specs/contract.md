@@ -533,6 +533,11 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
   `game.action` carries `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", id }`. `game_pick`
   takes a colour or a place (`left`, `middle`, `right`) and sends the pick id; the page also takes words
   that name a pick in its language (`pickOf` in `web/voice-play.js`, from the pack's `words`).
+- Inside the app, `start` sends `game.persona { instructions, greeting, restart: false, greet: false }`
+  (the page says the first line, the app does not greet), then `language.set`, which restarts the
+  conversation; `conversation.status` reports `backend_connected: false` from that request until
+  the new session is up. A line asked meanwhile waits for him (15 s at most), and is dropped by a
+  newer line or a stop. A language change reloads the page; the splash covers the screen at once.
 - Three ways to run: `npm start` (conversation app on the robot), `npm run start:recorded` (the
   recorded lines of `voices/` played by the robot), `npm run start:mock` (no robot, the page plays
   the recorded lines). Nothing is synthesised on the computer: a recorded line is
@@ -545,7 +550,11 @@ language (French, English, German, Spanish or Portuguese). Offline play uses the
 does not start a conversation or send names. For the title and gameplay, the page chooses one
 zero-based variant and shows its exact static text as the caption while calling
 `game.offline.play { lang, category, variant }`. Unavailable clips leave the caption only.
-`game.offline.status`, `game.offline.download` and `game.offline.stop` take `{ lang }`.
+`game.offline.use`, `game.offline.status`, `game.offline.download` and `game.offline.stop` take `{ lang }`.
+Offline speech owns the robot's speaker: once the page has chosen it, it sends `game.offline.use`
+(again after the app reconnects) and plays no clip before the answer. The app then stops its
+conversation and drops its audio (no greeting, reply or idle tool) until a connected page asks for
+a restart (`language.set`); every `game.offline.play` makes sure of it too.
 
 The app downloads a schema-2 Opus manifest from a commit-pinned revision of
 `cpoisson/santa-factory-voices`. The chosen language's manifest entries bind text and ordinal

@@ -37,7 +37,7 @@ export function createRobotRpc({
   now,
   timings = {},
 }) {
-  const t = { retryMs: 3000, appWithinMs: 30000, restartGraceMs: 1500, ...timings };
+  const t = { retryMs: 3000, appWithinMs: 30000, restartGraceMs: 1500, readyWaitMs: 15000, ...timings };
   let texts = {};
   let categories = null; // content/lines.json: which lines are announced, which get a gesture
   const voice = createGuideVoice({ rpc, texts: () => texts, categories: () => categories, motion: 'game', screenSide, log, now, timings });
@@ -45,6 +45,10 @@ export function createRobotRpc({
   let wanted = null; // what start() was last asked: { lang, players, texts, solo, voicePlay }
   let version = 0; // bumped by start(), so an older one gives up
   const waits = new Set(); // lines waited for without him (not ready yet); stop() ends them
+  // While start() reconnects the app (a language change restarts its session), a line waits for him
+  // instead of passing in silence, up to `readyWaitMs` after start (#196).
+  let readyBy = 0;
+  const readyWaits = new Set();
   // The app offers voice play (0.3.0 and later: game.config answers `voice`).
   const canPlayByVoice = Boolean(app.voice && typeof app.voice === 'object');
   let voiceOn = false; // this page turned voice play on: it, and only it, answers game.action
@@ -57,6 +61,9 @@ export function createRobotRpc({
     && typeof advertised.version === 'string' && advertised.version
     ? { languages: offlineLanguages, version: advertised.version, schemaVersion: 2 } : null;
   let offline = null; // selected at page startup, before any connected guide is started
+  // Offline speech owns the robot's speaker (#197): the app suspends its conversation (no greeting, reply or
+  // idle prompt) until a connected page starts it again. Clips wait for that; an app without it still plays them.
+  const takeSpeaker = (lang) => offlineCall('use', { lang }, 15000).catch(() => ({ ok: false }));
   let line = null;
   const playTimeoutMs = timings.offlinePlayMs ?? 1500;
   // Don't queue a clip on an opening connection: it might otherwise play after the caption was canceled.
@@ -96,7 +103,9 @@ export function createRobotRpc({
         return;
       }
       current.mayPlay = true;
-      offlineCall('play', { lang, category, variant }, playTimeoutMs).then((answer) => {
+      offline.speaker.then(() => (line === current
+        ? offlineCall('play', { lang, category, variant }, playTimeoutMs)
+        : { played: false, durationMs: 0 })).then((answer) => {
         if (line !== current) return;
         if (answer?.played === true && Number.isFinite(answer.durationMs) && answer.durationMs > 0 && answer.durationMs <= 30000) {
           caption({ played: true, durationMs: answer.durationMs });
@@ -117,6 +126,7 @@ export function createRobotRpc({
   const setReady = (on) => {
     if (voice.ready === on) return;
     voice.ready = on;
+    if (on) for (const done of readyWaits) done();
     for (const cb of statusListeners) cb(voice.robotState);
   };
 
@@ -136,10 +146,12 @@ export function createRobotRpc({
     const [instructions, greeting] = await Promise.all([readText(lang, 'instructions.txt'), readText(lang, 'greeting.txt')]);
     await voice.waitForApp(t.appWithinMs);
     const persona = personaInstructions({ instructions, texts: guide }, playerNames(players), { solo });
+    // greet: false: the page says the first line (the title's), the app's greeting would be cut by it (#196).
     await rpc.call('game.persona', {
       instructions: voicePlay ? withVoicePlay(persona, guide) : persona,
       greeting: greeting.trim(),
       restart: false,
+      greet: false,
     }, 10000);
     if (canPlayByVoice) {
       await rpc.call('game.voice', voiceParams(voicePlay), 10000);
@@ -158,6 +170,9 @@ export function createRobotRpc({
   rpc.on('rpc.open', () => {
     const back = opened;
     opened = true;
+    // Offline speech owns the speaker on every opening, including the first one after a closed start
+    // (the request made while disconnected failed): the conversation must not speak over the clips.
+    if (offline) offline.speaker = takeSpeaker(offline.lang);
     if (!back || !wanted) return;
     rpc.call('game.config', {}, 3000)
       .then((config) => {
@@ -194,6 +209,23 @@ export function createRobotRpc({
       .catch((err) => log.warn?.(`[voice] game.action_result failed: ${err.message}`));
   });
 
+  // true once he is ready or the time is up, false when a newer line or stop() ends the wait.
+  function untilReady(ms) {
+    return new Promise((resolve) => {
+      const done = (go) => {
+        clearTimeout(timer);
+        waits.delete(dropped);
+        readyWaits.delete(ready);
+        resolve(go);
+      };
+      const dropped = () => done(false);
+      const ready = () => done(true);
+      const timer = setTimeout(ready, ms);
+      waits.add(dropped);
+      readyWaits.add(ready);
+    });
+  }
+
   const robot = {
     async getConfig() {
       const lang = langs.includes(app.language) ? app.language : langs.includes('fr') ? 'fr' : langs[0];
@@ -205,7 +237,7 @@ export function createRobotRpc({
       offlineDownload: (lang) => offlineCall('download', { lang }, 120000),
       useOfflineSpeech(lang, { muted = false } = {}) {
         if (wanted || !offlineVoices.languages.includes(lang)) return false;
-        offline = { lang, muted };
+        offline = { lang, muted, speaker: takeSpeaker(lang) };
         return true;
       },
     } : {}),
@@ -247,6 +279,7 @@ export function createRobotRpc({
       texts = guide;
       categories = lines;
       setReady(false);
+      readyBy = Date.now() + t.readyWaitMs;
       for (;;) {
         try {
           await applyOnce(wanted);
@@ -293,11 +326,15 @@ export function createRobotRpc({
       return () => statusListeners.delete(cb);
     },
 
-    // Resolves at the end of his speech. Before he is ready, after the time the line would take.
-    // `meta` = { category, detail?, gesture? } or { category, variant } for a local clip.
+    // Resolves at the end of his speech. While start() connects him, the line first waits for him
+    // (a newer line or stop() drops it); after that, before he is ready, it lasts the time the line
+    // would take. `meta` = { category, detail?, gesture? } or { category, variant } for a local clip.
     async say(text, { category, detail, gesture, variant } = {}) {
       if (offline) return sayOffline(text, category, variant);
       for (const done of waits) done();
+      if (wanted && !voice.ready && Date.now() < readyBy && !(await untilReady(readyBy - Date.now()))) {
+        return { durationMs: 0, audioUrl: null, robot: voice.robotState, voice: 'guide' };
+      }
       const answer = await voice.say(text, { category, detail, gesture });
       if (answer.durationMs > 0) {
         await new Promise((resolve) => {
