@@ -57,6 +57,9 @@ export function createRobotRpc({
     && typeof advertised.version === 'string' && advertised.version
     ? { languages: offlineLanguages, version: advertised.version, schemaVersion: 2 } : null;
   let offline = null; // selected at page startup, before any connected guide is started
+  // Offline speech owns the robot's speaker (#197): the app suspends its conversation (no greeting, reply or
+  // idle prompt) until a connected page starts it again. Clips wait for that; an app without it still plays them.
+  const takeSpeaker = (lang) => offlineCall('use', { lang }, 15000).catch(() => ({ ok: false }));
   let line = null;
   const playTimeoutMs = timings.offlinePlayMs ?? 1500;
   // Don't queue a clip on an opening connection: it might otherwise play after the caption was canceled.
@@ -96,7 +99,9 @@ export function createRobotRpc({
         return;
       }
       current.mayPlay = true;
-      offlineCall('play', { lang, category, variant }, playTimeoutMs).then((answer) => {
+      offline.speaker.then(() => (line === current
+        ? offlineCall('play', { lang, category, variant }, playTimeoutMs)
+        : { played: false, durationMs: 0 })).then((answer) => {
         if (line !== current) return;
         if (answer?.played === true && Number.isFinite(answer.durationMs) && answer.durationMs > 0 && answer.durationMs <= 30000) {
           caption({ played: true, durationMs: answer.durationMs });
@@ -158,6 +163,8 @@ export function createRobotRpc({
   rpc.on('rpc.open', () => {
     const back = opened;
     opened = true;
+    // The app restarted under an offline page: its conversation must not speak over the clips.
+    if (back && offline) offline.speaker = takeSpeaker(offline.lang);
     if (!back || !wanted) return;
     rpc.call('game.config', {}, 3000)
       .then((config) => {
@@ -205,7 +212,7 @@ export function createRobotRpc({
       offlineDownload: (lang) => offlineCall('download', { lang }, 120000),
       useOfflineSpeech(lang, { muted = false } = {}) {
         if (wanted || !offlineVoices.languages.includes(lang)) return false;
-        offline = { lang, muted };
+        offline = { lang, muted, speaker: takeSpeaker(lang) };
         return true;
       },
     } : {}),

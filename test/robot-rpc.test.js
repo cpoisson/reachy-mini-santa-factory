@@ -487,7 +487,7 @@ test("offline routes an exact variant, does not use conversation, and can cancel
   assert.equal(robot.muteOnLeave(), true);
   assert.deepEqual(await saying, { played: false, durationMs: 0 });
   await pause(10);
-  assert.deepEqual(app.calls, [["game.offline.play", { lang: "en", category: "welcome", variant: 2 }], ["game.offline.stop", { lang: "en" }], ["game.stop", {}]]);
+  assert.deepEqual(app.calls, [["game.offline.use", { lang: "en" }], ["game.offline.play", { lang: "en", category: "welcome", variant: 2 }], ["game.offline.stop", { lang: "en" }], ["game.stop", {}]]);
 });
 
 for (const leave of [false, true]) {
@@ -515,6 +515,7 @@ for (const leave of [false, true]) {
       assert.equal(moving, false);
       assert.equal(playing, false);
       assert.deepEqual(app.calls, [
+        ["game.offline.use", { lang: "fr" }],
         ["game.emote", { move: "happy" }],
         ...(speech ? [["game.offline.play", { lang: "fr", category: "welcome", variant: 0 }], ["game.offline.stop", { lang: "fr" }]] : []),
         ["game.stop", {}],
@@ -531,7 +532,7 @@ test("offline speech with a valid duration waits for playback and does not send 
   const began = performance.now();
   assert.deepEqual(await robot.say("Hi", { category: "welcome", variant: 0 }), clip);
   assert.ok(performance.now() - began >= clip.durationMs - 5);
-  assert.deepEqual(app.calls, [["game.offline.play", { lang: "fr", category: "welcome", variant: 0 }]]);
+  assert.deepEqual(app.calls, [["game.offline.use", { lang: "fr" }], ["game.offline.play", { lang: "fr", category: "welcome", variant: 0 }]]);
 });
 
 test("offline cancels even with a play request in flight; missing, removed, or timed-out RPC stays silent", async () => {
@@ -540,9 +541,10 @@ test("offline cancels even with a play request in flight; missing, removed, or t
   await stalled.rpc.open();
   stalled.robot.useOfflineSpeech("fr");
   const pending = stalled.robot.say("A caption", { category: "welcome", variant: 0 });
+  await pause(10); // the play request is sent once the conversation is suspended
   await stalled.robot.stop();
   assert.deepEqual(await pending, { played: false, durationMs: 0 });
-  assert.deepEqual(stalled.app.methods(), ["game.offline.play", "game.offline.stop", "game.stop"]);
+  assert.deepEqual(stalled.app.methods(), ["game.offline.use", "game.offline.play", "game.offline.stop", "game.stop"]);
 
   const fallbacks = [
     setup({ config: OFFLINE_APP, handlers: { ...stopped, "game.offline.play": () => ({ played: false, durationMs: 0 }) } }),
@@ -552,6 +554,7 @@ test("offline cancels even with a play request in flight; missing, removed, or t
   await Promise.all(fallbacks.map(async ({ robot, rpc, app }, i) => {
     await rpc.open();
     robot.useOfflineSpeech("fr");
+    await pause(10); // game.offline.use answered
     app.calls.length = 0;
     assert.deepEqual(await robot.say("", { category: "door_ask", variant: 0 }), { played: false, durationMs: 0 });
     assert.deepEqual(app.methods(), i === 0 ? ["game.offline.play"] : ["game.offline.play", "game.offline.stop"]);
@@ -561,6 +564,38 @@ test("offline cancels even with a play request in flight; missing, removed, or t
   assert.deepEqual(stalled.app.methods(), ["game.offline.play", "game.offline.stop"], "no late playback on a disconnected socket");
 });
 
+test("offline speech suspends the conversation before the first clip, and again when the app comes back", async () => {
+  const order = [];
+  let suspended;
+  const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {
+    "game.offline.use": () => new Promise((resolve) => { suspended = () => { order.push("suspended"); resolve({ ok: true }); }; }),
+    "game.offline.play": () => (order.push("play"), { played: true, durationMs: 10 }),
+  } });
+  await rpc.open();
+  robot.useOfflineSpeech("fr");
+  const saying = robot.say("Bonjour", { category: "title", variant: 5 });
+  await pause(20);
+  assert.deepEqual(app.methods(), ["game.offline.use"], "no clip before the conversation is suspended");
+  suspended();
+  await saying;
+  assert.deepEqual(order, ["suspended", "play"]);
+  app.calls.length = 0;
+  for (const socket of app.sockets) socket.close(); // the app restarted: its conversation starts again
+  await pause(30);
+  assert.deepEqual(app.calls.filter(([m]) => m.startsWith("game.offline")), [["game.offline.use", { lang: "fr" }]]);
+});
+
+test("offline speech with an app that cannot suspend its conversation still plays the clip", async () => {
+  const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {
+    "game.offline.use": () => { throw Object.assign(new Error("Method not found"), { code: -32601 }); },
+    "game.offline.play": () => ({ played: true, durationMs: 10 }),
+  } });
+  await rpc.open();
+  robot.useOfflineSpeech("fr");
+  assert.deepEqual(await robot.say("Bonjour", { category: "title", variant: 0 }), { played: true, durationMs: 10 });
+  assert.deepEqual(app.methods(), ["game.offline.use", "game.offline.play"]);
+});
+
 test("offline respects mute; an older app ignores the persisted opt-in", async () => {
   const muted = setup({ config: OFFLINE_APP });
   await muted.rpc.open();
@@ -568,7 +603,7 @@ test("offline respects mute; an older app ignores the persisted opt-in", async (
   const saying = muted.robot.say("A caption", { category: "welcome", variant: 0 });
   await muted.robot.stop();
   await saying;
-  assert.deepEqual(muted.app.calls, [["game.stop", {}]]);
+  assert.deepEqual(muted.app.calls, [["game.offline.use", { lang: "fr" }], ["game.stop", {}]]);
 
   const old = setup({ config: { ...VOICE_APP, offlineVoices: { languages: ["fr"], version: "pilot-v4" } } });
   const persisted = { lang: "fr", offlineVoiceLang: "fr" };
