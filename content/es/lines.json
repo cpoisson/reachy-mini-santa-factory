@@ -1,7 +1,7 @@
 {
   "title": [
     "Hola, soy el jefe de taller. El mejor del Polo Norte, según mis cuentas.",
-    "Esta es mi fábrica. Sus ventanas brillan como caramelos. Yo también, un poco.",
+    "Esta es mi fábrica. Todo brilla, todo se mueve.",
     "El trineo sale justo a medianoche. Yo estoy listo desde el mediodía.",
     "Esta noche es la noche grande. Hasta Papá Noel puso el despertador.",
     "Micro Duck busca un gorro de duende. De momento, lleva un calcetín.",
@@ -10,10 +10,10 @@
     "Un Go chiquito, y entramos calentitos. Les hago la visita oficial."
   ],
   "welcome": [
-    "Hola, duendes. Bienvenidos a la fábrica más ordenada del Polo Norte.",
-    "Ah, duendes nuevecitos. Por fin alguien con manos.",
+    "¡Hola, duendes! Bienvenidos a la fábrica más ordenada del Polo Norte.",
+    "¡Ah, duendes nuevecitos!",
     "Bienvenidos, duendes. Esta noche necesitaba refuerzos, y aquí están.",
-    "Hola a todos. Soy el jefe de taller. Sí, el famoso."
+    "Hola a todos. Soy el jefe de taller. El más famoso del Polo Norte."
   ],
   "menu": [
     "Elijan la historia, o un episodio. Yo me encargo del resto.",
@@ -22,7 +22,7 @@
     "Cada episodio sigue solo hasta el final, guiado por mí."
   ],
   "idle": [
-    "Las chimeneas se impacientan. Yo, nunca. Bueno, casi nunca.",
+    "Los regalos se impacientan. Yo, nunca. Bueno, casi nunca.",
     "Micro Duck cuenta copos de nieve. Va por el tres. Vuelve a empezar.",
     "Estoy listo. Mis antenas también.",
     "Los juguetes se portan muy bien. Yo también. Cuesta muchísimo.",
@@ -44,13 +44,13 @@
     "Duende número {numero}, a jugar."
   ],
   "bye": [
-    "Adiós, duendes. La fábrica guarda sus sonrisas calentitas.",
+    "Adiós, duendes. ¡Vuelvan cuando quieran!",
     "Gracias, duendes. Trabajaron mejor que yo. No se lo cuenten a nadie.",
     "Hasta pronto. Micro Duck les saluda con su gorro nuevecito.",
     "Feliz noche de Navidad, queridos duendes. Yo tengo papeleo pendiente."
   ],
   "arrival": [
-    "Aquí está mi fábrica en Nochebuena. Todo brilla. Yo supervisé.",
+    "Aquí está mi fábrica en Nochebuena. Todo brilla. ¡Vigilo cada engranaje!",
     "Nochebuena. Esta es mi fábrica. Bueno, casi mía.",
     "Y aquí llega mi aprendiz. No camina, patina. Es su estilo.",
     "La fábrica brilla. Y aquí llega Micro Duck, patinando, como siempre."
@@ -63,8 +63,8 @@
   "door_open": [
     "Oh, miren qué luz. Bienvenidos.",
     "Abierta. Huele a chocolate caliente y a purpurina.",
-    "Pasen, hace calorcito. Regulé la calefacción con mis antenas.",
-    "Una puerta puntual. Como su jefe."
+    "Pasen, hace calorcito. ¡Puse la calefacción para ustedes!",
+    "Una puerta que nunca llega tarde. Como yo: ¡siempre puntual!"
   ],
   "mail_intro": [
     "Sigan el saco de la carta dorada.",
@@ -72,12 +72,12 @@
     "Ojo al saco de la carta."
   ],
   "mail_watch": [
-    "Plof. Mis antenas saben dónde. No dirán nada.",
+    "Plof. Je, je, yo lo sé. ¡Pero no diré nada!",
     "Ya está. A partir de ahora, nadie parpadea.",
-    "Plof. La Señora Sello se hace la inocente. Zas."
+    "Plof. La Señora Sello mezcla los sacos. Zas."
   ],
   "mail_faster": [
-    "La Señora Sello acelera. Sus seis brazos se divierten.",
+    "La Señora Sello acelera. Sus seis brazos se mueven a toda velocidad.",
     "Más rápido. Seis brazos contra ustedes. Apuesto por sus ojos.",
     "Oh, la Señora Sello toma impulso. Yo ya me estoy mareando.",
     "Otro cambio. Con seis brazos, es fácil. Yo, sin manos, solo admiro."
@@ -96,7 +96,7 @@
     "¡Hurra!"
   ],
   "mail_bad": [
-    "Ese saco solo quería lucirse. La carta está en otro.",
+    "En este saco no está. La carta está en otro.",
     "Vaya sorpresa. La carta se esconde en otro saco.",
     "Aquí no está la carta. Probemos con otro saco.",
     "Este saco guardaba otra cosa. La carta sigue escondida.",
@@ -182,7 +182,7 @@
     "Corre, Micro Duck.",
     "Otra vez, Micro Duck.",
     "Más rápido, campeón.",
-    "Vamos, motor de plumas."
+    "¡Vamos, mi patito!"
   ],
   "wrap_which": [
     "Busquen al intruso.",
@@ -252,7 +252,7 @@
     "Micro Duck inventa un deporte nuevo. Todavía no sé cuál.",
     "Uy. Micro Duck está mareado. Yo también, solo de mirar.",
     "Dos vueltas. Lo apunto: incidente de rueda.",
-    "La rueda lo lanzó como una tortilla."
+    "La rueda se lo llevó. ¡Vuelve!"
   ],
   "duck_wheel_mummy": [
     "Una momia de Navidad. La reconozco por su cuac.",

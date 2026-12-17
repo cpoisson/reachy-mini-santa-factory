@@ -1,7 +1,7 @@
 {
   "title": [
     "Bonjour, je suis le chef d'atelier. Le meilleur du pôle Nord, d'après moi.",
-    "Voici ma fabrique. Ses fenêtres brillent comme des bonbons. Moi aussi, un peu.",
+    "Voici ma fabrique. Tout brille, tout s'anime.",
     "Le traîneau part à minuit pile. Moi, je suis prêt depuis midi.",
     "Ce soir, c'est le grand soir. Même le Père Noël a mis un réveil.",
     "Micro Duck révise son métier de lutin. Il en est à la page un.",
@@ -10,10 +10,10 @@
     "Un petit Go, et on entre au chaud. Je vous fais la visite officielle."
   ],
   "welcome": [
-    "Bonjour, les lutins. Bienvenue dans la fabrique la mieux rangée du pôle Nord.",
-    "Ah, des lutins tout neufs. Enfin quelqu'un avec des mains.",
+    "Bonjour, les lutins ! Bienvenue dans la fabrique la mieux rangée du pôle Nord.",
+    "Ah, des lutins tout neufs !",
     "Bienvenue, les lutins. Vous tombez bien, j'attendais du renfort.",
-    "Bonjour à tous. Je suis le chef d'atelier. Oui, le célèbre."
+    "Bonjour à tous. Je suis le chef d'atelier. Le plus célèbre du pôle Nord."
   ],
   "menu": [
     "Choisissez l'histoire ou commencez dans un atelier.",
@@ -22,7 +22,7 @@
     "Quel que soit l'atelier, on continue ensemble jusqu'à la fin."
   ],
   "idle": [
-    "Les cheminées s'impatientent. Moi, jamais. Enfin, presque jamais.",
+    "Les cadeaux sont impatients. Moi, jamais. Enfin, presque jamais.",
     "Micro Duck compte les flocons. Il en est à trois. Il recommence.",
     "Je suis prêt. Mes antennes aussi.",
     "Je reste bien sage, comme les jouets. Ça me demande un gros effort.",
@@ -44,13 +44,13 @@
     "Place au lutin numéro {numero}."
   ],
   "bye": [
-    "Au revoir, les lutins. La fabrique garde vos sourires bien au chaud.",
+    "Au revoir, les lutins. Repassez quand vous voulez !",
     "Merci, les lutins. Vous avez été formidables. Et je m'y connais.",
     "À bientôt. Micro Duck vous fait coucou avec son bonnet tout neuf.",
     "Bonne nuit, les lutins. Moi, j'ai encore un rapport à écrire."
   ],
   "arrival": [
-    "Voici ma fabrique, le soir de Noël. Tout brille. J'ai tout supervisé.",
+    "Voici ma fabrique, le soir de Noël. Tout brille. Je veille sur chaque rouage !",
     "Voici ma fabrique. Enfin, celle du Père Noël. Mais surtout la mienne.",
     "Et voici mon apprenti. Il ne marche pas, il glisse. C'est son style.",
     "Et voilà Micro Duck. Il connaît le chemin. Même en glissant."
@@ -63,8 +63,8 @@
   "door_open": [
     "Oh, toute cette lumière. Bienvenue chez nous.",
     "Ça sent le chocolat chaud. On a dû m'en garder.",
-    "Entrez, il fait tout chaud. J'ai réglé le chauffage avec mes antennes.",
-    "Voilà une porte qui n'ouvre jamais en retard. Comme son chef."
+    "Entrez, il fait tout chaud. J'ai réglé le chauffage pour vous !",
+    "Voilà une porte qui n'ouvre jamais en retard. Comme moi : toujours pile à l'heure !"
   ],
   "mail_intro": [
     "Suivez le sac où tombe la lettre dorée.",
@@ -72,12 +72,12 @@
     "Gardez l'œil sur le sac de la lettre dorée."
   ],
   "mail_watch": [
-    "Plouf. Mes antennes savent où. Elles ne diront rien.",
+    "Plouf. Hé hé, moi je sais. Mais je ne dirai rien !",
     "Hop. À partir de maintenant, on ne cligne plus des yeux.",
-    "Plouf. Madame Stamp fait l'innocente. Tchac."
+    "Plouf. Madame Stamp mélange les sacs. Tchac."
   ],
   "mail_faster": [
-    "Madame Stamp accélère. Ses six bras s'amusent.",
+    "Madame Stamp accélère. Ses six bras s'agitent à toute vitesse.",
     "Plus vite. Six bras contre vos deux yeux. Je parie sur vos yeux.",
     "Oh, les sacs filent. Rien qu'à les voir, j'ai le tournis.",
     "Encore un échange. Avec six bras, facile. Avec zéro, j'admire."
@@ -96,7 +96,7 @@
     "Hourra !"
   ],
   "mail_bad": [
-    "Ce sac fait son intéressant. La lettre est ailleurs.",
+    "Pas dans ce sac. La lettre est ailleurs.",
     "Surprise, mais pas de lettre. Elle se cache dans un autre sac.",
     "Ce sac avait autre chose à montrer. La lettre est ailleurs.",
     "Pas de lettre ici. Ce sac voulait juste qu'on l'ouvre.",
@@ -125,12 +125,12 @@
     "La machine de Boulon a perdu trois engrenages. Remettons-les en place.",
     "Boulon a éternué. Trois engrenages ont sauté de la machine.",
     "La machine ne tourne plus. Ses trois engrenages sont par terre.",
-    "Trois engrenages ont sauté. À chaque trou sa taille."
+    "Trois engrenages ont sauté. À chaque emplacement sa taille."
   ],
   "machine_gear": [
-    "Pour le trou qui brille, choisissez le petit, le moyen ou le grand engrenage.",
-    "Regardez le trou qui brille. Choisissez l'engrenage qui rentre dedans.",
-    "Trouvez l'engrenage à la taille du trou qui brille."
+    "Pour l'emplacement qui brille, choisissez le petit, le moyen ou le grand engrenage.",
+    "Regardez l'emplacement qui brille. Choisissez l'engrenage qui va dedans.",
+    "Trouvez l'engrenage à la taille de l'emplacement qui brille."
   ],
   "machine_gear_big": [
     "Trop grand. Celui-là, c'est pour la roue du traîneau.",
@@ -182,7 +182,7 @@
     "Cours, Micro Duck.",
     "Encore un peu de papier, Micro Duck.",
     "Plus vite, champion.",
-    "Allez, moteur à plumes."
+    "Allez, mon petit canard !"
   ],
   "wrap_which": [
     "Trouvez le paquet bizarre.",
@@ -252,7 +252,7 @@
     "Micro Duck invente un nouveau sport. Je ne sais pas encore lequel.",
     "Oh là. Micro Duck a la tête qui tourne. Moi aussi, rien qu'à regarder.",
     "Deux tours en l'air. Je note : incident de la roue.",
-    "La roue l'a fait sauter comme une crêpe."
+    "Il s'est laissé entraîner par la roue. Reviens !"
   ],
   "duck_wheel_mummy": [
     "Voilà une momie de Noël. Je la reconnais à son coin.",
