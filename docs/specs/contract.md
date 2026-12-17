@@ -25,7 +25,7 @@ Duck, a small clumsy duck robot, is his apprentice on screen. The factory is a c
 factory-house: snowy roofs, glowing windows, a big arched door with a wreath, smoking chimneys and
 string lights. The toys that come out of it are its "models".
 
-Tone and reactions to unsuccessful attempts: [personnalite.md](personnalite.md#comment-il-parle).
+Tone and reactions to unsuccessful attempts: [personnalite.md](personnalite.md#how-he-speaks).
 Warm colours, smiling faces, every scene ends with a small party.
 
 ### Scenes
