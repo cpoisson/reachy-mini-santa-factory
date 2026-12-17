@@ -1,7 +1,7 @@
 {
   "title": [
     "Olá, sou o chefe da oficina. O melhor do Polo Norte, pelas minhas contas.",
-    "Esta é a minha fábrica. As janelas brilham como rebuçados. Eu também, um pouco.",
+    "Esta é a minha fábrica. Tudo brilha, tudo ganha vida.",
     "O trenó parte à meia-noite em ponto. Eu estou pronto desde o meio-dia.",
     "Hoje é a grande noite. Até o Pai Natal pôs o despertador.",
     "O Micro Duck procura um gorro de duende. Para já, usa uma meia.",
@@ -10,10 +10,10 @@
     "Um toque no Go, e entramos. Eu faço a visita oficial."
   ],
   "welcome": [
-    "Olá, duendes. Bem-vindos à fábrica mais arrumada do Polo Norte.",
-    "Ah, duendes novinhos em folha. Finalmente, alguém com mãos.",
+    "Olá, duendes! Bem-vindos à fábrica mais arrumada do Polo Norte.",
+    "Ah, duendes novinhos em folha!",
     "Bem-vindos, duendes. Esta noite precisava de reforços, e aqui estão eles.",
-    "Olá a todos. Sou o chefe da oficina. Sim, o famoso."
+    "Olá a todos. Sou o chefe da oficina. O mais famoso do Polo Norte."
   ],
   "menu": [
     "Escolham a história, ou um episódio. Eu trato do resto.",
@@ -22,7 +22,7 @@
     "Cada episódio segue sozinho até ao fim, guiado por mim."
   ],
   "idle": [
-    "As chaminés estão impacientes. Eu, nunca. Bem, quase nunca.",
+    "Os presentes estão impacientes. Eu, nunca. Bem, quase nunca.",
     "O Micro Duck conta flocos de neve. Já vai em três. Recomeça.",
     "Estou pronto. As minhas antenas também.",
     "Os brinquedos estão muito quietinhos. Eu também. É dificílimo.",
@@ -44,13 +44,13 @@
     "Duende número {numero}, é hora de jogar."
   ],
   "bye": [
-    "Adeus, duendes. A fábrica guarda os vossos sorrisos bem quentinhos.",
+    "Adeus, duendes. Voltem quando quiserem!",
     "Obrigado, duendes. Trabalharam melhor do que eu. Não contem a ninguém.",
     "Até breve. O Micro Duck faz-vos adeus com o gorro novinho.",
     "Boa noite de Natal, queridos duendes. Eu ainda tenho papelada para tratar."
   ],
   "arrival": [
-    "Eis a minha fábrica na noite de Natal. Tudo brilha. Eu supervisionei.",
+    "Eis a minha fábrica na noite de Natal. Tudo brilha. Eu vigio cada engrenagem!",
     "Noite de Natal. Esta é a minha fábrica. Bem, quase minha.",
     "E aqui vem o meu aprendiz. Ele não anda, escorrega. É o estilo dele.",
     "A fábrica brilha. Lá vem o Micro Duck a escorregar, como sempre."
@@ -63,8 +63,8 @@
   "door_open": [
     "Oh, vejam esta luz. Bem-vindos.",
     "Aberta. Cheira a chocolate quente e a purpurina.",
-    "Entrem, está quentinho. Regulei o aquecimento com as minhas antenas.",
-    "Uma porta a horas. Como o seu chefe."
+    "Entrem, está quentinho. Liguei o aquecimento para vocês!",
+    "Uma porta que nunca se atrasa. Como eu: sempre a horas!"
   ],
   "mail_intro": [
     "Sigam o saco da carta dourada.",
@@ -72,12 +72,12 @@
     "Olhos no saco da carta."
   ],
   "mail_watch": [
-    "Plof. As minhas antenas sabem onde. Não vão contar.",
+    "Plof. Eh eh, eu sei. Mas não vou contar!",
     "Pronto. A partir de agora, ninguém pisca.",
-    "Plof. A Dona Carimbo faz-se de inocente. Zás."
+    "Plof. A Dona Carimbo baralha os sacos. Zás."
   ],
   "mail_faster": [
-    "A Dona Carimbo acelera. Os seis braços divertem-se.",
+    "A Dona Carimbo acelera. Os seis braços agitam-se a toda a velocidade.",
     "Mais depressa. Seis braços contra os vossos dois olhos. Aposto nos olhos.",
     "Oh, a Dona Carimbo ganha balanço. Eu já estou tonto.",
     "Mais uma troca. Com seis braços, é fácil. Eu, sem mãos, só admiro."
@@ -96,7 +96,7 @@
     "Hurra!"
   ],
   "mail_bad": [
-    "Aquele saco só queria dar nas vistas. A carta está noutro.",
+    "Não está neste saco. A carta está noutro.",
     "Que surpresa. A carta está escondida noutro saco.",
     "Aqui não está a carta. Vamos tentar outro saco.",
     "Este saco guardava outra coisa. A carta continua escondida.",
@@ -125,12 +125,12 @@
     "A máquina do Parafuso perdeu três engrenagens. Vamos pô-las no lugar.",
     "O Parafuso espirrou. Três engrenagens saltaram da máquina.",
     "Para fazer um brinquedo, a máquina tem de rodar. Faltam três engrenagens.",
-    "Três buracos na máquina. Encontrem a engrenagem certa para cada um."
+    "Três encaixes na máquina. Encontrem a engrenagem certa para cada um."
   ],
   "machine_gear": [
-    "O buraco que brilha espera. A pequena, a média ou a grande.",
-    "Olhem para o buraco que brilha. Escolham a engrenagem do tamanho certo.",
-    "Encontrem a engrenagem que cabe no buraco que brilha."
+    "O encaixe que brilha espera. A pequena, a média ou a grande.",
+    "Olhem para o encaixe que brilha. Escolham a engrenagem do tamanho certo.",
+    "Encontrem a engrenagem que cabe no encaixe que brilha."
   ],
   "machine_gear_big": [
     "Grande demais. Essa é para a roda do trenó.",
@@ -182,7 +182,7 @@
     "Corre, Micro Duck.",
     "Outra vez, Micro Duck.",
     "Mais depressa, campeão.",
-    "Vá lá, motor de penas."
+    "Vá lá, meu patinho!"
   ],
   "wrap_which": [
     "Encontrem o intruso.",
@@ -252,7 +252,7 @@
     "O Micro Duck inventa um desporto novo. Ainda não sei qual.",
     "Ui. O Micro Duck está tonto. Eu também, só de olhar.",
     "Duas voltas. Registo: incidente da roda.",
-    "A roda atirou-o como uma panqueca."
+    "A roda levou-o. Volta cá!"
   ],
   "duck_wheel_mummy": [
     "Uma múmia de Natal. Reconheço-a pelo quá.",

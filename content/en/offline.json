@@ -1,0 +1,35 @@
+{
+  "turn": [
+    "Next elf. Your turn to play!",
+    "Over to the next elf.",
+    "Next elf, the factory is counting on you.",
+    "Make way for the next elf.",
+    "Next elf, your turn.",
+    "Now it's the next elf's turn."
+  ],
+  "machine_toy": [
+    "Ta-da, a brand new toy. I was just about to suggest that one.",
+    "And here is a brand new toy. Bolt is crying happy tears.",
+    "Here's the new model. Filed as: model of the year.",
+    "Poof, a new toy. Nobody ever thought of that.",
+    "Look at this new model. Bolt is drawing it in his notebook."
+  ],
+  "flight_done": [
+    "Round done, the presents are delivered. Santa is almost on time.",
+    "Round done. The present counter is up to date. I'm signing the logbook.",
+    "Santa has finished his round. Thank you, elves.",
+    "End of the round. Comet flies home to the North Pole, very proud."
+  ],
+  "flight_stars": [
+    "We caught some stars. The sky will want them back.",
+    "Stars caught on the way. What a garland.",
+    "The sleigh's garland shines with all its stars.",
+    "And the stars caught in flight. The sky is jealous."
+  ],
+  "choir_intro": [
+    "Ladies and gentlemen, the duck choir. My antennas keep the beat.",
+    "Quiet in the factory. Here comes the duck choir.",
+    "The duck choir is about to sing. Micro Duck knows nearly every note.",
+    "Here is the duck choir. They practised all week."
+  ]
+}
