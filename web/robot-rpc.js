@@ -170,8 +170,9 @@ export function createRobotRpc({
   rpc.on('rpc.open', () => {
     const back = opened;
     opened = true;
-    // The app restarted under an offline page: its conversation must not speak over the clips.
-    if (back && offline) offline.speaker = takeSpeaker(offline.lang);
+    // Offline speech owns the speaker on every opening, including the first one after a closed start
+    // (the request made while disconnected failed): the conversation must not speak over the clips.
+    if (offline) offline.speaker = takeSpeaker(offline.lang);
     if (!back || !wanted) return;
     rpc.call('game.config', {}, 3000)
       .then((config) => {

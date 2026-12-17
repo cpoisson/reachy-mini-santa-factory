@@ -518,6 +518,15 @@ test("offline settings use local status and download is explicit and retryable",
   assert.ok(app.methods().includes("game.persona"), "installing the pack does not opt in");
 });
 
+test("offline selected before the first opening asks for the speaker once the connection opens", async () => {
+  const { app, robot, rpc } = setup({ config: OFFLINE_APP });
+  assert.equal(robot.useOfflineSpeech("fr"), true); // closed start: the request fails while disconnected
+  assert.deepEqual(app.calls, []);
+  await rpc.open();
+  await pause(20);
+  assert.deepEqual(app.calls, [["game.offline.use", { lang: "fr" }]]);
+});
+
 test("offline routes an exact variant, does not use conversation, and can cancel on pagehide", async () => {
   const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {
     "game.offline.play": () => ({ played: true, durationMs: 3000 }),
