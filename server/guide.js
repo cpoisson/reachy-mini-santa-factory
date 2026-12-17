@@ -10,7 +10,7 @@ export {
 } from "../web/guide-core.js";
 
 /**
- * Same interface as the TTS bridge (bridge.js), plus `mic` and `setPersona`.
+ * Same interface as the recorded-voice bridge (bridge.js), plus `mic` and `setPersona`.
  * `persona`: { name, instructions, tools, voice, greeting, language, texts }: `language` is the
  * two-letter code of the language pack, `texts` its guide.json (what the game tells him), `categories` content/lines.json.
  */

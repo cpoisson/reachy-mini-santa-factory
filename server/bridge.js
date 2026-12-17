@@ -12,7 +12,11 @@
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export function createBridge({ robot, tts, mode = "live", log = console, probeEveryMs = 5000 }) {
+// How long a line with no recording takes, as the page guesses it (web/robot-client.js).
+const guessMs = (text) => Math.min(8000, 500 + text.length * 65);
+
+// `voices`: the recorded lines (server/voices.js). A line with no recording is silent.
+export function createBridge({ robot, voices, mode = "live", log = console, probeEveryMs = 5000 }) {
   // "live": the robot is configured and last answered. "mock": ROBOT=mock, or it stopped answering.
   const forcedMock = mode === "mock";
   let live = !forcedMock;
@@ -134,13 +138,14 @@ export function createBridge({ robot, tts, mode = "live", log = console, probeEv
     },
 
     async say(text) {
-      const clip = await tts.prepare(text);
+      const clip = await voices.find(text);
+      if (!clip) return { durationMs: guessMs(text), audioUrl: null, robot: live ? "live" : "mock" };
       let robotState = "mock";
       if (live) {
         // A new line replaces the one being said.
         if (await bridge.playOnRobot(clip)) robotState = "live";
       }
-      return { durationMs: clip.durationMs, audioUrl: `/tts/${clip.name}`, robot: robotState };
+      return { durationMs: clip.durationMs, audioUrl: `/voices/${clip.name}`, robot: robotState };
     },
 
     // Fire and forget: the daemon takes ~1.2 s to accept a move.
@@ -168,7 +173,7 @@ export function createBridge({ robot, tts, mode = "live", log = console, probeEv
       return { ok: true };
     },
 
-    // Synthesises the texts (and sends them to the robot if live, without playing).
+    // Sends the recorded texts to the robot if live, without playing. `count`: recordings found.
     async prewarm(texts) {
       let count = 0;
       const queue = [...new Set(texts.map((t) => t.trim()).filter(Boolean))];
@@ -186,7 +191,8 @@ export function createBridge({ robot, tts, mode = "live", log = console, probeEv
         while (queue.length) {
           const text = queue.shift();
           try {
-            const clip = await tts.prepare(text);
+            const clip = await voices.find(text);
+            if (!clip) continue;
             if (live && !known.has(clip.name)) {
               await robot.uploadSound(clip.name, clip.bytes);
               known.add(clip.name);
@@ -195,7 +201,7 @@ export function createBridge({ robot, tts, mode = "live", log = console, probeEv
             count++;
           } catch (err) {
             if (err.name === "RobotError") bridge.markDown(err);
-            else log.warn?.(`[tts] prewarm failed for "${text.slice(0, 40)}": ${err.message}`);
+            else log.warn?.(`[voices] prewarm failed for "${text.slice(0, 40)}": ${err.message}`);
           }
         }
       }

@@ -1,6 +1,5 @@
 {
   "name": "Deutsch",
-  "macVoice": "Anna",
   "picks": {
     "red": { "key": "r", "label": "Rot", "spoken": "rot", "say": "ganz links", "words": ["rote", "roten", "Herz", "links", "linke", "linken"] },
     "green": { "key": "g", "label": "Grün", "spoken": "grün", "say": "in der Mitte", "words": ["grüne", "grünen", "Baum", "Tanne", "Tannenbaum", "Mitte", "mittlere", "mittleren"] },

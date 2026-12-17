@@ -1,6 +1,5 @@
 {
   "name": "English",
-  "macVoice": "Daniel",
   "picks": {
     "red": { "key": "r", "label": "Red", "spoken": "red", "say": "on the left", "words": ["heart", "left"] },
     "green": { "key": "g", "label": "Green", "spoken": "green", "say": "in the middle", "words": ["tree", "middle", "center", "centre"] },

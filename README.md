@@ -44,9 +44,9 @@ do not expose the download option.
 Node 22 or later, no dependencies to install.
 
 ```sh
-npm run start:mock   # no robot: the page plays the voices
-npm start            # Reachy speaks through the conversation app running on the robot
-npm run start:tts    # the computer's voice, played by the robot, with no app on the robot
+npm run start:mock      # no robot: the page plays the recorded lines, if any
+npm start               # Reachy speaks through the conversation app running on the robot
+npm run start:recorded  # the recorded lines of voices/, played by the robot, with no app on it
 npm test
 ```
 

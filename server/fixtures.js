@@ -1,4 +1,4 @@
-// Test helpers: a fake Reachy daemon, a fake synthesizer, a silent logger.
+// Test helpers: a fake Reachy daemon, a generated WAV, a silent logger.
 import { createServer } from "node:http";
 
 export function makeWav(ms, rate = 16000) {
@@ -17,14 +17,6 @@ export function makeWav(ms, rate = 16000) {
   h.write("data", 36);
   h.writeUInt32LE(data.length, 40);
   return Buffer.concat([h, data]);
-}
-
-import { writeFile } from "node:fs/promises";
-export function fakeSynth(calls = []) {
-  return async (text, out) => {
-    calls.push(text);
-    await writeFile(out, makeWav(500));
-  };
 }
 
 export const silent = { info() {}, warn() {}, error() {} };

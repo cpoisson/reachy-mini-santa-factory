@@ -1,6 +1,5 @@
 {
   "name": "Français",
-  "macVoice": "Thomas",
   "picks": {
     "red": { "key": "r", "label": "Rouge", "spoken": "rouge", "say": "à gauche", "words": ["cœur", "gauche"] },
     "green": { "key": "v", "label": "Vert", "spoken": "vert", "say": "au milieu", "words": ["verte", "sapin", "arbre", "milieu", "centre"] },

@@ -235,7 +235,6 @@ export function checkLanguage(dir, data, reference = null) {
   if (pack) {
     const file = `${label}/pack.json`;
     if (!isText(pack.name)) problem(`${file}: « name » (nom de la langue, écrit dans la langue elle-même) manquant`);
-    if (pack.macVoice != null && !isText(pack.macVoice)) problem(`${file}: « macVoice » doit être le nom d'une voix du Mac`);
 
     const keys = new Map();
     const said = new Map(); // a word a child may say → the pick it names
