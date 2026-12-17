@@ -7,7 +7,10 @@ import { carry, honor } from "./thread.js";
 const LETTER_MS = 3000;  // how long the duck's letter stays on screen once read, unless Go comes first
 const LISTEN_EVERY_MS = 100; // during the choir, how often Escape is looked for: the next step follows the bow at once
 
-/** A pause of `ms`, or less when Go comes; Escape leaves for the menu as everywhere. */
+/**
+ * A pause of `ms`, or less when Go comes; Escape leaves for the menu as everywhere. Keys only
+ * (`voice: false`): the finale never listens, so the robot's microphone stays closed.
+ */
 async function pauseOrGo(ctx, ms) {
   ctx.fx("setPrompt", "go");
   try {
@@ -16,6 +19,7 @@ async function pauseOrGo(ctx, ms) {
       const x = await ctx.guard(ctx.io.nextInput({
         timeoutMs: ms,
         verdict: (i) => (i.type === "go" || i.type === "menu" ? "ok" : "not_now"),
+        voice: false,
       }));
       if (!x) return;
       ctx.touch();
