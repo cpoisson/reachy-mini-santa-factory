@@ -420,6 +420,21 @@ function micSetup({ voice = true } = {}) {
   return { mic, calls, signs, timers };
 }
 
+test("mic: quiet (the choir sings) closes it and ignores push-to-talk until it ends", async () => {
+  const { mic, calls } = micSetup();
+  mic.hold(true);
+  mic.setQuiet(true);
+  assert.equal(mic.open, false, "a held p is let go");
+  mic.hold(true);
+  mic.setWaiting(true);
+  assert.equal(mic.open, false, "neither p nor a wait opens it");
+  mic.setQuiet(false);
+  assert.equal(mic.open, true, "the wait goes on once the carol is over");
+  mic.hold(false);
+  await mic.settled();
+  assert.deepEqual(calls, [true, false, true]);
+});
+
 test("mic by voice: open while the engine waits, closed while the guide speaks, shown on the screen", async () => {
   const { mic, calls, signs } = micSetup();
   mic.setWaiting(true);

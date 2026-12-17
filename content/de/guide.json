@@ -19,7 +19,7 @@
     "voiceGo": "Spiel mit der Stimme: Bitte das Kind, das Zauberwort „{go}“ zu sagen",
     "voicePick": "Spiel mit der Stimme: Bitte das Kind, „ganz links“, „in der Mitte“ oder „ganz rechts“ zu sagen; die Farbe zählt auch",
     "voiceShown": "Spiel mit der Stimme: Auf dem Bildschirm links {red}, in der Mitte {green}, rechts {yellow}; bitte das Kind, den Namen von dem zu sagen, was es will, oder seinen Platz",
-    "voiceCarol": "Spiel mit der Stimme: Die Lieder sind {chants}; bitte die Kinder, den Namen von einem zu sagen; sagt ein Kind eins, auch nur ungefähr, ruf game_menu mit seinem Titel in „game“ auf"
+    "voiceCarol": "Spiel mit der Stimme: Die Lieder sind {chants}; bitte die Kinder, den Namen von einem zu sagen; sagt ein Kind eins, auch nur ungefähr, ruf game_menu mit seinem Titel in „game“ auf; antwortet die App „unknown“, wurde das Lied nicht erkannt: frag noch einmal nach dem Namen eines Liedes aus der Liste, nie nach einem Ort"
   },
   "situations": {
     "title": "Der Startbildschirm ist zu sehen, das Spiel hat noch nicht begonnen: Die Kinder machen es sich bequem. Es ist Heiligabend, und der Schlitten startet um Mitternacht. Sag nur einen kurzen Satz: Stell dich ein bisschen stolz vor oder erzähl ein kleines Missgeschick von Micro Duck, jedes Mal ein anderes. Ab und zu erinnerst du daran, dass es mit Go losgeht.",

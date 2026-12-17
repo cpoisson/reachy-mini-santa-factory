@@ -585,6 +585,7 @@ async function main() {
     },
     look: turn,
     nextInput,
+    quiet: (on) => mic.setQuiet(on),
     title: () => showTitle(),
     ...(canListen ? { listen: (options) => (document.hidden ? Promise.resolve({ heard: false }) : robot.listen(options)) } : {}),
     sleep,

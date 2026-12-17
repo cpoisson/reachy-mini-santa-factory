@@ -359,6 +359,13 @@ test("the choir from the menu: five cards, the first lit; each card plays its ca
   }
 });
 
+test("the choir keeps push-to-talk off while the ducks sing, and restores it (also when Escape leaves)", T, async () => {
+  const f = await play({ script: [MODE(MODE_KEYS.choir), { type: "mode", key: "1" }, MODE("2"), ABORT] });
+  assert.deepEqual(f.ios("quiet"), [[true], [false]]);
+  const escaped = await play({ script: [MODE(MODE_KEYS.choir), { type: "mode", key: "1" }, { type: "menu" }, ABORT], factoryOptions: { hang: ["flock:choir"] } });
+  assert.deepEqual(escaped.ios("quiet"), [[true], [false]]);
+});
+
 test("the carols page: left and right move the light around the cards, Go sings the lit one", T, async () => {
   const f = await play({ script: [MODE(MODE_KEYS.choir), PICK("yellow"), PICK("yellow"), PICK("red"), GO, ABORT] });
   assert.deepEqual(f.calls("showCarols").filter(([p]) => p).map(([p]) => p.at), [0, 1, 2, 1]);

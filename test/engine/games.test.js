@@ -839,6 +839,7 @@ test("finale: the letter, the hat, the friends, the picture, the choir, Merry Ch
   const f = await story();
   const t = f.trace();
   const i = idx(t, "factory.goTo:finale");
+  assert.deepEqual(f.ios("quiet"), [[true], [false]], "push-to-talk is off only while the duck choir sings");
   assert.deepEqual(
     t.slice(i).filter((x) => /^(say|factory\.(finale|flock|duck:|goTo))/.test(x)),
     ["factory.goTo:finale", "say:story_reveal", "say:story_wish", "say:story_alone", "factory.flock:alone", "say:story_earned",

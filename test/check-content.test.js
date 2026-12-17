@@ -139,7 +139,9 @@ test("by voice, what the guide asks the children to say is long enough for the r
   has(broken((f) => { f.guide.page.voiceGo = "Jeu à la voix : le mot magique"; }), /« page\.voiceGo » doit contenir \{go\}/);
   has(broken((f) => { f.guide.page.voiceCarol = "Jeu à la voix : les chansons"; }), /« page\.voiceCarol » doit contenir \{chants\}/);
   // carols: their other names (words) each find their own carol
-  has(broken((f) => { f.pack.carols.les_anges.words.push("Vive le vent"); }), /« carols\.les_anges\.words »: « Vive le vent » ne trouve pas ce chant/);
+  has(broken((f) => { f.pack.carols.les_anges.words.push("Vive le vent"); }), /« carols\.les_anges »: « Vive le vent » est déjà le nom du chant/);
+  // an alias that is another carol's label: the label's owner comes later in the list
+  has(broken((f) => { f.pack.carols.jingle_bells.words.push(f.pack.carols.les_anges.label); }), /« carols\.les_anges »: « .+ » est déjà le nom du chant « jingle_bells »/);
   has(broken((f) => { f.pack.carols.jingle_bells.words = "Vive le vent"; }), /« carols\.jingle_bells\.words » doit être une liste/);
   // toyWords: every part has its names; a name never points to two parts shown together, nor to a colour.
   has(broken((f) => { delete f.pack.toyWords.rabbit; }), /« toyWords\.rabbit » doit donner les noms/);

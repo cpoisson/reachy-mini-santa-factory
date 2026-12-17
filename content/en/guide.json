@@ -19,7 +19,7 @@
     "voiceGo": "Voice game: ask the child to say the magic word \"{go}\"",
     "voicePick": "Voice game: ask the child to say \"on the left\", \"in the middle\" or \"on the right\"; the color counts too",
     "voiceShown": "Voice game: on the screen, {red} on the left, {green} in the middle, {yellow} on the right; ask the child to say the name of the one they want, or its place",
-    "voiceCarol": "Voice game: the songs are {chants}; ask the children to say the name of one; when a child says one, even roughly, call game_menu with its title in \"game\""
+    "voiceCarol": "Voice game: the songs are {chants}; ask the children to say the name of one; when a child says one, even roughly, call game_menu with its title in \"game\"; if the app answers \"unknown\", the song was not recognized: ask again for the name of a song from the list, never for a place"
   },
   "situations": {
     "title": "The welcome screen is showing, the game has not started: the children are settling in. It is Christmas Eve and the sleigh leaves at midnight. Say one short sentence: introduce yourself with a touch of pride, or tell a little blunder of Micro Duck, a different one each time. Now and then, remind them that Go starts the game.",

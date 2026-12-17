@@ -51,7 +51,7 @@ Duck's wish** (`contract.md`, "The story"). It is Christmas Eve, the sleigh leav
 a clock moves on from workshop to workshop. Micro Duck is only an apprentice: a scarf, no cap yet.
 At the mail workshop he pulls a letter out of the sack in his beak, with a duck-foot stamp; the
 foreman keeps it without guessing whose it is. At takeoff, the sleigh launcher's elastic stops just
-short of the end, whatever the children do: one spark is missing, and Micro Duck's corner gives
+short of the end, whatever the children do: one spark is missing, and Micro Duck's quack gives
 it, at midnight sharp. At the end, Santa opens the letter: crooked handwriting, signed "Coin coin"
 (quack quack). Micro Duck does not ask for a toy, he would like friends: he gets his elf cap, then
 ten ducks come out of Santa's sack. The foreman is moved but pretends to have a speck of glitter in
@@ -64,7 +64,7 @@ a feather, heavy as a big wish). The foreman never guesses whose it is, and does
 guess. In each workshop Micro Duck makes a blunder (except at the machine, where he helps without
 one), then does one thing well, and the host gives him a badge: a stamp (he kept his eyes open), a
 golden bolt (he waited for the right moment), a ribbon (one thing at a time), a bell (he was very
-gentle). When the elastic jams, it is these four lessons, then his corner, that make the sleigh
+gentle). When the elastic jams, it is these four lessons, then his quack, that make the sleigh
 leave; and it is because he has already done an elf's job that Santa gives him his cap. The
 scene-by-scene detail is in `story.md`.
 
