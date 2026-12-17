@@ -19,8 +19,20 @@ let robot = apiRobot;
 
 const STORE_PREFIX = 'santa-factory:';
 
+// The splash of web/index.html, kept to cover the page again while it reloads (hideSplash removes it).
+const splashCopy = document.getElementById('splash')?.cloneNode(true) ?? null;
+
 // The page starts again with the saved settings: what the address asked for this session goes away.
+// The splash covers the screen at once, so the menu in the language being left does not stay up while
+// the browser loads the page again (#196).
 function reloadWithSettings() {
+  // A splash already leaving is transparent and its removal timer is pending: replace it with a fresh one.
+  const leaving = document.getElementById('splash');
+  if (splashCopy && (!leaving || leaving.classList.contains('is-leaving'))) {
+    const fresh = splashCopy.cloneNode(true);
+    if (leaving) leaving.replaceWith(fresh);
+    else document.body.append(fresh);
+  }
   const url = new URL(location.href);
   for (const name of ['lang', 'enfants', 'screen']) url.searchParams.delete(name); // `mute` stays
   if (url.href === location.href) location.reload();

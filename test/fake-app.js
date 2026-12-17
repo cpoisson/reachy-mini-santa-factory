@@ -22,6 +22,7 @@ export function fakeApp({ handlers = {}, reachable = true } = {}) {
     }),
     "game.action_result": () => ({ received: true, in_time: true }),
     "game.options": (p) => ({ options: p.options ?? null }),
+    "game.offline.use": () => ({ ok: true }),
   };
   const answer = { ...defaults, ...handlers };
 
@@ -39,11 +40,11 @@ export function fakeApp({ handlers = {}, reachable = true } = {}) {
     send(raw) {
       const msg = JSON.parse(raw);
       app.calls.push([msg.method, msg.params]);
-      setTimeout(() => {
+      setTimeout(async () => {
         let reply;
         try {
           if (!answer[msg.method]) throw Object.assign(new Error("Method not found"), { code: -32601 });
-          reply = { jsonrpc: "2.0", id: msg.id, result: answer[msg.method](msg.params ?? {}) };
+          reply = { jsonrpc: "2.0", id: msg.id, result: await answer[msg.method](msg.params ?? {}) }; // a handler may answer later
         } catch (err) {
           reply = { jsonrpc: "2.0", id: msg.id, error: { code: err.code ?? -32000, message: err.message, data: { reason: err.reason } } };
         }

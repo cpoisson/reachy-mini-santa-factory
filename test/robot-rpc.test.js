@@ -62,6 +62,7 @@ test("start: persona without reconnecting, then the language (one reconnection),
   assert.deepEqual(without(app.methods(), "conversation.status"), ["game.persona", "language.set", "conversation.mic"]);
   const [, persona] = app.calls.find(([m]) => m === "game.persona");
   assert.equal(persona.restart, false);
+  assert.equal(persona.greet, false, "the page says the first line, the app does not greet over it");
   assert.equal(persona.instructions, instructions);
   assert.equal(persona.greeting, greeting.trim());
   assert.deepEqual(app.calls.find(([m]) => m === "language.set")[1], { language: "fr", scope: "profile" });
@@ -90,10 +91,59 @@ test("start waits for an app still starting, the indicator saying mock meanwhile
   const starting = robot.start({ lang: "fr", players: [], texts: fr, categories });
   await pause(10);
   assert.equal((await robot.getConfig()).robot, "mock");
-  await robot.say("Bonjour.", { category: "welcome" }); // not ready: waits a while, says nothing
+  await robot.say("Bonjour.", { category: "welcome" }); // not ready: the line waits for him
   await starting;
   assert.ok(checks > 4);
   assert.deepEqual(states, ["live"]);
+});
+
+test("a line asked while the language change reconnects the app is said once he is ready, not lost", async () => {
+  let connected = true;
+  const { app, robot } = setup({ handlers: {
+    "conversation.status": () => ({ backend_connected: connected }),
+    "language.set": (p) => {
+      connected = false; // the old session goes away, the new one comes a little later
+      setTimeout(() => { connected = true; }, 60);
+      return { language: p.language };
+    },
+  } });
+  const starting = robot.start({ lang: "fr", players: [], texts: fr, categories });
+  const saying = robot.say("Bonjour.", { category: "welcome" });
+  await starting;
+  await saying;
+  const methods = without(app.methods(), "conversation.status");
+  assert.deepEqual(methods, ["game.persona", "language.set", "conversation.mic", "conversation.say"]);
+});
+
+test("a line waiting for him is dropped by stop() or by a newer line, never said late", async () => {
+  let connected = false;
+  const { app, robot } = setup({ handlers: { "conversation.status": () => ({ backend_connected: connected }) } });
+  const starting = robot.start({ lang: "fr", players: [], texts: fr, categories });
+  const older = robot.say("Un.", { category: "welcome" });
+  const newer = robot.say("Deux.", { category: "welcome" });
+  assert.equal((await older).durationMs, 0);
+  await robot.stop();
+  assert.equal((await newer).durationMs, 0);
+  connected = true;
+  await starting;
+  await pause(20);
+  assert.equal(app.methods().includes("conversation.say"), false);
+});
+
+test("a line waits for him at most readyWaitMs, then passes in silence as before", async () => {
+  let connected = false;
+  const app = fakeApp({ handlers: { "conversation.status": () => ({ backend_connected: connected }) } });
+  const rpc = createRpc({ url: "ws://reachy-mini.local:7860/rpc", WebSocketImpl: app.WebSocket, log: quiet, retryMs: 5 });
+  const robot = createRobotRpc({ rpc, app: { app: "santa_factory", language: "fr" }, langs: ["fr"], fetchImpl: contentFetch, log: quiet,
+    timings: { ...fast, readyWaitMs: 40, appWithinMs: 100000 } });
+  const starting = robot.start({ lang: "fr", players: [], texts: fr, categories });
+  const began = performance.now();
+  const answer = await robot.say("Bonjour.", { category: "welcome" });
+  assert.ok(performance.now() - began >= 35);
+  assert.equal(answer.robot, "mock");
+  assert.ok(answer.durationMs > 0, "the time the line would take");
+  connected = true;
+  await starting;
 });
 
 test("the app restarted: once the connection is back, the persona is applied again", async () => {
@@ -468,6 +518,15 @@ test("offline settings use local status and download is explicit and retryable",
   assert.ok(app.methods().includes("game.persona"), "installing the pack does not opt in");
 });
 
+test("offline selected before the first opening asks for the speaker once the connection opens", async () => {
+  const { app, robot, rpc } = setup({ config: OFFLINE_APP });
+  assert.equal(robot.useOfflineSpeech("fr"), true); // closed start: the request fails while disconnected
+  assert.deepEqual(app.calls, []);
+  await rpc.open();
+  await pause(20);
+  assert.deepEqual(app.calls, [["game.offline.use", { lang: "fr" }]]);
+});
+
 test("offline routes an exact variant, does not use conversation, and can cancel on pagehide", async () => {
   const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {
     "game.offline.play": () => ({ played: true, durationMs: 3000 }),
@@ -487,7 +546,7 @@ test("offline routes an exact variant, does not use conversation, and can cancel
   assert.equal(robot.muteOnLeave(), true);
   assert.deepEqual(await saying, { played: false, durationMs: 0 });
   await pause(10);
-  assert.deepEqual(app.calls, [["game.offline.play", { lang: "en", category: "welcome", variant: 2 }], ["game.offline.stop", { lang: "en" }], ["game.stop", {}]]);
+  assert.deepEqual(app.calls, [["game.offline.use", { lang: "en" }], ["game.offline.play", { lang: "en", category: "welcome", variant: 2 }], ["game.offline.stop", { lang: "en" }], ["game.stop", {}]]);
 });
 
 for (const leave of [false, true]) {
@@ -515,6 +574,7 @@ for (const leave of [false, true]) {
       assert.equal(moving, false);
       assert.equal(playing, false);
       assert.deepEqual(app.calls, [
+        ["game.offline.use", { lang: "fr" }],
         ["game.emote", { move: "happy" }],
         ...(speech ? [["game.offline.play", { lang: "fr", category: "welcome", variant: 0 }], ["game.offline.stop", { lang: "fr" }]] : []),
         ["game.stop", {}],
@@ -531,7 +591,7 @@ test("offline speech with a valid duration waits for playback and does not send 
   const began = performance.now();
   assert.deepEqual(await robot.say("Hi", { category: "welcome", variant: 0 }), clip);
   assert.ok(performance.now() - began >= clip.durationMs - 5);
-  assert.deepEqual(app.calls, [["game.offline.play", { lang: "fr", category: "welcome", variant: 0 }]]);
+  assert.deepEqual(app.calls, [["game.offline.use", { lang: "fr" }], ["game.offline.play", { lang: "fr", category: "welcome", variant: 0 }]]);
 });
 
 test("offline cancels even with a play request in flight; missing, removed, or timed-out RPC stays silent", async () => {
@@ -540,9 +600,10 @@ test("offline cancels even with a play request in flight; missing, removed, or t
   await stalled.rpc.open();
   stalled.robot.useOfflineSpeech("fr");
   const pending = stalled.robot.say("A caption", { category: "welcome", variant: 0 });
+  await pause(10); // the play request is sent once the conversation is suspended
   await stalled.robot.stop();
   assert.deepEqual(await pending, { played: false, durationMs: 0 });
-  assert.deepEqual(stalled.app.methods(), ["game.offline.play", "game.offline.stop", "game.stop"]);
+  assert.deepEqual(stalled.app.methods(), ["game.offline.use", "game.offline.play", "game.offline.stop", "game.stop"]);
 
   const fallbacks = [
     setup({ config: OFFLINE_APP, handlers: { ...stopped, "game.offline.play": () => ({ played: false, durationMs: 0 }) } }),
@@ -552,6 +613,7 @@ test("offline cancels even with a play request in flight; missing, removed, or t
   await Promise.all(fallbacks.map(async ({ robot, rpc, app }, i) => {
     await rpc.open();
     robot.useOfflineSpeech("fr");
+    await pause(10); // game.offline.use answered
     app.calls.length = 0;
     assert.deepEqual(await robot.say("", { category: "door_ask", variant: 0 }), { played: false, durationMs: 0 });
     assert.deepEqual(app.methods(), i === 0 ? ["game.offline.play"] : ["game.offline.play", "game.offline.stop"]);
@@ -561,6 +623,38 @@ test("offline cancels even with a play request in flight; missing, removed, or t
   assert.deepEqual(stalled.app.methods(), ["game.offline.play", "game.offline.stop"], "no late playback on a disconnected socket");
 });
 
+test("offline speech suspends the conversation before the first clip, and again when the app comes back", async () => {
+  const order = [];
+  let suspended;
+  const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {
+    "game.offline.use": () => new Promise((resolve) => { suspended = () => { order.push("suspended"); resolve({ ok: true }); }; }),
+    "game.offline.play": () => (order.push("play"), { played: true, durationMs: 10 }),
+  } });
+  await rpc.open();
+  robot.useOfflineSpeech("fr");
+  const saying = robot.say("Bonjour", { category: "title", variant: 5 });
+  await pause(20);
+  assert.deepEqual(app.methods(), ["game.offline.use"], "no clip before the conversation is suspended");
+  suspended();
+  await saying;
+  assert.deepEqual(order, ["suspended", "play"]);
+  app.calls.length = 0;
+  for (const socket of app.sockets) socket.close(); // the app restarted: its conversation starts again
+  await pause(30);
+  assert.deepEqual(app.calls.filter(([m]) => m.startsWith("game.offline")), [["game.offline.use", { lang: "fr" }]]);
+});
+
+test("offline speech with an app that cannot suspend its conversation still plays the clip", async () => {
+  const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {
+    "game.offline.use": () => { throw Object.assign(new Error("Method not found"), { code: -32601 }); },
+    "game.offline.play": () => ({ played: true, durationMs: 10 }),
+  } });
+  await rpc.open();
+  robot.useOfflineSpeech("fr");
+  assert.deepEqual(await robot.say("Bonjour", { category: "title", variant: 0 }), { played: true, durationMs: 10 });
+  assert.deepEqual(app.methods(), ["game.offline.use", "game.offline.play"]);
+});
+
 test("offline respects mute; an older app ignores the persisted opt-in", async () => {
   const muted = setup({ config: OFFLINE_APP });
   await muted.rpc.open();
@@ -568,7 +662,7 @@ test("offline respects mute; an older app ignores the persisted opt-in", async (
   const saying = muted.robot.say("A caption", { category: "welcome", variant: 0 });
   await muted.robot.stop();
   await saying;
-  assert.deepEqual(muted.app.calls, [["game.stop", {}]]);
+  assert.deepEqual(muted.app.calls, [["game.offline.use", { lang: "fr" }], ["game.stop", {}]]);
 
   const old = setup({ config: { ...VOICE_APP, offlineVoices: { languages: ["fr"], version: "pilot-v4" } } });
   const persisted = { lang: "fr", offlineVoiceLang: "fr" };
