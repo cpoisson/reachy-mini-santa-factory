@@ -110,3 +110,4 @@
 - 2026-12-17: specs (#191, #194): the personality and translation specs are now in English; Micro Duck's "coin" is his quack, not a corner (#199).
 - 2026-12-17: choir (#185, #199): an unknown carol name makes the guide ask for a song again, not a place (five packs); `check-content` rejects a carol name (id, label or `words`) owned by two carols; push-to-talk stays off while the ducks sing (`io.quiet`).
 - 2026-12-17: language switch (#196): the contract documents the readiness signal and offline speech owning the speaker (#197); a language change during the first splash's fade covers the page again, and the speaker is requested on every opening of an offline page.
+- 2026-12-18: release (#183): staging deploys a pre-release of the next patch (`0.8.3.dev<UTC minute>` after `v0.8.2`), so the test robot is offered staging and then the next public release without a reinstall.
