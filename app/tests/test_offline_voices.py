@@ -1,10 +1,10 @@
 """Offline pack verification: fake audio, in-process RPC, and injected HTTP only."""
 
 import json
+import time
 import asyncio
 import hashlib
 import threading
-import time
 from pathlib import Path
 from unittest.mock import MagicMock
 from collections.abc import Callable, AsyncIterator

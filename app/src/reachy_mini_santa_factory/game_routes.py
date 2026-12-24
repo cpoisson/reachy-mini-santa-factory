@@ -59,9 +59,9 @@ GAME_LANGUAGES: tuple[str, ...] = ("fr", "en", "es", "de", "pt")
 # pollen-robotics/reachy-mini-emotions-library. Checked here so a typo fails at once, before any download.
 GAME_MOVES: frozenset[str] = frozenset(
     {
-        "amazed1", "attentive1", "attentive2", "cheerful1", "curious1", "dance1", "enthusiastic1", "enthusiastic2", "grateful1",
-        "helpful1", "helpful2", "impatient1", "inquiring1", "laughing1", "laughing2", "loving1", "oops1", "oops2",
-        "proud1", "proud2", "proud3", "serenity1", "success1", "success2", "surprised1", "surprised2", "uncertain1",
+        "amazed1", "attentive1", "attentive2", "cheerful1", "confused1", "curious1", "dance1", "enthusiastic1", "enthusiastic2", "grateful1",
+        "helpful1", "helpful2", "impatient2", "inquiring1", "inquiring2", "laughing1", "laughing2", "lonely1", "loving1", "oops1", "oops2",
+        "proud1", "proud2", "proud3", "relief1", "relief2", "serenity1", "success1", "success2", "surprised1", "thoughtful1", "uncertain1",
         "understanding1", "waiting", "welcoming1", "welcoming2", "yes1",
     }
 )  # fmt: skip
