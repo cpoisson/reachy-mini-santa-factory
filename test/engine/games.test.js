@@ -123,9 +123,10 @@ test("mail: the letter drops in a sack, the sacks are swapped, the child finds i
   }
   const t = (await story()).trace();
   const from = t.findIndex((x) => x.startsWith("factory.mailLetter"));
-  assert.deepEqual(t.slice(from, from + 4).map((x) => x.split(":")[0]),
-    ["factory.mailLetter", "factory.mailShuffle", "say", "factory.setPicks"]);
-  assert.equal(t[from + 2], "say:mail_find");
+  assert.deepEqual(t.slice(from, from + 5).map((x) => x.split(":")[0]),
+    ["factory.mailLetter", "say", "factory.mailShuffle", "say", "factory.setPicks"]);
+  assert.equal(t[from + 1], "say:mail_watch"); // once the letter is in its bag, not before
+  assert.equal(t[from + 3], "say:mail_find");
   // the how-to at the first letter only; later letters, one cue at most (mail_faster when the swaps grow)
   const cats = (await story()).cats();
   assert.equal(count(cats, "mail_find"), 1);

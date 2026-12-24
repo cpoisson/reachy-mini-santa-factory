@@ -382,7 +382,7 @@ changes. The flight is for everyone.
 1. `outside` (Story only): `goTo`, `duck("slide_in")` while Reachy says `arrival`, he looks at the
    screen; `setPrompt("go")`; Go: `openDoor()`, `door_open`.
 2. `mail`, the shell game. For each letter: `mailLetter(place)`, `mailShuffle(swaps, stepMs)`, then
-   a pick (`mail_watch` before the first letter, `mail_find` after its shuffle, the first letter only,
+   a pick (`mail_watch` once the letter is in its bag, `mail_find` after the shuffle, the first letter only,
    slow or not). The engine follows the letter's sack through the swaps. Three letters, in the Story
    and alone (`scenes.json`): letter `i` has `min(swaps[1], swaps[0] + 2·max(0, i − 1))` swaps, one
    every `stepMs[0] − i·(stepMs[0] − stepMs[1])/2` ms (at least `stepMs[1]`): one easy letter (two
