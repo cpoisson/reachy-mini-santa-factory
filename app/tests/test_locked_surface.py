@@ -25,6 +25,7 @@ OFFERED = [
     "game.options",  # robot-rpc.js: what the machine shows, by the names a child may say
     "game.emote",  # guide-core.js: a recorded move
     "game.look",  # guide-core.js: head towards the screen, away, or to the front
+    "game.safeshell",  # robot-rpc.js: the settings' SafeShell switch
     "game.stop",  # guide-core.js: Escape and the space bar stop the moves
     "conversation.status",  # guide-core.js: waits for backend_connected
     "conversation.say",  # guide-core.js: the guide's lines

@@ -231,6 +231,7 @@ async function titleScreen({ factory, lines, offlineLines, guideVoice, showSubti
       showScreen: guideVoice,
       screenSide: settings.screenSide,
       offlineVoices: settings.offlineVoices,
+      safeShell: robot.safeShell,
     });
     if (!next) return;
     if (next.forget) forgetNames();

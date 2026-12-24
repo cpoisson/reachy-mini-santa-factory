@@ -113,3 +113,4 @@
 - 2026-12-18: release (#183): staging deploys a pre-release of the next patch (`0.8.3.dev<UTC minute>` after `v0.8.2`), so the test robot is offered staging and then the next public release without a reinstall.
 - 2026-12-24: the robot app's code moves into `app/`, deployed from the same commit as the game; its head targets go through SafeShell 0.1.0a4 (#203).
 - 2026-12-24: the app's test suite passes: the tests of Pollen's features that the game removed or locked are gone, and `GAME_MOVES` matches the moves of `content/lines.json` (#205).
+- 2026-12-24: settings: a switch turns the app's SafeShell off and on (`game.safeshell`), on at each start (#207).

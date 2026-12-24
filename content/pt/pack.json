@@ -163,6 +163,7 @@
     "screenSide": "Onde está o ecrã",
     "screenLeft": "À esquerda do robô",
     "screenRight": "À direita do robô",
+    "safeShell": "Evitar que a cabeça toque no corpo",
     "cancel": "Cancelar (Esc)",
     "ok": "Confirmar (Enter)"
   },

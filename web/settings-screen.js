@@ -71,10 +71,11 @@ let uid = 0;
  * `texts`: the pack's screen texts. `langs`: [{ code, name }]. `canListen`: the robot can hear a child
  * (else « À la voix » is greyed). `showScreen`: the guide voice is in use (else no screen row).
  * `screenSide`: the side in use when `current.screen` is null. `offlineVoices`: optional app capability
- * with `languages`, `version`, `status(lang)` and `download(lang)`.
+ * with `languages`, `version`, `status(lang)` and `download(lang)`. `safeShell`: optional, reads or sets
+ * the app's SafeShell; it is not a setting of this browser, and validating applies it without a reload.
  * Resolves with `{ settings }` (changed), `{ forget: true }` (forget names), or null (cancel or no change).
  */
-export function openSettings(current, { texts = {}, langs = [], canListen = false, showScreen = false, screenSide = 'left', offlineVoices = null } = {}) {
+export function openSettings(current, { texts = {}, langs = [], canListen = false, showScreen = false, screenSide = 'left', offlineVoices = null, safeShell = null } = {}) {
   const id = `settings-${++uid}`;
   let players = Math.min(MAX_PLAYERS, Math.max(1, current.players || 1));
   let names = resizePlayers(current.names ?? [], players);
@@ -245,6 +246,20 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
       ], shownSide)
     : null;
 
+  // 5. SafeShell, in the app: shown once the app has told its state.
+  const safeSwitch = el('label', 'settings-switch');
+  const safeBox = el('input');
+  safeBox.type = 'checkbox';
+  safeSwitch.append(safeBox, el('span', 'settings-switch-track'), el('span', null, texts.safeShell ?? ''));
+  const safeRow = row('SafeShell', safeSwitch);
+  safeRow.hidden = true;
+  let safeWas = null;
+  safeShell?.().then((state) => {
+    safeWas = safeBox.checked = state.enabled;
+    safeBox.disabled = !state.available;
+    safeRow.hidden = false;
+  }).catch(() => {});
+
   const actions = el('div', 'settings-actions');
   const cancel = el('button', 'settings-btn', texts.cancel);
   cancel.type = 'button';
@@ -259,6 +274,7 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
     ...(offersOffline ? [offlineRow] : []),
     row(texts.play, playChoices, playNote),
     ...(screenChoices ? [row(texts.screenSide, screenChoices)] : []),
+    safeRow,
     actions,
   );
   panel.append(box);
@@ -305,8 +321,21 @@ export function openSettings(current, { texts = {}, langs = [], canListen = fals
       before?.focus?.();
       resolve(result);
     };
-    box.addEventListener('submit', (event) => {
+    box.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (ok.disabled) return;
+      if (safeWas !== null && safeBox.checked !== safeWas) {
+        ok.disabled = true;
+        try {
+          safeWas = (await safeShell(safeBox.checked)).enabled;
+        } catch {
+          // Not applied: the screen stays open, on what the app last said.
+          safeBox.checked = safeWas;
+          ok.disabled = false;
+          return;
+        }
+        if (closed) return;
+      }
       const typed = toggleBox.checked ? normalizePlayers(read()) ?? [] : [];
       const side = chosen('screen');
       const settings = changedSettings(current, {
