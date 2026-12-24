@@ -1,0 +1,22 @@
+Santa's Toy Factory
+
+This app is a fork of Pollen Robotics' Reachy Mini conversation app, version 1.3.0
+(https://github.com/pollen-robotics/reachy_mini_conversation_app). It is not affiliated with
+Pollen Robotics.
+
+- Pollen Robotics' conversation app code is under the Apache License 2.0 (`LICENSE`). The files this fork changed
+  carry a comment starting with `Santa Factory:` where they differ: `pyproject.toml`, `setup.py`, `.env.example`,
+  `main.py`, `moves.py`, `config.py`, `console.py`, `prompts.py`, `huggingface_realtime.py`, `personality_routes.py`,
+  `language_routes.py`, `avatars.py`, `tools/core_tools.py`, `tools/remember.py`, `tools/forget.py`, and the
+  tests adapted to these changes. Pollen's package `reachy_mini_conversation_app` is renamed
+  `reachy_mini_santa_factory` throughout (imports, main class, script, entry point), a change no marker repeats in
+  every file. The locked profile holds the game's persona, and the template's settings page was replaced by `static/index.html`.
+- The code written for the game is under the MIT License (`LICENSE-MIT`): `game_routes.py`, `game_voice.py`,
+  `tools/game_pick.py`, `tools/game_go.py`, `tools/game_menu.py`, `tests/test_game_routes.py`,
+  `tests/test_game_voice.py`, `tests/test_locked_surface.py`, `scripts/`, the persona in the locked profile,
+  and the game files in `static/`.
+- The 3D models `static/assets/microduck.glb` and `static/assets/reachy-mini.glb` are adaptations (decimated and
+  converted to glTF) of Pollen Robotics' CAD meshes, under the Creative Commons Attribution-NonCommercial-ShareAlike
+  4.0 licence (CC BY-NC-SA 4.0), whatever the licence of the rest of this repository. Credit: Pollen Robotics,
+  https://github.com/pollen-robotics/microduck_rl (Micro Duck) and https://github.com/pollen-robotics/reachy_mini
+  (Reachy Mini). three.js, in `static/vendor/`, is under the MIT License (`static/vendor/LICENSE-three.txt`).
