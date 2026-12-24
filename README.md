@@ -62,7 +62,7 @@ The Reachy Mini app is in `app/` (Python 3.12). To test it:
 ```sh
 app/scripts/sync_game.sh                       # copies the game into the app
 cd app && python -m pip install -e . pytest pytest-asyncio
-python -m pytest tests/test_moves.py
+python -m pytest
 ```
 
 How the parts fit together: [docs/specs/contract.md](docs/specs/contract.md).
