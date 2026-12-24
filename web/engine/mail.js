@@ -65,12 +65,12 @@ export async function playMail(ctx, cfg) {
     await ctx.turn.begin();
     const { count, stepMs } = mailLevel(i, cfg);
     // The how-to is said once, at the first letter; later, one short cue when the swaps grow.
-    if (i === 0) await ctx.say("mail_watch");
-    else if (count > lastCount) await ctx.say("mail_faster");
+    if (i > 0 && count > lastCount) await ctx.say("mail_faster");
     lastCount = count;
     const start = ctx.randomItem(places);
     ctx.fx("setPicks", null);
     await ctx.act("mailLetter", start);
+    if (i === 0) await ctx.say("mail_watch"); // its lines speak of a letter already in its bag
     const swaps = makeSwaps(count, start, places, ctx.randInt);
     await ctx.act("mailShuffle", swaps, stepMs);
     const letter = followSack(start, swaps);
