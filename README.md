@@ -57,10 +57,18 @@ conversation app on the robot first.
 Page options for tests: `?mute=1` (silent), `?fast=1` (does not wait for the voice), `?autoplay=1`
 (plays by itself).
 
+The Reachy Mini app is in `app/` (Python 3.12). To test it:
+
+```sh
+app/scripts/sync_game.sh                       # copies the game into the app
+cd app && python -m pip install -e . pytest pytest-asyncio
+python -m pytest tests/test_moves.py
+```
+
 How the parts fit together: [docs/specs/contract.md](docs/specs/contract.md).
 
 ## Licence
 
-MIT for the code. three.js (MIT) is vendored in `web/vendor/`. The 3D models in `web/assets/` have
+MIT for the game. The app in `app/` is a fork of Pollen Robotics' conversation app, Apache-2.0 (`app/NOTICE`). three.js (MIT) is vendored in `web/vendor/`. The 3D models in `web/assets/` have
 their own licences, listed in `web/assets/README.md`: Reachy Mini and Micro Duck are Pollen
 Robotics', CC BY-NC-SA 4.0. Not affiliated with Pollen Robotics or Hugging Face.

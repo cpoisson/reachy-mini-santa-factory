@@ -11,6 +11,8 @@ on screen. Node with no dependencies, web page in ES modules, three.js vendored.
 - Run: `npm start` (through the robot's conversation app), `npm run start:recorded`
   (recorded lines from `voices/`, silent without them), `npm run start:mock` (no robot), `npm test`.
   Page at `http://localhost:4321`.
+- `app/` is the Reachy Mini app (Python), deployed with the game in it: [docs/release.md](docs/release.md).
+  Every head target goes through SafeShell (`app/src/reachy_mini_santa_factory/moves.py`).
 - The robot is a real object on a desk, in front of children: reasonable volume and movements, and
   never touch its wifi settings, updates or applications. Tests never play a sound on the robot:
   use `ROBOT=mock`, the fake app, or injected audio (contract, "Quiet tests").

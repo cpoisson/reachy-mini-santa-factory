@@ -8,15 +8,16 @@ goes to a private staging Space; its latest release tag goes to the public Space
 | [cpoisson/reachy_mini_santa_factory_staging](https://huggingface.co/spaces/cpoisson/reachy_mini_santa_factory_staging) | private | `main` |
 | [cpoisson/reachy_mini_santa_factory](https://huggingface.co/spaces/cpoisson/reachy_mini_santa_factory) | public | the latest tag `v<version>` |
 
-The deployment repository, `reachy-mini-santa-factory-space`, checked out next to this one, holds the app's
-Python code and `scripts/deploy.sh`. The script fetches this repository, copies the chosen ref's `web/` and
-`content/` into a temporary copy of the app, and uploads it. Neither repository changes. Run it with a clean
-tree and `hf auth login` done.
+The app's Python code is in `app/`: its movements, its voice, and
+[SafeShell](https://github.com/cpoisson/reachy-mini-safeshell), which keeps the head off the body shell.
+`app/scripts/deploy.sh` takes the app and the game (`web/`, `content/`) from the same commit on GitHub, puts them
+together in a temporary folder and uploads it. Your checkout is not used and does not change. Run it with
+`hf auth login` done.
 
 ## 1. Test main on staging
 
 ```sh
-scripts/deploy.sh staging
+app/scripts/deploy.sh staging
 ```
 
 On the robot, install the app from the staging Space and play it end to end: the menu, the Story, the choir,
@@ -41,11 +42,10 @@ git push origin v0.8.3
 ## 3. Deploy the tag to prod
 
 ```sh
-scripts/deploy.sh prod
+app/scripts/deploy.sh prod
 ```
 
-It deploys the highest `v*` tag. The commit on the Space is named `Release v<version>: game <commit>, app
-<commit>`.
+It deploys the highest `v*` tag. The commit on the Space is named `Release v<version>: <commit>`.
 
 ## Rolling back
 
@@ -54,5 +54,8 @@ of GitHub, so it takes the previous one.
 
 ```sh
 git push origin :refs/tags/v0.8.3
-scripts/deploy.sh prod
+app/scripts/deploy.sh prod
 ```
+
+This works back to the first tag that holds `app/` (#203). `v0.8.2` and earlier do not: to go back to one of them,
+revert the Space to its commit on Hugging Face.
