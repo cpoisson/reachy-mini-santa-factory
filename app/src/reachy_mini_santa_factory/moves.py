@@ -299,7 +299,7 @@ class MovementManager:
         self._last_set_target_err = 0.0
         self._set_target_err_interval = 1.0  # seconds between error logs
         self._set_target_err_suppressed = 0
-        # Santa Factory: every head target goes through SafeShell.
+        # Santa Factory: every head target goes through SafeShell, unless game.safeshell turns it off (then None).
         self._safe = safeshell.guard(self.current_robot, rate_hz=CONTROL_LOOP_FREQUENCY_HZ)
 
         # Cross-thread signalling
@@ -365,6 +365,21 @@ class MovementManager:
         Thread-safe: the change is posted to the worker command queue.
         """
         self._command_queue.put(("set_listening", listening))
+
+    def safeshell_state(self) -> dict[str, bool]:
+        """Tell whether SafeShell is on, and whether it can be (it loaded)."""
+        guard = self._safe
+        return {"enabled": guard is not None and guard.active, "available": guard is None or guard.active}
+
+    def set_safeshell(self, enabled: bool) -> None:
+        """Turn SafeShell off or on, until the app stops. Loads its model: not for the control loop's thread.
+
+        On again, a new guard starts from the measured head pose, not from what it sent before.
+        """
+        if enabled == (self._safe is not None):
+            return
+        self._safe = safeshell.guard(self.current_robot, rate_hz=CONTROL_LOOP_FREQUENCY_HZ) if enabled else None
+        logger.info("SafeShell: %s", "on" if enabled else "off")
 
     def set_head_tracking(self, enabled: bool) -> None:
         """Start or stop following the user's face; thread-safe via the command queue."""
@@ -673,8 +688,13 @@ class MovementManager:
         self, head: NDArray[np.float32], antennas: Tuple[float, float], body_yaw: float
     ) -> None:
         """Send the pose to the robot with throttled error logging."""
+        guard = self._safe  # read once: set_safeshell may change it from another thread
         try:
-            sent = self._safe.set_target(head, antennas, body_yaw)
+            if guard is None:
+                self.current_robot.set_target(head=head, antennas=antennas, body_yaw=body_yaw)
+                sent = head, body_yaw
+            else:
+                sent = guard.set_target(head, antennas, body_yaw)
         except Exception as e:
             now = self._now()
             if now - self._last_set_target_err >= self._set_target_err_interval:

@@ -73,7 +73,7 @@ export const SCREEN_TEXTS = [
   'decorHub', 'decorSacks', 'decorModels', 'decorMail', 'calendarDays', 'calendarTonight', 'calendarChristmas',
   'settings', 'language', 'players', 'playersNames', 'playersNote', 'playersForget', 'play', 'playAuto',
   'playAutoHint', 'playVoice', 'playVoiceHint', 'playKeys', 'playKeysHint', 'playNoVoice', 'screenSide',
-  'screenLeft', 'screenRight', 'cancel', 'ok',
+  'screenLeft', 'screenRight', 'safeShell', 'cancel', 'ok',
 ];
 
 // Rules for any sentence Reachy says aloud, in every language. `where` names the place in the report.

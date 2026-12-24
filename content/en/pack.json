@@ -104,6 +104,7 @@
     "screenSide": "Where the screen is",
     "screenLeft": "On the robot's left",
     "screenRight": "On the robot's right",
+    "safeShell": "Keep the head off the body",
     "cancel": "Cancel (Esc)",
     "ok": "Confirm (Enter)"
   },

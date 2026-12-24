@@ -349,3 +349,27 @@ def test_safeshell_changes_a_pose_inside_the_shell_and_leaves_the_rest_alone() -
     assert not np.allclose(sent["head"], into_shell)
     assert sent["antennas"] == (0.3, -0.3)
     assert np.allclose(manager._last_commanded_pose[0], sent["head"])
+
+
+def test_safeshell_can_be_turned_off_and_on_again() -> None:
+    """On at the start; off, poses go out as they are; on again, it starts from the measured head pose."""
+    neutral = create_head_pose(0, 0, 0, 0, 0, 0, degrees=True)
+    into_shell = create_head_pose(0, 0, -25, 30, 22.5, 0, degrees=True, mm=True)
+    robot = MagicMock()
+    robot.get_current_head_pose.return_value = neutral
+    robot.get_current_joint_positions.return_value = ([0.0] * 7, [0.0, 0.0])
+    manager = MovementManager(robot)
+    assert manager.safeshell_state() == {"enabled": True, "available": True}
+
+    manager.set_safeshell(False)
+    assert manager.safeshell_state() == {"enabled": False, "available": True}
+    manager._issue_control_command(into_shell, (0.3, -0.3), 0.1)
+    assert np.allclose(robot.set_target.call_args.kwargs["head"], into_shell)
+    assert np.allclose(manager._last_commanded_pose[0], into_shell)
+    robot.get_current_head_pose.assert_not_called()
+
+    manager.set_safeshell(True)
+    assert manager.safeshell_state() == {"enabled": True, "available": True}
+    manager._issue_control_command(into_shell, (0.3, -0.3), 0.0)
+    robot.get_current_head_pose.assert_called()
+    assert not np.allclose(robot.set_target.call_args.kwargs["head"], into_shell)

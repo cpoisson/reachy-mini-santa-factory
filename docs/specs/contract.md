@@ -544,6 +544,9 @@ Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, 
   `voices/<SHA-1 of the trimmed text>.wav` (`server/voices.js`), served at `/voices/<hash>.wav`; a
   line with no recording is silent and lasts a guessed `min(8000, 500 + 65 × length)` ms.
 
+**SafeShell.** `game.safeshell { enabled? }` turns the app's SafeShell on or off, or only reads it, and answers
+`{ enabled, available }`. It is on each time the app starts; the settings have a switch for it.
+
 **Offline speech.** The app advertises `offlineVoices: { schemaVersion: 2, version, languages }`
 in `game.config`. Settings can install and opt into a ready pack for the selected advertised
 language (French, English, German, Spanish or Portuguese). Offline play uses the keyboard and

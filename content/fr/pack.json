@@ -104,6 +104,7 @@
     "screenSide": "Où est l'écran",
     "screenLeft": "À gauche du robot",
     "screenRight": "À droite du robot",
+    "safeShell": "Éviter que la tête touche le corps",
     "cancel": "Annuler (Échap)",
     "ok": "Valider (Entrée)"
   },

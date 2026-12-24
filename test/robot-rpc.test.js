@@ -497,6 +497,17 @@ test("offline discovery works when the pack list falls back to FR and never down
   assert.equal(robot.useOfflineSpeech("fr"), true);
 });
 
+test("SafeShell is read, then turned off, in the app", async () => {
+  let enabled = true;
+  const { app, robot, rpc } = setup({ handlers: {
+    "game.safeshell": (params) => ({ enabled: (enabled = params.enabled ?? enabled), available: true }),
+  } });
+  await rpc.open();
+  assert.deepEqual(await robot.safeShell(), { enabled: true, available: true });
+  assert.deepEqual(await robot.safeShell(false), { enabled: false, available: true });
+  assert.deepEqual(app.calls.filter(([method]) => method === "game.safeshell").map(([, params]) => params), [{}, { enabled: false }]);
+});
+
 test("offline settings use local status and download is explicit and retryable", async () => {
   let installs = 0;
   const { app, robot, rpc } = setup({ config: OFFLINE_APP, handlers: {

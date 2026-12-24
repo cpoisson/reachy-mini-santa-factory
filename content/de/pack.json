@@ -104,6 +104,7 @@
     "screenSide": "Wo der Bildschirm steht",
     "screenLeft": "Links vom Roboter",
     "screenRight": "Rechts vom Roboter",
+    "safeShell": "Kopf vom Körper fernhalten",
     "cancel": "Abbrechen (Esc)",
     "ok": "Bestätigen (Eingabe)"
   },

@@ -5,6 +5,7 @@ The game page drives the robot's body directly, without asking the model:
 - ``game.emote {move}`` plays one recorded move of the emotions library by its exact name;
 - ``game.look {where, screen_side?, angle?}`` turns the head towards the screen, away from it, or to the front;
 - ``game.stop`` stops the move in progress and drops the queued ones (the page's Escape and space bar);
+- ``game.safeshell {enabled?}`` turns SafeShell off or on until the app stops, or only reads it;
 - ``game.persona {instructions, greeting?, restart?, greet?}`` replaces the persona for this run (first names,
   language); ``greet: false`` skips the startup greeting, the page speaking first;
 - ``game.config`` tells the page it runs inside this app and advertises the pinned offline voice pack;
@@ -23,6 +24,7 @@ app's idle and speech motion blend with them instead of fighting them. Both retu
 robot work runs on a single worker thread, in the order the page asked for it.
 """
 
+import asyncio
 import logging
 from typing import Any
 from importlib import metadata
@@ -231,6 +233,16 @@ def register_game_methods(
         run_later(robot.movement_manager.clear_move_queue)
         return {"ok": True}
 
+    async def _safeshell(params: dict[str, Any]) -> dict[str, bool]:
+        enabled = params.get("enabled")
+        if enabled is not None and not isinstance(enabled, bool):
+            raise _invalid("enabled must be a boolean")
+        manager = _robot().movement_manager
+        if enabled is not None:
+            await asyncio.to_thread(manager.set_safeshell, enabled)
+        state: dict[str, bool] = manager.safeshell_state()
+        return state
+
     async def _persona(params: dict[str, Any]) -> dict[str, object]:
         if "instructions" not in params:
             raise _invalid("instructions is required: the persona text, or '' to go back to the profile")
@@ -337,6 +349,7 @@ def register_game_methods(
     rpc.register("game.emote", _emote)
     rpc.register("game.look", _look)
     rpc.register("game.stop", _stop)
+    rpc.register("game.safeshell", _safeshell)
     rpc.register("game.persona", _persona)
     rpc.register("game.voice", _voice)
     rpc.register("game.action_result", _action_result)

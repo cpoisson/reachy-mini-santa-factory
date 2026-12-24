@@ -259,6 +259,24 @@ def test_look_reports_robot_failures_without_raising(monkeypatch: pytest.MonkeyP
     assert ran == [True]
 
 
+# ── game.safeshell ───────────────────────────────────────────────────────
+
+
+def test_safeshell_is_read_then_set() -> None:
+    """Without ``enabled`` it only answers the state; with it, the movement manager is told."""
+    deps = _deps()
+    deps.movement_manager.safeshell_state.return_value = {"enabled": True, "available": True}  # type: ignore[attr-defined]
+    game = _Game(deps)
+
+    assert game.call("game.safeshell")["result"] == {"enabled": True, "available": True}
+    deps.movement_manager.set_safeshell.assert_not_called()  # type: ignore[attr-defined]
+
+    game.call("game.safeshell", {"enabled": False})
+    deps.movement_manager.set_safeshell.assert_called_once_with(False)  # type: ignore[attr-defined]
+
+    assert game.call("game.safeshell", {"enabled": "no"})["error"]["data"]["reason"] == "invalid_params"
+
+
 # ── game.stop ────────────────────────────────────────────────────────────
 
 

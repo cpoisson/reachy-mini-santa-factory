@@ -242,6 +242,9 @@ export function createRobotRpc({
       },
     } : {}),
 
+    /** SafeShell in the app: `{ enabled, available }`, after turning it on or off when `enabled` is given. */
+    safeShell: (enabled) => rpc.call('game.safeshell', typeof enabled === 'boolean' ? { enabled } : {}, 10000),
+
     // The language is applied with the persona (start), at every page load.
     async setLang(lang) {
       return { lang };
