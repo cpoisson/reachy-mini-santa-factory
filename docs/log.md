@@ -115,3 +115,4 @@
 - 2026-12-24: the app's test suite passes: the tests of Pollen's features that the game removed or locked are gone, and `GAME_MOVES` matches the moves of `content/lines.json` (#205).
 - 2026-12-24: settings: a switch turns the app's SafeShell off and on (`game.safeshell`), on at each start (#207).
 - 2026-12-24: the mail: `mail_watch` comes once the letter is in its bag, before the shuffle (#209).
+- 2026-12-29: the robot app uses SafeShell 0.1.0a5 and its class `SafeShell`: larger margins at the front of the shell and for the rods, no head held for seconds in `go_away1` and `boredom2` (#211).

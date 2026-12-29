@@ -37,7 +37,7 @@ dependencies = [
     # Santa Factory: 1.15.1 at least, older SDKs lack the Origin check on /rpc.
     "reachy-mini>=1.15.1",
     # Keeps the head and rods off the body shell.
-    "reachy-mini-safeshell>=0.1.0a4",
+    "reachy-mini-safeshell>=0.1.0a5",
     "mcp>=2.0,<3",
     "mcp-types>=2.0,<3",
     "httpx2>=2.5.0",

@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from reachy_mini.utils import create_head_pose
-from reachy_mini.utils.interpolation import compose_world_offset
+from reachy_mini.utils.interpolation import compose_world_offset, distance_between_poses
 from reachy_mini_santa_factory.moves import (
     REST_ANTENNAS,
     MOVE_BLEND_SECONDS,
@@ -353,10 +353,10 @@ def test_safeshell_changes_a_pose_inside_the_shell_and_leaves_the_rest_alone() -
 
 def test_safeshell_can_be_turned_off_and_on_again() -> None:
     """On at the start; off, poses go out as they are; on again, it starts from the measured head pose."""
-    neutral = create_head_pose(0, 0, 0, 0, 0, 0, degrees=True)
+    measured = create_head_pose(0, 0, 0, 0, 0, 20, degrees=True)
     into_shell = create_head_pose(0, 0, -25, 30, 22.5, 0, degrees=True, mm=True)
     robot = MagicMock()
-    robot.get_current_head_pose.return_value = neutral
+    robot.get_current_head_pose.return_value = measured
     robot.get_current_joint_positions.return_value = ([0.0] * 7, [0.0, 0.0])
     manager = MovementManager(robot)
     assert manager.safeshell_state() == {"enabled": True, "available": True}
@@ -372,4 +372,6 @@ def test_safeshell_can_be_turned_off_and_on_again() -> None:
     assert manager.safeshell_state() == {"enabled": True, "available": True}
     manager._issue_control_command(into_shell, (0.3, -0.3), 0.0)
     robot.get_current_head_pose.assert_called()
-    assert not np.allclose(robot.set_target.call_args.kwargs["head"], into_shell)
+    # No jump: the first pose sent is within 1 mm and 1 degree of the measured one.
+    metres, radians, _ = distance_between_poses(robot.set_target.call_args.kwargs["head"], measured)
+    assert metres < 1e-3 and radians < np.radians(1)
