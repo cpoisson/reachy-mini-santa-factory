@@ -11,10 +11,8 @@ spec_status: accepted
 This file fixes the interfaces between the routes of work. Each route changes only its own files.
 If an interface is not enough, say so in the PR instead of changing it alone.
 
-The game starts as a copy of [Potion Lab](https://github.com/cpoisson/reachy-mini-potion-lab): its
-robot layer, settings and server are kept; its lab (`web/ui/`), engine and potions are replaced.
-Files of Potion Lab still in the tree (`web/ui/`, `web/engine/game.js`, `content/potions.json`, the
-old packs…) are **reference only** and are removed by the integration ticket.
+The game started as a copy of [Potion Lab](https://github.com/cpoisson/reachy-mini-potion-lab): its
+robot layer, settings and server are kept; its lab, engine and potions are replaced and gone.
 
 ## The product
 
@@ -234,8 +232,6 @@ knows the bay (`web/engine/sleigh.js`: `landing`, `options`, `stack`) and tells 
 each present lands.
 Toy parts: `content/toys.json` is `{ slots: ["head","body","feet"], parts: { head: { red: "bear", green: "rabbit", yellow: "dragon" }, body: { red: "spots", green: "stripes", yellow: "spring" }, feet: { red: "wheels", green: "rocket", yellow: "flippers" } } }`;
 the factory draws the nine parts by those ids, the packs name them.
-| finale | `finale(text)` → | fireworks (sound and flashes of light, no particles), the big text ("Joyeux Noël"), everyone dances, the friends too when they are there; resolves after about 12 s |
-| finale | `flock(step, piece?)` → | Micro Duck's friends, ten ducks in ten colours: `alone` (he quacks, nobody answers), `sack` (Santa's sack lands and wriggles), `arrive` (they come out one by one), `meet` (his quack answered, the hug), `dance` (the line dance), `photo` (everyone squeezes, flash, the framed picture), `gather` (everyone walks to the choir: four sections, the smallest in front, facing the children), `choir` (the carol, `piece` when given (the concert's, a name of `web/factory/choir-pieces.js`), else `settings.choirPiece`: Micro Duck, or the smallest soprano without him, steps out to the middle, a short step ahead of the front row; after a short breath he sings the first phrase, a few friends adding soft harmonies (Micro Duck's opening only), then the whole choir answers with the same phrase in four parts over a small instrumental backing; every beak (the lower shell of the head, hinged at the back) and head follows its own line, each section and duck acting it in its own way (`web/factory/performance.js`); they bow one after the other. From `gather` to the bow the choir has its own light and snow over the stage (the concert look, `web/concert-look.js`, `web/winter.js`), and the factory's light comes back after it). A step called alone brings whoever is missing; each resolves when its animation ends. No Reachy is drawn in this scene: the robot is beside the screen |
 
 `web/demo.html` mounts the factory alone and triggers everything from the keyboard, with no server
 API and no engine (list of keys shown in a corner, only on that page).
@@ -520,14 +516,13 @@ guide; offline captions and clips use `offline.json[category]` when present, els
 Kept from Potion Lab with the same HTTP and JSON-RPC interfaces (`/api/config`, `/api/say`,
 `/api/emote`, `/api/look`, `/api/listen`, `/api/mic`, `/api/stop`, `/api/prewarm`, `/api/lang`;
 `game.config`, `game.emote`, `game.look`, `game.persona`, `game.voice`, `conversation.say`…):
-`web/robot-client.js`, `web/robot-rpc.js`, `web/robot-mode.js`, `server/`. To change:
+`web/robot-client.js`, `web/robot-rpc.js`, `web/robot-mode.js`, `server/`. What differs:
 
-- `web/docteur-core.js` → `web/guide-core.js`: marker `[USINE]`, texts from `guide.json`, the
-  category sets (`INFO`, `GESTURE_CATEGORIES`, `EMOTION_INTENTS`) rebuilt from `content/lines.json`
+- `web/guide-core.js`: marker `[USINE]`, texts from `guide.json`, category sets from `content/lines.json`
   (`lines.json` may carry `info: true` and `gesture: true` per category).
-- `game.config` must answer `app: "santa_factory"`; personality name `chef_atelier_usine`.
-- `say(text, meta)`: the page passes `{ category, detail }` itself (the engine gives them), so the
-  lookup of a category from a text (`createDescriber`) goes away.
+- `game.config` answers `app: "santa_factory"`; personality name `chef_atelier_usine`.
+- `say(text, meta)`: the page passes `{ category, detail }` itself (the engine gives them);
+  no category is looked up from a text.
 - Voice play: the app's tools become `game_pick { pick?, name? }` (`name`: the child's own words for
   what the machine shows), `game_go`, `game_menu { game }` (a mode id, `choir`, or on the page of carols a carol's name);
   `game.action` carries `{ type: "pick", id }`, `{ type: "go" }`, `{ type: "mode", id }`. `game_pick`

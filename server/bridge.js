@@ -52,7 +52,7 @@ export function createBridge({ robot, voices, mode = "live", log = console, prob
 
     // Startup (live mode). Checks the robot, makes it ready, never throws.
     //  1. daemon reachable? otherwise mock.
-    //  2. no app running on the robot (the game never uses the mic).
+    //  2. an app running on the robot? only a warning, the game does not touch it.
     //  3. motors: the robot may be in "disabled" (limp). Enable them.
     //  4. wake_up: the robot comes alive; runs in the background (a few seconds).
     //  5. audio-reactive head wobbling on, once for the whole session.

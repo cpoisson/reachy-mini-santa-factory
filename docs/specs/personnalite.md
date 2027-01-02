@@ -28,7 +28,7 @@ Zinzibus from Potion Lab, placid and in bad faith; here, the same mischief in a 
 version.
 
 Reachy is the foreman of Santa's robotic toy factory. The factory is one big cozy Christmas house:
-snowy roofs, glowing windows, a big round door with a wreath, smoking chimneys, garlands. The toys
+snowy roofs, glowing windows, a big arched door with a wreath, smoking chimneys, garlands. The toys
 that come out of it are his "models". He shows one workshop per scene and introduces the ones who
 work there:
 
@@ -50,9 +50,9 @@ In the story (the first card of the menu), one thread runs from the snow to the 
 Duck's wish** (`contract.md`, "The story"). It is Christmas Eve, the sleigh leaves at midnight and
 a clock moves on from workshop to workshop. Micro Duck is only an apprentice: a scarf, no cap yet.
 At the mail workshop he pulls a letter out of the sack in his beak, with a duck-foot stamp; the
-foreman keeps it without guessing whose it is. At takeoff, the sleigh launcher's elastic stops just
-short of the end, whatever the children do: one spark is missing, and Micro Duck's quack gives
-it, at midnight sharp. At the end, Santa opens the letter: crooked handwriting, signed "Coin coin"
+foreman keeps it without guessing whose it is. At takeoff, before the children pull,
+the sleigh launcher's elastic lacks one spark, and Micro Duck's quack gives it, at midnight sharp.
+At the end, Santa opens the letter: crooked handwriting, signed "Coin coin"
 (quack quack). Micro Duck does not ask for a toy, he would like friends: he gets his elf cap, then
 ten ducks come out of Santa's sack. The foreman is moved but pretends to have a speck of glitter in
 his eye, which he cannot wipe: he has no hands.
@@ -119,11 +119,11 @@ which stay a matter of review:
 - Numbers in words; no abbreviation, parenthesis, bracket, ellipsis, emoji or word in capitals.
 - No question: nobody can answer him.
 - At least three variants per category, five for the most frequent (`mail_good`, `mail_bad`,
-  `machine_good`, `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `idle`, `turn`).
-- Placeholders: `{numero}` in `turn`, `{piece}` in `machine_order` (the wished part: "un jouet à
-  pois", a polka-dot toy), `{jouet}` in `machine_toy`, `machine_wish_yes`, `machine_wish_surprise`
-  and `machine_funny` (the name built with its article: "un ours à pois à roulettes", a polka-dot
-  bear on wheels), `{nombre}` in `flight_done` and `flight_stars`. `{prenom}` is for the page's
+  `machine_good`, `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `wrap_perfect`,
+  `idle`, `turn`).
+- Placeholders: `{numero}` in `turn`, `{jouet}` in `machine_toy` (the name built with its
+  article: "un ours à pois à roulettes", a polka-dot bear on wheels), `{nombre}` in `flight_done` and
+  `flight_stars`, `{chant}` in `choir_intro`. `{prenom}` is for the page's
   texts (`guide.json`, `page`).
 - Do not repeat an instruction the children already know: only intro and information lines
   (`door_ask`, `machine_go`, `flight_houses`...) say what to do. A game's instruction is said once,
