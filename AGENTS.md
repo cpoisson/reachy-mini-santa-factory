@@ -42,12 +42,13 @@ may show them). No questions, except when the game listens.
 
 ## Phases
 
-Current phase: **Build**.
+Current phase: **Run**.
 
 1. **Build**: the game works with the robot and a computer's server.
 2. **Deployment**: the game runs on the robot as a Reachy Mini app, installed from Hugging Face,
    with no computer.
 3. **Publication**: the game and the app are public.
+4. **Run**: the published game is kept working: fixes, updates and releases ([docs/release.md](docs/release.md)).
 
 <!-- fish-os v1 public -->
 ## fish-os

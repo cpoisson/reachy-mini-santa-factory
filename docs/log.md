@@ -117,3 +117,4 @@
 - 2026-12-24: the mail: `mail_watch` comes once the letter is in its bag, before the shuffle (#209).
 - 2026-12-29: the robot app uses SafeShell 0.1.0a5 and its class `SafeShell`: larger margins at the front of the shell and for the rods, no head held for seconds in `go_away1` and `boredom2` (#211).
 - 2027-01-02: instructions, docs and comments corrected after an audit against the code: the app's README (rules of the games, the choir, offline speech in five languages), leftovers of Potion Lab, what goes through SafeShell, the line categories, the rate of the movement loop (#213).
+- 2027-01-02: the project is in its Run phase, added after Publication in `AGENTS.md` (#215).
