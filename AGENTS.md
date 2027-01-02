@@ -12,7 +12,9 @@ on screen. Node with no dependencies, web page in ES modules, three.js vendored.
   (recorded lines from `voices/`, silent without them), `npm run start:mock` (no robot), `npm test`.
   Page at `http://localhost:4321`.
 - `app/` is the Reachy Mini app (Python), deployed with the game in it: [docs/release.md](docs/release.md).
-  Every head target goes through SafeShell (`app/src/reachy_mini_santa_factory/moves.py`).
+  In the app, the game's head moves go through SafeShell (`app/src/reachy_mini_santa_factory/moves.py`),
+  unless the settings turn it off. The wake-up, the sleep and the return to neutral when the app stops
+  do not. Neither do the moves that the Node server asks the robot's daemon to play.
 - The robot is a real object on a desk, in front of children: reasonable volume and movements, and
   never touch its wifi settings, updates or applications. Tests never play a sound on the robot:
   use `ROBOT=mock`, the fake app, or injected audio (contract, "Quiet tests").
@@ -20,9 +22,8 @@ on screen. Node with no dependencies, web page in ES modules, three.js vendored.
   Code, commits, PRs and specifications are in English.
 - This repository is public: no machine name, no home path, no personal data, no child's name in
   any file, commit, issue or PR.
-- The game started as a copy of Potion Lab. Files of Potion Lab still in the tree (`web/ui/`,
-  `web/engine/game.js`, the potion content) are reference only until the integration ticket
-  removes them.
+- The game started as a copy of Potion Lab. Its engine, its lab and its potions are gone; the robot
+  layer, the settings and the server come from it.
 
 ## Tone
 

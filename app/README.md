@@ -21,23 +21,24 @@ reachy_mini_makers:
 Reachy Mini is the cheerful foreman of Santa's robotic toy factory. On a large screen next to him, children
 aged 4 to 10 visit the factory in a 3D snowy decor: they sort the mail, run the present machine, wrap, load
 the sleigh and fly off to deliver the presents. Micro Duck, his clumsy apprentice, gets in the way. Nothing
-ever fails: a mistake becomes a funny present.
+ever fails: a wrong try becomes a gag, and the game goes on.
 
 The game speaks French, English, Spanish, German and Portuguese. It is a Reachy Mini app: the foreman's
 voice and gestures come from the robot, the factory from the page the app serves.
 
 ## The games
 
-One menu, six games. Every game is played with three colours (red heart, green tree, yellow star) and Go.
+One menu, seven games. They are played with three colours (red heart, green tree, yellow star) and Go.
 
 | Key | Game | What happens |
 |---|---|---|
 | `1` | The story | Every workshop in order, about ten minutes. |
-| `2` | The mail | Each letter goes to the bag with the same seal. |
-| `3` | The machine | Three parts in order, then Go pulls the lever. |
-| `4` | Wrapping | Remember the papers and wrap in the same order. |
-| `5` | The sleigh | Left or right, and the sleigh must stay level. |
-| `6` | The round | Everyone taps Go to take off, then a present for each chimney. |
+| `2` | The mail | Follow the letter as the sacks shuffle. |
+| `3` | The machine | Fit each gear, and out pops a toy. |
+| `4` | The wrapping | Spot the odd parcel. |
+| `5` | The sleigh | Pack the presents, row by row. |
+| `6` | The round | Slingshot into the sky, a present down each chimney. Keyboard or mouse only. |
+| `7` | The choir | Pick a carol. The ducks sing it. |
 
 ## What you need
 
@@ -53,9 +54,8 @@ One menu, six games. Every game is played with three colours (red heart, green t
    start downloads about 150 MB: keep the robot online and wait a few minutes.
 2. Open `http://reachy-mini.local:7860/` in a browser, full screen on the large screen. The panel of the Reachy
    Mini Control desktop app shows the same page. Open the game in one place at a time.
-3. The first time, the settings open by themselves: language, number of players, names or nicknames if you
-   want them, the way of playing, and which side of the robot the screen is on. Later, open them with the gear
-   button on the title screen, or with Tab.
+3. Open the settings with the gear button on the title screen, or with Tab: language, number of players, names
+   or nicknames if you want them, the way of playing, and which side of the robot the screen is on.
 
 ### Voice, keyboard or mouse
 
@@ -69,21 +69,23 @@ children; with three or more the default is the keyboard, and the microphone sta
 |---|---|
 | the letter of a colour | choose it (`r` `g` `y` in English, `r` `v` `j` in French), or `←` `↓` `→` |
 | Space | Go |
-| `1` to `6` | pick a game in the menu |
+| `1` to `7` | pick a game in the menu |
 | Esc | back to the menu; on the menu, back to the title screen |
 | Tab, on the title screen | open the settings |
 | `p`, held | open the foreman's microphone (30 seconds at most) |
 
-### Offline voice pilot
+### Offline speech
 
-Open the game's settings, select French, and download the offline voice pack. Once the pack shows
+Open the game's settings, choose a language, and download its offline voice pack. Once the pack shows
 as available, enable offline voice and apply the settings. The download is anonymous and needs
 internet once; the robot keeps the clips locally. Keep the screen on the same local network as
-Reachy. The pilot has 12 fixed cues, so some scenes show a subtitle and play no voice. Offline
+Reachy. A line with no clip shows its subtitle and plays no voice. Offline
 play uses keyboard or mouse and does not send game lines or player names to the conversation service.
 Switch offline voice off in settings to return to the connected guide.
 
-The pilot is pinned to [`pilot-v4`](https://huggingface.co/datasets/cpoisson/santa-factory-voices/tree/pilot-v4).
+The packs come from one fixed revision of the
+[voice dataset](https://huggingface.co/datasets/cpoisson/santa-factory-voices), set in
+`src/reachy_mini_santa_factory/offline_voices.py`.
 The app checks the files against the manifest before using them. An interrupted or invalid download
 does not activate a partial pack. No recorded voices are included in the Python package.
 
@@ -145,13 +147,13 @@ The page and the robot talk over one WebSocket.
   at both.
 - A page can ask the robot, over JSON-RPC at `/rpc`: `conversation.say`, `conversation.interrupt`,
   `conversation.mic`, `conversation.status`, `game.persona`, `game.emote`, `game.look`, `game.stop`,
-  `game.config`, `language.set`, `game.voice` and `game.action_result`
-  (`src/reachy_mini_santa_factory/game_routes.py`). The conversation app's other methods (history, settings,
+  `game.config`, `game.safeshell`, `game.options`, `game.offline.*`, `language.set`, `game.voice` and
+  `game.action_result` (`src/reachy_mini_santa_factory/game_routes.py`). The conversation app's other methods (history, settings,
   personalities, voices, tools, memory, camera, accessories) are not registered while the profile is locked, and
   no conversation history is kept.
 - Voice can act on the page (`src/reachy_mini_santa_factory/game_voice.py`): `game.voice {enabled: true,
   max_open_seconds?}` gives the model three tools, in memory only:
-  `game_pick {pick}` (`red`, `green` or `yellow`; the seal names heart, tree and star, and the colour words of
+  `game_pick {pick?, name?}` (`red`, `green` or `yellow`; the seal names heart, tree and star, and the colour words of
   the five languages, are accepted), `game_go {}` and `game_menu {game?}` (a mode `story`, `mail`, `machine`,
   `wrap`, `sleigh`, `flight` or `choir`, or 1 to 7; on the choir's page of carols, a carol's name; no argument goes
   back to the menu). Each call reaches the page as a

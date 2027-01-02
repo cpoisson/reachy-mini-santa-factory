@@ -79,7 +79,8 @@ sentences for children aged four to ten:
   emojis, no words in capitals;
 - no question: nobody can answer;
 - at least three variants per category, five for `mail_good`, `mail_bad`, `machine_good`,
-  `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `idle` and `turn`;
+  `sleigh_where`, `sleigh_side`, `sleigh_fit`, `sleigh_row`, `flight_star`, `wrap_perfect`,
+  `idle` and `turn`;
 - toy names are built from their parts (`toyNames`) and keep their article ("un ours à pois à
   roulettes", a polka-dot bear on wheels): each language chooses its models so that the
   twenty-seven names and the wished parts (`{piece}`) sound right in the lines, which the script

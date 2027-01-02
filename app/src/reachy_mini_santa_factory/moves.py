@@ -4,7 +4,7 @@ Design overview
 - Primary moves (emotions, dances, goto, breathing) are mutually exclusive and run
   sequentially.
 - There is a single control point to the robot: `ReachyMini.set_target`.
-- The control loop runs near 100 Hz and is phase-aligned via a monotonic clock.
+- The control loop runs at `CONTROL_LOOP_FREQUENCY_HZ` and is phase-aligned via a monotonic clock.
 - Idle behaviour starts an infinite `BreathingMove` after a short inactivity delay
   unless listening is active.
 
@@ -22,7 +22,8 @@ Safety
 - While listening, a pose left behind by a cut-off move glides slowly back to rest (`SettleMove`).
 - Interpolations and blends are used to avoid jumps at all times.
 - `set_target` errors are rate-limited in logs.
-- SafeShell keeps the head and rods off the body shell.
+- SafeShell keeps the head and rods off the body shell, unless `set_safeshell` turned it off. The return to
+  neutral in `stop` does not go through it.
 """
 
 from __future__ import annotations
@@ -238,7 +239,7 @@ class LoopFrequencyStats:
 
 
 class MovementManager:
-    """Coordinate sequential moves and robot output at 100 Hz.
+    """Coordinate sequential moves and robot output at a fixed rate.
 
     Responsibilities:
     - Own a real-time loop that samples the current primary move (if any) and calls
@@ -251,7 +252,7 @@ class MovementManager:
     Timing:
     - All elapsed-time calculations rely on `time.monotonic()` through `self._now`
       to avoid wall-clock jumps.
-    - The loop attempts 100 Hz
+    - The loop aims at `CONTROL_LOOP_FREQUENCY_HZ`.
 
     Concurrency:
     - External threads communicate via `_command_queue` messages.
@@ -766,7 +767,7 @@ class MovementManager:
         stats.reset()
 
     def start(self) -> None:
-        """Start the worker thread that drives the 100 Hz control loop."""
+        """Start the worker thread that drives the control loop."""
         if self._thread is not None and self._thread.is_alive():
             logger.warning("Move worker already running; start() ignored")
             return
@@ -864,7 +865,7 @@ class MovementManager:
 
     def working_loop(self) -> None:
         """Run the primary-move control loop with a single set_target() call per tick."""
-        logger.debug("Starting enhanced movement control loop (100Hz)")
+        logger.debug("Starting enhanced movement control loop (%.0f Hz)", self.target_frequency)
 
         loop_count = 0
         prev_loop_start = self._now()
